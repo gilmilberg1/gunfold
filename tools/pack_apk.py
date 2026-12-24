@@ -35,7 +35,7 @@ with zipfile.ZipFile(raw,'w') as z, zipfile.ZipFile(f'{root}/android/engine-shel
     args=['--xr_mode_regular','--xr-mode','off','--fullscreen','--background_color','#0b0721']; z.writestr(zipfile.ZipInfo('assets/_cl_'),struct.pack('<I',len(args))+b''.join(struct.pack('<I',len(a))+a.encode() for a in args),compress_type=zipfile.ZIP_STORED)
     for i in g.infolist():
         if i.is_dir(): continue
-        z.writestr(zipfile.ZipInfo('assets/'+i.filename),g.read(i),compress_type=zipfile.ZIP_STORED)
+        z.writestr(zipfile.ZipInfo('assets/'+i.filename),g.read(i),compress_type=zipfile.ZIP_DEFLATED if i.filename.endswith(('.gmesh','.gdc','.gdshader','.json','.bin','.fontdata')) else zipfile.ZIP_STORED,compresslevel=9)
 al=f'{tmp}/aligned.apk'; subprocess.run(['zipalign','-f','-p','4',raw,al],check=True)
 subprocess.run(['apksigner','sign','--ks',ks,'--ks-pass','file:'+pf,'--ks-key-alias','gunfold','--out',f'{tmp}/signed.apk',al],check=True,stdout=subprocess.DEVNULL)
 subprocess.run(['apksigner','verify','--min-sdk-version','24',f'{tmp}/signed.apk'],check=True); subprocess.run(['cp',f'{tmp}/signed.apk',out],check=True); print(out,os.path.getsize(out))

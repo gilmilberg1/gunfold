@@ -4,6 +4,7 @@ import kit, bmesh, math, random, struct, os
 from kit import *
 from mathutils.bvhtree import BVHTree
 Q=1.0
+SHARP=.55     # corners flatter than this are shaded round
 _s,_c,_t,_tu,_b,_d,_po=P.sph,P.cyl,P.tor,P.tube,P.box,P.dome,P.poly
 def _n(v,lo): return max(lo,int(round(v*Q)))
 P.sph=lambda s,r,loc,m,rot=(0,0,0),seg=24:_s(s,r,loc,m,rot,_n(seg,6))
@@ -11,8 +12,8 @@ P.cyl=lambda s,a,b,h,loc,m,rot=(0,0,0),bev=.02,seg=24,bs=2:_c(s,a,b,h,loc,m,rot,
 P.tor=lambda s,R,r,loc,m,rot=(0,0,0),sc=1,n=36,k=12,arc=360:_t(s,R,r,loc,m,rot,sc,_n(n,8),_n(k*.8,3),arc)
 P.tube=lambda s,pts,rad,m,k=14,sub=5,flat=1.0,cap=True:_tu(s,pts,rad,m,_n(k,5),max(1,int(sub*Q)),flat,cap)
 P.box=lambda s,size,loc,m,rot=(0,0,0),bev=.05,seg=3,taper=(1,1),shift=(0,0):_b(s,size,loc,m,rot,bev if (Q>.45 or min(size)>.1) and min(size)>.035 else 0,max(1,min(seg,int(seg*Q))),taper,shift)
-def setq(q):
-    global Q; Q=q
+def setq(q,sharp=.55):
+    global Q,SHARP; Q=q; SHARP=sharp
 def tris(bm): return sum(len(f.verts)-2 for f in bm.faces)
 def decimated(p,target):
     """collapse a smooth skin to about target triangles, keeping the smooth skin's surface directions"""
@@ -44,7 +45,7 @@ class Out:
                 else:
                     n=Vector((0,0,0))
                     for g in v.link_faces:
-                        if g.material_index==f.material_index and g.normal.dot(f.normal)>.55: n+=g.normal*g.calc_area()
+                        if g.material_index==f.material_index and g.normal.dot(f.normal)>SHARP: n+=g.normal*g.calc_area()
                     n=n.normalized() if n.length>0 else f.normal
                 k=(v.index,t[0],round(n.x,2),round(n.y,2),round(n.z,2))
                 if k not in mp: mp[k]=len(s.v); s.v.append([v.co.copy(),n.copy(),t[0],part,t[1],t[2]])

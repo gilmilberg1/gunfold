@@ -28,6 +28,6 @@ void vertex() {
 }
 void fragment() {
 	vec3 c = sheet_color(NORMAL);
-	c = mix(c, hit_color, look.y * 0.75);
+	c = mix(c, hit_color, look.y * look.y * 0.6);
 	ALBEDO = mix(c, fog_color, look.z);
 }

@@ -4,7 +4,7 @@ render_mode unshaded, shadows_disabled, fog_disabled;
 // One copy is a whole splash: each little drop carries its direction in COLOR.
 // custom: x birth, y life, z seed, w colour tile
 void vertex() {
-	float t = game_time - INSTANCE_CUSTOM.x;
+	float t = mod(game_time - INSTANCE_CUSTOM.x * 8.0, 8.0);
 	float age = t / INSTANCE_CUSTOM.y;
 	vec3 d = COLOR.rgb * 2.0 - 1.0;
 	float a = INSTANCE_CUSTOM.z * 6.2832;

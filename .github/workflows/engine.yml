@@ -1,0 +1,53 @@
+name: engine
+# Compiles Godot 4.8 for Android with only the parts this game uses, to make the download smaller,
+# and keeps the result as android/engine-shell.apk. Needed again only when icon, permissions or engine change.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/engine.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      V: 4.8-stable
+      T: 4.8.stable
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: repo}
+      - uses: actions/checkout@v4
+        with: {repository: godotengine/godot, ref: 4.8-stable, path: godot}
+      - uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-4.8-stable-android-1
+      - uses: actions/cache@v4
+        id: tpl
+        with:
+          path: ~/small
+          key: small-template-1
+      - name: Compile the small engine
+        if: steps.tpl.outputs.cache-hit != 'true'
+        run: |
+          pip install scons zstandard
+          export JAVA_HOME=$JAVA_HOME_17_X64 PATH=$JAVA_HOME_17_X64/bin:$PATH
+          cd godot
+          M=""
+          for m in astcenc basis_universal bcdec betsy bmp camera csg cvtt dds enet etcpak fbx glslang gltf godot_physics_2d godot_physics_3d gridmap hdr interactive_music jolt_physics jsonrpc ktx lightmapper_rd mbedtls meshoptimizer mobile_vr mp3 msdfgen multiplayer navigation_2d navigation_3d noise objectdb_profiler openxr raycast svg text_server_fb texture_streaming tga theora tilemap tinyexr upnp vhacd visual_shader webrtc websocket webxr xatlas_unwrap zip; do M="$M module_${m}_enabled=no"; done
+          scons platform=android target=template_release arch=arm64 production=yes vulkan=no deprecated=no disable_advanced_gui=yes disable_physics_2d=yes disable_physics_3d=yes disable_navigation_2d=yes disable_navigation_3d=yes disable_xr=yes $M -j$(nproc)
+          cd platform/android/java && ./gradlew --no-daemon generateGodotTemplates
+          mkdir -p ~/small && cp ../../../bin/android_release.apk ~/small/ && ls -la ~/small
+      - name: Make the shell
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config/godot out
+          ln -s ~/godot/templates ~/.local/share/godot/export_templates/$T
+          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME_17_X64" > ~/.config/godot/editor_settings-4.8.tres
+          sed -i "s#^gradle_build/use_gradle_build=false#custom_template/release=\"$HOME/small/android_release.apk\"\ngradle_build/use_gradle_build=false#" repo/game/export_presets.cfg
+          ~/godot/godot --headless --path repo/game --import || true
+          ~/godot/godot --headless --path repo/game --export-release Android $PWD/out/small.apk
+          ls -la out
+          cd repo && git checkout game && cp ../out/small.apk android/engine-shell.apk && unzip -v android/engine-shell.apk > android/engine-shell.txt && zip -qd android/engine-shell.apk 'assets/*'
+          git config user.name github-actions && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f android && git commit -m "Small engine shell" && git pull --rebase origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }}

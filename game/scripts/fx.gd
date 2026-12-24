@@ -11,6 +11,9 @@ var _q := 0
 var _b := 0
 var _sparked := 0
 var trauma := 0.0
+var _quad_end := PackedFloat32Array()
+var _burst_end := PackedFloat32Array()
+const AWAY := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3(0, -50, 0))
 
 func setup(g, sheet: Material) -> void:
 	game = g
@@ -19,6 +22,7 @@ func setup(g, sheet: Material) -> void:
 	var quad := QuadMesh.new()
 	quads = _make(quad, mat, QUADS)
 	bursts = _make(_drops(), sheet, BURSTS)
+	_quad_end.resize(QUADS); _burst_end.resize(BURSTS)
 
 func _make(mesh: Mesh, mat: Material, count: int) -> MultiMesh:
 	var mm := MultiMesh.new()
@@ -28,7 +32,7 @@ func _make(mesh: Mesh, mat: Material, count: int) -> MultiMesh:
 	mm.mesh = mesh
 	mm.instance_count = count
 	for i in count:
-		mm.set_instance_transform(i, Transform3D(Basis(), Vector3(0, -50, 0)))
+		mm.set_instance_transform(i, AWAY)
 		mm.set_instance_color(i, Color.WHITE)
 		mm.set_instance_custom_data(i, Color(-100, 1, 0, 0))
 	var mi := MultiMeshInstance3D.new()
@@ -66,16 +70,29 @@ func quad(p: Vector3, size: float, life: float, kind: int, color: Color) -> void
 	_q = (_q + 1) % QUADS
 	quads.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(size, size, size)), p))
 	quads.set_instance_color(i, color)
-	quads.set_instance_custom_data(i, Color(game.time, life, game.rng.randf(), kind))
+	quads.set_instance_custom_data(i, Color(fmod(game.time, 8.0) / 8.0, life, game.rng.randf(), kind))
+	_quad_end[i] = game.time + life
 
 func burst(p: Vector3, size: float, tile: float, life := 0.55) -> void:
 	var i := _b
 	_b = (_b + 1) % BURSTS
 	bursts.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(size, size, size)), p))
-	bursts.set_instance_custom_data(i, Color(game.time, life, game.rng.randf(), tile))
+	bursts.set_instance_custom_data(i, Color(fmod(game.time, 8.0) / 8.0, life, game.rng.randf(), tile))
+	_burst_end[i] = game.time + life
 
 func new_frame() -> void:
 	_sparked = 0
+	# the phone renderer keeps these numbers in 16 bits, so births are stored on an 8 second dial
+	# and a finished effect has to be put away before the dial comes round again
+	var now: float = game.time
+	for i in QUADS:
+		if _quad_end[i] > 0.0 and now > _quad_end[i]:
+			_quad_end[i] = 0.0
+			quads.set_instance_transform(i, AWAY)
+	for i in BURSTS:
+		if _burst_end[i] > 0.0 and now > _burst_end[i]:
+			_burst_end[i] = 0.0
+			bursts.set_instance_transform(i, AWAY)
 
 func spark(x: float, y: float, z: float, color: Color) -> void:
 	if _sparked >= 4: return

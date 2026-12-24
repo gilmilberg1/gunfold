@@ -70,8 +70,8 @@ for gun in('blaster','rapid','plasma'):
     for lod,q,cull in((0,.55,-.25),(1,.2,-.15)):
         n=f'crew_{gun}_{lod}'
         if not want(n): continue
-        setq(q); o=Out()
-        for k,p in bot_parts(gun).items(): o.add(p,tiler(CREWT),k,(CAMD,cull))
+        o=Out()
+        for k in range(7): setq(q if lod==0 or k!=5 else .36,.55 if lod==0 else .2); o.add(bot_parts(gun)[k],tiler(CREWT),k,(CAMD,cull))
         o.ao(.45,strength=.8).write(f'{OUT}/{n}.gmesh')
 if want('crew_hero'):
     setq(.9); o=Out(); [o.add(p,tiler(CREWT),k) for k,p in bot_parts('blaster').items()]; o.ao(.45,strength=.8).write(f'{OUT}/crew_hero.gmesh')

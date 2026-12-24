@@ -13,5 +13,5 @@ void fragment() {
 	float ends = smoothstep(1.0, 0.82, abs(q.y));
 	float core = smoothstep(0.3, 0.16, d);
 	float halo = max(0.0, 1.0 - d);
-	ALBEDO = (color * halo * halo * 0.9 + vec3(1.0) * core) * ends;
+	ALBEDO = (color * halo * halo * 0.9 + mix(color * 1.3, vec3(1.0), 0.6) * core) * ends;
 }

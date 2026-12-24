@@ -30,7 +30,10 @@ func setup(g) -> void:
 		if a.begins_with("--from="): from = float(a.trim_prefix("--from="))
 		if a.begins_with("--to="): to = float(a.trim_prefix("--to="))
 	game.perf.auto_quality = false
-	get_tree().create_timer(1.2).timeout.connect(func(): game.start())
+	if "--title" in OS.get_cmdline_user_args(): return
+	game.start.call_deferred()
+	if "--end" in OS.get_cmdline_user_args():      # straight to an end screen
+		(func(): game.boss_down(Vector3(0, 1, -10)) if skill > 0.5 else game.crew_wiped()).call_deferred()
 
 func _process(dt: float) -> void:
 	if shots_dir != "":            # skip the drawing, not the play, outside the part we want to see

@@ -1,13 +1,13 @@
 shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled, blend_premul_alpha, depth_draw_never, cull_disabled, world_vertex_coords;
 // One quad per effect; everything it does follows from when it was born.
-// custom: x birth, y life, z seed, w kind (0 flash, 1 splat, 2 ring, 3 glow, 4 warning circle)
+// custom: x birth (on an 8 second dial), y life, z seed, w kind (0 flash, 1 splat, 2 ring, 3 glow, 4 warning circle)
 global uniform float game_time;
 varying vec2 q;
 varying vec3 col;
 varying vec4 k; // age 0..1, kind, seed, size
 void vertex() {
-	float age = (game_time - INSTANCE_CUSTOM.x) / INSTANCE_CUSTOM.y;
+	float age = mod(game_time - INSTANCE_CUSTOM.x * 8.0, 8.0) / INSTANCE_CUSTOM.y;
 	float kind = INSTANCE_CUSTOM.w;
 	q = UV * 2.0 - 1.0;
 	col = COLOR.rgb;
@@ -34,7 +34,7 @@ void fragment() {
 		float star = smoothstep(w, w * 0.45, r);
 		c = mix(col, vec3(1.0), 0.65) * star * left + col * max(0.0, 1.0 - r) * 0.4 * left;
 	} else if (k.y < 1.5) {     // jelly puddle
-		float w = 0.7 + 0.13 * sin(a * 5.0 + k.z * 20.0) + 0.1 * sin(a * 8.0 - k.z * 31.0);
+		float w = 0.78 + 0.09 * sin(a * 3.0 + k.z * 20.0) + 0.06 * sin(a * 5.0 - k.z * 31.0) + 0.03 * sin(a * 9.0 + k.z * 50.0);
 		float body = smoothstep(w, w - 0.12, r);
 		float shine = smoothstep(0.2, 0.05, length(q - vec2(-0.18, -0.22)));
 		al = body * 0.8 * smoothstep(1.0, 0.55, k.x);

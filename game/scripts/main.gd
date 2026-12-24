@@ -116,6 +116,7 @@ func reset() -> void:
 	_show_counts()
 
 func start() -> void:
+	_warm = 0
 	reset()
 	state = "play"
 	get_tree().paused = false
@@ -136,6 +137,7 @@ func _process(real: float) -> void:
 		_run_events()
 	ground.begin()
 	squad.firing = state == "play"
+	if state == "title": squad.want_x = sin(time * 0.8) * 0.5
 	squad.step(dt)
 	horde.step(dt, squad.x, squad.front, squad.half)
 	props.step(dt)
@@ -341,6 +343,15 @@ func _warm_up() -> void:
 		shots.fire(0, 1, -10, 0, 1)
 	elif _warm == 0 and state == "title":
 		props.clear(); boss.clear(); horde.clear(); shots.clear()
+		_title_scene()
+
+## The two sides facing each other behind the game's name.
+func _title_scene() -> void:
+	var names: Array = world.monsters.keys()
+	for r in 5:
+		for c in 5:
+			horde.spawn(names[(r * 2 + c * 3) % names.size()], (c - 2) * 1.25 + (0.6 if r % 2 else 0.0) - 0.3, -10.5 - r * 1.5)
+	for i in horde.n: horde.speed[i] = 0.0
 
 # ---- touch
 

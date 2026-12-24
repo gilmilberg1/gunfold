@@ -50,7 +50,7 @@ func _process(_d: float) -> void:
 
 func summary() -> Dictionary:
 	if frames.is_empty():
-		return {"avg": 0.0, "low": 0.0}
+		return {"avg": 0.0, "low": 0.0, "sharp": STEPS[step], "monsters": most_monsters}
 	var s := frames.duplicate()
 	s.sort()
 	var total := 0.0

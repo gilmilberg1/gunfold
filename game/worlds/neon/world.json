@@ -17,7 +17,7 @@
  "music": "res://sfx/neon_loop.ogg",
  "crew": {
   "mesh": "res://worlds/neon/mesh/crew_%s_%d.gmesh",
-  "hero": "res://worlds/neon/mesh/crew_hero.gmesh",
+ 
   "glow": "#35d5ff"
  },
  "monster_mesh": "res://worlds/neon/mesh/slime%d_%d.gmesh",
@@ -121,7 +121,7 @@
     0.1,
     1.5
    ],
-   "color": "#ffd27a",
+   "color": "#ffb23a",
    "sound": "shot_plasma"
   }
  }

@@ -24,6 +24,7 @@ var power: PowerButton
 var fps: Label
 var note: Label
 var cover: Control
+var play_only: Control      # everything that makes no sense on the title screen
 var hint: Control
 var _tw: Tween
 
@@ -98,7 +99,7 @@ class Arrows extends Control:
 		for side in [-1, 1]:
 			for i in 3:
 				var a := 0.25 + 0.65 * maxf(0.0, sin(t * 5.0 - i * 0.9))
-				var o := c + Vector2(side * (52 + i * 24), 0)
+				var o := c + Vector2(side * (44 + i * 19), 0)
 				draw_polyline(PackedVector2Array([o + Vector2(-side * 7, -14), o + Vector2(side * 6, 0), o + Vector2(-side * 7, 14)]), Color(1, 1, 1, a), 5.0, true)
 		draw_circle(c + Vector2(sin(t * 2.4) * 20, 0), 19, Color("#ff3fae")); draw_circle(c + Vector2(sin(t * 2.4) * 20, 0), 13, Color.WHITE)
 
@@ -119,6 +120,9 @@ func setup(g, world: Dictionary) -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	add_child(root)
+	var screen := root
+	play_only = Control.new(); play_only.set_anchors_preset(Control.PRESET_FULL_RECT); play_only.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(play_only)
+	root = play_only          # the panels below hang on it
 	# top row
 	var top := 58.0
 	var p := _panel(Rect2(28, top, 158, 72), 0.0)
@@ -152,6 +156,7 @@ func setup(g, world: Dictionary) -> void:
 	hint = Arrows.new(); hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); hint.position = Vector2(-130, -112); hint.size = Vector2(260, 50); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(hint)
 	note = _text(root, "", 74, Rect2(0, 0, 10, 10)); note.set_anchors_preset(Control.PRESET_CENTER_TOP); note.position = Vector2(-360, 330); note.size = Vector2(720, 110); note.pivot_offset = Vector2(360, 55); note.add_theme_font_override("font", title); _outline(note, 18); note.modulate.a = 0.0
 	fps = _text(root, "", 18, Rect2(30, top + 78, 300, 26)); fps.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; fps.modulate = Color(1, 1, 1, 0.75); _outline(fps, 5)
+	root = screen
 
 func _panel(r: Rect2, ax: float, ay := 0.0) -> Panel:
 	var p := Panel.new()
@@ -196,6 +201,7 @@ func bump(c: Control) -> void:
 	create_tween().tween_property(c, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func close_cover() -> void:
+	play_only.show()
 	if is_instance_valid(cover):
 		var c: Control = cover
 		cover = null
@@ -243,12 +249,14 @@ func _button(parent: Control, t: String, y: float) -> void:
 
 func show_title() -> void:
 	var c := _cover(Color(0.04, 0.02, 0.13, 0.0))
-	_mid(c, "GUNFOLD", 118, 0.26, Color("#8ff2ff"), title)
-	_mid(c, "גוררים כדי לזוז, הירי אוטומטי", 34, 0.345, Color.WHITE)
-	_button(c, "יאללה", 0.8)
+	play_only.hide()
+	_mid(c, "GUNFOLD", 124, 0.13, Color("#8ff2ff"), title)
+	_mid(c, "גוררים כדי לזוז, הירי אוטומטי", 34, 0.2, Color.WHITE)
+	_button(c, "יאללה", 0.9)
 
 func show_end(won: bool, s: Dictionary) -> void:
-	var c := _cover(Color(0.04, 0.02, 0.13, 0.72))
+	var c := _cover(Color(0.04, 0.02, 0.13, 0.6))
+	play_only.hide()
 	_mid(c, "ניצחון!" if won else "הג'לי ניצח", 100, 0.24, Color("#7dffb0") if won else Color("#ff8ac8"), title)
 	_mid(c, "מפלצות שהתפוצצו: %d" % s.kills, 36, 0.35, Color.WHITE)
 	_mid(c, "מטבעות: %d" % s.coins, 36, 0.39, Color("#ffd27a"))
