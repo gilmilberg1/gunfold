@@ -13,7 +13,6 @@
  "perf": "Performance test (please screenshot)",
  "perf_fps": "%d FPS average, %d in the heavy moments",
  "perf_more": "Up to %d monsters, %d%% sharpness, version %s",
- "more": "%d MORE",
  "times2": "DOUBLE",
  "times3": "TRIPLE",
  "times": "%d TIMES",
@@ -36,7 +35,9 @@
   "plasma": [
    "PLASMA CANNON",
    "CANNON"
-  ]
+  ],
+  "rank2": "TROOPERS",
+  "rank3": "COMMANDOS"
  },
  "day": {
   "name": "Daylight",
@@ -56,7 +57,9 @@
   "plasma": [
    "THUNDER CANNON",
    "CANNON"
-  ]
+  ],
+  "rank2": "TROOPERS",
+  "rank3": "COMMANDOS"
  },
  "bridge": {
   "name": "The Bridge",
@@ -76,6 +79,10 @@
   "plasma": [
    "CANNON",
    "CANNON"
-  ]
- }
+  ],
+  "rank2": "TROOPERS",
+  "rank3": "COMMANDOS"
+ },
+ "gate_more": "ADD\n%d",
+ "gate_less": "LOSE\n%d"
 }

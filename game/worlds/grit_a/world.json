@@ -19,10 +19,49 @@
  },
  "music": "res://sfx/day_loop.ogg",
  "crew": {
-  "mesh": "res://worlds/grit_a/mesh/crew_%s_%d.gmesh",
+  "body": "res://worlds/grit_a/mesh/body_%d_%d_%d.gmesh",
+  "arm": "res://worlds/grit_a/mesh/arm_%d_%s_%d.gmesh",
+  "figure": "res://worlds/grit_a/mesh/fig_%d.gmesh",
+  "variants": 3,
   "glow": "#ffffff",
-  "muzzle": 1.4,
-  "muzzle_x": 0.29
+  "ranks": [
+   {
+    "scale": 1.0,
+    "room": 1.0,
+    "shown": 72,
+    "rate": 1.0,
+    "damage": 1.0,
+    "shot": 1.0,
+    "muzzle": [
+     0.13,
+     1.29
+    ]
+   },
+   {
+    "scale": 1.06,
+    "room": 1.06,
+    "shown": 72,
+    "rate": 1.35,
+    "damage": 1.7,
+    "shot": 1.35,
+    "muzzle": [
+     0.13,
+     1.29
+    ]
+   },
+   {
+    "scale": 1.3,
+    "room": 1.28,
+    "shown": 48,
+    "rate": 1.8,
+    "damage": 3.4,
+    "shot": 1.9,
+    "muzzle": [
+     0.17,
+     1.22
+    ]
+   }
+  ]
  },
  "monster_mesh": "res://worlds/grit_a/mesh/beast_%d_%d.gmesh",
  "monsters": {
@@ -170,5 +209,9 @@
    "#8b8b86"
   ],
   "horizon": "#8fb6c8"
+ },
+ "screens": {
+  "good": "#1f86ff",
+  "bad": "#ff2f3d"
  }
 }

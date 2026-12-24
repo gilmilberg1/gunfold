@@ -204,11 +204,11 @@ func follow(p: Vector2) -> void:
 
 ## "6 MORE" jumps out of the squad when it grows
 func grow(n: int) -> void:
-	grown.text = Words.say("more", n)
+	grown.text = Gates.say(n).replace("\n", " ")
 	var at := tag.position + Vector2(70 - 180, -300)
 	at.x = clampf(at.x, 0, 360)
 	grown.position = at + Vector2(0, 60); grown.pivot_offset = Vector2(180, 40); grown.scale = Vector2(0.3, 0.3)
-	grown.modulate = Color(Color(ui.good), 1.0)
+	grown.modulate = Color(Color(game.gates.look.good).lightened(0.45) if n > 0 else Color(game.gates.look.bad).lightened(0.25), 1.0)
 	if _gw: _gw.kill()
 	_gw = create_tween()
 	_gw.set_parallel()

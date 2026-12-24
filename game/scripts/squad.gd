@@ -1,10 +1,11 @@
 class_name Squad
 extends Node3D
-## The robots: formation, dragging, automatic fire.
+## The squad: formation, dragging, automatic fire. Everyone in it has the same rank, and all of them rise together.
 
 signal fired(x: float, y: float, z: float)
 
 const SHOWN := 72
+const PLAIN := [{"scale": 1.0, "rate": 1.0, "damage": 1.0, "room": 1.0, "shown": 72, "shot": 1.0}]
 const REAR := 2.3
 const MOST_SHOTS := 150.0
 
@@ -33,26 +34,39 @@ var muzzle_y := 1.0
 var muzzle_x := 0.1
 var _cz := 0.0
 var back := 0.6
+var world_crew := {}
 var _mat: ShaderMaterial
 var kinds := 1
+var rank := 1
+var ranks: Array = PLAIN
+var me: Dictionary          # what this rank is like
+var arms := {}              # weapons that are separate from the bodies: "rank gun" -> meshes
 
-static func body(world: Dictionary, gun: String, lod: int, v: int) -> String:
-	return world.crew.mesh % ([gun, lod, v] if int(world.crew.get("variants", 1)) > 1 else [gun, lod])
+## a figure for a barrel
+static func figure(world: Dictionary, r: int) -> String:
+	return world.crew.figure % r if world.crew.has("figure") else world.crew.mesh % ["blaster", 1]
 var pop := 0.0             # the whole squad jumps when it grows
 
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	ux.resize(SHOWN); uz.resize(SHOWN); phase.resize(SHOWN); recoil.resize(SHOWN); glow.resize(SHOWN); cool.resize(SHOWN)
 	_mat = mat
-	muzzle_x = float(world.crew.get("muzzle_x", 0.1))
+	world_crew = world.crew
 	kinds = int(world.crew.get("variants", 1))
-	muzzle_y = float(world.crew.get("muzzle", 1.0))
-	for id in world.weapons:
-		var gun: String = world.weapons[id].gun
-		if meshes.has(gun): continue
-		meshes[gun] = []
-		for lod in 3:             # full, lighter and lightest shape; each in as many body variants as the world has
-			for v in kinds: meshes[gun].push_back(CrowdMesh.make(self, GMesh.load_mesh(body(world, gun, lod, v)), mat, [8, 24, SHOWN][lod]))
+	ranks = world.crew.get("ranks", PLAIN)
+	var split: bool = world.crew.has("body")         # weapons of their own, or drawn together with the body
+	for r in ranks.size():
+		if split:
+			meshes[r + 1] = []
+			for lod in 3:             # full, lighter and lightest shape; each in as many body variants as the world has
+				for v in kinds: meshes[r + 1].push_back(CrowdMesh.make(self, GMesh.load_mesh(world.crew.body % [r + 1, lod, v]), mat, [8, 24, SHOWN][lod]))
+		for id in world.weapons:
+			var key := "%d %s" % [r + 1, world.weapons[id].gun]
+			if arms.has(key): continue
+			arms[key] = []
+			for lod in (2 if split else 3):
+				arms[key].push_back(CrowdMesh.make(self, GMesh.load_mesh(world.crew.arm % [r + 1, world.weapons[id].gun, lod] if split else world.crew.mesh % [world.weapons[id].gun, lod]), mat, SHOWN))
+	promote(1)
 	# triangular lattice, nearest places first, a little wider than deep
 	var all: Array[Vector2] = []
 	for r in range(-8, 9):
@@ -71,7 +85,8 @@ func _far(a: Vector2) -> float:
 func march(k: float) -> void:
 	_mat.set_shader_parameter("gait", clampf(k, 0.0, 1.0))
 
-func reset(count: int, weapon_name: String) -> void:
+func reset(count: int, weapon_name: String, r := 1) -> void:
+	n = 0; promote(r)
 	n = 0; extra = 0; x = 0.0; want_x = 0.0; vel = 0.0; firing = true
 	arm(weapon_name)
 	add(count)
@@ -84,7 +99,18 @@ func total() -> int:
 
 ## damage a second when everything lands
 func power() -> float:
-	return total() * float(weapon.rate) * float(weapon.damage) * float(weapon.get("fan", 1)) * (1.0 + float(weapon.get("blast", 0.0)))
+	return total() * float(me.rate) * float(me.damage) * float(weapon.rate) * float(weapon.damage) * float(weapon.get("fan", 1)) * (1.0 + float(weapon.get("blast", 0.0)))
+
+## everyone rises to this rank at once
+func promote(r: int) -> void:
+	rank = clampi(r, 1, ranks.size())
+	me = ranks[rank - 1]
+	if world_crew.has("ranks"):
+		muzzle_x = me.muzzle[0]; muzzle_y = me.muzzle[1]
+	else:
+		muzzle_x = float(world_crew.get("muzzle_x", 0.1)); muzzle_y = float(world_crew.get("muzzle", 1.0))
+	while n > int(me.shown): n -= 1; extra += 1
+	_measure()
 
 func arm(id: String) -> void:
 	weapon_id = id
@@ -92,7 +118,7 @@ func arm(id: String) -> void:
 
 func add(count: int) -> void:
 	for i in count:
-		if n >= SHOWN:
+		if n >= int(me.shown):
 			extra += count - i
 			break
 		var src: int = game.rng.randi_range(0, maxi(0, n - 1))
@@ -112,6 +138,12 @@ func lose_at(i: int) -> void:
 	ux[i] = ux[n]; uz[i] = uz[n]; phase[i] = phase[n]; recoil[i] = recoil[n]; glow[i] = glow[n]; cool[i] = cool[n]
 	_measure()
 
+## a red screen: fewer soldiers, but never none
+func shrink(count: int) -> int:
+	var gone := mini(count, total() - 1)
+	for i in gone: lose_at(n - 1)
+	return gone
+
 func nearest(px: float, pz: float) -> int:
 	var best := -1
 	var bd := 1e9
@@ -123,8 +155,8 @@ func nearest(px: float, pz: float) -> int:
 
 func _measure() -> void:
 	var k := clampf((n - 3) / 57.0, 0.0, 1.0)
-	spacing = lerpf(0.95, 0.56, pow(k, 0.45))
-	size = lerpf(1.0, 0.7, pow(k, 0.5))
+	spacing = lerpf(0.95, 0.56, pow(k, 0.45)) * float(me.room)
+	size = lerpf(1.0, 0.7, pow(k, 0.5)) * float(me.scale)
 	var mid := Vector2.ZERO
 	for i in n: mid += _places[i]
 	mid /= maxf(1.0, n)
@@ -149,7 +181,7 @@ func step(dt: float) -> void:
 	x = lerpf(x, want_x, 1.0 - exp(-dt * 30.0))       # nearly glued to the finger
 	vel = lerpf(vel, (x - before) / maxf(dt, 0.001), 1.0 - exp(-dt * 12.0))
 	var fan := int(weapon.get("fan", 1))
-	var rate: float = weapon.rate
+	var rate: float = float(weapon.rate) * float(me.rate)
 	var load := n * rate * fan
 	var boost := 1.0
 	if load > MOST_SHOTS:             # keep the number of shots in the air bounded; each one hits harder instead
@@ -159,7 +191,7 @@ func step(dt: float) -> void:
 	var follow := 1.0 - exp(-dt * 20.0)
 	var settle := 1.0 - exp(-dt * 9.0)
 	var every := 1.0 / rate
-	var damage: float = weapon.damage * boost
+	var damage: float = float(weapon.damage) * float(me.damage) * boost
 	var moved := x - before
 	for i in n:
 		var s := slots[i]
@@ -183,17 +215,25 @@ func step(dt: float) -> void:
 func draw() -> void:
 	var lean := clampf(vel * 0.13, -1.0, 1.0)
 	var sh: CrowdMesh = game.ground
-	for gun in meshes:
-		for m in meshes[gun]: m.begin()
-	var pair: Array = meshes[weapon.gun]
-	var first := (0 if n <= 8 else (1 if n <= 24 else 2)) * kinds
+	for all in [meshes, arms]:
+		for key in all:
+			for m in all[key]: m.begin()
+	var lod := 0 if n <= 8 else (1 if n <= 24 else 2)
+	var guns: Array = arms["%d %s" % [rank, weapon.gun]]
+	var held: CrowdMesh = guns[mini(lod, guns.size() - 1)] if guns.size() == 3 else guns[0 if n <= 8 else 1]
+	var bodies: Array = meshes.get(rank, [])
+	var first := lod * kinds
 	var loose := 0.0 if n < 4 else 0.17 * spacing
 	var big := size * (1.0 + 0.12 * pop)
 	for i in n:
 		var p := phase[i]
 		var ox := (fposmod(p * 13.7, 1.0) - 0.5) * loose * 2.0          # nobody stands exactly in line
 		var oz := (fposmod(p * 29.3, 1.0) - 0.5) * loose * 2.0
-		pair[first + int(p * kinds * 0.999)].put(ux[i] + ox, 0.02 + pop * absf(sin(pop * 9.0 + phase[i])) * 0.35, uz[i] + oz, big, 1.0, -lean * 0.12 + (fposmod(p * 7.9, 1.0) - 0.5) * 0.22, phase[i], recoil[i], lean, glow[i])
+		var hop := 0.02 + pop * absf(sin(pop * 9.0 + p)) * 0.35
+		var yaw := -lean * 0.12 + (fposmod(p * 7.9, 1.0) - 0.5) * 0.22
+		if not bodies.is_empty(): bodies[first + int(p * kinds * 0.999)].put(ux[i] + ox, hop, uz[i] + oz, big, 1.0, yaw, p, recoil[i], lean, glow[i])
+		held.put(ux[i] + ox, hop, uz[i] + oz, big, 1.0, yaw, p, recoil[i], lean, glow[i])
 		sh.put(ux[i] + ox, 0.03, uz[i] + oz, size * 1.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.62)
-	for gun in meshes:
-		for q in meshes[gun]: q.finish()
+	for all in [meshes, arms]:
+		for key in all:
+			for q in all[key]: q.finish()

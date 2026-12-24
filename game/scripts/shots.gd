@@ -52,6 +52,9 @@ func step(dt: float) -> void:
 		if not gone and game.props.shot(x, z0, z, dmg[i]):
 			game.fx.spark(x, sy[i], z, game.shot_color)
 			gone = true
+		if not gone and game.gates.shot(x, z0, z, dmg[i]):
+			game.fx.spark(x, sy[i], z, game.shot_color)
+			gone = true
 		if not gone and game.boss.shot(x, z, dmg[i]):
 			game.fx.spark(x + game.rng.randf_range(-0.2, 0.2), sy[i] + game.rng.randf_range(0.0, 1.4), game.boss.z + 1.3, game.shot_color)
 			gone = true

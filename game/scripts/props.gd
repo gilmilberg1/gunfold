@@ -46,7 +46,7 @@ func _label(text: String, height: float, pos: Vector3, color := "#ffffff", outli
 	l.outline_render_priority = 2
 	return l
 
-## what: "crew" (n more people), "times" (n times as many) or a weapon's name
+## what: "rank" (everyone rises to rank n), "times" (n times as many) or a weapon's name
 func prize(what: String, n: int, need: float, x: float, z: float) -> void:
 	var node := Node3D.new()
 	var m: ShaderMaterial = game.follow_time(mat.duplicate())
@@ -55,14 +55,16 @@ func prize(what: String, n: int, need: float, x: float, z: float) -> void:
 	top.position = Vector3(0, 1.56, 0)
 	node.add_child(top)
 	var sign_: Label3D
-	if what == "crew" or what == "times":
-		var many: int = mini(3, n) if what == "crew" else 2
+	if what == "rank" or what == "times":
+		var many := 1 if what == "rank" else 2
+		var who: int = n if what == "rank" else game.squad.rank
+		var tall := (0.98 if what == "rank" else 0.8) * float(game.squad.ranks[who - 1].scale)
 		for i in many:
-			var p := _mesh(Squad.body(game.world, "blaster", 1, i % game.squad.kinds), m)
+			var p := _mesh(Squad.figure(game.world, who), m)
 			p.position = Vector3((i - (many - 1) * 0.5) * 0.62, 0.0, 0.0 if i % 2 == 0 else -0.25)
-			p.scale = Vector3.ONE * 0.82
+			p.scale = Vector3.ONE * tall
 			top.add_child(p)
-		sign_ = _label(Words.say("more", n) if what == "crew" else times_word(n), 0.72, Vector3(0, 3.55, 0.1), look.sign, look.sign_outline)
+		sign_ = _label(Words.say("%s.rank%d" % [game.world.words, n]) if what == "rank" else times_word(n), 0.72, Vector3(0, 3.55 if what == "times" else 3.95, 0.1), look.sign, look.sign_outline)
 	else:
 		var gun := _mesh(game.world.weapons[what].pickup, m)
 		gun.position = Vector3(0, 0.95, 0)
@@ -74,7 +76,7 @@ func prize(what: String, n: int, need: float, x: float, z: float) -> void:
 	node.add_child(num)
 	node.position = Vector3(x, 0, z)
 	add_child(node)
-	items.push_back({"node": node, "what": what, "n": n, "x": x, "z": z, "w": 1.05, "need": need, "left": need, "shown": int(need), "top": top, "num": num, "sign": sign_, "mat": m, "flash": 0.0, "bump": 0.0, "seed": game.rng.randf() * 6.0})
+	items.push_back({"node": node, "what": what, "n": n, "x": x, "z": z, "w": 1.05, "need": need, "left": need, "shown": int(need), "top": top, "num": num, "sign": sign_, "mat": m, "flash": 0.0, "bump": 0.0, "seed": game.rng.randf() * 6.0, "high": sign_.position.y})
 
 ## a shot moved from z0 to z1 at x; true when something here stopped it
 func shot(x: float, z0: float, z1: float, damage: float) -> bool:
@@ -105,11 +107,16 @@ func step(dt: float, moved: float) -> void:
 			it.num.text = str(left)
 		it.num.scale = Vector3.ONE * (1.0 + 0.22 * it.bump)
 		var t: float = game.time + it.seed
-		it.top.position.y = 1.56 + absf(sin(t * 4.0)) * (0.16 if it.what in ["crew", "times"] else 0.0)
-		if not it.what in ["crew", "times"]:
+		if it.what == "rank" and it.n <= game.squad.rank:       # nothing here he doesn't already have
+			game.fx.quad(n.position + Vector3(0, 1.2, 0), 2.6, 0.5, 5, Color("#b5aa9c"))
+			items.remove_at(i); game.clocked.erase(it.mat); n.queue_free()
+			i -= 1
+			continue
+		it.top.position.y = 1.56 + absf(sin(t * 4.0)) * (0.12 if it.what in ["rank", "times"] else 0.0)
+		if not it.what in ["rank", "times"]:
 			it.top.rotation.y = 1.1 + t * 1.6
 			it.top.position.y = 1.62 + sin(t * 3.0) * 0.1
-		it.sign.position.y = 3.5 + sin(t * 3.0) * 0.06
+		it.sign.position.y = it.high + sin(t * 3.0) * 0.06
 		var seen := clampf((it.z + (22.0 if i > 0 else 34.0)) / 4.0, 0.0, 1.0)      # signs further off would only pile up
 		it.sign.modulate.a = seen; it.sign.outline_modulate.a = seen
 		var clear_ := clampf((it.z + (17.0 if i > 0 else 40.0)) / 4.0, 0.0, 1.0)
@@ -151,7 +158,7 @@ func _won(it: Dictionary) -> void:
 	game.audio.play("crate_open")
 	game.fx.shake(0.4)
 	var parts: Array = it.top.get_children()
-	var spin: bool = not it.what in ["crew", "times"]
+	var spin: bool = not it.what in ["rank", "times"]
 	for k in parts.size():
 		var part: MeshInstance3D = parts[k]
 		var from := part.global_position

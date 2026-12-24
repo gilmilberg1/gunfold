@@ -4,15 +4,18 @@
  "start_crew": 1,
  "start_weapon": "blaster",
  "pace": 5.0,
- "length": 258,
+ "length": 282,
  "boss": true,
  "road": [
   {
    "at": 13,
-   "prize": "crew",
-   "n": 2,
-   "need": 3,
-   "side": "right"
+   "gates": [
+    null,
+    [
+     3,
+     2
+    ]
+   ]
   },
   {
    "at": 25,
@@ -22,199 +25,263 @@
    "side": "right"
   },
   {
-   "at": 37,
-   "prize": "times",
-   "n": 2,
-   "need": 14,
-   "side": "right"
-  },
-  {
-   "at": 50,
-   "prize": "crew",
-   "n": 6,
-   "need": 26,
-   "side": "right"
-  },
-  {
-   "at": 66,
-   "prize": "scatter",
-   "n": 1,
-   "need": 50,
+   "at": 27,
+   "long": 12,
+   "crowd": "small",
+   "per_m": 0.3,
+   "hp": 1,
    "side": "left"
   },
   {
-   "at": 66,
-   "prize": "times",
+   "at": 38,
+   "gates": [
+    [
+     4,
+     3
+    ],
+    [
+     -2,
+     2
+    ]
+   ]
+  },
+  {
+   "at": 46,
+   "long": 16,
+   "crowd": "small",
+   "per_m": 0.7,
+   "hp": 1,
+   "side": "left"
+  },
+  {
+   "at": 54,
+   "prize": "rank",
    "n": 2,
-   "need": 50,
+   "need": 55,
    "side": "right"
   },
   {
-   "at": 80,
-   "prize": "crew",
-   "n": 8,
+   "at": 68,
+   "gates": [
+    [
+     -4,
+     6
+    ],
+    [
+     8,
+     5
+    ]
+   ]
+  },
+  {
+   "at": 74,
+   "long": 12,
+   "crowd": "small",
+   "per_m": 1.6,
+   "hp": 2,
+   "side": "right",
+   "press": 0.4
+  },
+  {
+   "at": 82,
+   "prize": "scatter",
+   "n": 1,
    "need": 110,
    "side": "left"
   },
   {
-   "at": 92,
+   "at": 95,
+   "gates": [
+    [
+     12,
+     6
+    ],
+    [
+     -8,
+     14
+    ]
+   ]
+  },
+  {
+   "at": 100,
+   "long": 22,
+   "crowd": "small",
+   "per_m": 2.2,
+   "hp": 5,
+   "side": "left",
+   "press": 0.5
+  },
+  {
+   "at": 114,
    "prize": "times",
    "n": 2,
-   "need": 190,
+   "need": 900,
+   "side": "right"
+  },
+  {
+   "at": 128,
+   "gates": [
+    [
+     -15,
+     18
+    ],
+    [
+     14,
+     8
+    ]
+   ]
+  },
+  {
+   "at": 140,
+   "prize": "rank",
+   "n": 2,
+   "need": 300,
    "side": "left"
   },
   {
-   "at": 104,
-   "prize": "crew",
-   "n": 12,
-   "need": 240,
-   "side": "left"
-  },
-  {
-   "at": 122,
+   "at": 140,
    "prize": "rapid",
    "n": 1,
-   "need": 300,
+   "need": 350,
    "side": "right"
   },
   {
    "at": 134,
-   "prize": "times",
-   "n": 2,
-   "need": 420,
-   "side": "right"
+   "long": 26,
+   "crowd": "small",
+   "per_m": 2.4,
+   "hp": 10,
+   "side": "right",
+   "press": 0.45
   },
   {
-   "at": 147,
+   "at": 140,
+   "long": 18,
+   "crowd": "big",
+   "per_m": 0.12,
+   "hp": 8,
+   "side": "right",
+   "press": 0.12
+  },
+  {
+   "at": 166,
+   "gates": [
+    [
+     -10,
+     20
+    ],
+    [
+     -25,
+     45
+    ]
+   ]
+  },
+  {
+   "at": 178,
    "prize": "plasma",
    "n": 1,
-   "need": 620,
-   "side": "right"
-  },
-  {
-   "at": 159,
-   "prize": "crew",
-   "n": 25,
-   "need": 700,
-   "side": "right"
-  },
-  {
-   "at": 212,
-   "prize": "crew",
-   "n": 40,
-   "need": 900,
+   "need": 1000,
    "side": "left"
   },
   {
-   "at": 212,
-   "prize": "times",
-   "n": 2,
-   "need": 1500,
-   "side": "right"
-  },
-  {
-   "at": 28,
-   "long": 14,
+   "at": 172,
+   "long": 16,
    "crowd": "small",
-   "per_m": 0.3,
-   "hp": 1.0,
-   "side": "left"
-  },
-  {
-   "at": 42,
-   "long": 14,
-   "crowd": "small",
-   "per_m": 0.5,
-   "hp": 1.0,
-   "side": "left"
-  },
-  {
-   "at": 56,
-   "long": 10,
-   "crowd": "small",
-   "per_m": 0.9,
-   "hp": 1.0,
-   "side": "left"
-  },
-  {
-   "at": 78,
-   "long": 34,
-   "crowd": "small",
-   "per_m": 2.2,
-   "hp": 2.5,
+   "per_m": 2.6,
+   "hp": 16,
    "side": "right",
    "press": 0.5
   },
   {
-   "at": 118,
-   "long": 46,
+   "at": 194,
+   "gates": [
+    [
+     25,
+     12
+    ],
+    [
+     -30,
+     20
+    ]
+   ]
+  },
+  {
+   "at": 208,
+   "prize": "rank",
+   "n": 3,
+   "need": 1500,
+   "side": "right"
+  },
+  {
+   "at": 198,
+   "long": 24,
    "crowd": "small",
-   "per_m": 2.8,
-   "hp": 10,
+   "per_m": 3.2,
+   "hp": 20,
    "side": "left",
    "press": 0.6
   },
   {
-   "at": 124,
-   "long": 40,
+   "at": 204,
+   "long": 14,
    "crowd": "big",
-   "per_m": 0.12,
-   "hp": 6,
-   "side": "left",
-   "press": 0.12
-  },
-  {
-   "at": 170,
-   "long": 34,
-   "crowd": "small",
-   "per_m": 4.0,
-   "hp": 24.0,
-   "side": "left",
-   "wide": true,
-   "press": 1.2
-  },
-  {
-   "at": 176,
-   "long": 28,
-   "crowd": "big",
-   "per_m": 0.22,
+   "per_m": 0.2,
    "hp": 14,
    "side": "left",
-   "wide": true,
-   "press": 0.3
+   "press": 0.2
   },
   {
-   "at": 190,
+   "at": 228,
+   "gates": [
+    [
+     20,
+     15
+    ],
+    [
+     35,
+     25
+    ]
+   ]
+  },
+  {
+   "at": 234,
+   "long": 30,
+   "crowd": "small",
+   "per_m": 4.4,
+   "hp": 40,
+   "side": "left",
+   "press": 1.0,
+   "wide": true
+  },
+  {
+   "at": 238,
+   "long": 22,
+   "crowd": "big",
+   "per_m": 0.3,
+   "hp": 30,
+   "side": "left",
+   "press": 0.28,
+   "wide": true
+  },
+  {
+   "at": 246,
    "long": 14,
    "crowd": "fast",
    "per_m": 1.2,
-   "hp": 12.0,
+   "hp": 16,
    "side": "left",
-   "wide": true,
-   "press": 0.3
+   "press": 0.3,
+   "wide": true
   },
   {
-   "at": 222,
-   "long": 24,
-   "crowd": "small",
-   "per_m": 4.2,
-   "hp": 60.0,
-   "side": "left",
-   "wide": true,
-   "press": 1.2
+   "at": 256,
+   "prize": "times",
+   "n": 2,
+   "need": 2600,
+   "side": "left"
   },
   {
-   "at": 226,
-   "long": 18,
-   "crowd": "big",
-   "per_m": 0.3,
-   "hp": 35.0,
-   "side": "left",
-   "wide": true,
-   "press": 0.3
-  },
-  {
-   "at": 258,
+   "at": 282,
    "boss": 1,
    "hp": 50000,
    "seconds": 8

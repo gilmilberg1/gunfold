@@ -77,6 +77,16 @@ func _choose() -> float:
 	var prize := 0.0
 	for it in game.props.items:                      # the nearest one; between two side by side, the one already begun
 		if it.z > -26.0 and it.z < s.front - 1.0 and (it.z > near + 0.5 or (absf(it.z - near) < 0.5 and absf(it.x - s.x) < absf(prize - s.x))): near = it.z; prize = it.x
+	if near < -90.0 or near < -14.0:
+		var most := -9999
+		var where := 0.0
+		for it in game.gates.items:
+			if it.used or it.z < -20.0: continue
+			var worth: int = it.n + (game.rng.randi_range(-12, 12) if skill < 0.7 else 0)
+			if worth > most: most = worth; where = it.x
+		if most > -9999 and danger < s.front - 3.0:
+			if most < 0 and game.gates.items.size() == 1: return -where
+			return where
 	# monsters that get close come first; otherwise the prize
 	if near > -90.0 and danger < s.front - lerpf(4.5, 7.0, skill): return prize
 	if game.boss.alive and danger < -12.0: return game.boss.x

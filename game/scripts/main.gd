@@ -34,6 +34,7 @@ var horde: Horde
 var squad: Squad
 var shots: Shots
 var props: Props
+var gates: Gates
 var street: Street
 var boss: Boss
 var fx: Fx
@@ -59,6 +60,7 @@ func _ready() -> void:
 	level = _json(LEVEL)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--world="): level.world = a.trim_prefix("--world=")
+		if a.begins_with("--rank="): level.start_rank = int(a.trim_prefix("--rank="))
 		if a.begins_with("--crew="): level.start_crew = int(a.trim_prefix("--crew="))
 	world = _json("res://worlds/%s/world.json" % level.world)
 	rng.seed = int(level.seed)
@@ -84,6 +86,7 @@ func _ready() -> void:
 	squad = Squad.new(); add_child(squad); squad.setup(self, world, _sheet("crew"))
 	shots = Shots.new(); add_child(shots); shots.setup(self)
 	props = Props.new(); add_child(props); props.setup(self, _sheet("prop"), world.prize)
+	gates = Gates.new(); add_child(gates); gates.setup(self, world.get("screens", {"good": "#1f86ff", "bad": "#ff2f3d"}))
 	boss = Boss.new(); add_child(boss); boss.setup(self, world, _sheet("monster"))
 	fx = Fx.new(); add_child(fx); fx.setup(self, _sheet("burst"))
 	audio = GameAudio.new(); add_child(audio)
@@ -134,9 +137,9 @@ func _build_backdrop() -> void:
 
 func reset() -> void:
 	rng.seed = int(level.seed)
-	horde.clear(); shots.clear(); props.clear(); boss.clear()
+	horde.clear(); shots.clear(); props.clear(); gates.clear(); boss.clear()
 	clock = 0.0; walked = 0.0; _wide = 0.0; _slow = 0.0; _lay_out(); coins = 0; kills = 0; best = 0; charge = 0.0; speed_now = 1.0; zap_z = 99.0
-	squad.reset(int(level.start_crew), level.start_weapon)
+	squad.reset(int(level.start_crew), level.start_weapon, int(level.get("start_rank", 1)))
 	_weapon_look()
 	hud.boss_box.hide(); hud.hint.show()
 	_run_road()
@@ -188,6 +191,7 @@ func _process(real: float) -> void:
 	var t1 := Time.get_ticks_usec()
 	horde.step(dt, moved, squad.x, squad.front, squad.half)
 	props.step(dt, moved)
+	gates.step(dt, moved)
 	boss.step(dt)
 	var t2 := Time.get_ticks_usec()
 	shots.step(dt)
@@ -215,7 +219,14 @@ func _run_road() -> void:
 		var e: Dictionary = _spots.pop_front()
 		var z := walked - float(e.at)
 		var side := -1.0 if e.get("side", "left") == "left" else 1.0
-		if e.has("prize"):
+		if e.has("gates"):
+			# one screen, or two side by side that fill the road
+			var both: Array = e.gates
+			for k in both.size():
+				if both[k] == null: continue
+				gates.gate(int(both[k][0]), float(both[k][1]), -1.62 if k == 0 else 1.62, 1.56, z)
+		elif e.has("prize"):
+			if e.prize == "rank" and int(e.n) <= squad.rank: continue
 			props.prize(e.prize, int(e.get("n", 1)), float(e.need), 1.72 * side, z)
 		elif e.has("crowd"):
 			# long stretches arrive in short pieces, so a new one always starts out of sight
@@ -286,16 +297,17 @@ func crew_wiped() -> void:
 ## a prize has reached the squad: more people, many more people, or a better weapon
 func prize_landed(what: String, n: int) -> void:
 	if state != "play": return
-	if what == "crew" or what == "times":
-		var more: int = n if what == "crew" else squad.total() * (n - 1)
+	if what == "rank":
+		_promoted(n)
+	elif what == "times":
+		var more: int = squad.total() * (n - 1)
 		squad.add(more)
 		squad.pop = 1.0
 		hud.grow(more)
 		audio.play("double", 1.0 + minf(0.35, squad.total() * 0.006))
-		if what == "times":
-			hud.banner(Props.times_word(n) + "!", Color(world.ui.good), 0.35)
-			_slow = 0.16
-			fx.quad(Vector3(squad.x, 0.06, 0.4), 7.5, 0.6, 2, Color(world.ui.good))
+		hud.banner(Props.times_word(n) + "!", Color(world.ui.good), 0.35)
+		_slow = 0.16
+		fx.quad(Vector3(squad.x, 0.06, 0.4), 7.5, 0.6, 2, Color(world.ui.good))
 	else:
 		squad.arm(what)
 		squad.pop = 0.6
@@ -307,6 +319,41 @@ func prize_landed(what: String, n: int) -> void:
 	fx.shake(0.25)
 	Input.vibrate_handheld(50)
 	_punch = 1.0
+	_show_counts()
+
+## the big moment: for a breath the whole squad is light and dust, and out of it steps something stronger
+func _promoted(r: int) -> void:
+	squad.promote(r)
+	squad.pop = 1.0
+	for i in squad.n:
+		squad.glow[i] = 2.2
+		if i % maxi(1, squad.n / 14) == 0: fx.quad(Vector3(squad.ux[i], 0.7, squad.uz[i] + 0.4), 1.9, 0.55, 5, Color("#d9cfbd"))
+	for k in 3: fx.quad(Vector3(squad.x, 0.06 + k * 0.02, 0.4), 5.0 + 3.0 * k, 0.45 + 0.2 * k, 2, Color(world.ui.good))
+	_weapon_look()
+	_slow = 0.42
+	hud.banner(Words.say("%s.rank%d" % [world.words, r]) + "!", Color(world.ui.good), 0.9)
+	audio.play("double", 0.75, 2.0); audio.play("weapon", 0.8)
+	fx.shake(0.55)
+
+## walked through a screen
+func gate_passed(k: int, x: float) -> void:
+	if state != "play": return
+	var c := Color(gates.look.good) if k > 0 else Color(gates.look.bad)
+	fx.quad(Vector3(x, 0.06, squad.front + 0.6), 5.5, 0.45, 2, c)
+	if k > 0:
+		squad.add(k)
+		squad.pop = 0.8
+		hud.grow(k)
+		audio.play("double", 1.0 + minf(0.3, k * 0.01))
+		_punch = 0.7
+	elif k < 0:
+		var was := squad.n
+		var gone := squad.shrink(-k)
+		if gone > 0: hud.grow(-gone)
+		for i in range(squad.n, mini(was, squad.n + 12)): fx.quad(Vector3(squad.ux[i], 0.7, squad.uz[i]), 1.3, 0.4, 5, Color("#d9cfbd"))
+		audio.play("crew_down")
+		fx.shake(0.3)
+	Input.vibrate_handheld(40)
 	_show_counts()
 
 func prop_missed(_it: Dictionary) -> void:
@@ -392,7 +439,8 @@ func _weapon_look() -> void:
 	shot_color = Color(w.color)
 	shots.mat.set_shader_parameter("color", shot_color)
 	shots.mat.set_shader_parameter("core", Color(w.get("core", "#ffffff")))
-	shots.mat.set_shader_parameter("extent", Vector2(w.size[0], w.size[1]))
+	var big := float(squad.me.get("shot", 1.0))
+	shots.mat.set_shader_parameter("extent", Vector2(w.size[0] * big, w.size[1] * lerpf(1.0, big, 0.5)))
 	shots.mat.set_shader_parameter("ball", float(w.get("ball", 0.0)))
 	shots.mat.set_shader_parameter("solid", float(world.get("bright", 0.0)))
 
@@ -410,12 +458,12 @@ func _warm_up() -> void:
 	for k in 5: fx.quad(Vector3(0, 0.1, -30), 0.3, 0.1, k, Color.BLACK)
 	fx.burst(Vector3(0, 0.3, -30), 0.1, 0.0, 0.1)
 	if _warm == 3:
-		props.prize("times", 2, 10, -1.7, -30.0); props.prize("rapid", 1, 10, 1.7, -30.0); boss.alive = true
+		props.prize("times", 2, 10, -1.7, -30.0); props.prize("rapid", 1, 10, 1.7, -30.0); gates.gate(5, 5, 0.0, 1.5, -31.0); squad.arm("plasma"); boss.alive = true
 		var row := -30.0
 		for k in world.monsters: horde.spawn_group(k, 3, 1, row); row -= 1.0
 		shots.fire(0, 1, -10, 0, 1)
 	elif _warm == 0 and state == "title":
-		props.clear(); boss.clear(); horde.clear(); shots.clear()
+		squad.arm(level.start_weapon); props.clear(); gates.clear(); boss.clear(); horde.clear(); shots.clear()
 		_title_scene()
 
 ## The two sides facing each other behind the game's name.
