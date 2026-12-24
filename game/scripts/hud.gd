@@ -154,7 +154,7 @@ func setup(g, world: Dictionary) -> void:
 	var lv := _text(p, "עוצמה", 21, Rect2(140, 62, 78, 34)); lv.modulate = Color(ui.line)
 	gun_dots = Dots.new(); gun_dots.position = Vector2(24, 71); gun_dots.color = Color(ui.accent); p.add_child(gun_dots)
 	hint = Arrows.new(); hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); hint.position = Vector2(-130, -112); hint.size = Vector2(260, 50); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(hint)
-	note = _text(root, "", 74, Rect2(0, 0, 10, 10)); note.set_anchors_preset(Control.PRESET_CENTER_TOP); note.position = Vector2(-360, 330); note.size = Vector2(720, 110); note.pivot_offset = Vector2(360, 55); note.add_theme_font_override("font", title); _outline(note, 18); note.modulate.a = 0.0
+	note = _text(root, "", 74, Rect2(0, 0, 10, 10)); note.anchor_left = 0.5; note.anchor_right = 0.5; note.offset_left = -360; note.offset_right = 360; note.offset_top = 330; note.offset_bottom = 440; note.pivot_offset = Vector2(360, 55); note.add_theme_font_override("font", title); _outline(note, 18); note.modulate.a = 0.0
 	fps = _text(root, "", 18, Rect2(30, top + 78, 300, 26)); fps.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; fps.modulate = Color(1, 1, 1, 0.75); _outline(fps, 5)
 	root = screen
 
