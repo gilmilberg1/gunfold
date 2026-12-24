@@ -59,6 +59,7 @@ func _ready() -> void:
 	level = _json(LEVEL)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--world="): level.world = a.trim_prefix("--world=")
+		if a.begins_with("--crew="): level.start_crew = int(a.trim_prefix("--crew="))
 	world = _json("res://worlds/%s/world.json" % level.world)
 	rng.seed = int(level.seed)
 	RenderingServer.set_default_clear_color(Color(world.fog_color).darkened(0.6))

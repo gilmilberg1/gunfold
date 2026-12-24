@@ -2,9 +2,9 @@ shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled;
 // A person whose light is already in the vertex colours (kept as they look on screen). custom: x phase, y recoil, z sideways lean, w spawn glow
 uniform float game_time = 0.0;
-uniform float stride = 0.5;
+uniform float stride = 0.44;
 uniform float gait = 1.0;        // 1 marching, 0 standing and firing
-uniform float cadence = 9.0;
+uniform float cadence = 10.0;
 uniform float flash = 0.0;
 varying vec3 c;
 varying float g;
@@ -19,10 +19,10 @@ void vertex() {
 	if (part >= 1 && part <= 4) {
 		float side = part <= 2 ? 0.0 : 3.1416;
 		if (part == 2 || part == 4) {
-			vec3 k = vec3(0.0, 0.5, -0.03);
-			v = rot_x(max(cos(t + side), 0.0) * amp * 1.8) * (v - k) + k;
+			vec3 k = vec3(0.0, 0.5, -0.02);
+			v = rot_x(max(cos(t + side), 0.0) * amp * 2.3) * (v - k) + k;
 		}
-		vec3 h = vec3(0.0, 0.92, 0.0);
+		vec3 h = vec3(0.0, 0.93, 0.0);
 		v = rot_x(-sin(t + side) * amp) * (v - h) + h;
 	} else {
 		float twist = sin(t) * 0.14 * amp;

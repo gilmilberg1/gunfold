@@ -34,6 +34,10 @@ var muzzle_x := 0.1
 var _cz := 0.0
 var back := 0.6
 var _mat: ShaderMaterial
+var kinds := 1
+
+static func body(world: Dictionary, gun: String, lod: int, v: int) -> String:
+	return world.crew.mesh % ([gun, lod, v] if int(world.crew.get("variants", 1)) > 1 else [gun, lod])
 var pop := 0.0             # the whole squad jumps when it grows
 
 func setup(g, world: Dictionary, mat: Material) -> void:
@@ -41,13 +45,14 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 	ux.resize(SHOWN); uz.resize(SHOWN); phase.resize(SHOWN); recoil.resize(SHOWN); glow.resize(SHOWN); cool.resize(SHOWN)
 	_mat = mat
 	muzzle_x = float(world.crew.get("muzzle_x", 0.1))
+	kinds = int(world.crew.get("variants", 1))
 	muzzle_y = float(world.crew.get("muzzle", 1.0))
 	for id in world.weapons:
 		var gun: String = world.weapons[id].gun
-		meshes[gun] = [
-			CrowdMesh.make(self, GMesh.load_mesh(world.crew.mesh % [gun, 0]), mat, 8),
-			CrowdMesh.make(self, GMesh.load_mesh(world.crew.mesh % [gun, 1]), mat, 24),
-			CrowdMesh.make(self, GMesh.load_mesh(world.crew.mesh % [gun, 2]), mat, SHOWN)]
+		if meshes.has(gun): continue
+		meshes[gun] = []
+		for lod in 3:             # full, lighter and lightest shape; each in as many body variants as the world has
+			for v in kinds: meshes[gun].push_back(CrowdMesh.make(self, GMesh.load_mesh(body(world, gun, lod, v)), mat, [8, 24, SHOWN][lod]))
 	# triangular lattice, nearest places first, a little wider than deep
 	var all: Array[Vector2] = []
 	for r in range(-8, 9):
@@ -181,10 +186,14 @@ func draw() -> void:
 	for gun in meshes:
 		for m in meshes[gun]: m.begin()
 	var pair: Array = meshes[weapon.gun]
-	var m: CrowdMesh = pair[0] if n <= 8 else (pair[1] if n <= 24 else pair[2])
+	var first := (0 if n <= 8 else (1 if n <= 24 else 2)) * kinds
+	var loose := 0.0 if n < 4 else 0.17 * spacing
 	var big := size * (1.0 + 0.12 * pop)
 	for i in n:
-		m.put(ux[i], 0.02 + pop * absf(sin(pop * 9.0 + phase[i])) * 0.35, uz[i], big, 1.0, -lean * 0.12, phase[i], recoil[i], lean, glow[i])
-		sh.put(ux[i], 0.03, uz[i], size * 1.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.62)
+		var p := phase[i]
+		var ox := (fposmod(p * 13.7, 1.0) - 0.5) * loose * 2.0          # nobody stands exactly in line
+		var oz := (fposmod(p * 29.3, 1.0) - 0.5) * loose * 2.0
+		pair[first + int(p * kinds * 0.999)].put(ux[i] + ox, 0.02 + pop * absf(sin(pop * 9.0 + phase[i])) * 0.35, uz[i] + oz, big, 1.0, -lean * 0.12 + (fposmod(p * 7.9, 1.0) - 0.5) * 0.22, phase[i], recoil[i], lean, glow[i])
+		sh.put(ux[i] + ox, 0.03, uz[i] + oz, size * 1.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.62)
 	for gun in meshes:
 		for q in meshes[gun]: q.finish()

@@ -1,11 +1,13 @@
 """Exports the grown-up characters with all their light baked in. usage: STYLE=a|b grit_models.py OUTDIR name,..."""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from grit import *
+from fighters import *
+DESIGN=os.environ.get('DESIGN','strike')
 import struct, time
 OUT=sys.argv[1]; names=sys.argv[2].split(','); EXPO=1.35 if A else 1.45
 os.makedirs(OUT,exist_ok=True); light(); t0=time.time()
 fl=P(); fl.box((12,12,.1),(0,0,-.052),mat('fl','#7a7a7c',.9,fog=False),bev=0); fl.obj('floor')
-GL={'hot':(1.0,.55,.12),'ember':(1.0,.62,.08)}
+GL={'hot':(1.0,.55,.12),'ember':(1.0,.62,.08),'hotblue':(1.,.62,.12)}
 for n in GL:
     mm=bpy.data.materials[n]; mm.use_nodes=True; N=mm.node_tree.nodes; N.clear(); o=N.new('ShaderNodeOutputMaterial'); e=N.new('ShaderNodeEmission'); e.inputs[0].default_value=(*GL[n],1); e.inputs[1].default_value=1.2; mm.node_tree.links.new(e.outputs[0],o.inputs[0])
 def low(p,target,total,cull):
@@ -40,7 +42,7 @@ def export(name,parts,target,cull=-.35,spp=40,detail=None):
 gmesh.setq(.8)
 for n in names:
     k=n.split('_')
-    if k[0]=='crew': G,D=soldier(k[1],int(k[2])); export(n,G,(4300,1800,760)[int(k[2])],detail=D)
+    if k[0]=='crew': G,D=fighter(DESIGN,k[1],int(k[3]),int(k[2])); export(n,G,(3600,1500,620)[int(k[2])],detail={a:b for a,b in D.items() if len(b.bm.faces)})
     elif k[0]=='beast': export(n,beast(int(k[1])),(2000,620,230)[int(k[2])])
     elif k[0]=='boss': export(n,beast(1),7000,-.5)
     elif k[0]=='gun': p=P(); rifle(p,0,0,0,k[1],2.1); export(n,{0:p},1500,-2)

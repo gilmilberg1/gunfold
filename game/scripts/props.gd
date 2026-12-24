@@ -58,7 +58,7 @@ func prize(what: String, n: int, need: float, x: float, z: float) -> void:
 	if what == "crew" or what == "times":
 		var many: int = mini(3, n) if what == "crew" else 2
 		for i in many:
-			var p := _mesh(game.world.crew.mesh % ["blaster", 1], m)
+			var p := _mesh(Squad.body(game.world, "blaster", 1, i % game.squad.kinds), m)
 			p.position = Vector3((i - (many - 1) * 0.5) * 0.62, 0.0, 0.0 if i % 2 == 0 else -0.25)
 			p.scale = Vector3.ONE * 0.82
 			top.add_child(p)
