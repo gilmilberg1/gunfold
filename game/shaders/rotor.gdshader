@@ -10,5 +10,5 @@ void fragment() {
 	float rim = smoothstep(0.86, 0.95, r) * smoothstep(1.0, 0.96, r);
 	float bands = 0.5 + 0.5 * sin(r * 34.0);          // the grain of blades too fast to see
 	ALBEDO = mix(vec3(0.16, 0.16, 0.17), vec3(0.88, 0.84, 0.78), smear * 0.55 + rim * 0.6 + bands * 0.10);
-	ALPHA = disc * (0.44 + smear * 0.36 + rim * 0.30);
+	ALPHA = disc * (0.10 + smear * 0.26 + rim * 0.16);
 }

@@ -97,7 +97,8 @@ func _refit() -> void:
 	volley.cold = 0.9 + 0.8 * up.frost if up.frost > 0 else 0.0
 	volley.push = 0.14 * up.heavy
 
-func _hp() -> float: return 5.0 * pow(1.038, game.clock)
+var _thin := 1.0
+func _hp() -> float: return 5.0 * pow(1.038, game.clock) * lerpf(1.0, _thin, 0.8)
 func _damage() -> float: return float(game.squad.me.damage) * float(game.squad.weapon.damage)
 func need() -> float: return 8.0 + 3.6 * picks + 0.42 * picks * picks
 
@@ -120,8 +121,10 @@ func step(dt: float) -> void:
 	if score > best and best > 0 and not fresh: gain(0)
 	_tell()
 	# the flood: a steady stream that keeps growing, with surges
-	_debt += dt * (4.2 + 0.16 * t) * (1.0 + 0.75 * maxf(0.0, sin(t * 0.55)))
-	while _debt >= 1.0 and h.n < 125:
+	var most: int = [105, 90, 75, 62][mini(game.perf.step, 3)]         # a phone that falls behind gets fewer but tougher demons, before any sharpness goes
+	_thin = 125.0 / most
+	_debt += dt / _thin * (4.2 + 0.16 * t) * (1.0 + 0.75 * maxf(0.0, sin(t * 0.55)))
+	while _debt >= 1.0 and h.n < most:
 		_debt -= 1.0
 		var quick := t > 25.0 and rng.randf() < 0.14
 		_send(rng.randf_range(-46.0, -42.0), "fast" if quick else "small", 0.7 if quick else 1.0)
@@ -267,13 +270,13 @@ func killed(x: float, z: float, size: float) -> void:
 	if size > 1.5:
 		bang(x, z, 2.4, 0.7); hurt(x, z, 2.4, _damage() * 10.0, "boom")
 		_drop(x, z, 1, 8)
-	else: _drop(x, z, 1, 1)
+	else: _drop(x, z, int(_thin + rng.randf()), 1)
 
 # ---- gems
 
 func _drop(x: float, z: float, worth: int, count: int) -> void:
 	for k in count:
-		seen += 1
+		seen += worth
 		if _gems.size() >= 80:                      # too many to count: they grow instead
 			_gems[rng.randi_range(0, _gems.size() - 1)][2] += worth; continue
 		_gems.push_back([clampf(x + (rng.randf_range(-1.5, 1.5)), -3.0, 3.0), z + (rng.randf_range(-0.8, 0.8) if count > 1 else 0.0), worth, rng.randf() * TAU])

@@ -25,5 +25,13 @@ al=al.copy()
 al[:172,:]=0                                    # what sticks up from the mast
 al[172:236,:534]=0; al[172:236,618:]=0          # the hub's bare arms: the game spins a disc there
 al[476:706,506:528]*=(yy[476:706,506:528]>678)|((yy[476:706,506:528]>556)&(yy[476:706,506:528]<612)&(xx[476:706,506:528]>521))      # the thin tail rotor: a smear of air instead
-al[742:,:]=0                                     # the tail wheel under the tailplane
-save(solid(c,al),al,'heli',460,sy=.80)
+# seen from here a long thin boom with a bar across its end is a cross: the tailplane goes and the boom is drawn as short as
+# it looks from behind, so that what is left is a broad body, its engines and its weapons
+al[668:,:]=0; al[556:616,:541]=0; al[575:640,612:]=0
+al*=np.clip((1-np.hypot((xx-576)/47,np.maximum(yy-596,0)/70))/.06,0,1)**(yy>596)      # a rounded end
+cut_,end,k=470,668,.42
+def short(a):
+    ys=np.concatenate([np.arange(0,cut_),np.arange(cut_,end,1/k)]); yy=np.clip(ys,0,a.shape[0]-1); i=yy.astype(int); f=(yy-i).reshape((-1,)+(1,)*(a.ndim-1)); return a[i]*(1-f)+a[np.minimum(i+1,a.shape[0]-1)]*f
+c,al=solid(c,al),al; b=N.gaussian_filter1d(c[cut_:],1.6,axis=0); c=c.copy(); c[cut_:]=b; c,al=short(c),short(al)
+# the body behind the wings a little broader, as it is in the game's steeper view
+save(c,al,'heli',460,sy=.86)

@@ -3,7 +3,7 @@ extends Node3D
 ## Barrels that come down the bridge with a tank or a gunship on them. Shooting one open costs fire that the demons would
 ## have got; then it fights at the squad's side for a while. Often two come side by side, and there is time for one.
 
-const WHAT := {"tank": ["res://worlds/storm/prize/tank.png", 2.9, 3.39, 0.46], "heli": ["res://worlds/storm/prize/heli.png", 3.4, 3.42, 0.5]}
+const WHAT := {"tank": ["res://worlds/storm/prize/tank.png", 2.9, 3.39, 0.46], "heli": ["res://worlds/storm/prize/heli.png", 3.4, 2.48, 0.5]}
 const STAY := {"tank": 12.0, "heli": 11.0}
 var hold
 var game
@@ -33,7 +33,7 @@ func _body(kind: String, parent: Node3D, k: float, nudge: float, order: int) -> 
 	if kind == "heli":
 		var r := ShaderMaterial.new(); r.shader = load("res://shaders/rotor.gdshader"); r.render_priority = order + 1; game.follow_time(r)
 		var q := QuadMesh.new(); q.size = Vector2(4.5, 4.5) * k; q.orientation = PlaneMesh.FACE_Y
-		var d := MeshInstance3D.new(); d.mesh = q; d.material_override = r; d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; parent.add_child(d); d.position = Vector3(0, 0.945, -0.326) * float(WHAT.heli[2]) * 0.93 * k + Vector3(0, 0.25, 0.4) * k; d.rotation_degrees.x = 24.0     # tipped towards the eye, as steep as he painted the rest
+		var d := MeshInstance3D.new(); d.mesh = q; d.material_override = r; d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; parent.add_child(d); d.position = Vector3(0, 0.945, -0.326) * float(WHAT.heli[2]) * 0.89 * k + Vector3(0, 0.25, 0.4) * k; d.rotation_degrees.x = 24.0     # tipped towards the eye, as steep as he painted the rest
 		o.push_back(r)
 	return o
 
@@ -93,7 +93,7 @@ func step(dt: float) -> void:
 func _open(c: Dictionary) -> void:
 	if "--talk" in OS.get_cmdline_user_args(): print("OPEN %.1f %s" % [game.clock, c.kind])
 	opened += 1
-	hold.bang(c.x, c.z, 2.4, 0.9, 0.9); hold.hurt(c.x, c.z, 2.6, hold._damage() * 14.0, c.kind)
+	hold.bang(c.x, c.z - 0.6, 1.5 if c.z > -9.0 else 2.1, 0.9, 0.9); hold.hurt(c.x, c.z, 2.6, hold._damage() * 14.0, c.kind)
 	game._halt = 0.09; game._slow = maxf(game._slow, 0.35); game._punch = 0.8
 	game.hud.banner(Words.say("arcade.%s" % c.kind), Color("#ffcf5c"), 0.7)
 	game.audio.play("weapon", 0.8, 2.0)
@@ -151,7 +151,7 @@ func _heli(f: Dictionary, dt: float) -> void:
 		f.x = lerpf(f.x, 1.5 * sin(f.t * 0.95 + (0.0 if f.side > 0 else PI)), 1.0 - exp(-dt * 2.0)); f.z = move_toward(f.z, -1.2, dt * 13.0); f.y = move_toward(f.y, 3.5, dt * 4.0)
 	else: f.z -= dt * (6.0 + 14.0 * (f.t - stay)); f.y += dt * 3.0
 	f.node.position = Vector3(f.x, f.y + 0.12 * sin(game.time * 2.3), f.z)
-	f.sheet.set_shader_parameter("spin", 0.10 * cos(f.t * 0.95 + (0.0 if f.side > 0 else PI)) * -1.0)
+	f.sheet.set_shader_parameter("spin", 0.26 * cos(f.t * 0.95 + (0.0 if f.side > 0 else PI)) * -1.0)
 	game.ground.put(f.x + 1.6, 0.02, f.z - 1.4, 4.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.38)
 	if f.t < 0.9 or f.t > stay: return
 	f.gun -= dt; f.big -= dt
