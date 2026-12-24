@@ -1,236 +1,235 @@
 Archive:  android/engine-shell.apk
-  Length      Date    Time    Name
----------  ---------- -----   ----
-       57  2026-12-24 15:35   META-INF/com/android/build/gradle/app-metadata.properties
-       46  2026-12-24 15:35   META-INF/version-control-info.textproto
-     1183  2026-12-24 15:35   assets/dexopt/baseline.prof
-      142  2026-12-24 15:35   assets/dexopt/baseline.profm
-  5143472  2026-12-24 15:35   classes.dex
-  1374336  2026-12-24 15:35   lib/arm64-v8a/libc++_shared.so
- 65168288  2026-12-24 15:35   lib/arm64-v8a/libgodot_android.so
-     7776  2026-12-24 15:35   AndroidManifest.xml
-      364  2026-12-24 15:35   res/anim-v21/fragment_fast_out_extra_slow_in.xml
-     1128  2026-12-24 15:35   res/animator/fragment_close_enter.xml
-     1128  2026-12-24 15:35   res/animator/fragment_close_exit.xml
-      452  2026-12-24 15:35   res/animator/fragment_fade_enter.xml
-      452  2026-12-24 15:35   res/animator/fragment_fade_exit.xml
-     1128  2026-12-24 15:35   res/animator/fragment_open_enter.xml
-     1128  2026-12-24 15:35   res/animator/fragment_open_exit.xml
-      212  2026-12-24 15:35   res/drawable-hdpi-v4/notification_bg_low_normal.9.png
-      225  2026-12-24 15:35   res/drawable-hdpi-v4/notification_bg_low_pressed.9.png
-      212  2026-12-24 15:35   res/drawable-hdpi-v4/notification_bg_normal.9.png
-      225  2026-12-24 15:35   res/drawable-hdpi-v4/notification_bg_normal_pressed.9.png
-      107  2026-12-24 15:35   res/drawable-hdpi-v4/notify_panel_notification_icon_bg.png
-      215  2026-12-24 15:35   res/drawable-mdpi-v4/notification_bg_low_normal.9.png
-      223  2026-12-24 15:35   res/drawable-mdpi-v4/notification_bg_low_pressed.9.png
-      215  2026-12-24 15:35   res/drawable-mdpi-v4/notification_bg_normal.9.png
-      223  2026-12-24 15:35   res/drawable-mdpi-v4/notification_bg_normal_pressed.9.png
-       98  2026-12-24 15:35   res/drawable-mdpi-v4/notify_panel_notification_icon_bg.png
-     1180  2026-12-24 15:35   res/drawable-v21/notification_action_background.xml
-     1216  2026-12-24 15:35   res/drawable-v23/compat_splash_screen.xml
-     1076  2026-12-24 15:35   res/drawable-v23/compat_splash_screen_no_icon_background.xml
-      221  2026-12-24 15:35   res/drawable-xhdpi-v4/notification_bg_low_normal.9.png
-      252  2026-12-24 15:35   res/drawable-xhdpi-v4/notification_bg_low_pressed.9.png
-      221  2026-12-24 15:35   res/drawable-xhdpi-v4/notification_bg_normal.9.png
-      247  2026-12-24 15:35   res/drawable-xhdpi-v4/notification_bg_normal_pressed.9.png
-      138  2026-12-24 15:35   res/drawable-xhdpi-v4/notify_panel_notification_icon_bg.png
-      372  2026-12-24 15:35   res/drawable/icon_background.xml
-      532  2026-12-24 15:35   res/drawable/notification_bg.xml
-      532  2026-12-24 15:35   res/drawable/notification_bg_low.xml
-      372  2026-12-24 15:35   res/drawable/notification_icon_background.xml
-      304  2026-12-24 15:35   res/drawable/notification_tile_bg.xml
-      102  2026-12-24 15:35   res/drawable/splash_branding_image.webp
-   129566  2026-12-24 15:35   res/drawable/splash_icon.webp
-     1052  2026-12-24 15:35   res/layout-v21/notification_action.xml
-     1228  2026-12-24 15:35   res/layout-v21/notification_action_tombstone.xml
-     2456  2026-12-24 15:35   res/layout-v21/notification_template_custom_big.xml
-      988  2026-12-24 15:35   res/layout-v21/notification_template_icon_group.xml
-      612  2026-12-24 15:35   res/layout/custom_dialog.xml
-      356  2026-12-24 15:35   res/layout/godot_app_layout.xml
-      440  2026-12-24 15:35   res/layout/notification_template_part_chronometer.xml
-      440  2026-12-24 15:35   res/layout/notification_template_part_time.xml
-      472  2026-12-24 15:35   res/layout/remote_godot_fragment_layout.xml
-     1132  2026-12-24 15:35   res/layout/snackbar.xml
-      616  2026-12-24 15:35   res/layout/splash_screen_view.xml
-      448  2026-12-24 15:35   res/mipmap-anydpi-v26/icon.xml
-     9018  2026-12-24 15:35   res/mipmap-hdpi-v4/icon.webp
-       38  2026-12-24 15:35   res/mipmap-hdpi-v4/icon_background.webp
-    27068  2026-12-24 15:35   res/mipmap-hdpi-v4/icon_foreground.webp
-     1122  2026-12-24 15:35   res/mipmap-hdpi-v4/icon_monochrome.webp
-     4538  2026-12-24 15:35   res/mipmap-mdpi-v4/icon.webp
-       38  2026-12-24 15:35   res/mipmap-mdpi-v4/icon_background.webp
-    14256  2026-12-24 15:35   res/mipmap-mdpi-v4/icon_foreground.webp
-      736  2026-12-24 15:35   res/mipmap-mdpi-v4/icon_monochrome.webp
-    13944  2026-12-24 15:35   res/mipmap-xhdpi-v4/icon.webp
-       38  2026-12-24 15:35   res/mipmap-xhdpi-v4/icon_background.webp
-    42806  2026-12-24 15:35   res/mipmap-xhdpi-v4/icon_foreground.webp
-     1516  2026-12-24 15:35   res/mipmap-xhdpi-v4/icon_monochrome.webp
-    26690  2026-12-24 15:35   res/mipmap-xxhdpi-v4/icon.webp
-       38  2026-12-24 15:35   res/mipmap-xxhdpi-v4/icon_background.webp
-    83234  2026-12-24 15:35   res/mipmap-xxhdpi-v4/icon_foreground.webp
-     2242  2026-12-24 15:35   res/mipmap-xxhdpi-v4/icon_monochrome.webp
-    39554  2026-12-24 15:35   res/mipmap-xxxhdpi-v4/icon.webp
-       52  2026-12-24 15:35   res/mipmap-xxxhdpi-v4/icon_background.webp
-   129566  2026-12-24 15:35   res/mipmap-xxxhdpi-v4/icon_foreground.webp
-     3024  2026-12-24 15:35   res/mipmap-xxxhdpi-v4/icon_monochrome.webp
-    39554  2026-12-24 15:35   res/mipmap/icon.webp
-       52  2026-12-24 15:35   res/mipmap/icon_background.webp
-   129566  2026-12-24 15:35   res/mipmap/icon_foreground.webp
-      736  2026-12-24 15:35   res/mipmap/icon_monochrome.webp
-      668  2026-12-24 15:35   res/xml/godot_provider_paths.xml
-    39148  2026-12-24 15:35   resources.arsc
-     1738  2026-12-24 15:35   DebugProbesKt.bin
-        6  2026-12-24 15:35   META-INF/androidx.activity_activity.version
-        6  2026-12-24 15:35   META-INF/androidx.annotation_annotation-experimental.version
-       67  2026-12-24 15:35   META-INF/androidx.arch.core_core-runtime.version
-        6  2026-12-24 15:35   META-INF/androidx.core_core-ktx.version
-        6  2026-12-24 15:35   META-INF/androidx.core_core-splashscreen.version
-        6  2026-12-24 15:35   META-INF/androidx.core_core.version
-        6  2026-12-24 15:35   META-INF/androidx.customview_customview.version
-        6  2026-12-24 15:35   META-INF/androidx.documentfile_documentfile.version
-        6  2026-12-24 15:35   META-INF/androidx.fragment_fragment.version
-       78  2026-12-24 15:35   META-INF/androidx.lifecycle_lifecycle-livedata-core.version
-       73  2026-12-24 15:35   META-INF/androidx.lifecycle_lifecycle-livedata.version
-       72  2026-12-24 15:35   META-INF/androidx.lifecycle_lifecycle-runtime.version
-       85  2026-12-24 15:35   META-INF/androidx.lifecycle_lifecycle-viewmodel-savedstate.version
-       74  2026-12-24 15:35   META-INF/androidx.lifecycle_lifecycle-viewmodel.version
-        6  2026-12-24 15:35   META-INF/androidx.loader_loader.version
-        6  2026-12-24 15:35   META-INF/androidx.profileinstaller_profileinstaller.version
-        6  2026-12-24 15:35   META-INF/androidx.savedstate_savedstate.version
-        6  2026-12-24 15:35   META-INF/androidx.startup_startup-runtime.version
-        6  2026-12-24 15:35   META-INF/androidx.tracing_tracing.version
-        6  2026-12-24 15:35   META-INF/androidx.versionedparcelable_versionedparcelable.version
-        6  2026-12-24 15:35   META-INF/androidx.viewpager_viewpager.version
-        5  2026-12-24 15:35   META-INF/kotlinx_coroutines_android.version
-        5  2026-12-24 15:35   META-INF/kotlinx_coroutines_core.version
-       54  2026-12-24 15:35   META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler
-       52  2026-12-24 15:35   META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory
-      627  2026-12-24 15:35   kotlin-tooling-metadata.json
-      865  2026-12-24 15:35   kotlin/annotation/annotation.kotlin_builtins
-     3635  2026-12-24 15:35   kotlin/collections/collections.kotlin_builtins
-     2471  2026-12-24 15:35   kotlin/concurrent/atomics/atomics.kotlin_builtins
-      137  2026-12-24 15:35   kotlin/coroutines/coroutines.kotlin_builtins
-      583  2026-12-24 15:35   kotlin/internal/internal.kotlin_builtins
-    18653  2026-12-24 15:35   kotlin/kotlin.kotlin_builtins
-     3349  2026-12-24 15:35   kotlin/ranges/ranges.kotlin_builtins
-     2370  2026-12-24 15:35   kotlin/reflect/reflect.kotlin_builtins
-    88661  2026-12-24 15:35   assets/.godot/imported/Rubik.ttf-29bd11edf1c7f950c459e11b86e7e6b1.fontdata
-      162  2026-12-24 15:35   assets/fonts/Rubik.ttf.import
-    45469  2026-12-24 15:35   assets/.godot/imported/SecularOne.ttf-cefab2fce8332ce387284a3042148404.fontdata
-      167  2026-12-24 15:35   assets/fonts/SecularOne.ttf.import
-     1686  2026-12-24 15:35   assets/levels/neon_1.json
-     1844  2026-12-24 15:35   assets/scripts/audio.gdc
-     4568  2026-12-24 15:35   assets/scripts/boss.gdc
-     1464  2026-12-24 15:35   assets/scripts/crowd_mesh.gdc
-     3463  2026-12-24 15:35   assets/scripts/fx.gdc
-     1374  2026-12-24 15:35   assets/scripts/gmesh.gdc
-     4514  2026-12-24 15:35   assets/scripts/horde.gdc
-    10684  2026-12-24 15:35   assets/scripts/hud.gdc
-    12249  2026-12-24 15:35   assets/scripts/main.gdc
-     1784  2026-12-24 15:35   assets/scripts/perf.gdc
-     2397  2026-12-24 15:35   assets/scripts/pilot.gdc
-     5788  2026-12-24 15:35   assets/scripts/props.gdc
-     2756  2026-12-24 15:35   assets/scripts/shots.gdc
-     4744  2026-12-24 15:35   assets/scripts/squad.gdc
-     2207  2026-12-24 15:35   assets/.godot/imported/clank.wav-d00e424992413a756af2c863706f0315.sample
-      152  2026-12-24 15:35   assets/sfx/clank.wav.import
-    10495  2026-12-24 15:35   assets/.godot/imported/crate_open.wav-23bba84b2a81149409dbdc0790cd1e35.sample
-      157  2026-12-24 15:35   assets/sfx/crate_open.wav.import
-     4943  2026-12-24 15:35   assets/.godot/imported/crew_down.wav-b23b836696cedc6096ed935ef8b768dc.sample
-      156  2026-12-24 15:35   assets/sfx/crew_down.wav.import
-    16903  2026-12-24 15:35   assets/.godot/imported/double.wav-80ca3c67704050ba2bba95752309f796.sample
-      153  2026-12-24 15:35   assets/sfx/double.wav.import
-    39247  2026-12-24 15:35   assets/.godot/imported/lose.wav-ac5bf53e77939b639fe3114d8472f5ca.sample
-      151  2026-12-24 15:35   assets/sfx/lose.wav.import
-   415367  2026-12-24 15:35   assets/.godot/imported/neon_loop.ogg-89abdca3c606c5604ec78e054d9293ae.oggvorbisstr
-      177  2026-12-24 15:35   assets/sfx/neon_loop.ogg.import
-     2079  2026-12-24 15:35   assets/.godot/imported/pop.wav-7632fc3c5752bd07949bc5af6a99fab5.sample
-      150  2026-12-24 15:35   assets/sfx/pop.wav.import
-     5455  2026-12-24 15:35   assets/.godot/imported/ready.wav-ad128ab09ca7866599a74e8ef2f55eb2.sample
-      152  2026-12-24 15:35   assets/sfx/ready.wav.import
-    24999  2026-12-24 15:35   assets/.godot/imported/roar.wav-f1fd803d6a6edb85692cd72eabe6e198.sample
-      151  2026-12-24 15:35   assets/sfx/roar.wav.import
-     2079  2026-12-24 15:35   assets/.godot/imported/shot.wav-e77a41e1017cdfad662cd930d802e2d9.sample
-      151  2026-12-24 15:35   assets/sfx/shot.wav.import
-     4535  2026-12-24 15:35   assets/.godot/imported/shot_plasma.wav-4068e050dbc6ce8f56e4fdcf2346a5d8.sample
-      158  2026-12-24 15:35   assets/sfx/shot_plasma.wav.import
-     1375  2026-12-24 15:35   assets/.godot/imported/shot_rapid.wav-77d15d3dab03f69b731349cc97ead2b1.sample
-      157  2026-12-24 15:35   assets/sfx/shot_rapid.wav.import
-     8831  2026-12-24 15:35   assets/.godot/imported/splat.wav-acfc4a7917d4434d0258bd8dee8cc8e8.sample
-      152  2026-12-24 15:35   assets/sfx/splat.wav.import
-     2615  2026-12-24 15:35   assets/.godot/imported/squish.wav-89ba4a25476516afc6e32ef2e33c25ab.sample
-      153  2026-12-24 15:35   assets/sfx/squish.wav.import
-     1951  2026-12-24 15:35   assets/.godot/imported/tap.wav-41097a075730b406653490d81614434c.sample
-      150  2026-12-24 15:35   assets/sfx/tap.wav.import
-     5583  2026-12-24 15:35   assets/.godot/imported/throw.wav-466a470c1c60e9b948f9d11d247db74f.sample
-      152  2026-12-24 15:35   assets/sfx/throw.wav.import
-     1567  2026-12-24 15:35   assets/.godot/imported/tick.wav-fd2674079f1326aa065e2f54be1c2faf.sample
-      151  2026-12-24 15:35   assets/sfx/tick.wav.import
-    16455  2026-12-24 15:35   assets/.godot/imported/weapon.wav-44d204b7eb8b657b740a38898a0b8579.sample
-      152  2026-12-24 15:35   assets/sfx/weapon.wav.import
-    35359  2026-12-24 15:35   assets/.godot/imported/win.wav-f68d6ed3654ce2827de82af073a2c740.sample
-      149  2026-12-24 15:35   assets/sfx/win.wav.import
-    18527  2026-12-24 15:35   assets/.godot/imported/zap.wav-37f49550eb76386f1179cd135be40c93.sample
-      149  2026-12-24 15:35   assets/sfx/zap.wav.import
-     1119  2026-12-24 15:35   assets/shaders/backdrop.gdshader
-      960  2026-12-24 15:35   assets/shaders/burst.gdshader
-      812  2026-12-24 15:35   assets/shaders/common.gdshaderinc
-     1449  2026-12-24 15:35   assets/shaders/crew.gdshader
-     2450  2026-12-24 15:35   assets/shaders/fx.gdshader
-      422  2026-12-24 15:35   assets/shaders/ground.gdshader
-     1220  2026-12-24 15:35   assets/shaders/monster.gdshader
-     1037  2026-12-24 15:35   assets/shaders/panel.gdshader
-      417  2026-12-24 15:35   assets/shaders/prop.gdshader
-      688  2026-12-24 15:35   assets/shaders/shot.gdshader
-   562802  2026-12-24 15:35   assets/.godot/imported/sheet.webp-31755062738e7602f71ba8993314ec2a.ctex
-      195  2026-12-24 15:35   assets/worlds/neon/sheet.webp.import
-  1168960  2026-12-24 15:35   assets/.godot/imported/street.webp-fc0314a45c84b07e18c4c1d201f2d061.ctex
-      195  2026-12-24 15:35   assets/worlds/neon/street.webp.import
-     2064  2026-12-24 15:35   assets/worlds/neon/world.json
-    39610  2026-12-24 15:35   assets/.godot/imported/icon.png-487276ed1e3a0c39cad0279d744ee560.ctex
-      193  2026-12-24 15:35   assets/icon.png.import
-      108  2026-12-24 15:35   assets/.godot/imported/icon_bg.png-20787864e8b092d7dc4ebbd08cd3413c.ctex
-      196  2026-12-24 15:35   assets/icon_bg.png.import
-   129622  2026-12-24 15:35   assets/.godot/imported/icon_fg.png-5b97aa4cc6c8c9f0e544ff0856e2784d.ctex
-      196  2026-12-24 15:35   assets/icon_fg.png.import
-      677  2026-12-24 15:35   assets/.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn
-    66408  2026-12-24 15:35   assets/worlds/neon/mesh/slime1_0.gmesh
-   237276  2026-12-24 15:35   assets/worlds/neon/mesh/crew_blaster_0.gmesh
-    65592  2026-12-24 15:35   assets/worlds/neon/mesh/slime0_0.gmesh
-    39408  2026-12-24 15:35   assets/worlds/neon/mesh/slime1_1.gmesh
-   565164  2026-12-24 15:35   assets/worlds/neon/mesh/crew_hero.gmesh
-   216504  2026-12-24 15:35   assets/worlds/neon/mesh/boss.gmesh
-   248820  2026-12-24 15:35   assets/worlds/neon/mesh/crew_plasma_0.gmesh
-    43884  2026-12-24 15:35   assets/worlds/neon/mesh/gate.gmesh
-   231528  2026-12-24 15:35   assets/worlds/neon/mesh/crew_rapid_0.gmesh
-    79092  2026-12-24 15:35   assets/worlds/neon/mesh/crate.gmesh
-   179784  2026-12-24 15:35   assets/worlds/neon/mesh/crew_plasma_1.gmesh
-   170688  2026-12-24 15:35   assets/worlds/neon/mesh/crew_blaster_1.gmesh
-    50724  2026-12-24 15:35   assets/worlds/neon/mesh/slime2_0.gmesh
-   112812  2026-12-24 15:35   assets/worlds/neon/mesh/gun_rapid.gmesh
-    25176  2026-12-24 15:35   assets/worlds/neon/mesh/slime2_1.gmesh
-    39012  2026-12-24 15:35   assets/worlds/neon/mesh/slime0_1.gmesh
-   171384  2026-12-24 15:35   assets/worlds/neon/mesh/crew_rapid_1.gmesh
-   133068  2026-12-24 15:35   assets/worlds/neon/mesh/gun_plasma.gmesh
-       40  2026-12-24 15:35   assets/scripts/audio.gd.remap
-       39  2026-12-24 15:35   assets/scripts/boss.gd.remap
-       45  2026-12-24 15:35   assets/scripts/crowd_mesh.gd.remap
-       37  2026-12-24 15:35   assets/scripts/fx.gd.remap
-       40  2026-12-24 15:35   assets/scripts/gmesh.gd.remap
-       40  2026-12-24 15:35   assets/scripts/horde.gd.remap
-       38  2026-12-24 15:35   assets/scripts/hud.gd.remap
-       39  2026-12-24 15:35   assets/scripts/main.gd.remap
-       39  2026-12-24 15:35   assets/scripts/perf.gd.remap
-       40  2026-12-24 15:35   assets/scripts/pilot.gd.remap
-       40  2026-12-24 15:35   assets/scripts/props.gd.remap
-       40  2026-12-24 15:35   assets/scripts/shots.gd.remap
-       40  2026-12-24 15:35   assets/scripts/squad.gd.remap
-       97  2026-12-24 15:35   assets/main.tscn.remap
-     1857  2026-12-24 15:35   assets/.godot/global_script_class_cache.cfg
-    46439  2026-12-24 15:35   assets/icon.png
-     1718  2026-12-24 15:35   assets/.godot/uid_cache.bin
-     1510  2026-12-24 15:35   assets/project.binary
-     8800  2026-12-24 15:35   assets/assets.sparsepck
-       94  2026-12-24 15:35   assets/_cl_
----------                     -------
- 77964098                     231 files
+ Length   Method    Size  Cmpr    Date    Time   CRC-32   Name
+--------  ------  ------- ---- ---------- ----- --------  ----
+      57  Defl:N       53   7% 2026-12-24 16:07 6cc40c61  META-INF/com/android/build/gradle/app-metadata.properties
+      46  Defl:N       48  -4% 2026-12-24 16:07 b8ff6554  META-INF/version-control-info.textproto
+    1183  Stored     1183   0% 2026-12-24 16:07 6be93542  assets/dexopt/baseline.prof
+     142  Stored      142   0% 2026-12-24 16:07 22de5ba9  assets/dexopt/baseline.profm
+ 5143472  Defl:N  1786107  65% 2026-12-24 16:07 4373a6c2  classes.dex
+ 1374336  Defl:N   454850  67% 2026-12-24 16:07 f70f873b  lib/arm64-v8a/libc++_shared.so
+34633280  Defl:N 11873682  66% 2026-12-24 16:07 fbcff613  lib/arm64-v8a/libgodot_android.so
+    7776  Defl:N     2259  71% 2026-12-24 16:07 98365757  AndroidManifest.xml
+     364  Defl:N      218  40% 2026-12-24 16:07 7615c3c4  res/anim-v21/fragment_fast_out_extra_slow_in.xml
+    1128  Defl:N      396  65% 2026-12-24 16:07 06fa13f5  res/animator/fragment_close_enter.xml
+    1128  Defl:N      395  65% 2026-12-24 16:07 e74360ac  res/animator/fragment_close_exit.xml
+     452  Defl:N      265  41% 2026-12-24 16:07 242f4fd4  res/animator/fragment_fade_enter.xml
+     452  Defl:N      265  41% 2026-12-24 16:07 d7c267d7  res/animator/fragment_fade_exit.xml
+    1128  Defl:N      388  66% 2026-12-24 16:07 14f08dce  res/animator/fragment_open_enter.xml
+    1128  Defl:N      392  65% 2026-12-24 16:07 d525e73f  res/animator/fragment_open_exit.xml
+     212  Stored      212   0% 2026-12-24 16:07 378c117e  res/drawable-hdpi-v4/notification_bg_low_normal.9.png
+     225  Stored      225   0% 2026-12-24 16:07 5059e725  res/drawable-hdpi-v4/notification_bg_low_pressed.9.png
+     212  Stored      212   0% 2026-12-24 16:07 c22cbe9f  res/drawable-hdpi-v4/notification_bg_normal.9.png
+     225  Stored      225   0% 2026-12-24 16:07 a1d68cd0  res/drawable-hdpi-v4/notification_bg_normal_pressed.9.png
+     107  Stored      107   0% 2026-12-24 16:07 6ed8c1f1  res/drawable-hdpi-v4/notify_panel_notification_icon_bg.png
+     215  Stored      215   0% 2026-12-24 16:07 d9fa55b7  res/drawable-mdpi-v4/notification_bg_low_normal.9.png
+     223  Stored      223   0% 2026-12-24 16:07 b80ede38  res/drawable-mdpi-v4/notification_bg_low_pressed.9.png
+     215  Stored      215   0% 2026-12-24 16:07 c135d194  res/drawable-mdpi-v4/notification_bg_normal.9.png
+     223  Stored      223   0% 2026-12-24 16:07 ed1fee6a  res/drawable-mdpi-v4/notification_bg_normal_pressed.9.png
+      98  Stored       98   0% 2026-12-24 16:07 2ea3830b  res/drawable-mdpi-v4/notify_panel_notification_icon_bg.png
+    1180  Defl:N      467  60% 2026-12-24 16:07 e7bd2d91  res/drawable-v21/notification_action_background.xml
+    1216  Defl:N      413  66% 2026-12-24 16:07 52ea0401  res/drawable-v23/compat_splash_screen.xml
+    1076  Defl:N      395  63% 2026-12-24 16:07 23afb38a  res/drawable-v23/compat_splash_screen_no_icon_background.xml
+     221  Stored      221   0% 2026-12-24 16:07 3ad03275  res/drawable-xhdpi-v4/notification_bg_low_normal.9.png
+     252  Stored      252   0% 2026-12-24 16:07 c8900a8e  res/drawable-xhdpi-v4/notification_bg_low_pressed.9.png
+     221  Stored      221   0% 2026-12-24 16:07 9944f31a  res/drawable-xhdpi-v4/notification_bg_normal.9.png
+     247  Stored      247   0% 2026-12-24 16:07 c29ac558  res/drawable-xhdpi-v4/notification_bg_normal_pressed.9.png
+     138  Stored      138   0% 2026-12-24 16:07 04576501  res/drawable-xhdpi-v4/notify_panel_notification_icon_bg.png
+     372  Defl:N      182  51% 2026-12-24 16:07 5e721f79  res/drawable/icon_background.xml
+     532  Defl:N      252  53% 2026-12-24 16:07 b4cc0a1e  res/drawable/notification_bg.xml
+     532  Defl:N      251  53% 2026-12-24 16:07 fc3e8bfc  res/drawable/notification_bg_low.xml
+     372  Defl:N      184  51% 2026-12-24 16:07 9c9b7906  res/drawable/notification_icon_background.xml
+     304  Defl:N      173  43% 2026-12-24 16:07 4f5d1d90  res/drawable/notification_tile_bg.xml
+     102  Stored      102   0% 2026-12-24 16:07 2ba53491  res/drawable/splash_branding_image.webp
+  129566  Stored   129566   0% 2026-12-24 16:07 2180a9ea  res/drawable/splash_icon.webp
+    1052  Defl:N      486  54% 2026-12-24 16:07 713901e3  res/layout-v21/notification_action.xml
+    1228  Defl:N      537  56% 2026-12-24 16:07 772965b6  res/layout-v21/notification_action_tombstone.xml
+    2456  Defl:N      790  68% 2026-12-24 16:07 852e9db9  res/layout-v21/notification_template_custom_big.xml
+     988  Defl:N      418  58% 2026-12-24 16:07 2c4bd1b3  res/layout-v21/notification_template_icon_group.xml
+     612  Defl:N      309  50% 2026-12-24 16:07 dabb4a13  res/layout/custom_dialog.xml
+     356  Defl:N      199  44% 2026-12-24 16:07 3891b91c  res/layout/godot_app_layout.xml
+     440  Defl:N      259  41% 2026-12-24 16:07 2ff47fc8  res/layout/notification_template_part_chronometer.xml
+     440  Defl:N      260  41% 2026-12-24 16:07 753448ab  res/layout/notification_template_part_time.xml
+     472  Defl:N      241  49% 2026-12-24 16:07 c249c75c  res/layout/remote_godot_fragment_layout.xml
+    1132  Defl:N      527  53% 2026-12-24 16:07 881a8b32  res/layout/snackbar.xml
+     616  Defl:N      309  50% 2026-12-24 16:07 d75313db  res/layout/splash_screen_view.xml
+     448  Defl:N      219  51% 2026-12-24 16:07 e35559db  res/mipmap-anydpi-v26/icon.xml
+    9018  Stored     9018   0% 2026-12-24 16:07 13455853  res/mipmap-hdpi-v4/icon.webp
+      38  Stored       38   0% 2026-12-24 16:07 b0e55b63  res/mipmap-hdpi-v4/icon_background.webp
+   27068  Stored    27068   0% 2026-12-24 16:07 724c654d  res/mipmap-hdpi-v4/icon_foreground.webp
+    1122  Stored     1122   0% 2026-12-24 16:07 b050aec5  res/mipmap-hdpi-v4/icon_monochrome.webp
+    4538  Stored     4538   0% 2026-12-24 16:07 cbce9db6  res/mipmap-mdpi-v4/icon.webp
+      38  Stored       38   0% 2026-12-24 16:07 5ddfd792  res/mipmap-mdpi-v4/icon_background.webp
+   14256  Stored    14256   0% 2026-12-24 16:07 6b4766c9  res/mipmap-mdpi-v4/icon_foreground.webp
+     736  Stored      736   0% 2026-12-24 16:07 a9182026  res/mipmap-mdpi-v4/icon_monochrome.webp
+   13944  Stored    13944   0% 2026-12-24 16:07 fc2757bb  res/mipmap-xhdpi-v4/icon.webp
+      38  Stored       38   0% 2026-12-24 16:07 97f422af  res/mipmap-xhdpi-v4/icon_background.webp
+   42806  Stored    42806   0% 2026-12-24 16:07 5eb9b503  res/mipmap-xhdpi-v4/icon_foreground.webp
+    1516  Stored     1516   0% 2026-12-24 16:07 f611ac17  res/mipmap-xhdpi-v4/icon_monochrome.webp
+   26690  Stored    26690   0% 2026-12-24 16:07 4b81c29c  res/mipmap-xxhdpi-v4/icon.webp
+      38  Stored       38   0% 2026-12-24 16:07 96f03d0c  res/mipmap-xxhdpi-v4/icon_background.webp
+   83234  Stored    83234   0% 2026-12-24 16:07 70d0ba73  res/mipmap-xxhdpi-v4/icon_foreground.webp
+    2242  Stored     2242   0% 2026-12-24 16:07 302e8c19  res/mipmap-xxhdpi-v4/icon_monochrome.webp
+   39554  Stored    39554   0% 2026-12-24 16:07 a72c7c09  res/mipmap-xxxhdpi-v4/icon.webp
+      52  Stored       52   0% 2026-12-24 16:07 829ee39a  res/mipmap-xxxhdpi-v4/icon_background.webp
+  129566  Stored   129566   0% 2026-12-24 16:07 2180a9ea  res/mipmap-xxxhdpi-v4/icon_foreground.webp
+    3024  Stored     3024   0% 2026-12-24 16:07 8cbba670  res/mipmap-xxxhdpi-v4/icon_monochrome.webp
+   39554  Stored    39554   0% 2026-12-24 16:07 a72c7c09  res/mipmap/icon.webp
+      52  Stored       52   0% 2026-12-24 16:07 829ee39a  res/mipmap/icon_background.webp
+  129566  Stored   129566   0% 2026-12-24 16:07 2180a9ea  res/mipmap/icon_foreground.webp
+     736  Stored      736   0% 2026-12-24 16:07 a9182026  res/mipmap/icon_monochrome.webp
+     668  Defl:N      283  58% 2026-12-24 16:07 29ba2820  res/xml/godot_provider_paths.xml
+   39148  Stored    39148   0% 2026-12-24 16:07 653278c0  resources.arsc
+    1738  Defl:N      782  55% 2026-12-24 16:07 7cded4df  DebugProbesKt.bin
+       6  Stored        6   0% 2026-12-24 16:07 21d1b1c6  META-INF/androidx.activity_activity.version
+       6  Stored        6   0% 2026-12-24 16:07 721c3f3f  META-INF/androidx.annotation_annotation-experimental.version
+      67  Defl:N       61   9% 2026-12-24 16:07 4de833ac  META-INF/androidx.arch.core_core-runtime.version
+       6  Stored        6   0% 2026-12-24 16:07 577760e3  META-INF/androidx.core_core-ktx.version
+       6  Stored        6   0% 2026-12-24 16:07 e4659929  META-INF/androidx.core_core-splashscreen.version
+       6  Stored        6   0% 2026-12-24 16:07 38ca8087  META-INF/androidx.core_core.version
+       6  Stored        6   0% 2026-12-24 16:07 fd7ea868  META-INF/androidx.customview_customview.version
+       6  Stored        6   0% 2026-12-24 16:07 45c2cf0d  META-INF/androidx.documentfile_documentfile.version
+       6  Stored        6   0% 2026-12-24 16:07 6e902701  META-INF/androidx.fragment_fragment.version
+      78  Defl:N       67  14% 2026-12-24 16:07 69aa4e06  META-INF/androidx.lifecycle_lifecycle-livedata-core.version
+      73  Defl:N       62  15% 2026-12-24 16:07 bccc8908  META-INF/androidx.lifecycle_lifecycle-livedata.version
+      72  Defl:N       61  15% 2026-12-24 16:07 5e88385f  META-INF/androidx.lifecycle_lifecycle-runtime.version
+      85  Defl:N       74  13% 2026-12-24 16:07 ae4f0d23  META-INF/androidx.lifecycle_lifecycle-viewmodel-savedstate.version
+      74  Defl:N       63  15% 2026-12-24 16:07 c053ff27  META-INF/androidx.lifecycle_lifecycle-viewmodel.version
+       6  Stored        6   0% 2026-12-24 16:07 fd7ea868  META-INF/androidx.loader_loader.version
+       6  Stored        6   0% 2026-12-24 16:07 f6d036c7  META-INF/androidx.profileinstaller_profileinstaller.version
+       6  Stored        6   0% 2026-12-24 16:07 4e6c51a2  META-INF/androidx.savedstate_savedstate.version
+       6  Stored        6   0% 2026-12-24 16:07 5cd9fe4c  META-INF/androidx.startup_startup-runtime.version
+       6  Stored        6   0% 2026-12-24 16:07 fd7ea868  META-INF/androidx.tracing_tracing.version
+       6  Stored        6   0% 2026-12-24 16:07 5cd9fe4c  META-INF/androidx.versionedparcelable_versionedparcelable.version
+       6  Stored        6   0% 2026-12-24 16:07 fd7ea868  META-INF/androidx.viewpager_viewpager.version
+       5  Stored        5   0% 2026-12-24 16:07 10dbda9d  META-INF/kotlinx_coroutines_android.version
+       5  Stored        5   0% 2026-12-24 16:07 10dbda9d  META-INF/kotlinx_coroutines_core.version
+      54  Defl:N       50   7% 2026-12-24 16:07 8f594b50  META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler
+      52  Defl:N       49   6% 2026-12-24 16:07 4b95597f  META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory
+     627  Defl:N      285  55% 2026-12-24 16:07 9fcaa6d8  kotlin-tooling-metadata.json
+     865  Defl:N      523  40% 2026-12-24 16:07 792b0911  kotlin/annotation/annotation.kotlin_builtins
+    3635  Defl:N     1489  59% 2026-12-24 16:07 e686db83  kotlin/collections/collections.kotlin_builtins
+    2471  Defl:N     1020  59% 2026-12-24 16:07 a60e181c  kotlin/concurrent/atomics/atomics.kotlin_builtins
+     137  Defl:N      116  15% 2026-12-24 16:07 51120a1b  kotlin/coroutines/coroutines.kotlin_builtins
+     583  Defl:N      355  39% 2026-12-24 16:07 e7264f53  kotlin/internal/internal.kotlin_builtins
+   18653  Defl:N     5129  73% 2026-12-24 16:07 58e14695  kotlin/kotlin.kotlin_builtins
+    3349  Defl:N     1256  63% 2026-12-24 16:07 a41ec3d8  kotlin/ranges/ranges.kotlin_builtins
+    2370  Defl:N     1246  47% 2026-12-24 16:07 636244c3  kotlin/reflect/reflect.kotlin_builtins
+   88661  Stored    88661   0% 2026-12-24 16:07 2d47e06c  assets/.godot/imported/Rubik.ttf-29bd11edf1c7f950c459e11b86e7e6b1.fontdata
+     162  Defl:N      140  14% 2026-12-24 16:07 988f3741  assets/fonts/Rubik.ttf.import
+   45469  Stored    45469   0% 2026-12-24 16:07 a7c533a6  assets/.godot/imported/SecularOne.ttf-cefab2fce8332ce387284a3042148404.fontdata
+     167  Defl:N      144  14% 2026-12-24 16:07 fc449d13  assets/fonts/SecularOne.ttf.import
+    1860  Defl:N      424  77% 2026-12-24 16:07 64099d71  assets/levels/neon_1.json
+    1844  Defl:N     1849  -0% 2026-12-24 16:07 ce705983  assets/scripts/audio.gdc
+    4594  Defl:N     4599  -0% 2026-12-24 16:07 474c73a8  assets/scripts/boss.gdc
+    1599  Defl:N     1604  -0% 2026-12-24 16:07 4e92bb91  assets/scripts/crowd_mesh.gdc
+    3935  Defl:N     3940  -0% 2026-12-24 16:07 7e7241d5  assets/scripts/fx.gdc
+    1374  Defl:N     1379  -0% 2026-12-24 16:07 2f6583c1  assets/scripts/gmesh.gdc
+    4514  Defl:N     4515   0% 2026-12-24 16:07 4e35e5a7  assets/scripts/horde.gdc
+   10862  Defl:N    10768   1% 2026-12-24 16:07 39a3a35f  assets/scripts/hud.gdc
+   12710  Defl:N    12625   1% 2026-12-24 16:07 a7f44a53  assets/scripts/main.gdc
+    1798  Defl:N     1803  -0% 2026-12-24 16:07 b554e2d8  assets/scripts/perf.gdc
+    3224  Defl:N     3229  -0% 2026-12-24 16:07 86ce12bd  assets/scripts/pilot.gdc
+    5788  Defl:N     5775   0% 2026-12-24 16:07 60dbebd0  assets/scripts/props.gdc
+    2765  Defl:N     2770  -0% 2026-12-24 16:07 be3866db  assets/scripts/shots.gdc
+    4814  Defl:N     4819  -0% 2026-12-24 16:07 116b29c5  assets/scripts/squad.gdc
+    2207  Defl:N     1949  12% 2026-12-24 16:07 2e85d046  assets/.godot/imported/clank.wav-d00e424992413a756af2c863706f0315.sample
+     152  Defl:N      138   9% 2026-12-24 16:07 f99788db  assets/sfx/clank.wav.import
+   10495  Defl:N     7598  28% 2026-12-24 16:07 806008f7  assets/.godot/imported/crate_open.wav-23bba84b2a81149409dbdc0790cd1e35.sample
+     157  Defl:N      140  11% 2026-12-24 16:07 9c10d5ab  assets/sfx/crate_open.wav.import
+    4943  Defl:N     4491   9% 2026-12-24 16:07 86165f0b  assets/.godot/imported/crew_down.wav-b23b836696cedc6096ed935ef8b768dc.sample
+     156  Defl:N      139  11% 2026-12-24 16:07 b87cafa5  assets/sfx/crew_down.wav.import
+   16903  Defl:N    13431  21% 2026-12-24 16:07 109a51c9  assets/.godot/imported/double.wav-80ca3c67704050ba2bba95752309f796.sample
+     153  Defl:N      137  11% 2026-12-24 16:07 e3f4853d  assets/sfx/double.wav.import
+   39247  Defl:N    34273  13% 2026-12-24 16:07 5e817649  assets/.godot/imported/lose.wav-ac5bf53e77939b639fe3114d8472f5ca.sample
+     151  Defl:N      135  11% 2026-12-24 16:07 96dde70d  assets/sfx/lose.wav.import
+  415367  Defl:N   393109   5% 2026-12-24 16:07 dfee1026  assets/.godot/imported/neon_loop.ogg-89abdca3c606c5604ec78e054d9293ae.oggvorbisstr
+     177  Defl:N      147  17% 2026-12-24 16:07 36a412ed  assets/sfx/neon_loop.ogg.import
+    2079  Defl:N     1893   9% 2026-12-24 16:07 4d8eeb16  assets/.godot/imported/pop.wav-7632fc3c5752bd07949bc5af6a99fab5.sample
+     150  Defl:N      134  11% 2026-12-24 16:07 9ccc903f  assets/sfx/pop.wav.import
+    5455  Defl:N     4991   9% 2026-12-24 16:07 36e4046c  assets/.godot/imported/ready.wav-ad128ab09ca7866599a74e8ef2f55eb2.sample
+     152  Defl:N      135  11% 2026-12-24 16:07 e3fac950  assets/sfx/ready.wav.import
+   24999  Defl:N    20963  16% 2026-12-24 16:07 a6347d93  assets/.godot/imported/roar.wav-f1fd803d6a6edb85692cd72eabe6e198.sample
+     151  Defl:N      135  11% 2026-12-24 16:07 c141b2ad  assets/sfx/roar.wav.import
+    2079  Defl:N     1835  12% 2026-12-24 16:07 8833fbbe  assets/.godot/imported/shot.wav-e77a41e1017cdfad662cd930d802e2d9.sample
+     151  Defl:N      134  11% 2026-12-24 16:07 7d8d7439  assets/sfx/shot.wav.import
+    4535  Defl:N     3887  14% 2026-12-24 16:07 9f74191c  assets/.godot/imported/shot_plasma.wav-4068e050dbc6ce8f56e4fdcf2346a5d8.sample
+     158  Defl:N      140  11% 2026-12-24 16:07 b4381090  assets/sfx/shot_plasma.wav.import
+    1375  Defl:N     1095  20% 2026-12-24 16:07 6958214c  assets/.godot/imported/shot_rapid.wav-77d15d3dab03f69b731349cc97ead2b1.sample
+     157  Defl:N      139  12% 2026-12-24 16:07 25897545  assets/sfx/shot_rapid.wav.import
+    8831  Defl:N     6292  29% 2026-12-24 16:07 3843be06  assets/.godot/imported/splat.wav-acfc4a7917d4434d0258bd8dee8cc8e8.sample
+     152  Defl:N      134  12% 2026-12-24 16:07 d32d3852  assets/sfx/splat.wav.import
+    2615  Defl:N     2476   5% 2026-12-24 16:07 86b93f4f  assets/.godot/imported/squish.wav-89ba4a25476516afc6e32ef2e33c25ab.sample
+     153  Defl:N      137  11% 2026-12-24 16:07 f21e2888  assets/sfx/squish.wav.import
+    1951  Defl:N     1734  11% 2026-12-24 16:07 efd9b84a  assets/.godot/imported/tap.wav-41097a075730b406653490d81614434c.sample
+     150  Defl:N      134  11% 2026-12-24 16:07 c8dacfbe  assets/sfx/tap.wav.import
+    5583  Defl:N     5433   3% 2026-12-24 16:07 8834cc38  assets/.godot/imported/throw.wav-466a470c1c60e9b948f9d11d247db74f.sample
+     152  Defl:N      136  11% 2026-12-24 16:07 e2a43a47  assets/sfx/throw.wav.import
+    1567  Defl:N     1395  11% 2026-12-24 16:07 bca9c00b  assets/.godot/imported/tick.wav-fd2674079f1326aa065e2f54be1c2faf.sample
+     151  Defl:N      136  10% 2026-12-24 16:07 32328845  assets/sfx/tick.wav.import
+   16455  Defl:N    12689  23% 2026-12-24 16:07 15459b6a  assets/.godot/imported/weapon.wav-44d204b7eb8b657b740a38898a0b8579.sample
+     152  Defl:N      135  11% 2026-12-24 16:07 ec701979  assets/sfx/weapon.wav.import
+   35359  Defl:N    31111  12% 2026-12-24 16:07 cdc2aed6  assets/.godot/imported/win.wav-f68d6ed3654ce2827de82af073a2c740.sample
+     149  Defl:N      134  10% 2026-12-24 16:07 d4096c43  assets/sfx/win.wav.import
+   18527  Defl:N    15187  18% 2026-12-24 16:07 8a6f8899  assets/.godot/imported/zap.wav-37f49550eb76386f1179cd135be40c93.sample
+     149  Defl:N      135   9% 2026-12-24 16:07 b4599b1a  assets/sfx/zap.wav.import
+    1128  Defl:N      582  48% 2026-12-24 16:07 fd08ce67  assets/shaders/backdrop.gdshader
+     976  Defl:N      562  42% 2026-12-24 16:07 30dd7c40  assets/shaders/burst.gdshader
+     819  Defl:N      450  45% 2026-12-24 16:07 0f2ee5c4  assets/shaders/common.gdshaderinc
+    1449  Defl:N      719  50% 2026-12-24 16:07 54cfae9c  assets/shaders/crew.gdshader
+    2495  Defl:N     1134  55% 2026-12-24 16:07 cd32f178  assets/shaders/fx.gdshader
+     394  Defl:N      281  29% 2026-12-24 16:07 962c4058  assets/shaders/ground.gdshader
+    1228  Defl:N      647  47% 2026-12-24 16:07 01ba788a  assets/shaders/monster.gdshader
+    1009  Defl:N      507  50% 2026-12-24 16:07 afb69a8c  assets/shaders/panel.gdshader
+     417  Defl:N      292  30% 2026-12-24 16:07 49fd0537  assets/shaders/prop.gdshader
+     709  Defl:N      386  46% 2026-12-24 16:07 6c798a64  assets/shaders/shot.gdshader
+  991590  Stored   991590   0% 2026-12-24 16:07 9b7086d8  assets/.godot/imported/sheet.webp-31755062738e7602f71ba8993314ec2a.ctex
+     194  Defl:N      161  17% 2026-12-24 16:07 a97b94be  assets/worlds/neon/sheet.webp.import
+ 1163618  Stored  1163618   0% 2026-12-24 16:07 dc972753  assets/.godot/imported/street.webp-fc0314a45c84b07e18c4c1d201f2d061.ctex
+     195  Defl:N      161  17% 2026-12-24 16:07 b15bbddb  assets/worlds/neon/street.webp.import
+    2312  Defl:N      758  67% 2026-12-24 16:07 5a0e71bc  assets/worlds/neon/world.json
+   39610  Stored    39610   0% 2026-12-24 16:07 f7feb38c  assets/.godot/imported/icon.png-487276ed1e3a0c39cad0279d744ee560.ctex
+     193  Defl:N      159  18% 2026-12-24 16:07 fe40b915  assets/icon.png.import
+     108  Stored      108   0% 2026-12-24 16:07 6cd7bdf0  assets/.godot/imported/icon_bg.png-20787864e8b092d7dc4ebbd08cd3413c.ctex
+     196  Defl:N      162  17% 2026-12-24 16:07 22989627  assets/icon_bg.png.import
+  129622  Stored   129622   0% 2026-12-24 16:07 3c535e15  assets/.godot/imported/icon_fg.png-5b97aa4cc6c8c9f0e544ff0856e2784d.ctex
+     196  Defl:N      163  17% 2026-12-24 16:07 4cba9951  assets/icon_fg.png.import
+     677  Stored      677   0% 2026-12-24 16:07 3cfd2e58  assets/.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn
+   66408  Defl:N    29910  55% 2026-12-24 16:07 99f947b7  assets/worlds/neon/mesh/slime1_0.gmesh
+  237276  Defl:N    85797  64% 2026-12-24 16:07 77edf009  assets/worlds/neon/mesh/crew_blaster_0.gmesh
+   65592  Defl:N    29371  55% 2026-12-24 16:07 ebcf21f4  assets/worlds/neon/mesh/slime0_0.gmesh
+   39408  Defl:N    16309  59% 2026-12-24 16:07 04ba414f  assets/worlds/neon/mesh/slime1_1.gmesh
+  216504  Defl:N    98334  55% 2026-12-24 16:07 f51133cb  assets/worlds/neon/mesh/boss.gmesh
+  248820  Defl:N    89950  64% 2026-12-24 16:07 a43922c9  assets/worlds/neon/mesh/crew_plasma_0.gmesh
+   43884  Defl:N    12620  71% 2026-12-24 16:07 07fa4071  assets/worlds/neon/mesh/gate.gmesh
+  231528  Defl:N    84599  64% 2026-12-24 16:07 da9bd9c2  assets/worlds/neon/mesh/crew_rapid_0.gmesh
+   79092  Defl:N    24780  69% 2026-12-24 16:07 cae4e5b6  assets/worlds/neon/mesh/crate.gmesh
+  162948  Defl:N    57729  65% 2026-12-24 16:07 756782db  assets/worlds/neon/mesh/crew_plasma_1.gmesh
+  153900  Defl:N    54672  65% 2026-12-24 16:07 7c26f712  assets/worlds/neon/mesh/crew_blaster_1.gmesh
+   50724  Defl:N    23415  54% 2026-12-24 16:07 6af2cacd  assets/worlds/neon/mesh/slime2_0.gmesh
+  112812  Defl:N    33128  71% 2026-12-24 16:07 6ae30672  assets/worlds/neon/mesh/gun_rapid.gmesh
+   25176  Defl:N    10793  57% 2026-12-24 16:07 5bd5a936  assets/worlds/neon/mesh/slime2_1.gmesh
+   39012  Defl:N    16080  59% 2026-12-24 16:07 4520a6b0  assets/worlds/neon/mesh/slime0_1.gmesh
+  152868  Defl:N    54796  64% 2026-12-24 16:07 4f90345c  assets/worlds/neon/mesh/crew_rapid_1.gmesh
+  133068  Defl:N    38372  71% 2026-12-24 16:07 f76f1a26  assets/worlds/neon/mesh/gun_plasma.gmesh
+      40  Defl:N       42  -5% 2026-12-24 16:07 426f8590  assets/scripts/audio.gd.remap
+      39  Defl:N       41  -5% 2026-12-24 16:07 efb4887f  assets/scripts/boss.gd.remap
+      45  Defl:N       47  -4% 2026-12-24 16:07 8d256ca5  assets/scripts/crowd_mesh.gd.remap
+      37  Defl:N       39  -5% 2026-12-24 16:07 f4e75fb8  assets/scripts/fx.gd.remap
+      40  Defl:N       42  -5% 2026-12-24 16:07 a10489e1  assets/scripts/gmesh.gd.remap
+      40  Defl:N       42  -5% 2026-12-24 16:07 e901db50  assets/scripts/horde.gd.remap
+      38  Defl:N       40  -5% 2026-12-24 16:07 9a006e96  assets/scripts/hud.gd.remap
+      39  Defl:N       41  -5% 2026-12-24 16:07 3d0fd88d  assets/scripts/main.gd.remap
+      39  Defl:N       41  -5% 2026-12-24 16:07 a08de0c3  assets/scripts/perf.gd.remap
+      40  Defl:N       42  -5% 2026-12-24 16:07 08eb9c56  assets/scripts/pilot.gd.remap
+      40  Defl:N       42  -5% 2026-12-24 16:07 8e14c785  assets/scripts/props.gd.remap
+      40  Defl:N       42  -5% 2026-12-24 16:07 a330be5f  assets/scripts/shots.gd.remap
+      40  Defl:N       42  -5% 2026-12-24 16:07 d747419d  assets/scripts/squad.gd.remap
+      97  Defl:N       89   8% 2026-12-24 16:07 12144ac8  assets/main.tscn.remap
+    1857  Defl:N      285  85% 2026-12-24 16:07 92772c86  assets/.godot/global_script_class_cache.cfg
+   46439  Stored    46439   0% 2026-12-24 16:07 83dafb28  assets/icon.png
+    1718  Defl:N      922  46% 2026-12-24 16:07 b1af0c8d  assets/.godot/uid_cache.bin
+    1510  Defl:N      664  56% 2026-12-24 16:07 d4d964fe  assets/project.binary
+    8728  Stored     8728   0% 2026-12-24 16:07 b3111779  assets/assets.sparsepck
+      94  Stored       94   0% 2026-12-24 16:07 758e15d2  assets/_cl_
+--------          -------  ---                            -------
+47237823         18795708  60%                            230 files
