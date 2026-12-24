@@ -37,6 +37,7 @@ var back := 0.6
 var world_crew := {}
 var _puff := 0.0
 var _mat: ShaderMaterial
+var _mats: Array[ShaderMaterial] = []
 var kinds := 1
 var rank := 1
 var ranks: Array = PLAIN
@@ -52,9 +53,15 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	ux.resize(SHOWN); uz.resize(SHOWN); phase.resize(SHOWN); recoil.resize(SHOWN); glow.resize(SHOWN); cool.resize(SHOWN)
 	_mat = mat
+	_mats = [mat]
 	world_crew = world.crew
 	kinds = int(world.crew.get("variants", 1))
 	ranks = world.crew.get("ranks", PLAIN)
+	if world.crew.has("people"):
+		_dress(world)
+		promote(1)
+		_places_()
+		return
 	var split: bool = world.crew.has("body")         # weapons of their own, or drawn together with the body
 	for r in ranks.size():
 		if split:
@@ -68,6 +75,28 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 			for lod in (2 if split else 3):
 				arms[key].push_back(CrowdMesh.make(self, GMesh.load_mesh(world.crew.arm % [r + 1, world.weapons[id].gun, lod] if split else world.crew.mesh % [world.weapons[id].gun, lod]), mat, SHOWN))
 	promote(1)
+	_places_()
+
+## figures with cloth, faces and a run of their own (tools/crowdify.py)
+func _dress(world: Dictionary) -> void:
+	kinds = 1
+	var c: Dictionary = world.crew
+	for r in ranks.size():
+		var who: int = int(ranks[r].get("figure", r + 1))
+		var pic: String = c.people + "man_%d.webp" % who
+		meshes[r + 1] = []
+		for lod in 3: meshes[r + 1].push_back(_runner(c.people + "man_%d_%d.vmesh" % [who, lod], pic, 0.0, [8, 24, SHOWN][lod]))
+		for id in world.weapons:
+			var key := "%d %s" % [r + 1, world.weapons[id].gun]
+			if not arms.has(key): arms[key] = [_runner(c.people + "man_%d_gun.vmesh" % who, pic, 0.05, SHOWN)]
+
+func _runner(path: String, pic: String, kick: float, most: int) -> CrowdMesh:
+	var m := VMesh.skin(game, path, pic)
+	m.set_shader_parameter("kick", kick)
+	_mats.push_back(m)
+	return CrowdMesh.make(self, VMesh.load_mesh(path).mesh, m, most)
+
+func _places_() -> void:
 	# triangular lattice, nearest places first, a little wider than deep
 	var all: Array[Vector2] = []
 	for r in range(-8, 9):
@@ -84,7 +113,7 @@ func _far(a: Vector2) -> float:
 	return Vector2((a.x - 0.5) * 1.05, (a.y - 0.29) * 0.98).length_squared() + a.y * 0.02 + a.x * 0.001
 
 func march(k: float) -> void:
-	_mat.set_shader_parameter("gait", clampf(k, 0.0, 1.0))
+	for m in _mats: m.set_shader_parameter("gait", clampf(k, 0.0, 1.0))
 
 func reset(count: int, weapon_name: String, r := 1) -> void:
 	n = 0; promote(r)
@@ -221,7 +250,7 @@ func draw() -> void:
 			for m in all[key]: m.begin()
 	var lod := 0 if n <= 8 else (1 if n <= 24 else 2)
 	var guns: Array = arms["%d %s" % [rank, weapon.gun]]
-	var held: CrowdMesh = guns[mini(lod, guns.size() - 1)] if guns.size() == 3 else guns[0 if n <= 8 else 1]
+	var held: CrowdMesh = guns[mini(lod, guns.size() - 1)] if guns.size() == 3 else guns[mini(0 if n <= 8 else 1, guns.size() - 1)]
 	var bodies: Array = meshes.get(rank, [])
 	var first := lod * kinds
 	var loose := 0.0 if n < 4 else 0.17 * spacing

@@ -50,6 +50,13 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 	var shapes := 0
 	for s in _shape:
 		shapes = maxi(shapes, s + 1)
+	if world.has("monster_people"):       # with hide, muscle and a charge of their own (tools/crowdify.py)
+		var all := [near, far, tiny]
+		for s in shapes:
+			for lod in 3:
+				var path: String = world.monster_people + "foe_%d_%d.vmesh" % [s, lod]
+				all[lod].push_back(CrowdMesh.make(self, VMesh.load_mesh(path).mesh, VMesh.skin(game, path, world.monster_people + "foe_%d.webp" % s, "charger"), [90, CAP, CAP][lod]))
+		return
 	for s in shapes:
 		near.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 0]), mat, 90))
 		far.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 1]), mat, CAP))

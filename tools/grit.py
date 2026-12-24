@@ -86,8 +86,8 @@ def beast(kind=0,big=False):
         for i in(-1,0,1): K.cyl(.034,.003,.24,(sx*.52*t+i*.058,-.55,.665+r*1.62),bone,rot=(112-r*110,0,i*10),bev=0,seg=6)
     return G
 # --- light: a real sun and sky, the same for everything
-def light():
-    sky([(-1,'#8a8f92'),(0,'#cfdbe4'),(1,'#4f86c0')],1.0,[(-1,'#8f867a'),(-.05,'#a39a8c'),(.05,'#d5dfe8'),(1,'#7fa8d8')],.85 if A else .72); sun((48,0,-36),4.4 if A else 4.2,'#ffeccf',1.2)
+def light(foe=False):
+    sky([(-1,'#8a8f92'),(0,'#cfdbe4'),(1,'#4f86c0')],1.0,[(-1,'#8f867a'),(-.05,'#a39a8c'),(.05,'#d5dfe8'),(1,'#7fa8d8')],.85 if A else .72); sun((48,0,-36+(180 if foe else 0)),4.4 if A else 4.2,'#ffeccf',1.2)
 def bake(o,spp=48,floor=True):
     """the whole of the light, written into the corners of the mesh"""
     s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=spp; s.cycles.max_bounces=4; me=o.data
