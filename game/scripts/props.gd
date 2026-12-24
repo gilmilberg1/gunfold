@@ -112,7 +112,7 @@ func step(dt: float, moved: float) -> void:
 		it.sign.position.y = 3.5 + sin(t * 3.0) * 0.06
 		var seen := clampf((it.z + (22.0 if i > 0 else 34.0)) / 4.0, 0.0, 1.0)      # signs further off would only pile up
 		it.sign.modulate.a = seen; it.sign.outline_modulate.a = seen
-		var clear_ := clampf((it.z + (26.0 if i > 0 else 40.0)) / 6.0, 0.0, 1.0)
+		var clear_ := clampf((it.z + (17.0 if i > 0 else 40.0)) / 4.0, 0.0, 1.0)
 		it.num.modulate.a = clear_; it.num.outline_modulate.a = clear_
 		if it.z > -30.0:
 			game.ground.put(it.x, 0.02, it.z + 0.15, 2.7, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
