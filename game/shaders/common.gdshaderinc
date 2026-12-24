@@ -1,5 +1,5 @@
 global uniform float game_time;
-uniform sampler2D sheet : source_color, filter_linear, repeat_disable;
+uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 fog_color : source_color = vec3(0.227, 0.122, 0.478);
 uniform float fog_max = 0.8;
 varying vec2 tile_uv;

@@ -1,28 +1,128 @@
 {
-	"id": "neon",
-	"name": "ניאון",
-	"backdrop": "res://worlds/neon/street.webp",
-	"backdrop_fov": 58.0,
-	"backdrop_aspect": 0.62,
-	"sheet": "res://worlds/neon/sheet.webp",
-	"fog_color": "#3a1f7a",
-	"fog_max": 0.75,
-	"ui": {"panel": "#1a1040", "line": "#35d5ff", "accent": "#ff3fae", "text": "#ffffff", "good": "#7dffb0"},
-	"music": "res://sfx/neon_loop.ogg",
-	"crew": {"mesh": "res://worlds/neon/mesh/crew_%s_%d.gmesh", "hero": "res://worlds/neon/mesh/crew_hero.gmesh", "glow": "#35d5ff"},
-	"monster_mesh": "res://worlds/neon/mesh/slime%d_%d.gmesh",
-	"monsters": {
-		"pink":   {"shape": 0, "tile": 0, "hp": 2, "speed": 2.5, "size": 1.0,  "step": 7.0, "coins": 1, "color": "#ff3fae"},
-		"purple": {"shape": 1, "tile": 1, "hp": 4, "speed": 2.1, "size": 1.08, "step": 6.0, "coins": 2, "color": "#8a55ff"},
-		"cyclops":{"shape": 2, "tile": 0, "hp": 7, "speed": 1.9, "size": 1.25, "step": 5.0, "coins": 3, "color": "#ff3fae"},
-		"green":  {"shape": 1, "tile": 2, "hp": 1, "speed": 4.4, "size": 0.86, "step": 11.0, "coins": 1, "color": "#8dff3a"}
-	},
-	"boss": {"name": "אבא ג'לי", "mesh": "res://worlds/neon/mesh/boss.gmesh", "tile": 3, "size": 3.3, "color": "#ff6a4a", "throw_color": "#ff6a4a"},
-	"gate_mesh": "res://worlds/neon/mesh/gate.gmesh",
-	"crate_mesh": "res://worlds/neon/mesh/crate.gmesh",
-	"weapons": {
-		"blaster": {"name": "אקדח לייזר", "gun": "blaster", "rate": 3.2, "damage": 1.0, "speed": 30.0, "pierce": 0, "barrels": 1, "spread": 0.012, "size": [0.055, 1.0], "color": "#9ff6ff", "sound": "shot"},
-		"rapid":   {"name": "מקלע ורוד", "gun": "rapid", "pickup": "res://worlds/neon/mesh/gun_rapid.gmesh", "rate": 7.0, "damage": 0.8, "speed": 34.0, "pierce": 0, "barrels": 1, "spread": 0.035, "size": [0.05, 0.8], "color": "#ffa0e0", "sound": "shot_rapid"},
-		"plasma":  {"name": "תותח פלזמה", "gun": "plasma", "pickup": "res://worlds/neon/mesh/gun_plasma.gmesh", "rate": 2.6, "damage": 3.0, "speed": 26.0, "pierce": 3, "barrels": 1, "spread": 0.01, "size": [0.13, 1.0], "color": "#ffd27a", "sound": "shot_plasma"}
-	}
+ "id": "neon",
+ "name": "ניאון",
+ "backdrop": "res://worlds/neon/street.webp",
+ "backdrop_fov": 58.0,
+ "backdrop_aspect": 0.62,
+ "sheet": "res://worlds/neon/sheet.webp",
+ "fog_color": "#3a1f7a",
+ "fog_max": 0.75,
+ "ui": {
+  "panel": "#1a1040",
+  "line": "#35d5ff",
+  "accent": "#ff3fae",
+  "text": "#ffffff",
+  "good": "#7dffb0"
+ },
+ "music": "res://sfx/neon_loop.ogg",
+ "crew": {
+  "mesh": "res://worlds/neon/mesh/crew_%s_%d.gmesh",
+  "hero": "res://worlds/neon/mesh/crew_hero.gmesh",
+  "glow": "#35d5ff"
+ },
+ "monster_mesh": "res://worlds/neon/mesh/slime%d_%d.gmesh",
+ "monsters": {
+  "pink": {
+   "shape": 0,
+   "tile": 0,
+   "hp": 3,
+   "speed": 3.0,
+   "size": 1.0,
+   "step": 7.0,
+   "coins": 1,
+   "color": "#ff3fae"
+  },
+  "purple": {
+   "shape": 1,
+   "tile": 1,
+   "hp": 8,
+   "speed": 2.6,
+   "size": 1.08,
+   "step": 6.0,
+   "coins": 2,
+   "color": "#8a55ff"
+  },
+  "cyclops": {
+   "shape": 2,
+   "tile": 0,
+   "hp": 18,
+   "speed": 2.3,
+   "size": 1.25,
+   "step": 5.0,
+   "coins": 3,
+   "color": "#ff3fae"
+  },
+  "green": {
+   "shape": 1,
+   "tile": 2,
+   "hp": 2,
+   "speed": 5.2,
+   "size": 0.86,
+   "step": 11.0,
+   "coins": 1,
+   "color": "#8dff3a"
+  }
+ },
+ "boss": {
+  "name": "אבא ג'לי",
+  "mesh": "res://worlds/neon/mesh/boss.gmesh",
+  "tile": 3,
+  "size": 3.3,
+  "color": "#ff6a4a",
+  "throw_color": "#ff6a4a"
+ },
+ "gate_mesh": "res://worlds/neon/mesh/gate.gmesh",
+ "crate_mesh": "res://worlds/neon/mesh/crate.gmesh",
+ "weapons": {
+  "blaster": {
+   "name": "אקדח לייזר",
+   "gun": "blaster",
+   "rate": 3.2,
+   "damage": 1.0,
+   "speed": 30.0,
+   "pierce": 0,
+   "barrels": 1,
+   "spread": 0.012,
+   "size": [
+    0.06,
+    1.3
+   ],
+   "color": "#9ff6ff",
+   "sound": "shot"
+  },
+  "rapid": {
+   "name": "מקלע ורוד",
+   "gun": "rapid",
+   "pickup": "res://worlds/neon/mesh/gun_rapid.gmesh",
+   "rate": 6.0,
+   "damage": 0.75,
+   "speed": 34.0,
+   "pierce": 0,
+   "barrels": 1,
+   "spread": 0.035,
+   "size": [
+    0.05,
+    1.1
+   ],
+   "color": "#ffa0e0",
+   "sound": "shot_rapid"
+  },
+  "plasma": {
+   "name": "תותח פלזמה",
+   "gun": "plasma",
+   "pickup": "res://worlds/neon/mesh/gun_plasma.gmesh",
+   "rate": 2.6,
+   "damage": 2.2,
+   "speed": 26.0,
+   "pierce": 2,
+   "barrels": 1,
+   "spread": 0.01,
+   "size": [
+    0.1,
+    1.5
+   ],
+   "color": "#ffd27a",
+   "sound": "shot_plasma"
+  }
+ }
 }

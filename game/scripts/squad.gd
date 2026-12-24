@@ -102,11 +102,11 @@ func _measure() -> void:
 	for i in n:
 		half = maxf(half, absf(slots[i].x) * spacing + 0.3)
 		top = minf(top, slots[i].y * spacing); bot = maxf(bot, slots[i].y * spacing)
-	_cz = REAR - bot
+	_cz = minf(REAR - bot, 0.35)
 	front = _cz + top - 0.75
 
 func limit() -> float:
-	return maxf(0.35, 3.45 - half)
+	return maxf(0.5, 2.8 - half * 0.8)     # what the narrow end of the screen shows
 
 func step(dt: float) -> void:
 	want_x = clampf(want_x, -limit(), limit())

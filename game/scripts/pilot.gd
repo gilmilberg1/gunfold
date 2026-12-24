@@ -11,6 +11,10 @@ var _next := 0.0
 var _think := 0.0
 var _target := 0.0
 var _i := 0
+var _log := []
+var _deep := -99.0
+var from := 0.0
+var to := 9999.0
 
 static func wanted() -> bool:
 	return "--auto" in OS.get_cmdline_user_args()
@@ -23,14 +27,29 @@ func setup(g) -> void:
 		if a.begins_with("--every="): every = float(a.trim_prefix("--every="))
 		if a.begins_with("--rounds="): rounds = int(a.trim_prefix("--rounds="))
 		if a.begins_with("--skill="): skill = float(a.trim_prefix("--skill="))
+		if a.begins_with("--from="): from = float(a.trim_prefix("--from="))
+		if a.begins_with("--to="): to = float(a.trim_prefix("--to="))
 	game.perf.auto_quality = false
 	get_tree().create_timer(1.2).timeout.connect(func(): game.start())
 
 func _process(dt: float) -> void:
+	if shots_dir != "":            # skip the drawing, not the play, outside the part we want to see
+		var show_it: bool = game.clock >= from or (from <= 0.0)
+		if RenderingServer.render_loop_enabled != show_it: RenderingServer.render_loop_enabled = show_it
+		if game.clock > to: get_tree().quit()
+		if not show_it: _steer(dt); return
 	if game.time >= _next and shots_dir != "":
 		_next = game.time + every
 		_grab.call_deferred()
+	_steer(dt)
+
+func _steer(dt: float) -> void:
 	if game.state != "play": return
+	var close := -99.0
+	for i in game.horde.n: close = maxf(close, game.horde.pz[i])
+	_deep = maxf(_deep, close)
+	if game.clock >= _log.size() * 5.0 + 5.0:       # robots left, how close the crowd got, crowd size
+		_log.push_back("%d/%d/%d" % [game.squad.total(), roundi(_deep), game.horde.n]); _deep = -99.0
 	_think -= dt
 	if _think <= 0.0:
 		_think = 0.18 / skill
@@ -62,6 +81,8 @@ func _grab() -> void:
 	_i += 1
 
 func round_over() -> void:
+	print("EVERY5S ", " ".join(_log))
+	_log.clear()
 	rounds -= 1
 	if rounds <= 0:
 		await get_tree().create_timer(1.6).timeout

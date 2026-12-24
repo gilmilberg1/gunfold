@@ -164,7 +164,7 @@ func _run_events() -> void:
 				hud.wave.text = "גל %d" % e.n
 				if int(e.n) > 1: hud.banner("גל %d" % e.n, Color(world.ui.line), 0.5)
 			"horde":
-				horde.spawn_group(e.kind, int(e.count), int(e.rows), -46.0, float(e.get("half", 3.0)), float(e.get("x", 0.0)))
+				horde.spawn_group(e.kind, int(e.count), int(e.rows), -46.0, float(e.get("half", 3.0)), float(e.get("x", 0.0)), float(e.get("hp", 1.0)))
 			"gate": props.gate(e.side, int(e.times), float(e.need))
 			"crate": props.crate(e.side, e.weapon, float(e.need))
 			"boss":
@@ -209,10 +209,10 @@ func _lose_robot(u: int) -> void:
 	_show_counts()
 	if squad.n <= 0: lose()
 
-func crew_blast(x: float, z: float, r: float) -> void:
+func crew_blast(x: float, z: float, r: float, most := 3) -> void:
 	var i := squad.n - 1
 	var lost := 0
-	while i >= 0 and lost < 5:
+	while i >= 0 and lost < most:
 		if Vector2(squad.ux[i] - x, squad.uz[i] - z).length() < r:
 			_lose_robot(i); lost += 1
 		i -= 1

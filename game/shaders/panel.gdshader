@@ -17,5 +17,4 @@ void fragment() {
 	vec3 c = color * (0.32 + 0.35 * full) + color * edge * 0.6 + sheen + vec3(0.8, 1.0, 1.0) * line_ + flash * 0.35;
 	ALBEDO = c;
 	ALPHA = 0.42 + 0.2 * full;
-	PREMUL_ALPHA_FACTOR = 1.0;
 }

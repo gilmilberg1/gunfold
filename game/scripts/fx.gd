@@ -17,18 +17,19 @@ func setup(g, sheet: Material) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/fx.gdshader")
 	var quad := QuadMesh.new()
-	quads = _make(quad, mat, QUADS, true)
-	bursts = _make(_drops(), sheet, BURSTS, false)
+	quads = _make(quad, mat, QUADS)
+	bursts = _make(_drops(), sheet, BURSTS)
 
-func _make(mesh: Mesh, mat: Material, count: int, colors: bool) -> MultiMesh:
+func _make(mesh: Mesh, mat: Material, count: int) -> MultiMesh:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
-	mm.use_colors = colors
+	mm.use_colors = true
 	mm.mesh = mesh
 	mm.instance_count = count
 	for i in count:
 		mm.set_instance_transform(i, Transform3D(Basis(), Vector3(0, -50, 0)))
+		mm.set_instance_color(i, Color.WHITE)
 		mm.set_instance_custom_data(i, Color(-100, 1, 0, 0))
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm

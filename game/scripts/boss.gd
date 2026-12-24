@@ -82,10 +82,10 @@ func step(dt: float) -> void:
 			z += dt * (0.34 if angry else 0.16)      # never stops coming
 			clock += dt
 			x = sin(clock * 0.55) * 1.5
-			var every := 2.5 if angry else 3.5
+			var every := 2.4 if angry else 3.0
 			if fmod(clock, every) < dt:
 				_calls += 1
-				_throw(3 if angry else 2)
+				_throw(2 if angry else 1)
 				if _calls % 3 == 1:
 					game.horde.spawn_group("green" if angry else "pink", 14 if angry else 12, 3, z - 1.0)
 		if z > game.squad.front - 1.2:
@@ -102,7 +102,7 @@ func step(dt: float) -> void:
 func _throw(count: int) -> void:
 	game.audio.play("throw")
 	for k in count:
-		var to := Vector3(game.squad.x if k == 0 else game.rng.randf_range(-2.9, 2.9), 0.0, game.rng.randf_range(-0.6, 1.0))
+		var to := Vector3(clampf(game.squad.x + game.rng.randf_range(-1.0, 1.0), -2.6, 2.6) if k == 0 else game.rng.randf_range(-2.6, 2.6), 0.0, game.rng.randf_range(-0.6, 1.0))
 		var life := 1.15 if angry else 1.45
 		balls.push_back({"from": Vector3(x + (1.0 if k % 2 == 0 else -1.0) * 2.0, 3.0, z + 1.0), "to": to, "t": 0.0, "life": life})
 		game.fx.quad(to + Vector3(0, 0.06, 0), 1.25, life, 4, Color("#ff5a3c"))

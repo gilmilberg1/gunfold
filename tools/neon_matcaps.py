@@ -18,4 +18,11 @@ for i in only:
     co.location=Vector((x,y,z+.3))-d*2.2; c.clip_end=2.2+.0
     f=f'/tmp/mc_{i}.png'; render(f,N,N,SPP,.3); a=np.asarray(Image.open(f)).astype(np.float32); a/=65535. if a.max()>255 else 255.
     sheet[(i//4)*N:(i//4+1)*N,(i%4)*N:(i%4+1)*N]=a[...,:3]; bpy.data.objects.remove(o)
+# the game has no light bouncing between characters, so lift what that would have lit
+def lift(i,g,k,tint=(1,1,1)):
+    q=sheet[(i//4)*N:(i//4+1)*N,(i%4)*N:(i%4+1)*N]; q[:]=np.clip(q,0,1)**g*k*np.array(tint)
+if len(sys.argv)<=4:
+    for i in range(4): lift(i,.82,1.08)
+    lift(4,.62,1.06,(.93,1.03,1.06)); lift(12,.8,1.05); lift(5,.85,1.1); lift(6,.8,1.15); lift(7,.85,1.1)
+    np.save('/tmp/sheet.npy',sheet)
 Image.fromarray((np.clip(sheet,0,1)*255).astype('uint8')).save(OUT); print('done',round(time.time()-t0))

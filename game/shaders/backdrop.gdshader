@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled, cull_disabled;
-// The painted street. Wet road shimmers, windows blink, light runs along the rails.
+// The painted street. The wet road shimmers and light runs along the rails.
 global uniform float game_time;
 uniform sampler2D picture : source_color, filter_linear, repeat_disable;
 uniform vec4 road = vec4(0.5, 0.19, 0.06, 0.58); // centre x, top v, half width at top, half width at bottom
@@ -13,9 +13,9 @@ void fragment() {
 	float on_road = step(road.y, uv.y) * step(abs(uv.x - road.x), hw * 0.9);
 	float w = sin(uv.y * 150.0 / (0.4 + f) + game_time * 1.7) * sin(uv.x * 34.0 + game_time * 0.8);
 	vec3 c = texture(picture, uv + vec2(w * 0.0035 * f, 0.0) * on_road).rgb;
-	vec2 cell = floor(uv * vec2(46.0, 76.0));
-	float h = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-	float blink = 1.0 - 0.75 * step(0.9, h) * step(0.55, fract(game_time * (0.12 + h * 0.3) + h * 17.0));
-	c *= mix(blink, 1.0, max(on_road, step(uv.y, 0.02)));
+	// light runs down both rails towards the player
+	float rail = smoothstep(0.86, 0.95, abs(uv.x - road.x) / hw) * smoothstep(1.22, 1.08, abs(uv.x - road.x) / hw) * step(road.y, uv.y);
+	float run = pow(0.5 + 0.5 * sin(6.0 / (f + 0.12) + game_time * 5.0), 8.0);
+	c += c * rail * run * 1.6;
 	ALBEDO = c * (1.0 - dim);
 }

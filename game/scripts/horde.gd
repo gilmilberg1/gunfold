@@ -66,13 +66,13 @@ func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
 	phase[i] = game.rng.randf(); size[i] = d.size * game.rng.randf_range(0.9, 1.12)
 	speed[i] = d.speed * game.rng.randf_range(0.9, 1.1); kind[i] = k
 
-func spawn_group(kind_name: String, count: int, rows: int, z := -46.0, half := 3.0, cx := 0.0) -> void:
+func spawn_group(kind_name: String, count: int, rows: int, z := -46.0, half := 3.0, cx := 0.0, hp_scale := 1.0) -> void:
 	var per := ceili(float(count) / rows)
 	for i in count:
 		var r := i / per
 		var c := i % per
-		var x := cx + (-half + 2.0 * half * (c + 0.5) / per) + game.rng.randf_range(-0.25, 0.25)
-		spawn(kind_name, clampf(x, -3.25, 3.25), z - r * 1.15 + game.rng.randf_range(-0.35, 0.35))
+		var x: float = cx + (-half + 2.0 * half * (c + 0.5) / per) + game.rng.randf_range(-0.25, 0.25)
+		spawn(kind_name, clampf(x, -3.25, 3.25), z - r * 1.15 + game.rng.randf_range(-0.35, 0.35), hp_scale)
 
 func damage(i: int, amount: float) -> bool:
 	if hp[i] <= 0.0:

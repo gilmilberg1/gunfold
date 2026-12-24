@@ -8,5 +8,4 @@ void fragment() {
 	float a = max(0.0, 1.0 - dot(q, q));
 	ALBEDO = k.rgb * a;
 	ALPHA = k.a * a * a;
-	PREMUL_ALPHA_FACTOR = 1.0;
 }

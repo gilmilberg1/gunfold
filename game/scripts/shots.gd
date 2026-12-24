@@ -3,6 +3,7 @@ extends Node3D
 ## Everything the robots fire.
 
 const CAP := 170
+const REACH := -27.0     # shots fade here, so the crowd always gets close enough to be scary
 var game
 var n := 0
 var sx := PackedFloat32Array()
@@ -43,7 +44,7 @@ func step(dt: float) -> void:
 		var z0 := sz[i]
 		var z := z0 - speed * dt
 		var x := sx[i] + vx[i] * speed * dt
-		var gone := z < -44.0
+		var gone := z < REACH
 		if not gone and game.props.shot(x, z0, z, dmg[i]):
 			game.fx.spark(x, sy[i], z, game.shot_color)
 			gone = true

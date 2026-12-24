@@ -11,6 +11,7 @@ static func make(parent: Node, mesh: Mesh, mat: Material, capacity: int) -> Crow
 	c.cap = capacity
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true          # stays white; without it the phone renderer multiplies by garbage
 	mm.use_custom_data = true
 	mm.mesh = mesh
 	mm.instance_count = capacity
@@ -19,7 +20,10 @@ static func make(parent: Node, mesh: Mesh, mat: Material, capacity: int) -> Crow
 	c.material_override = mat
 	c.custom_aabb = AABB(Vector3(-8, -1, -80), Vector3(16, 14, 90))
 	c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	c.buf.resize(capacity * 16)
+	c.buf.resize(capacity * 20)
+	for i in capacity:
+		for k in 4:
+			c.buf[i * 20 + 12 + k] = 1.0
 	parent.add_child(c)
 	return c
 
@@ -30,12 +34,12 @@ func begin() -> void:
 func put(x: float, y: float, z: float, size: float, yaw_c: float, yaw_s: float, a: float, b: float, c: float, d: float) -> void:
 	if used >= cap:
 		return
-	var k := used * 16
+	var k := used * 20
 	used += 1
 	buf[k] = size * yaw_c; buf[k + 1] = 0.0; buf[k + 2] = size * yaw_s; buf[k + 3] = x
 	buf[k + 4] = 0.0; buf[k + 5] = size; buf[k + 6] = 0.0; buf[k + 7] = y
 	buf[k + 8] = -size * yaw_s; buf[k + 9] = 0.0; buf[k + 10] = size * yaw_c; buf[k + 11] = z
-	buf[k + 12] = a; buf[k + 13] = b; buf[k + 14] = c; buf[k + 15] = d
+	buf[k + 16] = a; buf[k + 17] = b; buf[k + 18] = c; buf[k + 19] = d
 
 func finish() -> void:
 	if used > 0:
