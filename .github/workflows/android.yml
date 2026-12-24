@@ -1,0 +1,59 @@
+name: android
+# Exports the game with the official Godot release. The APK leaves here unsigned;
+# signing happens outside the repository, no key is ever stored in it.
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['game/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      V: 4.8-stable
+      T: 4.8.stable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: godot
+        with:
+          path: ~/godot
+          key: godot-4.8-stable-android-1
+      - name: Get Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot /tmp/dl && cd /tmp/dl
+          B=https://github.com/godotengine/godot/releases/download/$V
+          curl -fsSLO $B/Godot_v${V}_linux.x86_64.zip
+          curl -fsSLO $B/Godot_v${V}_export_templates.tpz
+          curl -fsSLO $B/SHA512-SUMS.txt
+          sha512sum -c --ignore-missing SHA512-SUMS.txt
+          unzip -q Godot_v${V}_linux.x86_64.zip && mv Godot_v${V}_linux.x86_64 ~/godot/godot
+          unzip -q Godot_v${V}_export_templates.tpz templates/android_release.apk templates/android_debug.apk templates/version.txt
+          mv templates ~/godot/templates
+      - name: Export
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config/godot out
+          ln -s ~/godot/templates ~/.local/share/godot/export_templates/$T
+          cat > ~/.config/godot/editor_settings-4.8.tres <<X
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          X
+          chmod +x ~/godot/godot
+          ~/godot/godot --headless --path game --import || true
+          ~/godot/godot --headless --path game --export-release Android $PWD/out/gunfold-unsigned.apk
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gunfold-unsigned
+          path: out/gunfold-unsigned.apk
+          compression-level: 0
+          retention-days: 7
