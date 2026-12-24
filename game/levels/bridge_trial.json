@@ -1,0 +1,115 @@
+{
+ "world": "storm",
+ "name": "trial",
+ "trial": true,
+ "seed": 31,
+ "start_crew": 7,
+ "start_rank": 3,
+ "start_weapon": "blaster",
+ "pace": 5.0,
+ "length": 260,
+ "typical": 600.0,
+ "road": [
+  {
+   "at": 19,
+   "solo": {
+    "n": 3,
+    "most": 10,
+    "unit": 70
+   }
+  },
+  {
+   "at": 46,
+   "truck": {
+    "x": -1.0,
+    "hp": 230,
+    "r": 4.8
+   }
+  },
+  {
+   "at": 46,
+   "wave": {
+    "meet": 13.0,
+    "count": 32,
+    "x": -0.9,
+    "half": 1.5,
+    "long": 9.0,
+    "speed": 2.6,
+    "hp": 30
+   }
+  },
+  {
+   "at": 78,
+   "central": 1,
+   "pair": [
+    {
+     "n": 12
+    },
+    {
+     "n": 4,
+     "most": 28,
+     "unit": 80
+    }
+   ]
+  },
+  {
+   "at": 75,
+   "truck": {
+    "x": -1.7,
+    "hp": 360,
+    "r": 4.8,
+    "central": 1
+   }
+  },
+  {
+   "at": 75,
+   "wave": {
+    "meet": 9.5,
+    "count": 30,
+    "x": -1.7,
+    "half": 1.15,
+    "long": 7.0,
+    "speed": 2.8,
+    "hp": 60,
+    "to": [
+     0.2,
+     2.6
+    ],
+    "central": 1
+   }
+  },
+  {
+   "at": 92,
+   "long": 9,
+   "crowd": "small",
+   "per_m": 5.0,
+   "hp": 12,
+   "side": "left",
+   "wide": true
+  },
+  {
+   "at": 114,
+   "pair": [
+    {
+     "n": 16
+    },
+    {
+     "gift": "plasma"
+    }
+   ]
+  },
+  {
+   "at": 143,
+   "brute": {
+    "size": 2.3,
+    "seconds": 3.7,
+    "armour": 0.1,
+    "cannon": 0.42,
+    "mark": 1.0,
+    "open": 2.1,
+    "rest": 0.35
+   }
+  }
+ ],
+ "range": 20.0
+}

@@ -8,6 +8,13 @@ uniform vec3 deep : source_color = vec3(0.05, 0.2, 0.3);
 uniform vec3 sky_low : source_color = vec3(0.85, 0.9, 0.9);
 uniform vec3 sky_high : source_color = vec3(0.4, 0.6, 0.8);
 uniform float rough = 1.0;
+uniform vec3 sun_dir = vec3(-0.35, 0.42, -0.84);
+uniform vec3 sun_color : source_color = vec3(1.0, 0.93, 0.8);
+uniform float sun_wide = 90.0;
+uniform float sun_much = 0.9;
+uniform sampler2D far_picture : source_color, filter_linear, repeat_disable;
+uniform vec4 far_at = vec4(0.0);       // how to find the far picture's waterline on the screen: scale, offset, share of the view it covers, on
+uniform float far_tall = 0.9;
 uniform vec3 horizon : source_color = vec3(0.6, 0.75, 0.8);
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -23,7 +30,8 @@ void fragment() {
 	float f = 0.03 + 0.97 * pow(1.0 - max(dot(n, to_eye), 0.0), 5.0);
 	vec3 r = reflect(-to_eye, n);
 	vec3 c = mix(deep * (1.0 + 2.2 * max(a.y + b.y, 0.0)), mix(sky_low, sky_high, clamp(r.y * 1.6, 0.0, 1.0)), clamp(f * 1.6, 0.0, 1.0));
-	float sun = pow(max(dot(r, normalize(vec3(-0.35, 0.42, -0.84))), 0.0), 90.0);
-	c += vec3(1.0, 0.93, 0.8) * sun * 0.9;
-	ALBEDO = mix(c, horizon, smoothstep(150.0, 1150.0, dist));
+	float sun = pow(max(dot(r, normalize(sun_dir)), 0.0), sun_wide);
+	c += sun_color * sun * sun_much;
+	vec3 edge = far_at.w > 0.5 ? texture(far_picture, vec2(SCREEN_UV.x * far_at.x + far_at.y, min(((SCREEN_UV.y - 0.5) * far_tall + 0.5) / far_at.z, 0.995))).rgb : horizon;
+	ALBEDO = mix(c, edge, far_at.w > 0.5 ? smoothstep(230.0, 430.0, dist) : smoothstep(150.0, 1150.0, dist));
 }

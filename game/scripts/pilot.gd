@@ -15,6 +15,13 @@ var _log := []
 var _deep := -99.0
 var from := 0.0
 var to := 9999.0
+var plan := ""             # test level: "left", "right" or "both" at the central meeting
+var swap := 13.0           # "both": crosses to the truck when it is this many metres away
+var gun := false           # takes the cannon instead of the soldiers
+var react := 0.28          # seconds before it answers what it sees
+var _seen_at := -1.0
+var _seen := ""
+var _saw := 0
 
 static func wanted() -> bool:
 	return "--auto" in OS.get_cmdline_user_args()
@@ -27,6 +34,10 @@ func setup(g) -> void:
 		if a.begins_with("--every="): every = float(a.trim_prefix("--every="))
 		if a.begins_with("--rounds="): rounds = int(a.trim_prefix("--rounds="))
 		if a.begins_with("--skill="): skill = float(a.trim_prefix("--skill="))
+		if a.begins_with("--plan="): plan = a.trim_prefix("--plan=")
+		if a.begins_with("--swap="): swap = float(a.trim_prefix("--swap="))
+		if a.begins_with("--react="): react = float(a.trim_prefix("--react="))
+		if a == "--gun": gun = true
 		if a.begins_with("--from="): from = float(a.trim_prefix("--from="))
 		if a.begins_with("--to="): to = float(a.trim_prefix("--to="))
 	game.perf.auto_quality = false
@@ -57,11 +68,31 @@ func _steer(dt: float) -> void:
 		_log.push_back("%d/%d/%d" % [game.squad.total(), roundi(_deep), game.horde.n]); _deep = -99.0
 	_think -= dt
 	if _think <= 0.0:
-		_think = 0.18 / skill
-		_target = _choose()
+		_think = 0.18 / skill if not game.trial.on else 0.0
+		_target = _follow_plan() if game.trial.on else _choose()
 	var s: Squad = game.squad
 	s.want_x = move_toward(s.want_x, clampf(_target, -s.limit(), s.limit()), dt * 9.0 * skill)
-	if game.charge >= 1.0 and (game.horde.n > 45 or game.boss.alive): game.zap()
+	if not "--nozap" in OS.get_cmdline_user_args() and game.charge >= 1.0 and (game.horde.n > 45 or game.boss.alive): game.zap()
+
+## the test level, played by one fixed plan so that runs can be compared
+func _follow_plan() -> float:
+	var t: Trial = game.trial
+	var now := ""
+	var want := 0.0
+	var pair: Dictionary = {}
+	for g in game.gates.items:
+		if not g.used and g.get("pair", false): pair = g; break
+	if not t.brute.is_empty() and t.holding:
+		now = t.brute.state
+		want = {"mark": -t.brute.lane, "charge": -t.brute.lane}.get(now, t.brute.x)
+	elif not pair.is_empty() and pair.central:
+		var truck: Dictionary = t.trucks[0] if not t.trucks.is_empty() and t.trucks[0].central else {}
+		now = "right"; want = Trial.LANE
+		if plan == "left" or (plan == "both" and not truck.is_empty() and truck.z > -swap): now = "left"; want = -Trial.LANE
+	elif not pair.is_empty(): now = "pick"; want = Trial.LANE if gun else -Trial.LANE
+	elif not t.trucks.is_empty(): now = "truck"; want = t.trucks[0].x
+	if now != _seen: _seen = now; _seen_at = game.clock
+	return want if game.clock - _seen_at >= react or game.clock < 1.0 else _target
 
 func _choose() -> float:
 	var s: Squad = game.squad

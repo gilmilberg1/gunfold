@@ -45,6 +45,18 @@ class Bar extends Control:
 		draw_style_box(s, Rect2(0, 0, w, size.y))
 		if c != back: draw_rect(Rect2(size.y * 0.5, size.y * 0.18, maxf(0, w - size.y), size.y * 0.2), Color(1, 1, 1, 0.35))
 
+## the filling of a bar cut from a painted strip, with its rounded ends kept whole
+class Strip extends Bar:
+	var picture: Texture2D
+	func _draw() -> void:
+		var w := size.x * clampf(value, 0.0, 1.0)
+		if w < 10.0: return
+		var s := StyleBoxTexture.new()
+		s.texture = picture; s.texture_margin_left = 26; s.texture_margin_right = 26
+		var k := size.y / picture.get_height()
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
+		draw_style_box(s, Rect2(0, 0, maxf(w / k, 54.0), picture.get_height()))
+
 class Dots extends Control:
 	var level := 1: set = _set_level
 	var color := Color.WHITE
@@ -81,6 +93,7 @@ class PowerButton extends Control:
 	var line := Color.WHITE
 	var accent := Color.WHITE
 	var panel := Color.BLACK
+	var skin: Texture2D
 	func _process(_d: float) -> void:
 		queue_redraw()
 	func _draw() -> void:
@@ -88,6 +101,13 @@ class PowerButton extends Control:
 		var full := charge >= 1.0
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.008)
 		if full: draw_circle(c, 62 + pulse * 7, Color(accent, 0.28))
+		if skin:
+			var grow := 1.0 + (0.04 * pulse if full else 0.0)
+			var s := skin.get_size() * 0.5 * grow
+			draw_texture_rect(skin, Rect2(c - Vector2(140.0, 135.5) * 0.5 * grow, s), false, Color.WHITE if full else Color(0.80, 0.80, 0.82))
+			draw_arc(c, 45.5 * grow, -PI / 2, -PI / 2 + TAU * clampf(charge, 0.001, 1.0), 48, Color(accent).darkened(0.25), 10.0, true)
+			draw_arc(c, 46.5 * grow, -PI / 2, -PI / 2 + TAU * clampf(charge, 0.001, 1.0), 48, Color(accent).lightened(0.25), 5.0, true)
+			return
 		draw_circle(c, 58, Color(panel, 0.93)); if line.a > 0.0: draw_arc(c, 58, 0, TAU, 48, line, 4.0, true)
 		draw_arc(c, 48, -PI / 2, -PI / 2 + TAU * clampf(charge, 0.001, 1.0), 48, accent, 8.0, true)
 		var k := 1.0 + (0.1 * pulse if full else 0.0)
@@ -129,14 +149,19 @@ func setup(g, world: Dictionary) -> void:
 	root = play_only          # the panels below hang on it
 	# top row
 	var top := 58.0
-	var p := _panel(Rect2(28, top, 158, 72), 0.0)
-	var ci := CoinIcon.new(); ci.position = Vector2(14, 14); ci.size = Vector2(44, 44); p.add_child(ci)
-	coins = _text(p, "0", 28, Rect2(58, 0, 92, 72))
-	p = _panel(Rect2(-152, top, 304, 72), 0.5)
-	wave = _text(p, Words.say("level", 1), 30, Rect2(0, 3, 304, 40))
-	bar = Bar.new(); bar.position = Vector2(26, 46); bar.size = Vector2(252, 14); bar.color = Color(ui.line) if Color(ui.line).a > 0.0 else Color(ui.accent); p.add_child(bar)
-	p = _panel(Rect2(-102, top, 74, 72), 1.0)
-	var pi := PauseIcon.new(); pi.ink = Color(ui.text); pi.size = Vector2(74, 72); pi.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(pi)
+	var skin: String = ui.get("skin", "")
+	var p := _panel(Rect2(28, top, 158, 72), 0.0) if skin == "" else _plate(skin, "coin", Rect2(16, top + 2, 170, 70), 0.0)
+	if skin == "":
+		var ci := CoinIcon.new(); ci.position = Vector2(14, 14); ci.size = Vector2(44, 44); p.add_child(ci)
+	coins = _text(p, "0", 28 if skin == "" else 31, Rect2(58, 0, 92, 72))
+	p = _panel(Rect2(-152, top, 304, 72), 0.5) if skin == "" else _plate(skin, "level", Rect2(-167, top - 12, 335, 103), 0.5)
+	wave = _text(p, Words.say("level", 1), 30, Rect2(0, 3, 304, 40) if skin == "" else Rect2(0, 18, 335, 40))
+	bar = Bar.new() if skin == "" else Strip.new(); bar.position = Vector2(26, 46); bar.size = Vector2(252, 14); bar.color = Color(ui.line) if Color(ui.line).a > 0.0 else Color(ui.accent); p.add_child(bar)
+	if skin != "":
+		(bar as Strip).picture = load(skin % "fill"); bar.position = Vector2(39, 57); bar.size = Vector2(256, 15)
+		wave.position = Vector2(0, 24); wave.size = Vector2(335, 38)
+	p = _panel(Rect2(-102, top, 74, 72), 1.0) if skin == "" else _plate(skin, "pause", Rect2(-106, top - 5, 90, 85), 1.0)
+	var pi := PauseIcon.new(); pi.ink = Color(ui.text); pi.size = Vector2(74, 72); pi.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(pi); pi.modulate.a = 1.0 if skin == "" else 0.0
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	p.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == 1:
@@ -148,12 +173,15 @@ func setup(g, world: Dictionary) -> void:
 	boss_box.hide()
 	# bottom row
 	power = PowerButton.new(); power.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); power.position = Vector2(26, -176); power.size = Vector2(134, 134); power.line = Color(ui.line); power.accent = Color(ui.accent); power.panel = Color(ui.panel); root.add_child(power)
+	if skin != "": power.skin = load(skin % "power")
 	power.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == 1: power_pressed.emit())
 	# the number that matters most rides along under the squad
-	tag = _panel(Rect2(0, 0, 140, 56), 0.0); tag.size = Vector2(140, 56)
+	tag = _panel(Rect2(0, 0, 140, 56), 0.0) if skin == "" else _plate(skin, "crew", Rect2(0, 0, 145, 60), 0.0)
+	tag.size = Vector2(140, 56) if skin == "" else Vector2(145, 60)
 	crew = _text(tag, "1", 36, Rect2(6, 0, 88, 56))
 	var ic := CrewIcon.new(); ic.ink = Color(ui.text); ic.position = Vector2(97, 9); ic.scale = Vector2(0.86, 0.86); tag.add_child(ic)
+	if skin != "": ic.hide(); crew.position = Vector2(8, 0); crew.size = Vector2(78, 60)
 	grown = _text(root, "", 64, Rect2(0, 0, 360, 80)); grown.add_theme_font_override("font", title); grown.modulate.a = 0.0; _outline(grown, 16); grown.add_theme_color_override("font_color", Color.WHITE)
 	hint = Arrows.new(); hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); hint.position = Vector2(-130, -112); hint.size = Vector2(260, 50); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(hint)
 	note = _text(root, "", 74, Rect2(0, 0, 10, 10)); note.anchor_left = 0.5; note.anchor_right = 0.5; note.offset_left = -360; note.offset_right = 360; note.offset_top = 178; note.offset_bottom = 288; note.pivot_offset = Vector2(360, 55); note.add_theme_font_override("font", title); _outline(note, 18); note.modulate.a = 0.0; note.add_theme_color_override("font_color", Color.WHITE)
@@ -166,6 +194,18 @@ func _panel(r: Rect2, ax: float, ay := 0.0) -> Panel:
 	s.bg_color = Color(Color(ui.panel), float(ui.get("solid", 0.9))); s.border_color = Color(ui.line); s.set_border_width_all(int(ui.get("border", 4))); s.set_corner_radius_all(int(ui.get("round", 20))); s.anti_aliasing = true
 	p.add_theme_stylebox_override("panel", s)
 	p.anchor_left = ax; p.anchor_right = ax; p.anchor_top = ay; p.anchor_bottom = ay
+	p.offset_left = r.position.x; p.offset_top = r.position.y; p.offset_right = r.end.x; p.offset_bottom = r.end.y
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(p)
+	return p
+
+## a painted plate in place of a drawn one; the picture is twice as fine as it is shown
+func _plate(skin: String, piece: String, r: Rect2, ax: float) -> Panel:
+	var p := Panel.new()
+	var s := StyleBoxTexture.new()
+	s.texture = load(skin % piece)
+	p.add_theme_stylebox_override("panel", s)
+	p.anchor_left = ax; p.anchor_right = ax
 	p.offset_left = r.position.x; p.offset_top = r.position.y; p.offset_right = r.end.x; p.offset_bottom = r.end.y
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(p)
@@ -254,7 +294,7 @@ func _mid(parent: Control, t: String, px: int, y: float, c: Color, f: Font = nul
 	_outline(l, maxi(6, px / 6))
 	return l
 
-func _button(parent: Control, t: String, y: float) -> void:
+func _button(parent: Control, t: String, y: float, then := Callable(), quiet := false) -> void:
 	var b := Button.new()
 	b.text = t
 	b.add_theme_font_override("font", title)
@@ -264,20 +304,47 @@ func _button(parent: Control, t: String, y: float) -> void:
 		var s := StyleBoxFlat.new()
 		s.bg_color = Color(ui.accent) if st != "pressed" else Color(ui.accent).darkened(0.25)
 		s.set_corner_radius_all(44); s.border_width_bottom = 10; s.border_color = Color(ui.accent).darkened(0.4)
+		if ui.has("skin"): s.set_corner_radius_all(20); s.corner_detail = 1; s.bg_color = (Color("#39434a") if quiet else Color("#f0a024")).darkened(0.2 if st == "pressed" else 0.0); s.border_color = Color("#1c2226") if quiet else Color("#7d4c08")
 		b.add_theme_stylebox_override(st, s)
 	b.anchor_left = 0.5; b.anchor_right = 0.5; b.anchor_top = y; b.anchor_bottom = y
 	b.offset_left = -190; b.offset_right = 190; b.offset_top = -56; b.offset_bottom = 56
 	parent.add_child(b)
-	b.pressed.connect(func(): game.audio.play("tap"); play_pressed.emit())
+	b.pressed.connect(func():
+		game.audio.play("tap")
+		if then.is_valid(): then.call()
+		else: play_pressed.emit())
 
 func show_title() -> void:
 	var c := _cover(Color(0.04, 0.02, 0.13, 0.0))
 	play_only.hide()
 	_mid(c, Words.say("title"), 124, 0.13, Color(ui.get("title", "#8ff2ff")), title)
-	_mid(c, Words.say("how"), 34, 0.2, Color.WHITE)
-	_button(c, Words.say("play"), 0.9)
+	if not ui.has("skin"):
+		_mid(c, Words.say("how"), 34, 0.2, Color.WHITE)
+		_button(c, Words.say("play"), 0.9)
+		return
+	_mid(c, Words.say("how"), 34, 0.19, Color("#f1e6d6"))
+	_button(c, Words.say("trial"), 0.80, func(): game.pick(0))
+	_button(c, Words.say("level_1"), 0.905, func(): game.pick(1), true)
+
+## a plate of dark metal with its corners cut
+func _metal(parent: Control, r: Rect2, bg := "#15191df0", line := "#565d62", cut := 18, w := 3) -> Panel:
+	var p := Panel.new()
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(bg); s.border_color = Color(line); s.set_border_width_all(w); s.set_corner_radius_all(cut); s.corner_detail = 1
+	p.add_theme_stylebox_override("panel", s)
+	p.anchor_left = 0.5; p.anchor_right = 0.5; p.anchor_top = 0.0; p.anchor_bottom = 0.0
+	p.offset_left = r.position.x - 360.0; p.offset_right = r.end.x - 360.0; p.offset_top = r.position.y; p.offset_bottom = r.end.y
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(p)
+	return p
+
+func _coin() -> Texture2D:
+	return load(String(ui.skin) % "coin_only")
 
 func show_end(won: bool, s: Dictionary) -> void:
+	if ui.has("skin"):
+		_end_storm(won, s)
+		return
 	var c := _cover(Color(0.04, 0.02, 0.13, 0.6))
 	play_only.hide()
 	var card := Panel.new()
@@ -291,3 +358,43 @@ func show_end(won: bool, s: Dictionary) -> void:
 	_mid(c, Words.say("perf"), 26, 0.70, Color("#c9b8ff"))
 	_mid(c, Words.say("perf_fps", [roundi(s.perf.avg), roundi(s.perf.low)]), 28, 0.735, Color.WHITE)
 	_mid(c, Words.say("perf_more", [s.perf.monsters, roundi(s.perf.sharp * 100), ProjectSettings.get_setting("application/config/version")]), 23, 0.768, Color.WHITE)
+
+func _end_storm(won: bool, s: Dictionary) -> void:
+	var c := _cover(Color(0.03, 0.04, 0.05, 0.55))
+	play_only.hide()
+	var tall: float = maxf(1280.0, root.size.y)
+	_mid(c, Words.say("won" if won else "lost"), 104, 0.17, Color("#ffcf5c") if won else Color("#ff8a72"), title)
+	var story: Array = s.get("story", [])            # what this run did, in the level's own terms
+	if story.is_empty(): story = [["best_", str(s.best)], ["kills_", str(s.kills)], ["coins_", str(s.coins)]]
+	var box := _metal(c, Rect2(60, 0.25 * tall, 600, 40 + 92 * story.size()))
+	for i in story.size():
+		var l := _text(box, Words.say(story[i][0]), 30, Rect2(34, 20 + 92 * i, 330, 92)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; l.add_theme_color_override("font_color", Color("#c3ccd1"))
+		var n := _text(box, story[i][1], 54 if i == 0 else 42, Rect2(340, 20 + 92 * i, 226, 92)); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		if i == 0: n.add_theme_color_override("font_color", Color("#ffcf5c"))
+	_mid(c, Words.say("tap"), 40, 0.66, Color.WHITE)
+	_button(c, Words.say("menu"), 0.79, func(): game.menu(), true)
+	_mid(c, Words.say("perf"), 22, 0.86, Color("#aeb8be"))
+	_mid(c, Words.say("perf_fps", [roundi(s.perf.avg), roundi(s.perf.low)]), 26, 0.888, Color.WHITE)
+	_mid(c, Words.say("perf_more", [s.perf.monsters, roundi(s.perf.sharp * 100), ProjectSettings.get_setting("application/config/version")]), 21, 0.915, Color("#d5dbde"))
+	# one tap anywhere starts over; the guard keeps the finger that was still steering from doing it
+	var born := Time.get_ticks_msec()
+	c.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and Time.get_ticks_msec() - born > 350: game.audio.play("tap"); play_pressed.emit())
+
+## coins fly from the fallen to the counter, a few at a time
+var _flown := 0.0
+func coin_from(at: Vector3, worth: int) -> void:
+	if not ui.has("skin"): return
+	var now := Time.get_ticks_msec() * 0.001
+	if now - _flown < (0.09 if worth < 3 else 0.0) or game.cam.is_position_behind(at): return
+	_flown = now
+	var t := TextureRect.new()
+	t.texture = _coin(); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	var k := 26.0 if worth < 3 else 44.0
+	t.size = Vector2(k, k); t.position = game.cam.unproject_position(at) - Vector2(k, k) * 0.5; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	play_only.add_child(t)
+	var tw := t.create_tween()
+	tw.tween_property(t, "position", t.position + Vector2(randf_range(-30, 30), -46), 0.16).set_ease(Tween.EASE_OUT)
+	tw.tween_property(t, "position", Vector2(42, 80), 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(t, "scale", Vector2(0.8, 0.8), 0.42)
+	tw.tween_callback(func(): t.queue_free(); coins.pivot_offset = coins.size / 2; coins.scale = Vector2(1.25, 1.25); coins.create_tween().tween_property(coins, "scale", Vector2.ONE, 0.18))

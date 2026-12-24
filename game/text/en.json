@@ -81,8 +81,24 @@
    "CANNON"
   ],
   "rank2": "TROOPERS",
-  "rank3": "COMMANDOS"
+  "rank3": "COMMANDOS",
+  "brute": "IRONHIDE",
+  "weak": "WEAK SPOT!"
  },
  "gate_more": "ADD\n%d",
- "gate_less": "LOSE\n%d"
+ "gate_less": "LOSE\n%d",
+ "kills_": "KILLS",
+ "best_": "BIGGEST SQUAD",
+ "coins_": "COINS",
+ "trial": "TEST LEVEL",
+ "level_1": "LEVEL 1",
+ "tap": "TAP TO RUN IT AGAIN",
+ "menu": "MENU",
+ "survivors": "SURVIVORS",
+ "gate_taken": "GATE TAKEN",
+ "caught": "CAUGHT IN THE BLAST",
+ "lost_men": "SOLDIERS LOST",
+ "of": "%d / %d",
+ "max": "MAX",
+ "reached": "YOU GOT TO"
 }

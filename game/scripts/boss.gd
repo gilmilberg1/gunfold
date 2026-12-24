@@ -26,7 +26,9 @@ func setup(g, world: Dictionary, mat: ShaderMaterial) -> void:
 	m.set_shader_parameter("hop", 0.05)
 	m.set_shader_parameter("squash", 0.07)
 	m.set_shader_parameter("hit_color", Color(1.0, 0.75, 0.6))
-	if world.has("monster_people"):
+	if info.has("cards"):
+		mesh = Cards.make(game, self, info.cards, 1, -2)
+	elif world.has("monster_people"):
 		var path: String = world.monster_people + "foe_2_0.vmesh"
 		mesh = CrowdMesh.make(self, VMesh.load_mesh(path).mesh, VMesh.skin(game, path, world.monster_people + "foe_2.webp", "charger"), 1)
 	else:
@@ -130,7 +132,8 @@ func _land(b: Dictionary) -> void:
 func draw() -> void:
 	mesh.begin()
 	if alive:
-		mesh.put(x, 0.02, z, info.size, 1.0, -x * 0.04, info.tile, hit * 0.5, 0.0, 4.6 if angry else 3.0)
+		if info.has("cards"): mesh.put(x, 0.02, z, info.size, 1.0, 0.0, 0.0, hit * 0.45, 0.3, 5.6 if angry else 4.0)
+		else: mesh.put(x, 0.02, z, info.size, 1.0, -x * 0.04, info.tile, hit * 0.5, 0.0, 4.6 if angry else 3.0)
 		game.ground.put(x, 0.02, z + 0.4, info.size * 1.35, 1.0, 0.0, 0.25, 0.05, 0.08, 0.7)
 	mesh.finish()
 	_balls_mesh.begin()

@@ -3,7 +3,7 @@ extends Node3D
 ## Everything the robots fire.
 
 const CAP := 230
-const REACH := -25.0     # shots fade here, so the crowd always gets close enough to be scary
+var reach := -25.0       # shots fade here, so the crowd always gets close enough to be scary
 var game
 var n := 0
 var sx := PackedFloat32Array()
@@ -29,6 +29,7 @@ func setup(g) -> void:
 
 func clear() -> void:
 	n = 0
+	reach = -float(game.level.get("range", 25.0))
 
 func fire(x: float, y: float, z: float, drift: float, damage: float) -> void:
 	if n >= CAP:
@@ -48,7 +49,10 @@ func step(dt: float) -> void:
 		var z0 := sz[i]
 		var z := z0 - speed * dt
 		var x := sx[i] + vx[i] * speed * dt
-		var gone := z < REACH
+		var gone := z < reach
+		if not gone and game.trial.on and game.trial.shot(x, z0, z, dmg[i]):
+			game.fx.spark(x, sy[i], z, game.shot_color)
+			gone = true
 		if not gone and game.props.shot(x, z0, z, dmg[i]):
 			game.fx.spark(x, sy[i], z, game.shot_color)
 			gone = true
@@ -81,11 +85,12 @@ func step(dt: float) -> void:
 				row += Horde.GW
 		if absf(x) > 3.6: gone = true
 		if gone:
-			if blast > 0.0 and z > REACH and absf(x) < 3.6: _boom(x, z, blast, dmg[i])
+			if blast > 0.0 and z > reach and absf(x) < 3.6: _boom(x, z, blast, dmg[i])
 			n -= 1
 			sx[i] = sx[n]; sy[i] = sy[n]; sz[i] = sz[n]; vx[i] = vx[n]; dmg[i] = dmg[n]; pierce[i] = pierce[n]; last[i] = last[n]
 			continue
 		sx[i] = x; sz[i] = z
+		if sy[i] > 0.95: sy[i] = maxf(0.95, sy[i] - dt * 9.0)
 		i += 1
 
 var _booms := 0

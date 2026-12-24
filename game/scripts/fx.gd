@@ -22,6 +22,7 @@ func setup(g, sheet: Material) -> void:
 	mat.shader = load("res://shaders/fx.gdshader")
 	game.follow_time(mat)
 	mat.set_shader_parameter("solid", float(game.world.get("bright", 0.0)))
+	mat.set_shader_parameter("sharp", float(game.world.get("sharp", 0.0)))
 	mat.render_priority = 2
 	var quad := QuadMesh.new()
 	quads = _make(quad, mat, QUADS)
@@ -59,7 +60,7 @@ func _drops() -> ArrayMesh:
 		var base := pos.size()
 		for i in src[Mesh.ARRAY_VERTEX].size():
 			pos.push_back(src[Mesh.ARRAY_VERTEX][i]); nor.push_back(src[Mesh.ARRAY_NORMAL][i])
-			col.push_back(Color(d.x * 0.5 + 0.5, d.y * 0.5 + 0.5, d.z * 0.5 + 0.5, rng.randf_range(0.09, 0.24)))
+			col.push_back(Color(d.x * 0.5 + 0.5, d.y * 0.5 + 0.5, d.z * 0.5 + 0.5, rng.randf_range(0.09, 0.24) * (0.42 if game.world.has("sharp") else 1.0)))
 		for i in src[Mesh.ARRAY_INDEX]:
 			idx.push_back(base + i)
 	var arr := []
@@ -101,12 +102,12 @@ func new_frame() -> void:
 func spark(x: float, y: float, z: float, color: Color) -> void:
 	if _sparked >= 4: return
 	_sparked += 1
-	quad(Vector3(x, y, z), 0.34, 0.12, 0, color)
+	quad(Vector3(x, y, z), 0.42 if game.world.has("sharp") else 0.34, 0.16 if game.world.has("sharp") else 0.12, 0, color)
 
 func muzzle(x: float, y: float, z: float, color: Color) -> void:
 	if _sparked >= 8: return
 	_sparked += 1
-	quad(Vector3(x, y, z), 0.62 if game.world.has("baked") else 0.36, 0.06, 0, color)
+	quad(Vector3(x, y, z), 0.50 if game.world.has("sharp") else 0.62 if game.world.has("baked") else 0.36, 0.06, 0, color)
 
 func splash(p: Vector3, size: float, tile: float, color: Color) -> void:
 	burst(p, size, tile)

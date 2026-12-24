@@ -35,15 +35,15 @@ def weapon(kind,x,y,z,s=1.0):
 KINDS=('blaster','rapid','scatter','plasma')
 def pouch(g,c,sz,m_,rz=0,flap=True):
     x,y,z=c; a,b,h=sz; X=M((x,y,z),(0,0,rz)); g.X=X; g.box((a,b,h),(0,0,0),m_,bev=min(a,b)*.22,seg=3,taper=(.94,.9))
-    if flap: g.box((a*1.04,b*1.12,h*.34),(0,0,h*.36),m_,bev=min(a,b)*.2,seg=3); g.box((a*.22,.006,h*.3),(0,b*.56*(1 if c[1]>0 else -1),h*.18),web,bev=0)
+    if flap: g.box((a*1.04,b*1.12,h*.34),(0,0,h*.36),m_,bev=min(a,b)*.2,seg=3)
     g.X=Matrix.Identity(4)
 def mats(rank):
     global steel_,wood2,capm,glassm,gk,gt,black2,lens2,web,skin_,shirt,pants,vestm,packm,helmm,bootm,solem,glovem,brassm,platem,suitm,lampm,beretm,cigarm,ashm
-    steel_=stuff('steel_',['#7d8389'],.35,metal=.8,edge=.8,ecol='#d5d8db',stain=.4); wood2=stuff('wood2',['#6e4426','#54331c'],.5,14,edge=.5,ecol='#a87848'); glassm=mat('glassm','#0d151c',.06,coat=1,fog=False); capm=stuff('capm',['#1f6b45'],.95,weave=300,wb=.25)
-    gk=stuff('gk',['#2b2e33'],.38,edge=.8,metal=.6,ecol='#a9adb2',stain=.2); gt=stuff('gt',['#6f6350'],.55,edge=.6,ecol='#a89a80'); black2=stuff('black2',['#17191c'],.7,edge=.3); lens2=mat('lens2','#173a52',.05,coat=1,fog=False); web=stuff('web',['#4e4a38'],.9,weave=700,wb=.6); solem=stuff('solem',['#4d463b'],.9)
+    steel_=stuff('steel_',['#5b6167'],.62,metal=.25,edge=.25,ecol='#8f959a',stain=.15,wb=.05); wood2=stuff('wood2',['#6e4426','#54331c'],.5,14,edge=.5,ecol='#a87848'); glassm=mat('glassm','#0d151c',.06,coat=1,fog=False); capm=stuff('capm',['#1f6b45'],.95,weave=300,wb=.25)
+    gk=stuff('gk',['#2b2e33'],.68,edge=.25,metal=.1,ecol='#5d6267',stain=.1,wb=.05); gt=stuff('gt',['#6f6350'],.55,edge=.6,ecol='#a89a80'); black2=stuff('black2',['#17191c'],.7,edge=.3); lens2=mat('lens2','#173a52',.05,coat=1,fog=False); web=stuff('web',['#4e4a38'],.9,weave=700,wb=.6); solem=stuff('solem',['#4d463b'],.9)
     bootm=stuff('bootm',['#4a3826'],.55,edge=.7,ecol='#a08a68',dz=.24,bump2=(60,.4,.004)); brassm=stuff('brassm',['#c8923a'],.3,metal=.8,edge=.4)
     skin_=stuff('skin_',[{1:'#c48a68',2:'#b98465',3:'#9c6b4e'}[rank]],.5,weave=200,wb=.08,stain=.0)
-    if rank==2: suitm=stuff('suitm',['#2a2e35','#23262c'],.8,9,weave=300,wb=.25,dz=.6); shirt=pants=suitm; platem=stuff('platem',['#8e99a3','#7f8b96'],.42,5,edge=.9,ecol='#dfe4e8',stain=.5,bump2=(12,.15,.004)); vestm=stuff('vestm',['#30353d'],.7,edge=.4); packm=stuff('packm',['#3a4048'],.55,edge=.7,ecol='#8d969e'); lampm=bpy.data.materials['hotblue']; bootm=stuff('bootm2',['#22252a'],.5,edge=.6,ecol='#7d7f80',dz=.2)
+    if rank==2: suitm=stuff('suitm',['#2a2e35','#23262c'],.8,9,weave=300,wb=.25,dz=.6); shirt=pants=suitm; platem=stuff('platem',['#40546c','#3a4d64'],.7,3,edge=.45,ecol='#8397ab',stain=.3,wb=.06); vestm=stuff('vestm',['#30353d'],.7,edge=.4); packm=stuff('packm',['#2c343f'],.75,edge=.2,ecol='#59636e',stain=.1); lampm=bpy.data.materials['hotblue']; bootm=stuff('bootm2',['#22252a'],.5,edge=.6,ecol='#7d7f80',dz=.2)
     if rank==3: shirt=stuff('shirt',['#23261d','#2d3125'],.9,8,weave=300,wb=.25); pants=stuff('pants',['#77704c','#8d835c','#4c4a30','#3a3a28'],.9,4.4,dz=.7,bump2=(24,.12,.004)); vestm=stuff('vestm',['#3b2a1a'],.6,edge=.7,ecol='#8a6a48'); bootm=stuff('bootm3',['#1d1b19'],.42,edge=.7,ecol='#77706a',dz=.22); cigarm=stuff('cigarm',['#5a351d'],.8); ashm=mat('ashm','#d8d3c9',.9,fog=False)
     if rank==1: shirt=stuff('shirt',['#6f7355','#8d8a66','#4d5540','#a39b78'],.9,5,dz=0,bump2=(24,.12,.004)); pants=stuff('pants',['#6f7355','#8d8a66','#4d5540','#a39b78'],.9,5,dz=.75,bump2=(24,.12,.004)); vestm=stuff('vestm',['#5c5638'],.92,weave=300,wb=.3); packm=stuff('packm',['#6b6242','#5a5236'],.92,7,weave=300,wb=.3); helmm=stuff('helmm',['#666b4c','#84825e','#474e3a'],.8,7,edge=.3,weave=500)
 def boots(w,out,high=.33):

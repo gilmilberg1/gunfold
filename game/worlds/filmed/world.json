@@ -1,0 +1,267 @@
+{
+ "id": "filmed",
+ "backdrop": "res://worlds/grit_a/sky.webp",
+ "backdrop_fov": 66.0,
+ "backdrop_aspect": 0.5294117647058824,
+ "fog_color": "#d3e2e8",
+ "fog_max": 0.6,
+ "ui": {
+  "panel": "#10151c",
+  "line": "#10151c00",
+  "border": 0,
+  "round": 14,
+  "solid": 0.72,
+  "accent": "#ffb000",
+  "text": "#ffffff",
+  "good": "#ffc83a",
+  "ink": "#0b0e13",
+  "title": "#ffffff"
+ },
+ "music": "res://sfx/day_loop.ogg",
+ "crew": {
+  "body": "res://worlds/grit_a/mesh/body_%d_%d_%d.gmesh",
+  "arm": "res://worlds/grit_a/mesh/arm_%d_%s_%d.gmesh",
+  "figure": "res://worlds/grit_a/mesh/fig_%d.gmesh",
+  "variants": 3,
+  "glow": "#ffffff",
+  "ranks": [
+   {
+    "scale": 1.0,
+    "room": 1.05,
+    "shown": 48,
+    "rate": 1.0,
+    "damage": 1.0,
+    "shot": 1.0,
+    "muzzle": [
+     0.15,
+     1.3
+    ],
+    "figure": 1
+   },
+   {
+    "scale": 1.06,
+    "room": 1.1,
+    "shown": 48,
+    "rate": 1.35,
+    "damage": 1.7,
+    "shot": 1.25,
+    "muzzle": [
+     0.15,
+     1.31
+    ],
+    "figure": 2
+   },
+   {
+    "scale": 1.32,
+    "room": 1.12,
+    "shown": 30,
+    "rate": 1.8,
+    "damage": 3.4,
+    "shot": 1.55,
+    "muzzle": [
+     0.0,
+     1.0
+    ],
+    "smoke": [
+     -0.13,
+     1.6,
+     -0.25
+    ],
+    "figure": 3
+   }
+  ],
+  "people": "res://worlds/grit_a/people/",
+  "cards": {
+   "sheet": "res://worlds/filmed/commando.png",
+   "grid": [
+    10,
+    2
+   ],
+   "count": 20,
+   "extent": [
+    0.86,
+    1.72
+   ],
+   "foot": 0.9,
+   "cadence": 1.75,
+   "grade": [
+    1.1,
+    1.09,
+    1.07
+   ],
+   "lift": 1.12
+  }
+ },
+ "monster_mesh": "res://worlds/grit_a/mesh/beast_%d_%d.gmesh",
+ "monsters": {
+  "small": {
+   "shape": 0,
+   "tile": 0,
+   "hp": 1,
+   "speed": 1.5,
+   "size": 1.12,
+   "step": 9.5,
+   "coins": 1,
+   "color": "#b5533a",
+   "stain": "#b5533a"
+  },
+  "big": {
+   "shape": 1,
+   "tile": 1,
+   "hp": 9,
+   "speed": 1.2,
+   "size": 1.75,
+   "step": 6.5,
+   "coins": 4,
+   "color": "#c4583a",
+   "stain": "#c4583a"
+  },
+  "fast": {
+   "shape": 0,
+   "tile": 0,
+   "hp": 1,
+   "speed": 3.4,
+   "size": 0.8,
+   "step": 12.0,
+   "coins": 1,
+   "color": "#a08f84",
+   "stain": "#a08f84"
+  }
+ },
+ "boss": {
+  "mesh": "res://worlds/grit_a/mesh/boss.gmesh",
+  "tile": 3,
+  "size": 2.9,
+  "color": "#ff9a3a",
+  "throw_color": "#8a8a92",
+  "rock": true
+ },
+ "weapons": {
+  "blaster": {
+   "gun": "blaster",
+   "rate": 7.0,
+   "damage": 1.0,
+   "speed": 46.0,
+   "pierce": 0,
+   "spread": 0.01,
+   "size": [
+    0.05,
+    3.0
+   ],
+   "color": "#ff9a2a",
+   "sound": "shot",
+   "core": "#fff3c4",
+   "ball": 0.0
+  },
+  "rapid": {
+   "gun": "rapid",
+   "rate": 11.0,
+   "damage": 0.8,
+   "speed": 52.0,
+   "pierce": 0,
+   "spread": 0.03,
+   "size": [
+    0.045,
+    3.6
+   ],
+   "color": "#ff7a1c",
+   "sound": "shot_rapid",
+   "core": "#ffe9a8",
+   "ball": 0.0,
+   "pickup": "res://worlds/grit_a/mesh/gun_rapid.gmesh"
+  },
+  "scatter": {
+   "gun": "scatter",
+   "rate": 4.6,
+   "damage": 1.1,
+   "speed": 44.0,
+   "pierce": 0,
+   "spread": 0.01,
+   "size": [
+    0.05,
+    2.0
+   ],
+   "color": "#ffb84a",
+   "sound": "shot_scatter",
+   "fan": 3,
+   "turn": 0.075,
+   "core": "#fff6d8",
+   "ball": 0.0,
+   "pickup": "res://worlds/grit_a/mesh/gun_scatter.gmesh"
+  },
+  "plasma": {
+   "gun": "plasma",
+   "rate": 2.6,
+   "damage": 4.0,
+   "speed": 46.0,
+   "pierce": 0,
+   "spread": 0.01,
+   "size": [
+    0.085,
+    4.2
+   ],
+   "color": "#ff5a10",
+   "sound": "shot_plasma",
+   "blast": 1.5,
+   "core": "#fff0c0",
+   "ball": 0.0,
+   "pickup": "res://worlds/grit_a/mesh/gun_plasma.gmesh"
+  }
+ },
+ "bright": 0.75,
+ "street": {},
+ "prize": {
+  "barrel": "res://worlds/grit_a/mesh/drum.gmesh",
+  "outline": "#14181d",
+  "sign": "#ffffff",
+  "sign_outline": "#14181d",
+  "color": "#ffc14a",
+  "tile": 4
+ },
+ "words": "bridge",
+ "baked": {
+  "deck": "res://worlds/grit_a/deck.webp",
+  "bay": "res://worlds/grit_a/mesh/bay.gmesh",
+  "bay_picture": "res://worlds/grit_a/bay.webp",
+  "waves": "res://worlds/grit_a/waves.png",
+  "shadow": "res://worlds/grit_a/shadow.png",
+  "deep": "#0b4a68",
+  "sky_low": "#dfeaee",
+  "sky_high": "#5f9fd6",
+  "rough": 1.0,
+  "palette": [
+   "#c2ad8f",
+   "#a3a2a8",
+   "#b3a182",
+   "#a3a2a8",
+   "#f0a000",
+   "#8b8b86"
+  ],
+  "horizon": "#8fb6c8"
+ },
+ "screens": {
+  "good": "#1f86ff",
+  "bad": "#ff2f3d"
+ },
+ "monster_people": "res://worlds/grit_a/people/",
+ "monster_cards": {
+  "sheet": "res://worlds/filmed/demon.png",
+  "grid": [
+   8,
+   3
+  ],
+  "count": 24,
+  "extent": [
+   1.12,
+   1.79
+  ],
+  "foot": 0.9,
+  "beast": 1,
+  "grade": [
+   1.08,
+   1.05,
+   1.05
+  ],
+  "lift": 1.08
+ }
+}

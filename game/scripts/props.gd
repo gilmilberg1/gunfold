@@ -44,6 +44,24 @@ func _someone(who: int) -> MeshInstance3D:
 	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return i
 
+## a flat painted piece: [picture, metres wide, metres tall]
+func _picture(info: Array, m: ShaderMaterial, part := Rect2(0, 0, 1, 1)) -> MeshInstance3D:
+	var i := MeshInstance3D.new()
+	var q := QuadMesh.new(); q.size = Vector2(info[1], info[2]); q.center_offset = Vector3(0, float(info[2]) * float(info[3]) if info.size() > 3 else 0.0, 0)
+	i.mesh = q
+	m.set_shader_parameter("picture", load(info[0])); m.set_shader_parameter("part", Vector4(part.position.x, part.position.y, part.size.x, part.size.y))
+	i.material_override = m
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return i
+
+func _sheet(nudge := 0.0, order := 0) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/sprite.gdshader"); m.render_priority = order
+	m.set_shader_parameter("nudge", nudge)
+	m.set_shader_parameter("fog_color", Color(game.world.fog_color)); m.set_shader_parameter("fog_max", game.world.fog_max)
+	m.set_shader_parameter("fog_from", float(game.world.get("fog_from", 26.0))); m.set_shader_parameter("fog_reach", float(game.world.get("fog_reach", 90.0)))
+	return m
+
 func _label(text: String, height: float, pos: Vector3, color := "#ffffff", outline := "") -> Label3D:
 	var l := Label3D.new()
 	l.text = text
@@ -60,11 +78,17 @@ func _label(text: String, height: float, pos: Vector3, color := "#ffffff", outli
 	l.outline_render_priority = 2
 	return l
 
+## one of the filmed fighters, standing still
+func _filmed(who: int) -> MeshInstance3D:
+	var c: Dictionary = game.world.crew.cards[who - 1] if game.world.crew.cards is Array else game.world.crew.cards
+	return _picture([c.sheet, c.extent[0], c.extent[1], float(c.foot) - 0.5], _sheet(1.2, -1), Rect2(0, 0, 1.0 / c.grid[0], 1.0 / c.grid[1]))
+
 ## what: "rank" (everyone rises to rank n), "times" (n times as many) or a weapon's name
 func prize(what: String, n: int, need: float, x: float, z: float) -> void:
 	var node := Node3D.new()
-	var m: ShaderMaterial = game.follow_time(mat.duplicate())
-	node.add_child(_mesh(look.barrel, m))
+	var flat: bool = look.has("pictures")
+	var m: ShaderMaterial = _sheet(0.8, -1) if flat else game.follow_time(mat.duplicate())
+	node.add_child(_picture(look.pictures.barrel, m) if flat else _mesh(look.barrel, m))
 	var top := Node3D.new()
 	top.position = Vector3(0, 1.56, 0)
 	node.add_child(top)
@@ -74,13 +98,13 @@ func prize(what: String, n: int, need: float, x: float, z: float) -> void:
 		var who: int = n if what == "rank" else game.squad.rank
 		var tall := (0.98 if what == "rank" else 0.8) * float(game.squad.ranks[who - 1].scale)
 		for i in many:
-			var p := _someone(who) if game.world.crew.has("people") else _mesh(Squad.figure(game.world, who), m)
+			var p := _filmed(who) if flat and game.world.crew.has("cards") else _someone(who) if game.world.crew.has("people") else _mesh(Squad.figure(game.world, who), m)
 			p.position = Vector3((i - (many - 1) * 0.5) * 0.62, 0.0, 0.0 if i % 2 == 0 else -0.25)
 			p.scale = Vector3.ONE * tall
 			top.add_child(p)
 		sign_ = _label(Words.say("%s.rank%d" % [game.world.words, n]) if what == "rank" else times_word(n), 0.72, Vector3(0, 3.55 if what == "times" else 1.95 + 1.95 * tall + 0.25, 0.1), look.sign, look.sign_outline)
 	else:
-		var gun := _mesh(game.world.weapons[what].pickup, m)
+		var gun := _picture(look.pictures[what], _sheet(1.4, -1)) if flat else _mesh(game.world.weapons[what].pickup, m)
 		gun.position = Vector3(0, 0.95, 0)
 		gun.scale = Vector3.ONE * 1.5
 		top.add_child(gun)

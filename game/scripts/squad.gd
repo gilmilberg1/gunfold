@@ -18,6 +18,8 @@ var vel := 0.0
 var front := -1.5
 var half := 1.0
 var spacing := 1.0
+var card: CrowdMesh          # when the figures are filmed ones
+var cards: Array[CrowdMesh] = []     # one crowd for every rank
 var size := 1.0
 var weapon: Dictionary
 var weapon_id := ""
@@ -28,6 +30,7 @@ var phase := PackedFloat32Array()
 var recoil := PackedFloat32Array()
 var glow := PackedFloat32Array()
 var cool := PackedFloat32Array()
+var late := PackedFloat32Array()     # still on the way to their place
 var slots := PackedVector2Array()
 var meshes := {}
 var muzzle_y := 1.0
@@ -51,12 +54,21 @@ var pop := 0.0             # the whole squad jumps when it grows
 
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
-	ux.resize(SHOWN); uz.resize(SHOWN); phase.resize(SHOWN); recoil.resize(SHOWN); glow.resize(SHOWN); cool.resize(SHOWN)
+	ux.resize(SHOWN); uz.resize(SHOWN); phase.resize(SHOWN); recoil.resize(SHOWN); glow.resize(SHOWN); cool.resize(SHOWN); late.resize(SHOWN)
 	_mat = mat
 	_mats = [mat]
 	world_crew = world.crew
 	kinds = int(world.crew.get("variants", 1))
 	ranks = world.crew.get("ranks", PLAIN)
+	if world.crew.has("cards"):
+		var all: Array = world.crew.cards if world.crew.cards is Array else [world.crew.cards]
+		for c in all:
+			cards.push_back(Cards.make(game, self, c, SHOWN, -1))
+			_mats.push_back(cards[-1].material_override)
+		card = cards[0]
+		promote(1)
+		_places_()
+		return
 	if world.crew.has("people"):
 		_dress(world)
 		promote(1)
@@ -135,6 +147,9 @@ func power() -> float:
 func promote(r: int) -> void:
 	rank = clampi(r, 1, ranks.size())
 	me = ranks[rank - 1]
+	if not cards.is_empty():
+		for c in cards: c.begin(); c.finish()
+		card = cards[mini(rank, cards.size()) - 1]
 	if world_crew.has("ranks"):
 		muzzle_x = me.muzzle[0]; muzzle_y = me.muzzle[1]
 	else:
@@ -146,7 +161,8 @@ func arm(id: String) -> void:
 	weapon_id = id
 	weapon = game.world.weapons[id]
 
-func add(count: int) -> void:
+## side: newcomers run in from that edge of the road (0: they step out of the squad itself)
+func add(count: int, side := 0.0) -> void:
 	for i in count:
 		if n >= int(me.shown):
 			extra += count - i
@@ -154,6 +170,8 @@ func add(count: int) -> void:
 		var src: int = game.rng.randi_range(0, maxi(0, n - 1))
 		ux[n] = ux[src] if n > 0 else x
 		uz[n] = uz[src] if n > 0 else 0.5
+		late[n] = 0.0
+		if side != 0.0: ux[n] = side * (3.3 + 0.25 * i / maxf(1.0, count)); uz[n] = game.rng.randf_range(-2.5, 2.0); late[n] = 1.0
 		phase[n] = game.rng.randf(); recoil[n] = 0.0; glow[n] = 1.0; cool[n] = game.rng.randf() * 0.4
 		n += 1
 	_measure()
@@ -165,7 +183,7 @@ func lose_at(i: int) -> void:
 		extra -= 1
 		return
 	n -= 1
-	ux[i] = ux[n]; uz[i] = uz[n]; phase[i] = phase[n]; recoil[i] = recoil[n]; glow[i] = glow[n]; cool[i] = cool[n]
+	ux[i] = ux[n]; uz[i] = uz[n]; phase[i] = phase[n]; recoil[i] = recoil[n]; glow[i] = glow[n]; cool[i] = cool[n]; late[i] = late[n]
 	_measure()
 
 ## a red screen: fewer soldiers, but never none
@@ -223,10 +241,13 @@ func step(dt: float) -> void:
 	var every := 1.0 / rate
 	var damage: float = float(weapon.damage) * float(me.damage) * boost
 	var moved := x - before
+	var at: Dictionary = game.trial.aim() if firing else {}
 	for i in n:
 		var s := slots[i]
-		ux[i] += moved * follow + (x + s.x * spacing - ux[i]) * settle
-		uz[i] += (_cz + s.y * spacing - uz[i]) * settle
+		late[i] = maxf(0.0, late[i] - dt * 1.7)
+		var pull := settle * (1.0 - 0.86 * late[i])
+		ux[i] += moved * follow + (x + s.x * spacing - ux[i]) * pull
+		uz[i] += (_cz + s.y * spacing - uz[i]) * pull
 		recoil[i] = maxf(0.0, recoil[i] - dt * 9.0)
 		glow[i] = maxf(0.0, glow[i] - dt * 2.6)
 		cool[i] -= dt
@@ -236,15 +257,30 @@ func step(dt: float) -> void:
 			recoil[i] = 1.0
 			var mx := ux[i] + muzzle_x * size
 			var my := muzzle_y * size
-			var mz := uz[i] - 1.05 * size
+			var mz := uz[i] - (0.12 if card else 1.05 * size)
 			for f in fan:
 				var turn: float = (f - (fan - 1) * 0.5) * float(weapon.get("turn", 0.0)) + game.rng.randf_range(-weapon.spread, weapon.spread) - (muzzle_x - 0.1) * size / 12.0      # the gun sits on the right shoulder but aims ahead of its owner
+				if not at.is_empty():       # the volley closes in on the special target the squad is facing
+					var seat := clampf((ux[i] - x) / maxf(0.3, half), -1.0, 1.0) * float(at.w)
+					turn = (float(at.x) + seat - mx) / maxf(1.5, mz - float(at.z)) + turn * 0.25
 				game.shots.fire(mx, my, mz, turn, damage)
 			fired.emit(mx, my, mz)
 
 func draw() -> void:
 	var lean := clampf(vel * 0.13, -1.0, 1.0)
 	var sh: CrowdMesh = game.ground
+	if card:
+		card.begin()
+		var loose_ := 0.0 if n < 4 else 0.2 * spacing
+		for i in Cards.far_first(uz, n):
+			var p := phase[i]
+			var ox := (fposmod(p * 13.7, 1.0) - 0.5) * loose_ * 2.0
+			var hop := pop * absf(sin(pop * 9.0 + p)) * 0.35
+			card.put(ux[i] + ox, hop, uz[i], size * (1.0 + 0.12 * pop), 1.0, 0.0, p, recoil[i], lean, glow[i])
+			sh.put(ux[i] + ox, 0.03, uz[i], size * 1.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.62)
+		card.finish()
+		_smoke()
+		return
 	for all in [meshes, arms]:
 		for key in all:
 			for m in all[key]: m.begin()
@@ -265,10 +301,13 @@ func draw() -> void:
 		if not bodies.is_empty(): bodies[first + int(p * kinds * 0.999)].put(ux[i] + ox, hop, uz[i] + oz, big, 1.0, yaw, p, recoil[i], lean, glow[i])
 		held.put(ux[i] + ox, hop, uz[i] + oz, big, 1.0, yaw, p, recoil[i], lean, glow[i])
 		sh.put(ux[i] + ox, 0.03, uz[i] + oz, size * 1.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.62)
+	_smoke()
+	for all in [meshes, arms]:
+		for key in all:
+			for q in all[key]: q.finish()
+
+func _smoke() -> void:
 	if me.has("smoke") and n > 0 and game.time > _puff:            # someone always has a cigar going
 		_puff = game.time + 0.09
 		var i: int = game.rng.randi_range(0, n - 1)
 		game.fx.quad(Vector3(ux[i] + me.smoke[0] * size, me.smoke[1] * size, uz[i] + me.smoke[2] * size), 0.42 * size, 0.8, 5, Color("#dcdcdc"))
-	for all in [meshes, arms]:
-		for key in all:
-			for q in all[key]: q.finish()

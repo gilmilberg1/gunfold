@@ -1,0 +1,82 @@
+shader_type spatial;
+render_mode unshaded, shadows_disabled, fog_disabled, blend_mix, depth_draw_always, cull_disabled, world_vertex_coords;
+// A figure drawn from a filmed run: one flat card that always faces the camera, playing its own frame of the sheet.
+// custom for a fighter: x phase, y recoil, z sideways lean, w glow. for a beast: x unused, y hit, z phase, w step speed
+uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec2 grid = vec2(10.0, 2.0);
+uniform float count = 20.0;
+uniform vec2 extent = vec2(0.9, 1.7);     // metres the frame covers
+uniform float foot = 0.9;                 // where in the frame, from the top, the figure stands
+uniform float beast = 0.0;
+uniform float cadence = 1.9;              // whole strides a second
+uniform float gait = 1.0;
+uniform float flash = 0.0;
+uniform float game_time = 0.0;
+uniform vec3 grade = vec3(1.0);
+uniform float lift = 1.0;                 // contrast
+uniform vec3 fog_color : source_color = vec3(0.8);
+uniform float fog_max = 0.6;
+uniform float fog_from = 24.0;
+uniform float fog_reach = 75.0;
+uniform vec2 core_at = vec2(-1.0);          // the armoured one's burning heart: where on the figure
+uniform float core = 1.0;                   // and how hot: low behind his guard, high when it can be hurt
+uniform float born = 0.0;                   // beyond this distance figures shrink to nothing, so that nobody pops up
+uniform vec3 warm = vec3(1.0);              // light from the left of the picture
+uniform vec3 cool = vec3(1.0);              // shade on its right
+uniform vec3 rim : source_color = vec3(0.0); // a thin edge of sun
+varying vec3 k;      // flash, haze, tone
+varying vec2 q;
+varying float high;
+varying float across;
+varying float gone;       // a beast that was hit for the last time: 0..1
+float lump(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.9, 78.2)), dot(i + vec2(1.0, 0.0), vec2(12.9, 78.2)), dot(i + vec2(0.0, 1.0), vec2(12.9, 78.2)), dot(i + vec2(1.0), vec2(12.9, 78.2)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
+void vertex() {
+	vec3 o = MODEL_MATRIX[3].xyz;
+	float s = length(MODEL_MATRIX[1].xyz);
+	float seed = mix(INSTANCE_CUSTOM.x, INSTANCE_CUSTOM.z, beast);
+	float speed = mix(cadence * (0.94 + 0.12 * fract(seed * 3.7)), INSTANCE_CUSTOM.w / 6.2832, beast);
+	float f = floor(fract(game_time * speed * max(gait, 0.001) + seed) * count);
+	s *= 0.95 + 0.1 * fract(seed * 5.77);
+	vec2 c = UV;                                   // 0..1, from the top left of the frame
+	vec2 p = vec2(c.x - 0.5, foot - c.y) * extent * s;
+	if (beast > 0.5 && fract(seed * 9.13) > 0.5) c.x = 1.0 - c.x;       // half of them lead with the other arm
+	vec3 right = INV_VIEW_MATRIX[0].xyz, up = INV_VIEW_MATRIX[1].xyz, to = CAMERA_POSITION_WORLD - o;
+	float hit = INSTANCE_CUSTOM.y;
+	gone = beast * INSTANCE_CUSTOM.x;
+	if (gone > 0.0) {               // thrown off its feet
+		float turn = (fract(seed * 7.7) > 0.5 ? 1.0 : -1.0) * gone * (0.5 + 0.7 * fract(seed * 3.1));
+		p = vec2(p.x * cos(turn) - p.y * sin(turn), p.x * sin(turn) + p.y * cos(turn));
+		p.y += sin(gone * 3.1416) * 0.45 * s;
+	}
+	p.x += mix(INSTANCE_CUSTOM.z * 0.10, 0.0, beast) * max(p.y, 0.0);
+	p.y -= hit * 0.05 * p.y;
+	o.z += mix(hit * 0.07, -hit * 0.22, beast);
+	float d = length(to), near = 0.55;             // a little closer to the eye, so that feet don't sink in the road
+	VERTEX = o + to / d * near + (right * p.x + up * p.y) * (d - near) / d;
+	if (born > 0.0) VERTEX = mix(VERTEX, o, smoothstep(born, born + 9.0, d));
+	NORMAL = vec3(0.0, 1.0, 0.0);
+	high = 1.0 - UV.y; across = UV.x;
+	q = (vec2(mod(f, grid.x), floor(f / grid.x)) + clamp(c, 0.004, 0.996)) / grid;
+	k = vec3(mix(max(INSTANCE_CUSTOM.w * INSTANCE_CUSTOM.w, flash), hit * hit * 1.2, beast), mix(0.0, clamp((d - fog_from) / fog_reach, 0.0, 1.0) * fog_max, beast), 0.93 + 0.14 * fract(seed * 17.31));
+}
+void fragment() {
+	vec4 t = texture(sheet, q);
+	if (t.a < 0.1) discard;
+	float ember = 0.0;
+	if (gone > 0.0) {
+		float l = lump(UV * vec2(9.0, 14.0)) * 0.7 + lump(UV * vec2(23.0, 35.0)) * 0.3 - gone * 1.15 + 0.12;
+		if (l < 0.0) discard;
+		ember = smoothstep(0.16, 0.0, l);
+	}
+	vec3 c = clamp((t.rgb * grade - 0.22) * lift + 0.22, 0.0, 1.0) * k.z * mix(0.66, 1.07, smoothstep(0.08, 0.78, high));      // darker towards the feet, so one stands out from the next
+	c *= mix(warm, cool, smoothstep(0.25, 0.75, across));
+	if (rim.r > 0.0) c += rim * clamp(t.a - texture(sheet, q - vec2(0.028, -0.006) / grid).a, 0.0, 1.0) * smoothstep(0.1, 0.5, high) * 0.6;
+	ALBEDO = mix(mix(c, vec3(1.0, 0.86, 0.55), clamp(k.x, 0.0, 1.0) * 0.38), fog_color, k.y);
+	if (core_at.x > 0.0) {
+		float on = smoothstep(0.075, 0.035, length(UV - core_at)) * smoothstep(0.25, 0.5, t.r - t.b * 0.6);
+		ALBEDO *= mix(1.0, core, on);
+		ALBEDO += vec3(1.0, 0.45, 0.1) * max(core - 1.0, 0.0) * 1.3 * smoothstep(0.20, 0.0, length(UV - core_at));
+	}
+	if (gone > 0.0) ALBEDO = mix(ALBEDO * (1.0 - 0.45 * gone), vec3(1.0, 0.55, 0.14), ember);
+	ALPHA = smoothstep(0.1, 0.75, t.a);
+}

@@ -12,6 +12,11 @@ var rails: CrowdMesh
 var rail_len := 2.5
 var sides: Array[CrowdMesh] = []
 var side_every := 16.0
+var riding := []            # [node, metres after which its pattern repeats]
+var fires: CrowdMesh
+var heaps: CrowdMesh
+var burning: Array = []
+var extra: Array = []         # fires others ask for, for one frame: [x, z, size, seed]
 
 func setup(g, world: Dictionary, prop_mat: Material) -> void:
 	game = g
@@ -29,7 +34,7 @@ func setup(g, world: Dictionary, prop_mat: Material) -> void:
 	if s.has("foam"):
 		sea = ShaderMaterial.new()
 		sea.shader = load("res://shaders/sea.gdshader")
-		sea.render_priority = -2
+		sea.render_priority = -4
 		sea.set_shader_parameter("foam", Color(s.foam))
 		game.follow_time(sea)
 		_plane(Vector2(90, 80), -9.0, sea)
@@ -77,30 +82,89 @@ func _real(world: Dictionary) -> void:
 	road = ShaderMaterial.new()
 	road.shader = load("res://shaders/deck.gdshader")
 	road.set_shader_parameter("deck", load(b.deck))
-	_plane(Vector2(7.2, FAR + BACK), 0.0, road)
+	road.set_shader_parameter("bay", float(b.get("deck_long", 10.0)))
+	if b.has("light"): road.set_shader_parameter("light", load(b.light)); road.set_shader_parameter("gain", Vector3(b.gain[0], b.gain[1], b.gain[2]))
+	_plane(Vector2(7.2, float(b.get("far", FAR)) + BACK), 0.0, road)
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/baked.gdshader")
 	m.set_shader_parameter("atlas", load(b.bay_picture))
 	for q in [road, m]:
-		q.set_shader_parameter("fog_color", Color(world.fog_color)); q.set_shader_parameter("fog_max", world.fog_max)
+		q.set_shader_parameter("fog_color", Color(world.fog_color)); q.set_shader_parameter("fog_max", world.fog_max); q.set_shader_parameter("fog_reach", float(world.get("fog_reach", 75.0))); q.set_shader_parameter("fog_from", float(world.get("fog_from", 22.0)))
+	if b.has("sun"): _dissolve(m, world)
 	side_every = 10.0
 	var bays := CrowdMesh.make(self, GMesh.load_mesh(b.bay), m, 14)
 	bays.custom_aabb = AABB(Vector3(-8, -2, -130), Vector3(16, 14, 160))
 	bays.begin()
 	for i in 12: bays.put(0, 0, 20.0 - i * side_every, 1.0, 1.0, 0.0, 0, 0, 0, 0)
 	bays.finish()
-	sides.push_back(bays)
+	riding.push_back([bays, 10.0])
+	if b.has("tail"):            # deep in the haze one stretched piece stands in for all the rest
+		var t := MeshInstance3D.new(); t.mesh = bays.multimesh.mesh; t.material_override = m; t.position.z = -104.0 - 130.0; t.scale = Vector3(1, 1, 26); add_child(t)
+	for part in b.get("spans", []):
+		var pm: ShaderMaterial = m.duplicate()
+		pm.set_shader_parameter("atlas", load(part.picture))
+		var c := CrowdMesh.make(self, GMesh.load_mesh(part.mesh), pm, 8)
+		c.custom_aabb = AABB(Vector3(-12, -4, -400), Vector3(24, 40, 480))
+		c.begin()
+		for i in int(part.count): c.put(0, 0, float(part.get("shift", 0.0)) + 60.0 - i * 60.0, 1.0, 1.0, 0.0, 0, 0, 0, 0)
+		c.finish()
+		riding.push_back([c, 60.0])
+	if b.has("fires"):
+		burning = b.fires
+		var fm := ShaderMaterial.new(); fm.shader = load("res://shaders/flame.gdshader"); fm.render_priority = -1
+		fm.set_shader_parameter("clouds", load(b.clouds)); fm.set_shader_parameter("fog_color", Color(world.fog_color))
+		game.follow_time(fm)
+		fires = CrowdMesh.make(self, QuadMesh.new(), fm, 24)
+		fires.custom_aabb = AABB(Vector3(-8, -1, -100), Vector3(16, 16, 120))
+		if b.has("pyre"):
+			var hm := ShaderMaterial.new(); hm.shader = load("res://shaders/sprite.gdshader"); hm.render_priority = -3; hm.set_shader_parameter("picture", load(b.pyre)); hm.set_shader_parameter("nudge", 0.6)
+			for k in ["fog_max", "fog_from", "fog_reach"]: hm.set_shader_parameter(k, float(world.get(k, 60.0)))
+			hm.set_shader_parameter("fog_color", Color(world.fog_color))
+			var hq := QuadMesh.new(); hq.size = Vector2(1.5, 0.75); hq.center_offset = Vector3(0, 0.26, 0)
+			heaps = CrowdMesh.make(self, hq, hm, 12)
 	sea = ShaderMaterial.new()
 	sea.shader = load("res://shaders/water.gdshader")
 	sea.set_shader_parameter("waves", load(b.waves))
 	for k in ["deep", "sky_low", "sky_high", "horizon"]: sea.set_shader_parameter(k, Color(b[k]))
 	sea.set_shader_parameter("rough", b.rough)
+	if b.has("sun"):
+		sea.set_shader_parameter("sun_dir", Vector3(b.sun[0], b.sun[1], b.sun[2])); sea.set_shader_parameter("sun_color", Color(b.sun_color)); sea.set_shader_parameter("sun_wide", b.sun_wide); sea.set_shader_parameter("sun_much", b.sun_much)
+		_dissolve(sea, world)      # the sea fades into whatever the far picture shows just above the waterline
 	game.follow_time(sea)
-	_plane(Vector2(2400, 1300), -30.0, sea)
+	_plane(Vector2(2400, 1300), float(b.get("sea_level", -30.0)), sea)
 
 func step(moved: float) -> void:
 	scroll += moved
-	road.set_shader_parameter("scroll", fmod(scroll, 1000.0))
+	road.set_shader_parameter("scroll", fmod(scroll, 1080.0))
 	if sea: sea.set_shader_parameter("scroll", fmod(scroll, 1000.0))
 	if rails: rails.position.z = fmod(scroll, rail_len)
 	for m in sides: m.position.z = fmod(scroll, side_every * sides.size())
+	for r in riding: r[0].position.z = fmod(scroll, r[1])
+	if fires:
+		var put := []
+		for f in burning:
+			var z := fmod(scroll + float(f[1]), 60.0)
+			for lap in 2:
+				var at: float = z - 60.0 * lap + 6.0
+				if at < 4.0: put.push_back([at, f])
+		for e in extra: put.push_back([e[1], [e[0], 0.0, e[2], e[3], 1]])
+		extra.clear()
+		put.sort_custom(func(a, b): return a[0] < b[0])
+		fires.begin()
+		if heaps: heaps.begin()
+		for p in put:
+			var f: Array = p[1]
+			fires.put(f[0] * 0.93, 0.03, p[0] + 0.3, f[2], 1.0, 0.0, f[3], 2.0, 1.0, 0.0)
+			if heaps and f.size() < 5: heaps.put(f[0] * 0.97, 0.0, p[0], f[2] * 0.75, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+			if p[0] > -58.0: fires.put(f[0], 0.1, p[0] - 0.05, f[2] * 1.0, 1.0, 0.0, f[3], 1.0, 1.0, 0.0)
+			fires.put(f[0], 0.02, p[0], f[2], 1.0, 0.0, f[3], 0.0, 1.0, 0.0)
+		fires.finish()
+		if heaps: heaps.finish()
+
+## tells a material where the far picture stands on the screen, so that distant things can melt into it
+func _dissolve(m: ShaderMaterial, world: Dictionary) -> void:
+	var tall := tan(deg_to_rad(30.0)) / tan(deg_to_rad(float(world.backdrop_fov) * 0.5))
+	var wide := tall * 0.45 / float(world.backdrop_aspect)
+	m.set_shader_parameter("far_picture", load(world.backdrop))
+	m.set_shader_parameter("far_tall", tall)
+	m.set_shader_parameter("far_at", Vector4(wide, 0.5 - wide * 0.5, float(world.backdrop_part), 1.0))

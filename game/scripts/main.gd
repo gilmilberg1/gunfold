@@ -2,11 +2,11 @@ extends Node3D
 ## Runs one level: loads the world it names, plays its timeline, decides win or lose.
 ## Worlds (worlds/<id>/world.json) and levels (levels/*.json) are data; nothing here knows it is "neon".
 
-const LEVEL := "res://levels/road_1.json"
-const CAM_DOWN := 24.0                    # degrees; the far pictures are painted for this angle
+const LEVELS := ["res://levels/bridge_trial.json", "res://levels/road_1.json"]     # as the title screen offers them
+var cam_down := 24.0                    # degrees; the far pictures are painted for this angle
 const CAM_FOV := 60.0
-const CAM_ONE := Vector3(0, 6.3, 7.6)     # behind a lone hero
-const CAM_MANY := Vector3(0, 9.0, 11.2)   # behind a whole army
+var cam_one := Vector3(0, 6.3, 7.6)     # behind a lone hero
+var cam_many := Vector3(0, 9.0, 11.2)   # behind a whole army
 
 var level: Dictionary
 var world: Dictionary
@@ -37,6 +37,7 @@ var props: Props
 var gates: Gates
 var street: Street
 var boss: Boss
+var trial: Trial
 var fx: Fx
 var audio: GameAudio
 var hud: Hud
@@ -57,29 +58,37 @@ func follow_time(m: ShaderMaterial) -> ShaderMaterial:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	level = _json(LEVEL)
+	level = _json(LEVELS[0])
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--level="): level = _json("res://levels/%s.json" % a.trim_prefix("--level="))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--mark="): mark = float(a.trim_prefix("--mark="))
+		if a.begins_with("--stop="): stop_at = float(a.trim_prefix("--stop="))
 		if a.begins_with("--world="): level.world = a.trim_prefix("--world=")
 		if a.begins_with("--rank="): level.start_rank = int(a.trim_prefix("--rank="))
 		if a.begins_with("--crew="): level.start_crew = int(a.trim_prefix("--crew="))
 	world = _json("res://worlds/%s/world.json" % level.world)
+	if world.has("camera"):
+		var c: Dictionary = world.camera
+		cam_down = c.down; cam_one = Vector3(0, c.one[0], c.one[1]); cam_many = Vector3(0, c.many[0], c.many[1])
 	rng.seed = int(level.seed)
 	RenderingServer.set_default_clear_color(Color(world.fog_color).darkened(0.6))
 	cam = Camera3D.new()
 	cam.fov = CAM_FOV; cam.near = 0.5; cam.far = 1500.0; cam.keep_aspect = Camera3D.KEEP_HEIGHT
 	add_child(cam)
-	cam.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-CAM_DOWN)), CAM_ONE)
+	cam.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-cam_down)), cam_one)
 	_cam_base = cam.transform
 	cam.make_current()
 	_build_backdrop()
 	var gm := ShaderMaterial.new()
 	gm.shader = load("res://shaders/ground.gdshader")
-	gm.render_priority = -1
+	gm.render_priority = -3
 	var gq := QuadMesh.new(); gq.orientation = PlaneMesh.FACE_Y
 	if world.has("baked"):
 		gm.shader = load("res://shaders/shade.gdshader")
 		gm.set_shader_parameter("shape", load(world.baked.shadow))
 		gq.size = Vector2(1.36, 1.36)
+		if world.baked.has("cast"): gm.set_shader_parameter("cast", Vector2(world.baked.cast[0], world.baked.cast[1]))
 	ground = CrowdMesh.make(self, gq, gm, 260)
 	street = Street.new(); add_child(street); street.setup(self, world, _sheet("prop"))
 	horde = Horde.new(); add_child(horde); horde.setup(self, world, _sheet("monster"))
@@ -88,6 +97,7 @@ func _ready() -> void:
 	props = Props.new(); add_child(props); props.setup(self, _sheet("prop"), world.prize)
 	gates = Gates.new(); add_child(gates); gates.setup(self, world.get("screens", {"good": "#1f86ff", "bad": "#ff2f3d"}))
 	boss = Boss.new(); add_child(boss); boss.setup(self, world, _sheet("monster"))
+	trial = Trial.new(); add_child(trial); trial.setup(self)
 	fx = Fx.new(); add_child(fx); fx.setup(self, _sheet("burst"))
 	audio = GameAudio.new(); add_child(audio)
 	perf = Perf.new(); add_child(perf)
@@ -96,6 +106,7 @@ func _ready() -> void:
 	horde.touched.connect(_on_touched)
 	squad.fired.connect(_on_fired)
 	hud.play_pressed.connect(start)
+
 	hud.power_pressed.connect(zap)
 	hud.pause_pressed.connect(func(on): get_tree().paused = on)
 	audio.start_music(world.music)
@@ -119,7 +130,10 @@ func _sheet(name: String) -> ShaderMaterial:
 	if world.has("sheet"): m.set_shader_parameter("sheet", load(world.sheet))
 	m.set_shader_parameter("fog_color", Color(world.fog_color))
 	m.set_shader_parameter("fog_max", world.fog_max)
+	if name == "object" and world.has("prize_grade"): m.set_shader_parameter("grade", tone(world.prize_grade))
 	return follow_time(m)
+
+static func tone(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
 
 func _build_backdrop() -> void:
 	var far := 1400.0
@@ -129,6 +143,7 @@ func _build_backdrop() -> void:
 	backdrop = ShaderMaterial.new()
 	backdrop.shader = load("res://shaders/backdrop.gdshader")
 	backdrop.set_shader_parameter("picture", load(world.backdrop))
+	backdrop.set_shader_parameter("part", float(world.get("backdrop_part", 1.0)))
 	var m := MeshInstance3D.new()
 	m.mesh = q
 	m.material_override = backdrop
@@ -137,13 +152,27 @@ func _build_backdrop() -> void:
 
 func reset() -> void:
 	rng.seed = int(level.seed)
-	horde.clear(); shots.clear(); props.clear(); gates.clear(); boss.clear()
-	clock = 0.0; walked = 0.0; _wide = 0.0; _slow = 0.0; _lay_out(); coins = 0; kills = 0; best = 0; charge = 0.0; speed_now = 1.0; zap_z = 99.0
+	horde.clear(); shots.clear(); props.clear(); gates.clear(); boss.clear(); trial.clear()
+	clock = 0.0; walked = mark; _wide = 0.0; _slow = 0.0; _lay_out(); coins = 0; kills = 0; best = 0; charge = 0.0; speed_now = 1.0; zap_z = 99.0
+	hud.wave.text = Words.say(level.get("name", "level_1"))
 	squad.reset(int(level.start_crew), level.start_weapon, int(level.get("start_rank", 1)))
 	_weapon_look()
 	hud.boss_box.hide(); hud.hint.show()
 	_run_road()
 	_show_counts()
+
+## back to the title screen
+func menu() -> void:
+	state = "title"
+	reset(); _title_scene()
+	hud.show_title()
+
+## a level chosen on the title screen
+func pick(i: int) -> void:
+	level = _json(LEVELS[i])
+	level.world = world.id           # both are played in the look that is being built
+	_length = level.length
+	start()
 
 func start() -> void:
 	_warm = 0
@@ -156,8 +185,9 @@ func start() -> void:
 
 ## Everything the level puts on the road, sorted by where it stands.
 func _lay_out() -> void:
-	_spots.clear()
-	for e in level.road: _spots.push_back(e)
+	_spots.clear(); _calls.clear()
+	for e in level.road:
+		if float(e.at) >= mark: _spots.push_back(trial.planned(e) if trial.on else e)
 	_spots.sort_custom(func(a, b): return float(a.at) < float(b.at))
 
 func _process(real: float) -> void:
@@ -169,7 +199,7 @@ func _process(real: float) -> void:
 	time += dt
 	for m in clocked: m.set_shader_parameter("game_time", time)
 	fx.new_frame()
-	var walking := state == "play" and not (boss.alive and boss.z >= Boss.HOLD)
+	var walking := state == "play" and not (boss.alive and boss.z >= Boss.HOLD) and not trial.holding
 	pace = move_toward(pace, float(level.pace) if walking else 0.0, dt * 9.0)
 	var moved := pace * dt
 	fx.ride(pace)
@@ -192,19 +222,23 @@ func _process(real: float) -> void:
 	horde.step(dt, moved, squad.x, squad.front, squad.half)
 	props.step(dt, moved)
 	gates.step(dt, moved)
+	trial.step(dt, moved)
 	boss.step(dt)
 	var t2 := Time.get_ticks_usec()
 	shots.step(dt)
 	_step_zap(dt)
 	var t3 := Time.get_ticks_usec()
-	horde.draw(); squad.draw(); boss.draw(); shots.draw()
+	horde.draw(); squad.draw(); boss.draw(); trial.draw(); shots.draw()
 	ground.finish()
 	var t4 := Time.get_ticks_usec()
 	if pilot: pilot.note([t1 - t0, t2 - t1, t3 - t2, t4 - t3])
 	_camera(real)
 	perf.most_monsters = maxi(perf.most_monsters, horde.n)
 	best = maxi(best, squad.total())
-	if state == "play" and _spots.is_empty() and not boss.alive and horde.n == 0 and not _has_boss():
+	if state == "play" and trial.on and stop_at > 0.0 and walked > stop_at: win()
+	if state == "play" and trial.on:
+		if trial.done and walked >= _length: win()
+	elif state == "play" and _spots.is_empty() and not boss.alive and horde.n == 0 and not _has_boss():
 		win()
 	if _warm > 0: _warm_up()
 	_show_perf()
@@ -214,11 +248,18 @@ const SEE := 62.0        # metres ahead at which things appear, deep in the haze
 func _has_boss() -> bool:
 	return level.has("boss")
 
+var mark := 0.0            # comparison runs may begin further up the road (--mark=metres)
+var stop_at := 0.0         # ... and end early (--stop=metres)
+var _calls: Array = []
 func _run_road() -> void:
+	while not _calls.is_empty() and _calls[0][0] <= walked: hud.banner(_calls.pop_front()[1], Color("#ffd9a0"), 0.9)
 	while not _spots.is_empty() and float(_spots[0].at) - walked < SEE:
 		var e: Dictionary = _spots.pop_front()
 		var z := walked - float(e.at)
+		if trial.on and trial.place(e, z): continue
 		var side := -1.0 if e.get("side", "left") == "left" else 1.0
+		if e.has("say"):
+			_calls.push_back([walked + maxf(0.0, -z - float(e.get("ahead", 26.0))), Words.say(e.say)])
 		if e.has("gates"):
 			# one screen, or two side by side that fill the road
 			var both: Array = e.gates
@@ -261,6 +302,8 @@ func _on_died(x: float, y: float, z: float, k: int, size: float) -> void:
 	audio.play("pop", rng.randf_range(0.85, 1.25))
 	kills += 1
 	coins += int(d.coins)
+	hud.coin_from(Vector3(x, y + 0.4, z), int(d.coins))
+	if int(d.coins) > 2: _slow = maxf(_slow, 0.05); fx.shake(0.14)
 	charge = minf(1.0, charge + 1.0 / 45.0)
 	hud.coins.text = str(coins)
 
@@ -278,6 +321,7 @@ func _lose_robot(u: int) -> void:
 	fx.shake(0.22)
 	audio.play("crew_down")
 	Input.vibrate_handheld(35)
+	trial.stats.lost += 1
 	squad.lose_at(u)
 	_show_counts()
 	if squad.n <= 0: lose()
@@ -336,12 +380,12 @@ func _promoted(r: int) -> void:
 	fx.shake(0.55)
 
 ## walked through a screen
-func gate_passed(k: int, x: float) -> void:
+func gate_passed(k: int, x: float, from := 0.0) -> void:
 	if state != "play": return
 	var c := Color(gates.look.good) if k > 0 else Color(gates.look.bad)
 	fx.quad(Vector3(x, 0.06, squad.front + 0.6), 5.5, 0.45, 2, c)
 	if k > 0:
-		squad.add(k)
+		squad.add(k, from)
 		squad.pop = 0.8
 		hud.grow(k)
 		audio.play("double", 1.0 + minf(0.3, k * 0.01))
@@ -381,6 +425,16 @@ func _step_zap(dt: float) -> void:
 		fx.quad(Vector3(rng.randf_range(-3.2, 3.2), rng.randf_range(0.3, 1.6), zap_z), 1.1, 0.16, 0, Color("#ffe27a"))
 	if zap_z < -30.0: zap_z = 99.0
 
+## the march ends this many metres from here
+func end_after(metres: float) -> void:
+	_length = walked + metres
+
+## everything goes quiet and slow for a moment
+func hush(seconds: float) -> void:
+	_slow = maxf(_slow, 0.16)
+	audio.duck(-20.0)
+	get_tree().create_timer(seconds).timeout.connect(func(): if state == "play": audio.duck(-9.0))
+
 func boss_down(p: Vector3) -> void:
 	coins += 100
 	for k in 9:
@@ -412,9 +466,8 @@ func _finish(won: bool) -> void:
 	speed_now = 0.35
 	audio.duck(-18.0)
 	audio.play("win" if won else "lose")
-	hud.coins.text = str(coins)
-	var s := {"kills": kills, "coins": coins, "best": best, "perf": perf.summary(), "time": clock}
-	print("ROUND ", JSON.stringify({"won": won, "crew": squad.total(), "clock": clock, "kills": kills, "best": best, "perf": s.perf}))
+	var s := {"kills": kills, "coins": coins, "crew": squad.total(), "story": trial.story() if trial.on else [], "way": clampf(walked / _length, 0.0, 1.0), "best": best, "perf": perf.summary(), "time": clock}
+	print("ROUND ", JSON.stringify({"won": won, "crew": squad.total(), "clock": clock, "kills": kills, "best": best, "perf": s.perf, "trial": trial.stats}))
 	await get_tree().create_timer(1.3).timeout
 	speed_now = 1.0
 	hud.show_end(won, s)
@@ -429,7 +482,7 @@ func _camera(dt: float) -> void:
 	var a := deg_to_rad(0.62) * k
 	var t := Time.get_ticks_msec() * 0.001
 	_wide = lerpf(_wide, pow(clampf((squad.n - 1) / 55.0, 0.0, 1.0), 0.4), 1.0 - exp(-dt * 2.2))
-	_cam_base = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-CAM_DOWN)), CAM_ONE.lerp(CAM_MANY, _wide) + Vector3(squad.x * lerpf(0.55, 0.15, _wide), 0, 0))
+	_cam_base = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-cam_down)), cam_one.lerp(cam_many, _wide) + Vector3(squad.x * lerpf(0.55, 0.15, _wide), 0, 0))
 	cam.transform = _cam_base * Transform3D(Basis.from_euler(Vector3(sin(t * 71.0) * a, sin(t * 57.0 + 2.0) * a, sin(t * 43.0) * a * 1.3)), Vector3.ZERO)
 	cam.fov = CAM_FOV - 1.6 * _punch * _punch
 	hud.follow(cam.unproject_position(Vector3(squad.x, 0.0, squad.back + 0.35)))

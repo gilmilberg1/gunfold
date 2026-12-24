@@ -6,6 +6,8 @@ signal died(x: float, y: float, z: float, kind: int, size: float)
 signal touched(i: int)
 
 const CAP := 260
+var dead: Array = []         # [x, z, size, phase, step, age, side]: thrown back and burning away
+var card: CrowdMesh
 const GW := 9
 const GH := 74
 const CX := 1.1
@@ -28,6 +30,9 @@ var speed := PackedFloat32Array()
 var kind := PackedInt32Array()
 var head := PackedInt32Array()
 var link := PackedInt32Array()
+var tag := PackedInt32Array()          # members of a planned wave, and the two ends of their path across the road
+var from_x := PackedFloat32Array()
+var to_x := PackedFloat32Array()
 var kinds: Array = []
 var kind_id := {}
 var near: Array[CrowdMesh] = []
@@ -40,7 +45,7 @@ var _step := PackedFloat32Array()
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	px.resize(CAP); pz.resize(CAP); home.resize(CAP); hp.resize(CAP); hit.resize(CAP)
-	phase.resize(CAP); size.resize(CAP); speed.resize(CAP); kind.resize(CAP); link.resize(CAP)
+	phase.resize(CAP); size.resize(CAP); speed.resize(CAP); kind.resize(CAP); link.resize(CAP); tag.resize(CAP); from_x.resize(CAP); to_x.resize(CAP)
 	head.resize(GW * GH)
 	for name in world.monsters:
 		kind_id[name] = kinds.size()
@@ -50,6 +55,9 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 	var shapes := 0
 	for s in _shape:
 		shapes = maxi(shapes, s + 1)
+	if world.has("monster_cards"):
+		card = Cards.make(game, self, world.monster_cards, CAP, -2)
+		return
 	if world.has("monster_people"):       # with hide, muscle and a charge of their own (tools/crowdify.py)
 		var all := [near, far, tiny]
 		for s in shapes:
@@ -63,7 +71,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 		if FileAccess.file_exists(world.monster_mesh % [s, 2]): tiny.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 2]), mat, CAP))
 
 func clear() -> void:
-	n = 0
+	n = 0; dead.clear()
 
 func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
 	if n >= CAP:
@@ -72,7 +80,7 @@ func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
 	var d: Dictionary = kinds[k]
 	var i := n
 	n += 1
-	px[i] = x; pz[i] = z; home[i] = x
+	px[i] = x; pz[i] = z; home[i] = x; tag[i] = 0
 	hp[i] = d.hp * hp_scale; hit[i] = 0.0
 	phase[i] = game.rng.randf(); size[i] = d.size * game.rng.randf_range(0.9, 1.12)
 	speed[i] = d.speed * game.rng.randf_range(0.9, 1.1); kind[i] = k
@@ -91,6 +99,7 @@ func damage(i: int, amount: float) -> bool:
 	hp[i] -= amount
 	hit[i] = 1.0
 	if hp[i] <= 0.0:
+		if card and dead.size() < 48: dead.push_back([px[i], pz[i], size[i], phase[i], _step[kind[i]], 0.0])
 		died.emit(px[i], 0.5 * size[i], pz[i], kind[i], size[i])
 		return true
 	return false
@@ -104,13 +113,18 @@ func fill(kind_name: String, z_near: float, z_far: float, per_m: float, cx: floa
 		spawn(kind_name, clampf(cx + seat * half + game.rng.randf_range(-0.12, 0.12), -LANE, LANE), z, hp_scale)
 
 func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: float) -> void:
+	for k in range(dead.size() - 1, -1, -1):
+		var d: Array = dead[k]
+		d[5] += dt / 0.42
+		d[1] += moved - dt * 5.0 * (1.0 - d[5])
+		if d[5] >= 1.0: dead.remove_at(k)
 	# drop the dead, move the rest, and file everyone by place for the shots
 	var i := 0
 	while i < n:
 		if hp[i] <= 0.0 or pz[i] > 4.5:
 			n -= 1
 			px[i] = px[n]; pz[i] = pz[n]; home[i] = home[n]; hp[i] = hp[n]; hit[i] = hit[n]
-			phase[i] = phase[n]; size[i] = size[n]; speed[i] = speed[n]; kind[i] = kind[n]
+			phase[i] = phase[n]; size[i] = size[n]; speed[i] = speed[n]; kind[i] = kind[n]; tag[i] = tag[n]; from_x[i] = from_x[n]; to_x[i] = to_x[n]
 			continue
 		i += 1
 	head.fill(-1)
@@ -120,7 +134,7 @@ func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: 
 		var z := pz[j] + (moved + speed[j] * dt) * (1.0 - 0.72 * h)
 		var x := px[j]
 		var want := home[j]
-		if z > -9.0:            # close enough to go for the squad wherever it stands
+		if z > -9.0 and tag[j] == 0:            # close enough to go for the squad wherever it stands
 			var pull := clampf((z + 9.0) / 6.0, 0.0, 1.0)
 			want = lerpf(want, crew_x + (home[j] - crew_x) * 0.3, pull)
 		x += clampf(want - x, -1.0, 1.0) * dt * 3.0
@@ -145,6 +159,21 @@ func draw() -> void:
 	for m in tiny: m.begin()
 	for m in far: m.begin()
 	var sh: CrowdMesh = game.ground
+	if card:
+		card.begin()
+		var all := pz
+		if not dead.is_empty():
+			all = pz.slice(0, n)
+			for d in dead: all.push_back(d[1])
+		for j in Cards.far_first(all, n + dead.size()):
+			if j >= n:
+				var d: Array = dead[j - n]
+				card.put(d[0], 0.0, d[1], d[2], 1.0, 0.0, maxf(0.01, d[5]), 0.35, d[3], d[4])
+				continue
+			card.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, 0.0, hit[j], phase[j], _step[kind[j]])
+			if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.35, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
+		card.finish()
+		return
 	var light: bool = game.perf.step > 0
 	var near_to := LOD_Z if n < 60 and not light else (-5.0 if n < 90 and not light else -1.0)          # the bigger the crowd, the fewer get the finest shape
 	var far_to := FAR_Z if n < 60 and not light else (-18.0 if n < 90 and not light else -12.0)

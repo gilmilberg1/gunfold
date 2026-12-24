@@ -5,6 +5,7 @@ render_mode unshaded, shadows_disabled, fog_disabled, blend_premul_alpha, depth_
 uniform float game_time = 0.0;
 uniform float road_speed = 0.0; // marks on the ground ride along with it
 uniform float solid = 0.0;      // 1 on a bright road, where light alone would not show
+uniform float sharp = 0.0;      // small ragged muzzle flames and flying sparks in place of round blots
 varying vec2 q;
 varying vec3 col;
 varying vec4 k; // age 0..1, kind, seed, size
@@ -26,6 +27,7 @@ void vertex() {
 	if ((kind > 0.5 && kind < 2.5) || (kind > 3.5 && kind < 4.5)) { VERTEX = o + vec3(p.x, 0.0, p.y); }
 	else { VERTEX = o + INV_VIEW_MATRIX[0].xyz * p.x + INV_VIEW_MATRIX[1].xyz * p.y; }
 	k = vec4(age, kind, INSTANCE_CUSTOM.z, s);
+	if (sharp > 0.5 && kind > 1.5 && kind < 2.5) col *= vec3(1.0, 0.80, 0.60);
 }
 void fragment() {
 	float r = length(q);
@@ -33,7 +35,26 @@ void fragment() {
 	float left = 1.0 - k.x;
 	vec3 c = vec3(0.0);
 	float al = 0.0;
-	if (k.y < 0.5) {            // flash
+	if (k.y < 0.5 && sharp > 0.5) {
+		if (k.w > 0.46 && k.w < 0.6) {      // a muzzle: a ragged flame that opens away from the shooter, never a star
+			vec2 p = vec2(q.x, -q.y + 0.35);
+			float d = length(p), ang = atan(p.x, p.y);          // 0 points up the road
+			float lobe = 0.34 + 0.40 * exp(-ang * ang * 3.2) + 0.13 * sin(ang * 5.0 + k.z * 40.0) * exp(-ang * ang) + 0.07 * sin(ang * 11.0 - k.z * 70.0);
+			float on = smoothstep(lobe, lobe * 0.25, d);
+			c = mix(col, vec3(1.0, 0.95, 0.74), smoothstep(0.35, 0.95, on)) * on + col * max(0.0, 1.0 - d) * 0.22; al = on * 0.7;
+		} else {                            // a hit: sparks fly outwards at uneven angles
+			float on = smoothstep(0.36 + 0.06 * sin(a * 3.0 + k.z * 20.0) + 0.04 * sin(a * 7.0 - k.z * 33.0), 0.0, r) * left * 1.1;
+			for (int i = 0; i < 5; i++) {
+				float t = (float(i) + fract(k.z * 7.0 + float(i) * 0.618) * 0.7) * 1.2566 + k.z * 6.0;
+				float reach_ = 0.45 + 0.5 * fract(k.z * 31.0 + float(i) * 0.377);
+				vec2 d = vec2(cos(t), sin(t));
+				float along = dot(q, d), off = abs(q.x * d.y - q.y * d.x), tip = reach_ * (0.45 + 0.55 * k.x);
+				on += smoothstep(k.w > 0.6 ? 0.025 : 0.05, 0.0, off) * smoothstep(tip - 0.22, tip, along) * step(along, tip) * left;
+			}
+			on = min(on, 1.0);
+			c = mix(col, vec3(1.0, 0.96, 0.78), on) * on; al = on * 0.75;
+		}
+	} else if (k.y < 0.5) {            // flash
 		// a ragged blot of light: lobes of uneven length, never thin rays
 		float w = 0.76 + 0.09 * sin(a * 2.0 + k.z * 40.0) + 0.06 * sin(a * 3.0 - k.z * 23.0) + 0.03 * sin(a * 9.0 + k.z * 70.0);
 		float star = smoothstep(w, w * 0.4, r);
