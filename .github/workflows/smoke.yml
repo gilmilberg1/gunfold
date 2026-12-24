@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        msaa: [0, 1]
+        kind: [official-x86, small-arm64]     # the stock engine natively, and the engine we ship
     env:
       T: 4.8.stable
     steps:
@@ -24,13 +24,21 @@ jobs:
         with:
           path: ~/godot
           key: godot-4.8-stable-android-1
+      - uses: actions/cache@v4
+        with:
+          path: ~/small
+          key: small-template-1
       - name: Export a self-playing copy
         run: |
           mkdir -p ~/.local/share/godot/export_templates ~/.config/godot out
           ln -s ~/godot/templates ~/.local/share/godot/export_templates/$T
           printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME_17_X64" > ~/.config/godot/editor_settings-4.8.tres
-          sed -i 's#^architectures/x86_64=false#architectures/x86_64=true\ncommand_line/extra_args="-- --auto --rounds=9"#' game/export_presets.cfg
-          sed -i 's#^anti_aliasing/quality/msaa_3d=.*#anti_aliasing/quality/msaa_3d=${{ matrix.msaa }}#' game/project.godot
+          if [ ${{ matrix.kind }} = official-x86 ]; then
+            sed -i 's#^architectures/x86_64=false#architectures/x86_64=true\ncommand_line/extra_args="-- --auto --rounds=9"#' game/export_presets.cfg
+          else
+            sed -i "s#^architectures/x86_64=false#architectures/x86_64=false\ncustom_template/release=\"$HOME/small/android_release.apk\"\ncommand_line/extra_args=\"-- --auto --rounds=9\"#" game/export_presets.cfg
+          fi
+          tail -25 game/export_presets.cfg
           ~/godot/godot --headless --path game --import || true
           ~/godot/godot --headless --path game --export-release Android $PWD/out/raw.apk
           BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
@@ -45,11 +53,11 @@ jobs:
           export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
           echo no | avdmanager create avd -n p -k 'system-images;android-34;google_apis;x86_64' --force
           printf 'hw.lcd.width=720\nhw.lcd.height=1600\nhw.lcd.density=280\nhw.ramSize=4096\n' >> ~/.android/avd/p.avd/config.ini
-          (emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on > out/emu.log 2>&1 &)
+          (emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -accel on > out/emu.log 2>&1 &)
           timeout 400 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
-          D=android/smoke/msaa${{ matrix.msaa }}; mkdir -p $D
-          adb install -r out/test.apk && adb logcat -c
-          adb shell monkey -p com.gunfold.game -c android.intent.category.LAUNCHER 1
+          D=android/smoke/${{ matrix.kind }}; mkdir -p $D
+          adb install -r out/test.apk && adb logcat -c; sleep 25
+          adb shell am start -W -n com.gunfold.game/com.godot.game.GodotAppLauncher
           for i in 1 2; do sleep 25; adb exec-out screencap -p > $D/$i.png; done
           adb logcat -d | grep -iE "godot|gunfold|AndroidRuntime|DEBUG  |gles|egl|opengl" | tail -400 > $D/log.txt; tail -60 out/emu.log > $D/emu.txt
       - name: Keep the result
