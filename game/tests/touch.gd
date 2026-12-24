@@ -12,7 +12,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	await _wait(1.0)
-	await _tap(Vector2(360, 960)); _check("menu opens BLAST", game.arcade != null and game.arcade.id == "blast" and game.state == "play")
+	await _tap(Vector2(215, 1368)); _check("menu opens BLAST", game.arcade != null and game.arcade.id == "blast" and game.state == "play")
 	await _wait(0.6)
 	_touch(Vector2(360, 1200), true)
 	for i in 10: _drag(Vector2(360 + i * 4, 1200 - i * 30)); await _wait(0.03)
@@ -31,15 +31,20 @@ func run() -> void:
 	_check("both runs were counted", Arcade.record("blast").runs >= 2)
 	game.arcade.end("empty"); await _wait(2.0); await _tap(Vector2(360, 1272)); _check("MENU", game.state == "title")
 	await _wait(0.8)
-	await _tap(Vector2(360, 1117)); _check("menu opens HOLD", game.arcade != null and game.arcade.id == "hold")
+	await _tap(Vector2(360, 1160)); _check("menu opens HOLD", game.arcade != null and game.arcade.id == "hold")
 	await _wait(0.4)
 	var x: float = game.squad.want_x
 	_touch(Vector2(300, 1300), true); for i in 8: _drag(Vector2(300 + 12 * i, 1300)); await _wait(0.02)
 	_touch(Vector2(384, 1300), false); _check("the squad follows the finger", game.squad.want_x > x + 0.3)
-	while not game.arcade.busy and game.state == "play": await _wait(0.1)
-	await _wait(0.7); await _tap(Vector2(360, 1600 * 0.32 + 90)); _check("a card is taken", game.arcade.picks == 1 and not game.arcade.busy)
+	while not game.arcade.busy and game.state == "play": game.arcade._have += 1.0; await _wait(0.1)
+	await _wait(0.7); await _tap(Vector2(360, 1600 * 0.29 + 200)); _check("a card is taken", game.arcade.picks == 1 and not game.arcade.busy)
+	for u in ["fire", "boom"]: game.arcade.up[u] = 2; if not game.arcade.kept.has(u): game.arcade.kept.push_back(u)
+	game.arcade.view.choose(game.arcade._offers()); await _wait(0.8); await _tap(Vector2(127, 1600 * 0.29 + 200)); _check("the first card is the fusion, and takes one place", game.arcade.has("inferno") and not game.arcade.kept.has("fire"))
+	game.arcade.allies._roll_in(); for c in game.arcade.allies.crates: c.z = -12.0; c.hp = 0.1
+	await _wait(0.7); _check("an opened barrel sends its vehicle", game.arcade.allies.opened > 0 or game.arcade.allies.friends.size() > 0 or absf(game.squad.x - game.arcade.allies.crates[0].x) > 1.0)
+	game.arcade.lost = {"ball": 3}; game.arcade.end("overrun"); await _wait(2.0); await _tap(Vector2(360, 1160)); _check("RUN AGAIN after a hold run", game.state == "play" and game.arcade.kept.is_empty())
 	game.menu(); await _wait(0.8)
-	await _tap(Vector2(360, 1274)); _check("menu opens MERGE", game.arcade != null and game.arcade.id == "merge")
+	await _tap(Vector2(505, 1368)); _check("menu opens MERGE", game.arcade != null and game.arcade.id == "merge")
 	await _wait(0.3)
 	var g: Arcade = game.arcade
 	var a: Vector2 = game.cam.unproject_position(g.place(6) + Vector3(0, 0.8, 0))
@@ -47,8 +52,8 @@ func run() -> void:
 	_touch(a, true); for i in 8: _drag(a.lerp(b, (i + 1) / 8.0)); await _wait(0.02)
 	_check("a soldier is carried", g.held == 6)
 	_touch(b, false); _check("two become one stronger", g.grid[8] == 2 and g.grid[6] == 0 and g.merges == 1)
-	game.menu(); await _wait(0.8); await _tap(Vector2(200, 1448)); _check("the test level still opens", game.arcade == null and game.trial.on and game.state == "play")
-	game.menu(); await _wait(0.8); await _tap(Vector2(520, 1448)); _check("level one still opens", game.arcade == null and not game.trial.on and game.state == "play")
+	game.menu(); await _wait(0.8); await _tap(Vector2(215, 1493)); _check("the test level still opens", game.arcade == null and game.trial.on and game.state == "play")
+	game.menu(); await _wait(0.8); await _tap(Vector2(505, 1493)); _check("level one still opens", game.arcade == null and not game.trial.on and game.state == "play")
 	print("TOUCH ", "all good" if bad == 0 else "%d wrong" % bad)
 	quit(bad)
 

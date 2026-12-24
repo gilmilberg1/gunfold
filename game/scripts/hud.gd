@@ -335,6 +335,7 @@ func _end_arcade(s: Dictionary) -> void:
 	_mid(c, Words.say("arcade.new_best") if a.fresh else Words.say("arcade.best", a.shown(a.best)), 44, 0.355, Color("#ffcf5c") if a.fresh else Color("#ffdfa0"))
 	var near := a.near()
 	if near != "": _mid(c, near, 32, 0.41, Color("#dfe6ea"))
+	if a.has_method("last_word"): a.last_word(c); return
 	var story := a.rows()
 	var y: float = 0.46 * maxf(1280.0, root.size.y)
 	var box := _metal(c, Rect2(80, y, 560, 24 + 66 * story.size()))
@@ -358,14 +359,18 @@ func show_title() -> void:
 		_mid(c, Words.say("how"), 34, 0.2, Color.WHITE)
 		_button(c, Words.say("play"), 0.9)
 		return
-	for i in 3:              # the three new ones, each with how often it was played and its best result
-		var id: String = Arcade.NAMES[i]
-		var r := Arcade.record(id)
-		_button(c, Words.say(id), 0.60 + 0.098 * i, func(): game.pick(i), false, 500)
-		var note_ := "" if r.runs == 0 else (Words.say("arcade.one_run") if r.runs == 1 else Words.say("arcade.runs", r.runs)) + ("  ·  " + Words.say("arcade.best", Arcade.written(id, r.best)) if r.best > 0 else "")
-		if note_ != "": _mid(c, note_, 22, 0.60 + 0.098 * i + 0.0245, Color("#3b2405")).add_theme_constant_override("outline_size", 0)
-	_button(c, Words.say("trial"), 0.905, func(): game.pick(3), true, 290, -155)
-	_button(c, Words.say("level_1"), 0.905, func(): game.pick(4), true, 290, 155)
+	var r := Arcade.record("hold")            # the game itself; what was tried before it waits underneath
+	var known := HoldView.known()
+	for i in 6:
+		var f: String = Hold.FUSE.keys()[i]
+		var b := HoldView.badge(c, f if known.has(f) else "", Vector2.ZERO, 84, Color("#ffb52e") if known.has(f) else Color("#59656d"))
+		b.anchor_left = 0.5; b.anchor_right = 0.5; b.anchor_top = 0.605; b.anchor_bottom = 0.605; b.offset_left = (i - 2.5) * 98 - 42; b.offset_right = b.offset_left + 84; b.offset_top = -42; b.offset_bottom = 42
+	_mid(c, Words.say("arcade.fusions", known.size()), 25, 0.652, Color("#ffdfa0"))
+	_button(c, Words.say("hold"), 0.725, func(): game.pick(1), false, 560)
+	var note_ := "" if r.runs == 0 else (Words.say("arcade.one_run") if r.runs == 1 else Words.say("arcade.runs", r.runs)) + ("  ·  " + Words.say("arcade.best", Arcade.written("hold", r.best)) if r.best > 0 else "")
+	if note_ != "": _mid(c, note_, 26, 0.783, Color("#ffdfa0"))
+	var small := [["blast", 0], ["merge", 2], ["trial", 3], ["level_1", 4]]
+	for i in 4: _button(c, Words.say(small[i][0]), 0.855 + 0.078 * (i / 2), func(): game.pick(small[i][1]), true, 270, -145 if i % 2 == 0 else 145)
 
 ## a plate of dark metal with its corners cut
 func _metal(parent: Control, r: Rect2, bg := "#15191df0", line := "#565d62", cut := 18, w := 3) -> Panel:

@@ -75,7 +75,63 @@ def wall():
     for k in range(10): p.box((.5,.3,.2),(-3+.66*k,-.62,.12+.2*(k%2)),ol,rot=(rn.uniform(-8,8),rn.uniform(-8,8),rn.uniform(-14,14)),bev=.09,seg=3)
     p.box((2.4,.04,.42),(0,-.42,1.12),ye,bev=.01,seg=1); [p.box((.16,.045,.42),(-1.05+.35*k,-.425,1.12),bk,rot=(0,28,0),bev=0,seg=1) for k in range(7)]
     return p
-S={'truck':(truck,3.0,4.6,320,490,1.95,24,0,0),'wall':(wall,7.4,2.6,740,260,.95,20,0,0),'barrel':(barrel,1.86,2.12,308,352,.73,22,0,0),'rapid':(rapid,2.36,.98,560,232,.0,14,(0,0,16),.25),'scatter':(scatter,2.1,.87,560,232,-.02,14,(0,0,16),.14),'plasma':(plasma,2.1,.87,560,232,0,14,(0,0,16),.23),'pyre':(pyre,2.4,1.2,320,160,.42,20,0,0)}
+ga=worn('ga',('#5a6038','#474d2c'),.62,.12,edge=1.0,ecol='#a7a78c',rust=.18,streak=.35,grime=.55,scale=.9); gb=worn('gb',('#3b4226','#30361f'),.66,.12,edge=.9,ecol='#8d8f78',rust=.2,streak=.3,grime=.6,scale=.9); tr=worn('tr',('#25282a','#33302b'),.55,.6,edge=1.0,ecol='#b4b0a6',rust=.45,grime=.6,scale=1.5)
+def tank():
+    """the squad's own tank, seen from behind: it fights up the road, away from the player"""
+    p=P(); rn=random.Random(4)
+    p.box((2.1,5.2,.75),(0,0,.95),gb,bev=.08,seg=2); p.box((3.3,5.0,.34),(0,.05,1.42),ga,bev=.07,seg=2); p.box((3.2,1.3,.5),(0,2.75,1.22),ga,rot=(-24,0,0),bev=.06,seg=2)
+    for i in(-1,1):
+        p.box((.62,5.5,.86),(i*1.36,0,.55),tr,bev=.26,seg=4)
+        for k in range(24): p.box((.68,.10,.07),(i*1.36,-2.62+.228*k,.98),tr,bev=.012,seg=1)
+        for k in range(9): p.box((.68,.07,.13),(i*1.36,-2.80,.16+.10*k),tr,bev=.012,seg=1)
+        for k in range(6): p.cyl(.36,.36,.12,(i*1.68,-2.0+.8*k,.42),gb,rot=(0,90,0),bev=.03,seg=26)
+        p.box((.10,4.7,.46),(i*1.76,.1,1.08),ga,bev=.025,seg=1); [p.box((.115,.04,.46),(i*1.765,-1.7+.75*k,1.08),gd,bev=0,seg=1) for k in range(6)]
+        p.box((.5,.9,.26),(i*1.30,-1.75,1.72),gb,bev=.04,seg=2); p.box((.46,.7,.24),(i*1.32,-.6,1.70),ga,bev=.04,seg=2); p.cyl(.16,.16,.34,(i*.78,-2.72,1.22),gd,rot=(90,0,0),bev=.03,seg=22); p.cyl(.11,.11,.05,(i*.78,-2.90,1.22),red,rot=(90,0,0),bev=0,seg=20)
+        p.box((.2,.06,.12),(i*1.38,-2.62,1.44),red,bev=.012,seg=1); p.tor(.13,.035,(i*.55,-2.70,.78),gm,rot=(90,0,0),n=20,k=8)
+    for k in range(9): p.box((1.7,.09,.05),(0,-2.25+.15*k,1.62),gd,rot=(24,0,0),bev=.008,seg=1)
+    p.box((1.25,.10,.42),(0,-2.62,1.05),gd,bev=.02,seg=1); [p.box((1.2,.05,.035),(0,-2.69,.90+.08*k),gm,bev=.004,seg=1) for k in range(5)]
+    p.box((2.45,2.5,.72),(0,.35,2.02),ga,bev=.16,seg=3,taper=(.80,.80)); p.box((2.1,.95,.5),(0,-1.15,2.0),gb,bev=.08,seg=2,taper=(.92,.8)); p.box((1.5,.5,.5),(0,1.75,1.98),ga,bev=.12,seg=3)
+    for k in range(6): p.box((.30,.42,.30),(-.80+.32*k,-1.78,1.95+.03*(k%2)),rn.choice((ol,gb,conc)),rot=(rn.uniform(-6,6),rn.uniform(-6,6),rn.uniform(-9,9)),bev=.09,seg=3)
+    p.box((1.95,.05,.05),(0,-2.0,1.86),gm,bev=.01,seg=1); p.box((1.95,.05,.05),(0,-2.0,2.14),gm,bev=.01,seg=1); [p.box((.04,.05,.36),(-.95+.38*k,-2.0,2.0),gm,bev=.006,seg=1) for k in range(6)]
+    p.cyl(.17,.15,3.6,(0,3.6,2.05),ga,rot=(-90,0,0),bev=.02,seg=28); p.cyl(.23,.23,.55,(0,3.3,2.05),gb,rot=(-90,0,0),bev=.05,seg=28); p.cyl(.25,.25,.5,(0,5.3,2.05),gd,rot=(-90,0,0),bev=.05,seg=28)
+    p.cyl(.40,.40,.16,(-.48,.10,2.44),gb,bev=.04,seg=32); p.cyl(.33,.33,.07,(-.48,.10,2.55),ga,bev=.03,seg=32); p.cyl(.33,.33,.10,(.52,-.1,2.41),gb,bev=.03,seg=30)
+    p.box((.12,.62,.14),(-.48,.62,2.74),gm,bev=.02,seg=1); p.cyl(.035,.035,.8,(-.48,1.2,2.76),gd,rot=(-90,0,0),bev=.005,seg=12); p.box((.2,.2,.2),(-.28,.55,2.70),ol,bev=.02,seg=1); p.box((.4,.36,.3),(.55,.75,2.54),gd,bev=.05,seg=2); p.box((.28,.02,.16),(.55,.565,2.56),gl,bev=.01,seg=1)
+    p.cyl(.012,.006,1.7,(.95,-1.0,3.0),gd,rot=(0,5,0),bev=0,seg=8); p.cyl(.012,.006,1.4,(-.98,-1.0,2.9),gd,rot=(0,-7,0),bev=0,seg=8); [p.cyl(.05,.05,.26,(i*(1.05-.03*k),.55+.17*k,2.16),gd,rot=(-20,i*40,0),bev=.01,seg=12) for i in(-1,1) for k in range(4)]
+    return p
+def heli():
+    """the squad's gunship from behind, without its rotor: that one is spun by the game"""
+    p=P()
+    p.sph((.80,1.9,.86),(0,1.5,1.9),ga,seg=48); p.box((1.36,2.3,1.05),(0,.6,1.85),ga,bev=.32,seg=5); p.sph((.60,1.1,.62),(0,2.3,2.25),gl,seg=40); p.box((.94,1.9,.5),(0,.35,2.55),gb,bev=.16,seg=4)
+    p.cyl(.40,.16,3.9,(0,-2.3,2.22),ga,rot=(86,0,0),bev=.05,seg=30); p.box((2.2,.55,.08),(0,-3.85,2.42),ga,bev=.03,seg=2); [p.box((.09,.75,.85),(i*1.10,-3.95,2.72),gb,rot=(-14,i*-10,0),bev=.03,seg=2) for i in(-1,1)]
+    p.sph((.17,.3,.17),(0,-4.25,2.42),gd,seg=20)
+    for i in(-1,1):
+        p.cyl(.29,.25,1.5,(i*.56,-.15,2.62),gb,rot=(90,0,0),bev=.06,seg=28); p.cyl(.21,.21,.06,(i*.56,-.92,2.62),bk,rot=(90,0,0),bev=0,seg=26); p.cyl(.15,.15,.07,(i*.56,-.93,2.62),red,rot=(90,0,0),bev=0,seg=24)
+        p.box((1.55,.75,.11),(i*1.30,.55,1.80),gb,rot=(0,i*7,0),bev=.035,seg=2)
+        for x in(1.12,1.80):
+            p.box((.07,.5,.2),(i*x,.55,1.62),gd,bev=.02,seg=1); p.cyl(.24,.24,1.35,(i*x,.6,1.38),ol if x>1.5 else gm,rot=(90,0,0),bev=.04,seg=26)
+            p.cyl(.215,.215,.02,(i*x,-.085,1.38),bk,rot=(90,0,0),bev=0,seg=24)
+            for k in range(7):
+                a=k*math.tau/6; q=0 if k==6 else .135; p.cyl(.045,.045,.03,(i*x+q*math.cos(a),-.10,1.38+q*math.sin(a)),gm,rot=(90,0,0),bev=0,seg=10)
+        p.cyl(.05,.05,3.3,(i*.86,.5,.62),gd,rot=(90,0,0),bev=.02,seg=14); [p.cyl(.04,.04,.95,(i*.70,y,1.02),gd,rot=(0,i*-20,0),bev=.01,seg=12) for y in(-.25,1.35)]; p.box((.10,.05,.07),(i*2.06,.2,1.90),red if i<0 else hot,bev=.01,seg=1)
+    p.cyl(.15,.12,.55,(0,.45,3.02),gd,bev=.03,seg=20); p.cyl(.27,.27,.16,(0,.45,3.28),gm,bev=.04,seg=26); p.cyl(.05,.05,1.1,(0,3.1,1.0),gd,rot=(-90,0,0),bev=.01,seg=14); p.box((.05,.4,.05),(0,-1.2,2.75),red,bev=.01,seg=1)
+    return p
+def bullet():
+    p=P(); p.cyl(.30,.30,1.05,(0,0,.55),brs,bev=.02,seg=56); p.cyl(.33,.33,.10,(0,0,.04),brs,bev=.02,seg=56); p.tor(.295,.022,(0,0,.14),bk,n=56,k=10); p.cyl(.30,.225,.20,(0,0,1.17),brs,bev=.02,seg=56)
+    p.sph((.215,.215,.80),(0,0,1.28),cop,seg=56); p.tor(.215,.012,(0,0,1.34),gd,n=50,k=8); return p
+def shell():
+    p=P(); p.cyl(.42,.42,1.5,(0,0,.8),brs,bev=.03,seg=64); p.cyl(.47,.47,.13,(0,0,.06),brs,bev=.03,seg=64); p.cyl(.42,.36,.16,(0,0,1.62),brs,bev=.02,seg=64)
+    p.sph((.36,.36,1.15),(0,0,1.75),gb,seg=64); [p.tor(.355-.012*k,.02,(0,0,1.80+.10*k),ye if k==1 else gd,n=60,k=8) for k in range(3)]; p.cyl(.09,.04,.22,(0,0,2.86),gm,bev=.01,seg=24); return p
+def ice():
+    p=P(); rn=random.Random(5)
+    for k in range(15):
+        a=k*2.4; r=.06+.052*k; h=1.9*(1-.045*k)*rn.uniform(.7,1.1); t=8+3.6*k
+        p.cyl(.17,.13,h*.75,(r*math.cos(a),r*math.sin(a),h*.36),icem,rot=(-t*math.sin(a),t*math.cos(a),rn.uniform(0,60)),bev=.01,seg=6); q=Vector((0,0,h*.375+h*.18)); q.rotate(Euler((math.radians(-t*math.sin(a)),math.radians(t*math.cos(a)),0)))
+        p.cyl(.13,.0,h*.36,(r*math.cos(a)+q.x,r*math.sin(a)+q.y,h*.36+q.z),icem,rot=(-t*math.sin(a),t*math.cos(a),rn.uniform(0,60)),bev=0,seg=6)
+    return p
+fan_=bpy.data.materials.new('fan_'); fan_.use_nodes=True; fan_.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.28; fan_.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.03,.03,.03,1)
+brs=worn('brs',('#c8892a','#a86a1a'),.24,1.0,edge=.7,ecol='#ffe9b0',grime=.25,scale=2.5); cop=worn('cop',('#b8562a','#97401c'),.24,1.0,edge=.5,ecol='#ffd0a8',grime=.2,scale=3)
+icem=bpy.data.materials.new('icem'); icem.use_nodes=True; b_=icem.node_tree.nodes['Principled BSDF']; b_.inputs['Base Color'].default_value=(.28,.62,.95,1); b_.inputs['Roughness'].default_value=.12; b_.inputs['Emission Color'].default_value=(.10,.45,.95,1); b_.inputs['Emission Strength'].default_value=.55; b_.inputs['Coat Weight'].default_value=.6
+S={'truck':(truck,3.0,4.6,320,490,1.95,24,0,0),'wall':(wall,7.4,2.6,740,260,.95,20,0,0),'barrel':(barrel,1.86,2.12,308,352,.73,22,0,0),'rapid':(rapid,2.36,.98,560,232,.0,14,(0,0,16),.25),'scatter':(scatter,2.1,.87,560,232,-.02,14,(0,0,16),.14),'plasma':(plasma,2.1,.87,560,232,0,14,(0,0,16),.23),'pyre':(pyre,2.4,1.2,320,160,.42,20,0,0),'tank':(tank,4.0,6.4,400,640,2.25,30,0,0),'heli':(heli,4.6,4.6,460,460,2.0,20,0,0),'bullet':(bullet,2.6,2.6,520,520,.9,12,(0,42,20),.45),'shell':(shell,3.6,3.6,520,520,1.25,12,(0,28,20),.55),'ice':(ice,3.0,3.0,480,480,.75,14,0,0)}
 f,w,h,pw,ph,cz,pitch,rot,sx=S[W_]; o=f().obj('it'); 
 if rot: o.rotation_euler=[math.radians(q) for q in rot]
 if W_=='pyre': l=bpy.data.lights.new('f','POINT'); l.energy=160; l.color=(1,.45,.12); l.shadow_soft_size=.3; lo_=bpy.data.objects.new('f',l); lo_.location=(0,-.3,1.1); bpy.context.scene.collection.objects.link(lo_)

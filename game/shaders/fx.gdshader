@@ -27,6 +27,7 @@ void vertex() {
 	vec2 p = q * s * grow;
 	if ((kind > 0.5 && kind < 2.5) || (kind > 3.5 && kind < 4.5)) { VERTEX = o + vec3(p.x, 0.0, p.y); }
 	else { VERTEX = o + INV_VIEW_MATRIX[0].xyz * p.x + INV_VIEW_MATRIX[1].xyz * p.y; }
+	if (kind > 5.5) { vec3 to = CAMERA_POSITION_WORLD - VERTEX; VERTEX += normalize(to) * min(s * 1.3, length(to) * 0.3); }      // in front of the road it would otherwise sink into
 	k = vec4(age, kind, INSTANCE_CUSTOM.z, s);
 	if (sharp > 0.5 && kind > 1.5 && kind < 2.5) col *= vec3(1.0, 0.80, 0.60);
 }

@@ -33,6 +33,10 @@ var link := PackedInt32Array()
 var burn := PackedFloat32Array()       # seconds left on fire, and in frost
 var cold := PackedFloat32Array()
 var rush := 1.0                        # everyone's speed at once
+var by := "gun"                       # who gets the credit for damage done now, for games that ask
+var dealt := {}
+var was_cold := false                  # about the last one that fell
+var was_lit := false
 var bite := 2.6                        # how deep behind the front they still reach someone
 var tag := PackedInt32Array()          # members of a planned wave, and the two ends of their path across the road
 var from_x := PackedFloat32Array()
@@ -75,7 +79,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 		if FileAccess.file_exists(world.monster_mesh % [s, 2]): tiny.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 2]), mat, CAP))
 
 func clear() -> void:
-	n = 0; dead.clear(); rush = 1.0; bite = 2.6
+	n = 0; dead.clear(); dealt.clear(); by = "gun"; rush = 1.0; bite = 2.6
 
 func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
 	if n >= CAP:
@@ -100,10 +104,12 @@ func spawn_group(kind_name: String, count: int, rows: int, z := -46.0, half := 3
 func damage(i: int, amount: float) -> bool:
 	if hp[i] <= 0.0:
 		return false
+	if game.arcade: dealt[by] = float(dealt.get(by, 0.0)) + minf(amount, hp[i])
 	hp[i] -= amount
 	hit[i] = 1.0
 	if hp[i] <= 0.0:
 		if card and dead.size() < 48: dead.push_back([px[i], pz[i], size[i], phase[i], _step[kind[i]], 0.0])
+		was_cold = cold[i] > 0.0; was_lit = burn[i] > 0.0
 		died.emit(px[i], 0.5 * size[i], pz[i], kind[i], size[i])
 		return true
 	return false

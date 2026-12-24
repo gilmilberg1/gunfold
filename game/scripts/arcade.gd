@@ -73,7 +73,7 @@ func begin() -> void:
 
 func _tell() -> void:
 	game.hud.wave.text = shown(score)
-	_line.text = Words.say("arcade.best", shown(maxi(best, score))) if maxi(best, score) > 0 else ""
+	_line.text = Words.say("arcade.best", shown(maxi(best, score))) if best > 0 else ""
 
 ## how a result of this game is written
 func shown(v: int) -> String: return written(id, v)

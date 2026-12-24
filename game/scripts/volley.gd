@@ -19,16 +19,22 @@ var more_part := 0
 var burn := 0.0                       # seconds
 var cold := 0.0
 var push := 0.0
+# fusions
+var rail := false                     # every demon it goes through makes a shot stronger
+var seek := false                     # pieces fly at somebody instead of anywhere
+var frail := 1.0                      # how much more the frozen feel
+var on_jump: Callable                 # (x, z, j): a shot leapt to demon j
+var who := PackedStringArray()        # what the damage of each shot is credited to
 var on_shot: Callable                 # asked first: did something else on the road stop it? (x, z0, z1, damage) -> bool
 
 func setup(g) -> void:
 	super(g)
 	for a in [dx, dz, burst, life, thick]: a.resize(CAP)
-	jump.resize(CAP); part.resize(CAP)
+	jump.resize(CAP); part.resize(CAP); who.resize(CAP)
 
 func clear() -> void:
 	super()
-	more_pierce = 0; more_jump = 0; more_part = 0; burn = 0.0; cold = 0.0; push = 0.0
+	more_pierce = 0; more_jump = 0; more_part = 0; burn = 0.0; cold = 0.0; push = 0.0; rail = false; seek = false; frail = 1.0
 
 func fire(x: float, y: float, z: float, drift: float, damage: float) -> void:
 	shoot(x, y, z, drift, -1.0, damage, more_pierce, more_jump, more_part, 0.0, far)
@@ -36,7 +42,7 @@ func fire(x: float, y: float, z: float, drift: float, damage: float) -> void:
 func shoot(x: float, y: float, z: float, gx: float, gz: float, damage: float, through: int, jumps: int, parts: int, boom: float, far: float, size := 1.0) -> void:
 	if n >= CAP: return
 	var l := sqrt(gx * gx + gz * gz)
-	sx[n] = x; sy[n] = y; sz[n] = z; dx[n] = gx / l; dz[n] = gz / l; dmg[n] = damage; pierce[n] = through; jump[n] = jumps; part[n] = parts; burst[n] = boom; life[n] = far; thick[n] = size; last[n] = -1
+	sx[n] = x; sy[n] = y; sz[n] = z; dx[n] = gx / l; dz[n] = gz / l; dmg[n] = damage; pierce[n] = through; jump[n] = jumps; part[n] = parts; burst[n] = boom; life[n] = far; thick[n] = size; last[n] = -1; who[n] = "gun"
 	n += 1
 
 func _next(h: Horde, x: float, z: float, not_: int, reach_: float) -> int:
@@ -83,7 +89,7 @@ func step(dt: float) -> void:
 				if gone: break
 		if gone:
 			n -= 1
-			sx[i] = sx[n]; sy[i] = sy[n]; sz[i] = sz[n]; dx[i] = dx[n]; dz[i] = dz[n]; dmg[i] = dmg[n]; pierce[i] = pierce[n]; jump[i] = jump[n]; part[i] = part[n]; burst[i] = burst[n]; life[i] = life[n]; thick[i] = thick[n]; last[i] = last[n]
+			sx[i] = sx[n]; sy[i] = sy[n]; sz[i] = sz[n]; dx[i] = dx[n]; dz[i] = dz[n]; dmg[i] = dmg[n]; pierce[i] = pierce[n]; jump[i] = jump[n]; part[i] = part[n]; burst[i] = burst[n]; life[i] = life[n]; thick[i] = thick[n]; last[i] = last[n]; who[i] = who[n]
 			continue
 		sx[i] = x; sz[i] = z
 		if sy[i] > 0.95: sy[i] = maxf(0.95, sy[i] - dt * 9.0)
@@ -92,6 +98,7 @@ func step(dt: float) -> void:
 ## shot i met demon j; true when that was the end of the shot
 func _hit(h: Horde, i: int, j: int, x: float, z: float) -> bool:
 	last[i] = j
+	h.by = who[i]
 	if burn > 0.0: h.burn[j] = burn
 	if cold > 0.0: h.cold[j] = cold
 	if push > 0.0: h.pz[j] -= push / h.size[j]
@@ -100,14 +107,20 @@ func _hit(h: Horde, i: int, j: int, x: float, z: float) -> bool:
 		game.fx.quad(Vector3(x, 0.9, z + 0.4), burst[i] * 1.5, 0.4, 6, Color.WHITE)
 		game.audio.play("boom", 1.3, -6.0)
 		return true
-	if not h.damage(j, dmg[i]): game.fx.spark(x, 0.9, h.pz[j] + 0.5, game.shot_color)
+	if not h.damage(j, dmg[i] * (frail if h.cold[j] > 0.0 else 1.0)): game.fx.spark(x, 0.9, h.pz[j] + 0.5, game.shot_color)
 	if part[i] > 0:
 		var k := part[i]
 		part[i] = 0
 		for p in k * 2:
 			var a: float = (0.45 + 0.3 * (p / 2)) * (1.0 if p % 2 == 0 else -1.0)
-			shoot(x, 0.95, z, dx[i] * cos(a) - dz[i] * sin(a), dx[i] * sin(a) + dz[i] * cos(a), dmg[i] * 0.6, 0, 0, 0, 0.0, 9.0, 0.8)
-			last[n - 1] = j
+			var gx := dx[i] * cos(a) - dz[i] * sin(a)
+			var gz := dx[i] * sin(a) + dz[i] * cos(a)
+			if seek:
+				var t := _next(h, x + gx * 2.0, z + gz * 2.0, j, 4.5)
+				if t >= 0: gx = h.px[t] - x; gz = h.pz[t] - z + 0.01
+			if n >= CAP: break
+			shoot(x, 0.95, z, gx, gz, dmg[i] * (1.25 if seek else 0.6), 0, 1 if seek else 0, 0, 0.0, 9.0, 0.8)
+			last[n - 1] = j; who[n - 1] = "split"
 	if jump[i] > 0:
 		var t := _next(h, x, z, j, 6.0)
 		if t >= 0:
@@ -115,9 +128,12 @@ func _hit(h: Horde, i: int, j: int, x: float, z: float) -> bool:
 			var ex := h.px[t] - x
 			var ez := h.pz[t] - z
 			var l := sqrt(ex * ex + ez * ez)
-			dx[i] = ex / l; dz[i] = ez / l; sx[i] = x; sz[i] = z; life[i] = maxf(life[i], l + 1.5)
+			dx[i] = ex / l; dz[i] = ez / l; sx[i] = x; sz[i] = z; life[i] = maxf(life[i], l + 1.5); who[i] = "bounce"
+			if on_jump.is_valid(): on_jump.call(x, z, t)
 			return false
 	pierce[i] -= 1
+	if pierce[i] >= 0: who[i] = "pierce"
+	if rail: dmg[i] *= 1.25; thick[i] = minf(2.2, thick[i] * 1.08)
 	return pierce[i] < 0
 
 func draw() -> void:

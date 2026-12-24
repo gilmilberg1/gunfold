@@ -126,19 +126,19 @@
   "up": {
    "pierce": [
     "PIERCE",
-    "Bullets go through one more demon"
+    "Bullets pass through one more demon"
    ],
    "bounce": [
     "RICOCHET",
-    "Bullets jump on to the next demon"
+    "Bullets leap on to the next demon"
    ],
    "split": [
     "SPLIT",
-    "A hit breaks into two more bullets"
+    "A hit throws out two more bullets"
    ],
    "fire": [
     "FIRE",
-    "Demons burn, and it spreads"
+    "Demons burn and pass it on"
    ],
    "frost": [
     "FROST",
@@ -146,15 +146,15 @@
    ],
    "boom": [
     "BOOM",
-    "Killed demons explode"
+    "The fallen explode"
    ],
    "bolt": [
     "THUNDER",
-    "Lightning strikes the nearest demons"
+    "Lightning strikes the closest"
    ],
    "fan": [
     "FAN",
-    "Every rifle fires two more bullets"
+    "Two more bullets with every shot"
    ],
    "men": [
     "SQUAD",
@@ -166,11 +166,47 @@
    ],
    "heavy": [
     "HEAVY",
-    "Double damage, pushes demons back"
+    "Hits harder, pushes demons back"
    ],
    "drum": [
     "FUEL",
     "Fuel drums roll in: shoot them"
+   ],
+   "inferno": [
+    "INFERNO",
+    "Every blast sets the crowd on fire"
+   ],
+   "shatter": [
+    "SHATTER",
+    "The frozen burst into flying ice"
+   ],
+   "storm": [
+    "STORM",
+    "Every leap of a bullet strikes lightning"
+   ],
+   "swarm": [
+    "SWARM",
+    "Splinters hunt the nearest demon"
+   ],
+   "rail": [
+    "RAILGUN",
+    "Through everyone, harder with each"
+   ],
+   "barrage": [
+    "BARRAGE",
+    "Artillery rains on the thickest crowd"
+   ],
+   "pact": [
+    "BLOOD PACT",
+    "Lose one man. Half again the damage"
+   ],
+   "frenzy": [
+    "FRENZY",
+    "Demons run faster. Gems count more"
+   ],
+   "bounty": [
+    "BOUNTY",
+    "Two giants come now, full of gems"
    ]
   },
   "kills": "DEMONS DOWN",
@@ -181,6 +217,31 @@
   "tier": "STRONGEST SOLDIER",
   "merges": "MERGES",
   "full": "NO ROOM: MERGE!",
-  "breaches": "%s of 3 broke through"
+  "breaches": "%s of 3 broke through",
+  "fusion_ready": "FUSION!",
+  "makes": "makes",
+  "dodge": "DODGE THE RED!",
+  "dodged": "DODGED",
+  "brute_down": "BROKEN!",
+  "tank": "TANK!",
+  "heli": "GUNSHIP!",
+  "share": "SHARE OF YOUR DAMAGE",
+  "fusions": "FUSIONS FOUND: %d OF 6",
+  "why": {
+   "marked": "Marked ground took %d of your %d men",
+   "marked_try": "When red lights up, move first and shoot later",
+   "gems": "%d gems rolled past you",
+   "gems_try": "Go and catch them: that was %d more upgrades",
+   "almost": "You were one card away from %s",
+   "almost_try": "Take %s or %s once more",
+   "none": "This run had no fusion",
+   "none_try": "%s wants %s: together they make %s",
+   "crate": "%d barrels with a vehicle went by",
+   "crate_try": "Shoot one open early: a tank holds a whole side",
+   "slow": "They simply reached you too fast",
+   "slow_try": "Try FROST or SQUAD: both buy time",
+   "crowd": "The crowd outgrew your guns",
+   "crowd_try": "%s did least: give its place to something else"
+  }
  }
 }

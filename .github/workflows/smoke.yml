@@ -34,7 +34,7 @@ jobs:
           ln -s ~/godot/templates ~/.local/share/godot/export_templates/$T
           printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME_17_X64" > ~/.config/godot/editor_settings-4.8.tres
           if [ ${{ matrix.kind }} = official-x86 ]; then
-            sed -i 's#^architectures/x86_64=false#architectures/x86_64=true\ncommand_line/extra_args="-- --auto --rounds=9 --level=blast"#' game/export_presets.cfg
+            sed -i 's#^architectures/x86_64=false#architectures/x86_64=true\ncommand_line/extra_args="-- --auto --rounds=9 --level=hold"#' game/export_presets.cfg
           else
             sed -i "s#^architectures/x86_64=false#architectures/x86_64=false\ncustom_template/release=\"$HOME/small/android_release.apk\"\ncommand_line/extra_args=\"-- --auto --rounds=9 --level=hold\"#" game/export_presets.cfg
           fi
