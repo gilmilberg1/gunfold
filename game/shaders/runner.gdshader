@@ -20,7 +20,7 @@ void vertex() {
 	v.z += INSTANCE_CUSTOM.y * kick;
 	v.x += INSTANCE_CUSTOM.z * v.y * 0.16;
 	VERTEX = v * (0.96 + 0.08 * fract(INSTANCE_CUSTOM.x * 5.77));
-	tone = 0.9 + 0.2 * fract(INSTANCE_CUSTOM.x * 17.31);
+	tone = (0.92 + 0.16 * fract(INSTANCE_CUSTOM.x * 17.31)) * mix(0.84, 1.2, smoothstep(0.5, 1.75, v.y));      // lighter on top, so one stands out from the next
 	g = max(INSTANCE_CUSTOM.w * INSTANCE_CUSTOM.w, flash);
 }
 void fragment() { ALBEDO = mix(texture(picture, UV).rgb * tone, vec3(1.0, 0.86, 0.55), g * 0.32); }

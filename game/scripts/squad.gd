@@ -85,10 +85,10 @@ func _dress(world: Dictionary) -> void:
 		var who: int = int(ranks[r].get("figure", r + 1))
 		var pic: String = c.people + "man_%d.webp" % who
 		meshes[r + 1] = []
-		for lod in 3: meshes[r + 1].push_back(_runner(c.people + "man_%d_%d.vmesh" % [who, lod], pic, 0.0, [8, 24, SHOWN][lod]))
+		for lod in 3: meshes[r + 1].push_back(_runner(c.people + "man_%d_%d.vmesh" % [who, lod], pic, 0.0, [8, 32, SHOWN][lod]))
 		for id in world.weapons:
 			var key := "%d %s" % [r + 1, world.weapons[id].gun]
-			if not arms.has(key): arms[key] = [_runner(c.people + "man_%d_gun.vmesh" % who, pic, 0.05, SHOWN)]
+			if not arms.has(key): arms[key] = [_runner(c.people + "man_%d_gun_%s.vmesh" % [who, world.weapons[id].gun], pic, 0.05, 32), _runner(c.people + "man_%d_gun_%s_far.vmesh" % [who, world.weapons[id].gun], pic, 0.05, SHOWN)]
 
 func _runner(path: String, pic: String, kick: float, most: int) -> CrowdMesh:
 	var m := VMesh.skin(game, path, pic)
@@ -195,7 +195,7 @@ func _measure() -> void:
 	var top := 0.0
 	var bot := 0.0
 	for i in n:
-		half = maxf(half, absf(slots[i].x) * spacing + 0.3)
+		half = maxf(half, absf(slots[i].x) * spacing + 0.32 * float(me.scale) * float(me.scale))
 		top = minf(top, slots[i].y * spacing); bot = maxf(bot, slots[i].y * spacing)
 	_cz = minf(REAR - bot, 0.35)
 	front = _cz + top - 0.75
@@ -248,9 +248,10 @@ func draw() -> void:
 	for all in [meshes, arms]:
 		for key in all:
 			for m in all[key]: m.begin()
-	var lod := 0 if n <= 8 else (1 if n <= 24 else 2)
+	var many: int = 12 if game.perf.step > 0 else 32            # a phone that falls behind gets the lighter shapes sooner
+	var lod := 0 if n <= 8 else (1 if n <= many else 2)
 	var guns: Array = arms["%d %s" % [rank, weapon.gun]]
-	var held: CrowdMesh = guns[mini(lod, guns.size() - 1)] if guns.size() == 3 else guns[mini(0 if n <= 8 else 1, guns.size() - 1)]
+	var held: CrowdMesh = guns[mini(lod, guns.size() - 1)] if guns.size() == 3 else guns[0 if n <= many else 1]
 	var bodies: Array = meshes.get(rank, [])
 	var first := lod * kinds
 	var loose := 0.0 if n < 4 else 0.17 * spacing

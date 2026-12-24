@@ -37,7 +37,7 @@ class Wearer:
         return o
 
 # --- materials that hold up close: a pattern, a weave, dust from the ground up, wear on the edges
-def stuff(name,cols,rough=.85,scale=6,weave=420,wb=.35,dust='#8a7d66',dz=.0,edge=0,ecol='#b9b4a8',metal=0,coat=0,bump2=None,stain=.35):
+def stuff(name,cols,rough=.85,scale=6,weave=300,wb=.2,dust='#8a7d66',dz=.0,edge=0,ecol='#b9b4a8',metal=0,coat=0,bump2=None,stain=.35):
     """cols: base colour and up to three camouflage colours"""
     m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; N=nt.nodes; L=nt.links; N.clear(); out=N.new('ShaderNodeOutputMaterial'); p=N.new('ShaderNodeBsdfPrincipled'); L.new(p.outputs[0],out.inputs[0]); tc=N.new('ShaderNodeTexCoord').outputs['Object']; geo=N.new('ShaderNodeNewGeometry')
     def noise(sc,det=3,off=0,st=None):

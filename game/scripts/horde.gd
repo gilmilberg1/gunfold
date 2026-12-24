@@ -145,16 +145,19 @@ func draw() -> void:
 	for m in tiny: m.begin()
 	for m in far: m.begin()
 	var sh: CrowdMesh = game.ground
+	var light: bool = game.perf.step > 0
+	var near_to := LOD_Z if n < 60 and not light else (-5.0 if n < 90 and not light else -1.0)          # the bigger the crowd, the fewer get the finest shape
+	var far_to := FAR_Z if n < 60 and not light else (-18.0 if n < 90 and not light else -12.0)
 	for j in n:
 		var k := kind[j]
 		var z := pz[j]
 		var x := px[j]
 		var s := size[j]
 		var yaw := x * 0.05
-		if z > LOD_Z:
+		if z > near_to:
 			near[_shape[k]].put(x, 0.02, z, s, 1.0, -yaw, _tile[k], hit[j], phase[j], _step[k])
 			sh.put(x, 0.025, z, s * 1.35, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
-		elif z < FAR_Z and not tiny.is_empty():
+		elif z < far_to and not tiny.is_empty():
 			tiny[_shape[k]].put(x, 0.02, z, s, 1.0, -yaw, _tile[k], hit[j], phase[j], _step[k])
 		else:
 			far[_shape[k]].put(x, 0.02, z, s, 1.0, -yaw, _tile[k], hit[j], phase[j], _step[k])

@@ -27,47 +27,47 @@
   "ranks": [
    {
     "scale": 1.0,
-    "room": 1.0,
-    "shown": 64,
+    "room": 1.05,
+    "shown": 48,
     "rate": 1.0,
     "damage": 1.0,
     "shot": 1.0,
     "muzzle": [
-     0.13,
-     1.29
+     0.15,
+     1.3
     ],
     "figure": 1
    },
    {
     "scale": 1.06,
-    "room": 1.04,
-    "shown": 64,
+    "room": 1.1,
+    "shown": 48,
     "rate": 1.35,
     "damage": 1.7,
     "shot": 1.25,
     "muzzle": [
-     0.13,
-     1.29
+     0.15,
+     1.31
     ],
-    "figure": 1
+    "figure": 2
    },
    {
-    "scale": 1.3,
-    "room": 1.2,
-    "shown": 30,
+    "scale": 1.25,
+    "room": 1.08,
+    "shown": 28,
     "rate": 1.8,
     "damage": 3.4,
     "shot": 1.55,
     "muzzle": [
      0.17,
-     1.22
+     1.24
     ],
     "smoke": [
-     -0.24,
-     1.72,
-     -0.3
+     -0.13,
+     1.6,
+     -0.25
     ],
-    "figure": 1
+    "figure": 3
    }
   ],
   "people": "res://worlds/grit_a/people/"

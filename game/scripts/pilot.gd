@@ -103,6 +103,7 @@ func _grab() -> void:
 func round_over() -> void:
 	print("EVERY2S ", " ".join(_log))
 	print("COST ", costs())
+	print("TRIANGLES most %d, average %d; draws most %d" % [_tri.max(), _tri.reduce(func(a, b): return a + b) / _tri.size(), _calls.max()])
 	_log.clear()
 	rounds -= 1
 	if rounds <= 0:
@@ -112,9 +113,22 @@ func round_over() -> void:
 		game.start()
 
 ## how long each part of a frame took: average and slowest hundredth, in microseconds
+var _tri := [0]
+var _calls := [0]
 var _cost := [[], [], [], []]
 func note(us: Array) -> void:
 	for i in 4: _cost[i].push_back(us[i])
+	_tri.push_back(tris()); _calls.push_back(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+
+## what the graphics chip has to draw for the crowds; counted here so that it also works without a screen
+func tris() -> int:
+	var t := 0
+	for c in game.find_children("*", "MultiMeshInstance3D", true, false):
+		if c is CrowdMesh and c.used > 0:
+			if not _size.has(c): _size[c] = c.multimesh.mesh.get_faces().size() / 3
+			t += c.used * _size[c]
+	return t
+var _size := {}
 
 func costs() -> String:
 	var o := ""

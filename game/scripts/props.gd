@@ -8,6 +8,7 @@ var fly: Array[Dictionary] = []
 var mat: ShaderMaterial
 var look: Dictionary
 var font: Font
+var _suits := {}
 
 func setup(g, sheet_mat: ShaderMaterial, prize_look: Dictionary) -> void:
 	game = g
@@ -27,6 +28,19 @@ func _mesh(path: String, m: Material) -> MeshInstance3D:
 	var i := MeshInstance3D.new()
 	i.mesh = GMesh.load_mesh(path)
 	i.material_override = m
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return i
+
+## a member of the squad, whole and facing the player
+func _someone(who: int) -> MeshInstance3D:
+	var folder: String = game.world.crew.people
+	var i := MeshInstance3D.new()
+	var path := folder + "fig_%d_0.vmesh" % who
+	i.mesh = VMesh.load_mesh(path).mesh
+	if not _suits.has(who):
+		_suits[who] = VMesh.skin(game, path, folder + "fig_%d.webp" % who)
+		_suits[who].set_shader_parameter("gait", 0.0)
+	i.material_override = _suits[who]
 	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return i
 
@@ -60,7 +74,7 @@ func prize(what: String, n: int, need: float, x: float, z: float) -> void:
 		var who: int = n if what == "rank" else game.squad.rank
 		var tall := (0.98 if what == "rank" else 0.8) * float(game.squad.ranks[who - 1].scale)
 		for i in many:
-			var p := _mesh(Squad.figure(game.world, who), m)
+			var p := _someone(who) if game.world.crew.has("people") else _mesh(Squad.figure(game.world, who), m)
 			p.position = Vector3((i - (many - 1) * 0.5) * 0.62, 0.0, 0.0 if i % 2 == 0 else -0.25)
 			p.scale = Vector3.ONE * tall
 			top.add_child(p)
@@ -76,7 +90,7 @@ func prize(what: String, n: int, need: float, x: float, z: float) -> void:
 	node.add_child(num)
 	node.position = Vector3(x, 0, z)
 	add_child(node)
-	items.push_back({"node": node, "what": what, "n": n, "x": x, "z": z, "w": 1.05, "need": need, "left": need, "shown": int(need), "top": top, "num": num, "sign": sign_, "mat": m, "flash": 0.0, "bump": 0.0, "seed": game.rng.randf() * 6.0, "high": sign_.position.y})
+	items.push_back({"node": node, "what": what, "n": n, "x": x, "z": z, "w": 1.05, "need": need, "left": need, "shown": int(need), "top": top, "num": num, "sign": sign_, "mat": m, "flash": 0.0, "bump": 0.0, "seed": game.rng.randf() * 6.0, "high": sign_.position.y, "veil": 0.0})
 
 ## a shot moved from z0 to z1 at x; true when something here stopped it
 func shot(x: float, z0: float, z1: float, damage: float) -> bool:
@@ -117,9 +131,11 @@ func step(dt: float, moved: float) -> void:
 			it.top.rotation.y = 1.1 + t * 1.6
 			it.top.position.y = 1.62 + sin(t * 3.0) * 0.1
 		it.sign.position.y = it.high + sin(t * 3.0) * 0.06
-		var seen := clampf((it.z + (22.0 if i > 0 else 34.0)) / 4.0, 0.0, 1.0)      # signs further off would only pile up
+		var hidden: bool = game.gates.before(it.z, it.x)          # behind a screen no shot can reach it, and its number would cover the screen's
+		it.veil = move_toward(it.veil, 0.0 if hidden else 1.0, dt * 6.0)
+		var seen: float = it.veil * clampf((it.z + (22.0 if i > 0 else 30.0)) / 4.0, 0.0, 1.0)      # signs further off would only pile up
 		it.sign.modulate.a = seen; it.sign.outline_modulate.a = seen
-		var clear_ := clampf((it.z + (17.0 if i > 0 else 40.0)) / 4.0, 0.0, 1.0)
+		var clear_: float = it.veil * clampf((it.z + (17.0 if i > 0 else 34.0)) / 4.0, 0.0, 1.0)
 		it.num.modulate.a = clear_; it.num.outline_modulate.a = clear_
 		if it.z > -30.0:
 			game.ground.put(it.x, 0.02, it.z + 0.15, 2.7, 1.0, 0.0, 1.0 if game.world.has("baked") else 0.0, 0.0, 0.0, 0.6)

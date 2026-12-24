@@ -26,7 +26,11 @@ func setup(g, world: Dictionary, mat: ShaderMaterial) -> void:
 	m.set_shader_parameter("hop", 0.05)
 	m.set_shader_parameter("squash", 0.07)
 	m.set_shader_parameter("hit_color", Color(1.0, 0.75, 0.6))
-	mesh = CrowdMesh.make(self, GMesh.load_mesh(info.mesh), m, 1)
+	if world.has("monster_people"):
+		var path: String = world.monster_people + "foe_2_0.vmesh"
+		mesh = CrowdMesh.make(self, VMesh.load_mesh(path).mesh, VMesh.skin(game, path, world.monster_people + "foe_2.webp", "charger"), 1)
+	else:
+		mesh = CrowdMesh.make(self, GMesh.load_mesh(info.mesh), m, 1)
 	var ball := SphereMesh.new()
 	ball.radial_segments = 14; ball.rings = 8; ball.radius = 0.5; ball.height = 1.0
 	var bm: ShaderMaterial = game.follow_time(mat.duplicate())

@@ -33,9 +33,9 @@ void fragment() {
 	float left = 1.0 - k.x;
 	vec3 c = vec3(0.0);
 	float al = 0.0;
-	if (k.y < 0.5) {            // seven-pointed flash
+	if (k.y < 0.5) {            // flash
 		// a ragged blot of light: lobes of uneven length, never thin rays
-		float w = 0.62 + 0.16 * sin(a * 3.0 + k.z * 40.0) + 0.1 * sin(a * 5.0 - k.z * 23.0) + 0.06 * sin(a * 8.0 + k.z * 70.0);
+		float w = 0.76 + 0.09 * sin(a * 2.0 + k.z * 40.0) + 0.06 * sin(a * 3.0 - k.z * 23.0) + 0.03 * sin(a * 9.0 + k.z * 70.0);
 		float star = smoothstep(w, w * 0.4, r);
 		c = mix(col, vec3(1.0), 0.65) * star * left + col * max(0.0, 1.0 - r) * 0.4 * left;
 		al = star * left * solid; c = mix(c, mix(col, vec3(1.0), smoothstep(0.6, 0.1, r)) * al, solid);
@@ -53,7 +53,7 @@ void fragment() {
 		float g = max(0.0, 1.0 - r);
 		c = col * g * g * left;
 	} else if (k.y > 4.5) {     // a puff of dust
-		float w = 0.72 + 0.12 * sin(a * 3.0 + k.z * 30.0) + 0.08 * sin(a * 7.0 - k.z * 51.0);
+		float w = 0.8 + 0.08 * sin(a * 2.0 + k.z * 30.0) + 0.05 * sin(a * 3.0 - k.z * 51.0) + 0.03 * sin(a * 8.0 + k.z * 17.0);
 		al = smoothstep(w, w * 0.25, r) * left * left * 0.62;
 		c = col * (0.8 + 0.35 * -q.y) * al;
 	} else {                    // a throw is about to land here

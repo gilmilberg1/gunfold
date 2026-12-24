@@ -37,18 +37,24 @@ func gate(n: int, gain: float, x: float, w: float, z: float) -> void:
 	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(i)
 	var l := Label3D.new()
-	l.font = font; l.font_size = 150; l.outline_size = 40; l.pixel_size = 0.0066
+	l.font = font; l.font_size = 150; l.outline_size = 40; l.pixel_size = 0.0058
 	l.outline_modulate = Color("#0b1420")
 	l.position = Vector3(0, TALL * 0.5 + 0.1, 0.08)
-	l.shaded = false; l.render_priority = 4; l.outline_render_priority = 3
+	l.shaded = false; l.render_priority = 4; l.outline_render_priority = 3; l.no_depth_test = true
 	l.line_spacing = -46.0
 	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	node.add_child(l)
 	node.position = Vector3(x, 0, z)
 	add_child(node)
-	var it := {"node": node, "mat": m, "label": l, "n": n, "most": n + maxi(1, roundi(gain * 1.4)), "x": x, "w": w, "z": z, "gain": gain, "per": 0.0, "got": 0.0, "bump": 0.0, "used": false, "turn": 0.0}
+	var it := {"node": node, "mat": m, "label": l, "n": n, "most": n + maxi(1, roundi(gain * 1.4)), "x": x, "w": w, "z": z, "gain": gain, "per": 0.0, "got": 0.0, "bump": 0.0, "used": false, "veil": 0.0, "turn": 0.0}
 	items.push_back(it)
 	_paint(it)
+
+## is there a screen standing in front of something at z in this lane?
+func before(z: float, x: float) -> bool:
+	for it in items:
+		if not it.used and it.z > z and it.z < z + 20.0 and absf(x - it.x) < it.w + 0.6: return true
+	return false
 
 func _paint(it: Dictionary) -> void:
 	it.label.text = say(it.n)
@@ -85,8 +91,14 @@ func step(dt: float, moved: float) -> void:
 		node.position.z = it.z
 		it.label.scale = Vector3.ONE * (1.0 + 0.1 * it.bump + 0.35 * it.turn)
 		it.mat.set_shader_parameter("hit", maxf(it.bump * 0.35, it.turn))
-		it.label.position.y = TALL * 0.5 + 0.1 + 2.0 * smoothstep(-13.0, -4.0, it.z)          # up and out from behind the squad
-		var clear_ := clampf((it.z + 38.0) / 6.0, 0.0, 1.0)
+		it.label.position.y = TALL * 0.5 + 0.1 + 1.7 * smoothstep(-12.0, -4.0, it.z)          # up and out from behind the squad
+		var open := true                 # a barrel or a nearer screen in front keeps this one's words back
+		for p in game.props.items:
+			if p.z > it.z and p.z < it.z + 13.0 and p.z < game.squad.front and absf(p.x - it.x) < 2.0: open = false
+		for g in items:
+			if not g.used and g.z > it.z + 1.0 and g.z < it.z + 22.0: open = false
+		it.veil = move_toward(it.veil, 1.0 if open else 0.0, dt * 6.0)
+		var clear_: float = it.veil * clampf((it.z + 38.0) / 6.0, 0.0, 1.0)
 		it.label.modulate.a = clear_; it.label.outline_modulate.a = clear_
 		if not it.used and it.z > game.squad.front + 0.4:
 			_pass(it)

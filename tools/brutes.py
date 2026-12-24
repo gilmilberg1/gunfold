@@ -6,7 +6,7 @@ SHAPE={**{H.M+'caucasian-male-young':1,H.M+'universal-male-young-maxmuscle-avera
 def build(kind=0):
     out=[]; big=kind>0
     hide={0:['#8a2f28','#5f1b1e','#a5553d','#6d2a24'],1:['#565a66','#3c3f4e','#74777c','#4b4650'],2:['#4a4757','#35323f','#6a5f6a']}[kind]
-    hd=stuff('hide',hide,.5,7.5,weave=120,wb=.6,stain=.6,bump2=(26,.8,.010)); bone=stuff('bone',['#d9c6a0','#b89c70'],.45,9,weave=90,wb=.3,edge=.3,stain=.6); claw=stuff('claw',['#2b241f'],.35,edge=.7,ecol='#8c7a62'); rag=stuff('rag',['#5a4632','#48382a'],.95,7,weave=500,wb=.8); strap=stuff('strapm',['#3d2a1c'],.6,edge=.7,ecol='#8a6a48'); iron=stuff('iron',['#5a5d61'],.42,metal=.7,edge=.9,ecol='#b9bcc0',stain=.7,bump2=(24,.6,.006)); gum=stuff('gum',['#5d1f22'],.35,stain=0); eye=bpy.data.materials['ember']
+    hd=stuff('hide',hide,.5,3.4,weave=120,wb=.12,stain=.35,bump2=(9,.5,.012)); bone=stuff('bone',['#d9c6a0','#b89c70'],.45,9,weave=90,wb=.3,edge=.3,stain=.6); claw=stuff('claw',['#2b241f'],.35,edge=.7,ecol='#8c7a62'); rag=stuff('rag',['#5a4632','#48382a'],.95,5,weave=300,wb=.3); strap=stuff('strapm',['#3d2a1c'],.6,edge=.7,ecol='#8a6a48'); iron=stuff('iron',['#5a5d61'],.42,metal=.7,edge=.9,ecol='#b9bcc0',stain=.7,bump2=(24,.6,.006)); gum=stuff('gum',['#5d1f22'],.35,stain=0); eye=bpy.data.materials['ember']
     h=H.Human({k:v for k,v in SHAPE.items() if os.path.exists(f'{H.DATA}/targets/{k}.target')},1.72); f=1.12 if big else 1.0
     arm={}
     for s_ in 'LR': arm.update({f'upperarm.{s_}':(1.32*f,1.1),f'lowerarm.{s_}':(1.5*f,1.16),f'wrist.{s_}':(1.45,1.35),f'clavicle.{s_}':(1.15*f,1.18),f'upperleg.{s_}':(1.18*f,.86),f'lowerleg.{s_}':(1.2*f,.9),f'foot.{s_}':(1.3,1.2)}); arm.update({f'finger{i}-{j}.{s_}':(1.35,1.15) for i in range(1,6) for j in(1,2,3)})
@@ -18,8 +18,8 @@ def build(kind=0):
         for i in range(2,6):
             for j in(1,2,3): b=f'finger{i}-{j}.{s_}'; d=h.tail[b]-h.head[b]; w_=h.head[f'finger5-1.{s_}']-h.head[f'finger2-1.{s_}']; ax=np.cross(d,np.cross(w_,d)); ax/=np.linalg.norm(ax); r[b]=np.array(Matrix.Rotation(math.radians(24*(-k)),3,Vector(ax)))
     h.pose(r); lo=h.skin(h.V,h.W)[:13380,2].min(); h.pose(r,(0,0,-lo)); w=Wearer(h)
-    tex=bpy.data.textures.new('t','CLOUDS'); tex.noise_scale=.09; tex.noise_depth=3
-    def rough(o): x=o.modifiers.new('d','DISPLACE'); x.texture=tex; x.strength=.018 if o.name.startswith('skin') else .008; x.mid_level=.5
+    tex=bpy.data.textures.new('t','CLOUDS'); tex.noise_scale=.16; tex.noise_depth=3
+    def rough(o): x=o.modifiers.new('d','DISPLACE'); x.texture=tex; x.strength=.012 if o.name.startswith('skin') else .005; x.mid_level=.5
     fc,sk_=split_skin(w,hd,h.head['neck01'][2]+.02,finish=rough); out+=[(fc,None,1.0),(sk_,None,1.9)]
     hp=lambda p:h.at('head',p); top=h.V[:13380,2].max(); hb=h.V[[i for i in range(13380) if h.V[i][2]>top-.2]]; hx=np.abs(hb[:,0]).max()*.8; hy=(hb[:,1].min()+hb[:,1].max())/2
     q=P(); R=Matrix(h.G['head'][:3,:3].tolist()).to_4x4(); R.translation=Vector(h.G['head'][:3,3]); q.X=R      # everything on the head, in the head's own upright place
