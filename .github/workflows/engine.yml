@@ -33,7 +33,7 @@ jobs:
         run: |
           pip install scons zstandard
           export JAVA_HOME=$JAVA_HOME_17_X64 PATH=$JAVA_HOME_17_X64/bin:$PATH
-          cd godot
+          cd godot && python misc/scripts/install_swappy_android.py
           M=""
           for m in astcenc basis_universal bcdec betsy bmp camera csg cvtt dds enet etcpak fbx glslang gltf godot_physics_2d godot_physics_3d gridmap hdr interactive_music jolt_physics jsonrpc ktx lightmapper_rd mbedtls meshoptimizer mobile_vr mp3 msdfgen multiplayer navigation_2d navigation_3d noise objectdb_profiler openxr raycast svg text_server_fb texture_streaming tga theora tilemap tinyexr upnp vhacd visual_shader webrtc websocket webxr xatlas_unwrap zip; do M="$M module_${m}_enabled=no"; done
           scons platform=android target=template_release arch=arm64 production=yes vulkan=no deprecated=no disable_advanced_gui=yes disable_physics_2d=yes disable_physics_3d=yes disable_navigation_2d=yes disable_navigation_3d=yes disable_xr=yes $M -j$(nproc)

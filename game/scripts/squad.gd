@@ -53,6 +53,7 @@ func reset(count: int, weapon_name: String) -> void:
 	add(count)
 	for i in n:
 		glow[i] = 0.0
+		ux[i] = slots[i].x * spacing; uz[i] = _cz + slots[i].y * spacing
 
 func total() -> int:
 	return n + extra
