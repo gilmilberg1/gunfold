@@ -26,5 +26,5 @@
 {"t": 67, "do": "horde", "kind": "cyclops", "count": 28, "rows": 4, "hp": 8.5},
 {"t": 70, "do": "horde", "kind": "green", "count": 30, "rows": 4, "hp": 8.5},
 {"t": 80, "do": "wave", "n": 7},
-{"t": 80, "do": "boss", "hp": 1500}
+{"t": 80, "do": "boss", "hp": 1350}
 ]}
