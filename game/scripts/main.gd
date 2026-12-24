@@ -174,7 +174,7 @@ func _run_events() -> void:
 				hud.wave.text = "גל %d" % e.n
 				if int(e.n) > 1: hud.banner("גל %d" % e.n, Color(world.ui.line), 0.5)
 			"horde":
-				horde.spawn_group(e.kind, int(e.count), int(e.rows), -46.0, float(e.get("half", 3.0)), float(e.get("x", 0.0)), float(e.get("hp", 1.0)))
+				horde.spawn_group(e.kind, int(e.count), int(e.rows), float(e.get("z", -46.0)), float(e.get("half", 3.0)), float(e.get("x", 0.0)), float(e.get("hp", 1.0)))
 			"gate": props.gate(e.side, int(e.times), float(e.need))
 			"crate": props.crate(e.side, e.weapon, float(e.need))
 			"boss":

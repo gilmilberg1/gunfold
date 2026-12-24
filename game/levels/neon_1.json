@@ -1,6 +1,6 @@
 {"world":"neon","start_crew":3,"start_weapon":"blaster","seed":11,"events":[
 {"t": 0.2, "do": "wave", "n": 1},
-{"t": 0.2, "do": "horde", "kind": "pink", "count": 16, "rows": 4, "hp": 1},
+{"t": 0.2, "do": "horde", "kind": "pink", "count": 16, "rows": 4, "hp": 1, "z": -31},
 {"t": 4.5, "do": "gate", "side": "left", "times": 2, "need": 10},
 {"t": 7, "do": "horde", "kind": "pink", "count": 18, "rows": 3, "hp": 1},
 {"t": 12, "do": "wave", "n": 2},
