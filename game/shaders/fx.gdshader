@@ -22,6 +22,7 @@ void vertex() {
 	if (kind < 0.5) { grow = 0.7 + 0.6 * age; }
 	else if (kind < 1.5) { grow = 0.45 + 0.55 * min(1.0, age * 9.0); }
 	else if (kind < 2.5) { grow = 0.15 + 0.85 * sqrt(age); }
+	else if (kind > 5.5) { grow = 0.35 + 0.75 * pow(age, 0.35); o.y += age * 0.8; }
 	else if (kind > 4.5) { grow = 0.45 + 0.7 * sqrt(age); o.y += age * 0.7; o.z += age * INSTANCE_CUSTOM.y * road_speed; }
 	vec2 p = q * s * grow;
 	if ((kind > 0.5 && kind < 2.5) || (kind > 3.5 && kind < 4.5)) { VERTEX = o + vec3(p.x, 0.0, p.y); }
@@ -73,6 +74,15 @@ void fragment() {
 	} else if (k.y < 3.5) {     // soft glow
 		float g = max(0.0, 1.0 - r);
 		c = col * g * g * left;
+	} else if (k.y > 5.5) {     // a ball of fire that turns to smoke
+		float n = sin(q.x * 5.0 + k.z * 50.0 + sin(q.y * 4.0 + k.z * 31.0) * 1.6) * sin(q.y * 5.5 - k.z * 41.0 + k.x * 3.0 + sin(q.x * 6.0) * 1.3);
+		n += 0.5 * sin(q.x * 13.0 - k.z * 17.0 + n * 2.0) * sin(q.y * 12.0 + k.z * 23.0 + k.x * 4.0);
+		float body = 1.0 - r * r * 1.15 + n * 0.20;
+		float on = smoothstep(0.02 + k.x * 0.55, 0.30 + k.x * 0.75, body);
+		float heat = clamp(body * 1.5 + n * 0.25 - k.x * 1.75, 0.0, 1.0);
+		vec3 f = mix(vec3(0.10, 0.07, 0.06), vec3(0.85, 0.22, 0.03), smoothstep(0.02, 0.32, heat));
+		f = mix(f, vec3(1.0, 0.62, 0.14), smoothstep(0.30, 0.62, heat)); f = mix(f, vec3(1.0, 0.95, 0.72), smoothstep(0.62, 0.95, heat));
+		al = on * smoothstep(1.0, 0.55, k.x); c = f * al;
 	} else if (k.y > 4.5) {     // a puff of dust
 		float w = 0.8 + 0.08 * sin(a * 2.0 + k.z * 30.0) + 0.05 * sin(a * 3.0 - k.z * 51.0) + 0.03 * sin(a * 8.0 + k.z * 17.0);
 		al = smoothstep(w, w * 0.25, r) * left * left * 0.62;

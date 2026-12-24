@@ -21,8 +21,17 @@ static func make(game, parent: Node, info: Dictionary, most: int, order: int) ->
 	m.set_shader_parameter("born", float(game.world.get("born", 0.0)))
 	m.render_priority = order
 	game.follow_time(m)
-	var quad := QuadMesh.new()
-	return CrowdMesh.make(parent, quad, m, most)
+	return CrowdMesh.make(parent, _outline(info.hull) if info.has("hull") else QuadMesh.new(), m, most)
+
+## a flat shape that hugs the figure, so that the empty rest of its picture costs nothing; the shader only reads the UVs
+static func _outline(hull: Array) -> ArrayMesh:
+	var v := PackedVector3Array(); var uv := PackedVector2Array(); var idx := PackedInt32Array()
+	for p in hull: v.push_back(Vector3(p[0] - 0.5, 0.5 - p[1], 0)); uv.push_back(Vector2(p[0], p[1]))
+	for i in range(1, hull.size() - 1): idx.append_array([0, i, i + 1])
+	var a := []; a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
 
 ## who is farthest comes first
 static func far_first(z: PackedFloat32Array, n: int) -> PackedInt64Array:

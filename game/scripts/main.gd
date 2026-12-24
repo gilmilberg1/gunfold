@@ -2,7 +2,7 @@ extends Node3D
 ## Runs one level: loads the world it names, plays its timeline, decides win or lose.
 ## Worlds (worlds/<id>/world.json) and levels (levels/*.json) are data; nothing here knows it is "neon".
 
-const LEVELS := ["res://levels/bridge_trial.json", "res://levels/road_1.json"]     # as the title screen offers them
+const LEVELS := ["res://levels/blast.json", "res://levels/hold.json", "res://levels/merge.json", "res://levels/bridge_trial.json", "res://levels/road_1.json"]     # as the title screen offers them
 var cam_down := 24.0                    # degrees; the far pictures are painted for this angle
 const CAM_FOV := 60.0
 var cam_one := Vector3(0, 6.3, 7.6)     # behind a lone hero
@@ -33,17 +33,21 @@ var ground: CrowdMesh
 var horde: Horde
 var squad: Squad
 var shots: Shots
+var _plain: Shots
 var props: Props
 var gates: Gates
 var street: Street
 var boss: Boss
 var trial: Trial
+var arcade: Arcade         # one of the three small games, when that is what is played
+var _halt := 0.0           # a breath in which everything stands still
 var fx: Fx
 var audio: GameAudio
 var hud: Hud
 var perf: Perf
 var pilot: Pilot
 var zap_z := 99.0
+var arcade_gait := 0.25    # they stand and fight, with a little life in it
 var _punch := 0.0
 var _drag := false
 var _length := 1.0
@@ -58,7 +62,7 @@ func follow_time(m: ShaderMaterial) -> ShaderMaterial:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	level = _json(LEVELS[0])
+	level = _json(LEVELS[3])
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--level="): level = _json("res://levels/%s.json" % a.trim_prefix("--level="))
 	for a in OS.get_cmdline_user_args():
@@ -93,7 +97,7 @@ func _ready() -> void:
 	street = Street.new(); add_child(street); street.setup(self, world, _sheet("prop"))
 	horde = Horde.new(); add_child(horde); horde.setup(self, world, _sheet("monster"))
 	squad = Squad.new(); add_child(squad); squad.setup(self, world, _sheet("crew"))
-	shots = Shots.new(); add_child(shots); shots.setup(self)
+	shots = Shots.new(); add_child(shots); shots.setup(self); _plain = shots
 	props = Props.new(); add_child(props); props.setup(self, _sheet("prop"), world.prize)
 	gates = Gates.new(); add_child(gates); gates.setup(self, world.get("screens", {"good": "#1f86ff", "bad": "#ff2f3d"}))
 	boss = Boss.new(); add_child(boss); boss.setup(self, world, _sheet("monster"))
@@ -111,6 +115,7 @@ func _ready() -> void:
 	hud.pause_pressed.connect(func(on): get_tree().paused = on)
 	audio.start_music(world.music)
 	_length = level.length
+	_choose_game()
 	reset()
 	hud.show_title()
 	if Pilot.wanted():
@@ -150,6 +155,16 @@ func _build_backdrop() -> void:
 	m.position = Vector3(0, 0, -far)
 	cam.add_child(m)
 
+## the small game this level asks for, or none
+func _choose_game() -> void:
+	if arcade:
+		if shots != _plain: shots = _plain
+		arcade.queue_free(); arcade = null
+	if level.has("game"):
+		arcade = Arcade.open(level.game); add_child(arcade); arcade.setup(self, level.game)
+		if arcade.volley: shots = arcade.volley
+	hud.for_arcade(arcade != null)
+
 func reset() -> void:
 	rng.seed = int(level.seed)
 	horde.clear(); shots.clear(); props.clear(); gates.clear(); boss.clear(); trial.clear()
@@ -160,10 +175,12 @@ func reset() -> void:
 	hud.boss_box.hide(); hud.hint.show()
 	_run_road()
 	_show_counts()
+	if arcade: hud.hint.hide(); arcade.begin()
 
 ## back to the title screen
 func menu() -> void:
 	state = "title"
+	level = _json(LEVELS[3]); level.world = world.id; _length = level.length; _choose_game()
 	reset(); _title_scene()
 	hud.show_title()
 
@@ -172,6 +189,7 @@ func pick(i: int) -> void:
 	level = _json(LEVELS[i])
 	level.world = world.id           # both are played in the look that is being built
 	_length = level.length
+	_choose_game()
 	start()
 
 func start() -> void:
@@ -195,11 +213,13 @@ func _process(real: float) -> void:
 		_show_perf()
 		return
 	_slow = maxf(0.0, _slow - real)
-	var dt := minf(real, 0.05) * speed_now * (0.35 if _slow > 0.0 else 1.0)
+	_halt = maxf(0.0, _halt - real)
+	var dt := minf(real, 0.05) * speed_now * (0.35 if _slow > 0.0 else 1.0) * (0.04 if _halt > 0.0 else 1.0)
+	if arcade and arcade.busy: dt = 0.0
 	time += dt
 	for m in clocked: m.set_shader_parameter("game_time", time)
 	fx.new_frame()
-	var walking := state == "play" and not (boss.alive and boss.z >= Boss.HOLD) and not trial.holding
+	var walking := state == "play" and not arcade and not (boss.alive and boss.z >= Boss.HOLD) and not trial.holding
 	pace = move_toward(pace, float(level.pace) if walking else 0.0, dt * 9.0)
 	var moved := pace * dt
 	fx.ride(pace)
@@ -214,12 +234,13 @@ func _process(real: float) -> void:
 	ground.begin()
 	street.step(moved)
 	squad.firing = state == "play"
-	squad.march(pace / float(level.pace))
+	squad.march(pace / float(level.pace) if not arcade else arcade_gait)
 	if state == "title": squad.want_x = sin(time * 0.8) * 0.5
 	var t0 := Time.get_ticks_usec()
 	squad.step(dt)
 	var t1 := Time.get_ticks_usec()
-	horde.step(dt, moved, squad.x, squad.front, squad.half)
+	var line: Array = arcade.line() if arcade else [squad.x, squad.front, squad.half]
+	horde.step(dt, moved, line[0], line[1], line[2])
 	props.step(dt, moved)
 	gates.step(dt, moved)
 	trial.step(dt, moved)
@@ -228,7 +249,9 @@ func _process(real: float) -> void:
 	shots.step(dt)
 	_step_zap(dt)
 	var t3 := Time.get_ticks_usec()
+	if arcade and state != "title": arcade.step(dt); arcade._step_pops(dt)
 	horde.draw(); squad.draw(); boss.draw(); trial.draw(); shots.draw()
+	if arcade: arcade.draw()
 	ground.finish()
 	var t4 := Time.get_ticks_usec()
 	if pilot: pilot.note([t1 - t0, t2 - t1, t3 - t2, t4 - t3])
@@ -238,7 +261,7 @@ func _process(real: float) -> void:
 	if state == "play" and trial.on and stop_at > 0.0 and walked > stop_at: win()
 	if state == "play" and trial.on:
 		if trial.done and walked >= _length: win()
-	elif state == "play" and _spots.is_empty() and not boss.alive and horde.n == 0 and not _has_boss():
+	elif state == "play" and not arcade and _spots.is_empty() and not boss.alive and horde.n == 0 and not _has_boss():
 		win()
 	if _warm > 0: _warm_up()
 	_show_perf()
@@ -298,6 +321,11 @@ func _on_fired(x: float, y: float, z: float) -> void:
 
 func _on_died(x: float, y: float, z: float, k: int, size: float) -> void:
 	var d: Dictionary = horde.kinds[k]
+	if arcade:
+		fx.burst(Vector3(x, y, z), size * 0.9, d.tile)
+		audio.play("pop", rng.randf_range(0.85, 1.25)); kills += 1
+		arcade.killed(x, z, size)
+		return
 	fx.splash(Vector3(x, y, z), size, d.tile, Color(d.get("stain", d.color)))
 	audio.play("pop", rng.randf_range(0.85, 1.25))
 	kills += 1
@@ -308,6 +336,7 @@ func _on_died(x: float, y: float, z: float, k: int, size: float) -> void:
 	hud.coins.text = str(coins)
 
 func _on_touched(i: int) -> void:
+	if arcade: arcade.touched(i); return
 	var u := squad.nearest(horde.px[i], horde.pz[i])
 	if u < 0: return
 	if absf(squad.ux[u] - horde.px[i]) + absf(squad.uz[u] - horde.pz[i]) > 1.25: return
@@ -324,7 +353,9 @@ func _lose_robot(u: int) -> void:
 	trial.stats.lost += 1
 	squad.lose_at(u)
 	_show_counts()
-	if squad.n <= 0: lose()
+	if squad.n <= 0:
+		if arcade: arcade.end("overrun")
+		else: lose()
 
 func crew_blast(x: float, z: float, r: float, most := 3) -> void:
 	var i := squad.n - 1
@@ -467,8 +498,8 @@ func _finish(won: bool) -> void:
 	audio.duck(-18.0)
 	audio.play("win" if won else "lose")
 	var s := {"kills": kills, "coins": coins, "crew": squad.total(), "story": trial.story() if trial.on else [], "way": clampf(walked / _length, 0.0, 1.0), "best": best, "perf": perf.summary(), "time": clock}
-	print("ROUND ", JSON.stringify({"won": won, "crew": squad.total(), "clock": clock, "kills": kills, "best": best, "perf": s.perf, "trial": trial.stats}))
-	await get_tree().create_timer(1.3).timeout
+	print("ROUND ", JSON.stringify({"won": won, "crew": squad.total(), "clock": clock, "kills": kills, "best": best, "perf": s.perf, "trial": trial.stats, "arcade": [arcade.id, arcade.score, arcade.over, arcade.rows()] if arcade else []}))
+	await get_tree().create_timer(0.9 if arcade else 1.3).timeout
 	speed_now = 1.0
 	hud.show_end(won, s)
 	if pilot: pilot.round_over()
@@ -482,7 +513,7 @@ func _camera(dt: float) -> void:
 	var a := deg_to_rad(0.62) * k
 	var t := Time.get_ticks_msec() * 0.001
 	_wide = lerpf(_wide, pow(clampf((squad.n - 1) / 55.0, 0.0, 1.0), 0.4), 1.0 - exp(-dt * 2.2))
-	_cam_base = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-cam_down)), cam_one.lerp(cam_many, _wide) + Vector3(squad.x * lerpf(0.55, 0.15, _wide), 0, 0))
+	_cam_base = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-cam_down)), arcade.eye if arcade else cam_one.lerp(cam_many, _wide) + Vector3(squad.x * lerpf(0.55, 0.15, _wide), 0, 0))
 	cam.transform = _cam_base * Transform3D(Basis.from_euler(Vector3(sin(t * 71.0) * a, sin(t * 57.0 + 2.0) * a, sin(t * 43.0) * a * 1.3)), Vector3.ZERO)
 	cam.fov = CAM_FOV - 1.6 * _punch * _punch
 	hud.follow(cam.unproject_position(Vector3(squad.x, 0.0, squad.back + 0.35)))
@@ -529,8 +560,13 @@ func _title_scene() -> void:
 
 # ---- touch
 
+var many_fingers := -9999       # when a second finger last touched: a screenshot gesture, not a tap
+func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch and e.index > 0: many_fingers = Time.get_ticks_msec()
+
 func _unhandled_input(e: InputEvent) -> void:
 	if state != "play" or get_tree().paused: return
+	if arcade: arcade.input(e); return
 	if e is InputEventScreenDrag or (e is InputEventMouseMotion and e.button_mask & 1 and not DisplayServer.is_touchscreen_available()):
 		squad.want_x = clampf(squad.want_x + e.relative.x * 0.0104, -squad.limit(), squad.limit())
 

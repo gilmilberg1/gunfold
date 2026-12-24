@@ -2,7 +2,7 @@ class_name Perf
 extends Node
 ## Measures real frame times and lowers the 3D sharpness by itself when the phone can't keep up.
 
-const STEPS := [1.0, 0.85, 0.72]
+const STEPS := [1.0, 1.0, 0.85, 0.72]     # the first step only thins out smoke and smoothing, before any sharpness goes
 var step := 0
 var frames := PackedFloat32Array()     # frame lengths of the whole round, ms
 var recent := PackedFloat32Array()
@@ -46,6 +46,7 @@ func _process(_d: float) -> void:
 			if _slow >= 2.0 and step < STEPS.size() - 1:
 				step += 1
 				_slow = 0.0
+				get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 				get_viewport().scaling_3d_scale = STEPS[step]
 
 func summary() -> Dictionary:

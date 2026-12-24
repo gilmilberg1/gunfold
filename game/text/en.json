@@ -100,5 +100,87 @@
  "lost_men": "SOLDIERS LOST",
  "of": "%d / %d",
  "max": "MAX",
- "reached": "YOU GOT TO"
+ "reached": "YOU GOT TO",
+ "blast": "BLAST",
+ "hold": "HOLD THE LINE",
+ "merge": "MERGE",
+ "run_again": "RUN AGAIN",
+ "arcade": {
+  "seconds": "%.1f s",
+  "best": "BEST %s",
+  "new_best": "NEW BEST!",
+  "link": "CHAIN %d",
+  "of": "%d OF %d",
+  "free_shell": "FREE SHELL!",
+  "empty": "OUT OF SHELLS",
+  "overrun": "OVERRUN",
+  "broken": "LINE BROKEN",
+  "short": "%d more and you had a free shell",
+  "last_stand": "%d shells left unused",
+  "chain": "LONGEST CHAIN",
+  "one_shell": "MOST WITH ONE SHELL",
+  "runs": "%d RUNS",
+  "one_run": "1 RUN",
+  "runs_all": "Runs so far: BLAST %d, HOLD %d, MERGE %d",
+  "pick": "CHOOSE ONE",
+  "up": {
+   "pierce": [
+    "PIERCE",
+    "Bullets go through one more demon"
+   ],
+   "bounce": [
+    "RICOCHET",
+    "Bullets jump on to the next demon"
+   ],
+   "split": [
+    "SPLIT",
+    "A hit breaks into two more bullets"
+   ],
+   "fire": [
+    "FIRE",
+    "Demons burn, and it spreads"
+   ],
+   "frost": [
+    "FROST",
+    "Hits freeze demons to half speed"
+   ],
+   "boom": [
+    "BOOM",
+    "Killed demons explode"
+   ],
+   "bolt": [
+    "THUNDER",
+    "Lightning strikes the nearest demons"
+   ],
+   "fan": [
+    "FAN",
+    "Every rifle fires two more bullets"
+   ],
+   "men": [
+    "SQUAD",
+    "Two more commandos"
+   ],
+   "fast": [
+    "RAPID",
+    "Everyone fires faster"
+   ],
+   "heavy": [
+    "HEAVY",
+    "Double damage, pushes demons back"
+   ],
+   "drum": [
+    "FUEL",
+    "Fuel drums roll in: shoot them"
+   ]
+  },
+  "kills": "DEMONS DOWN",
+  "picked": "UPGRADES",
+  "held": "%s short of your best",
+  "lvl": "LEVEL %d",
+  "new": "NEW",
+  "tier": "STRONGEST SOLDIER",
+  "merges": "MERGES",
+  "full": "NO ROOM: MERGE!",
+  "breaches": "%s of 3 broke through"
+ }
 }

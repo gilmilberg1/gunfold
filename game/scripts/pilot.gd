@@ -23,6 +23,12 @@ var _seen_at := -1.0
 var _seen := ""
 var _saw := 0
 
+## --seed=n: which of the endless runs to play
+static func seed_() -> int:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--seed="): return int(a.trim_prefix("--seed="))
+	return 5
+
 static func wanted() -> bool:
 	return "--auto" in OS.get_cmdline_user_args()
 
@@ -38,6 +44,7 @@ func setup(g) -> void:
 		if a.begins_with("--swap="): swap = float(a.trim_prefix("--swap="))
 		if a.begins_with("--react="): react = float(a.trim_prefix("--react="))
 		if a == "--gun": gun = true
+		if a.begins_with("--bench="): bench = float(a.trim_prefix("--bench="))
 		if a.begins_with("--from="): from = float(a.trim_prefix("--from="))
 		if a.begins_with("--to="): to = float(a.trim_prefix("--to="))
 	game.perf.auto_quality = false
@@ -45,10 +52,49 @@ func setup(g) -> void:
 	if "--title" in OS.get_cmdline_user_args(): return
 	game.start.call_deferred()
 	(func(): game.audio._frame = 0; game.audio.log_it = "--sounds" in OS.get_cmdline_user_args()).call_deferred()
+	if "--lose" in OS.get_cmdline_user_args():     # the end screen of a small game
+		get_tree().create_timer(0.5).timeout.connect(func(): game.arcade.best = 520; game.arcade.score = 500; game.arcade.end("overrun"))
 	if "--end" in OS.get_cmdline_user_args():      # straight to an end screen
 		(func(): game.boss_down(Vector3(0, 1, -10)) if skill > 0.5 else game.crew_wiped()).call_deferred()
 
+## --bench=S: plays to second S, freezes, and times the drawing with each shader's things hidden in turn
+var bench := -1.0
+func _bench() -> void:
+	var by := {}
+	for n in game.find_children("*", "GeometryInstance3D", true, false):
+		if not n.is_visible_in_tree(): continue
+		var m = n.material_override
+		if m == null and n is MeshInstance3D and n.mesh: m = n.mesh.surface_get_material(0)
+		if m == null and n is MultiMeshInstance3D and n.multimesh and n.multimesh.mesh: m = n.multimesh.mesh.surface_get_material(0)
+		var key: String = n.get_class() if m == null or not (m is ShaderMaterial) else m.shader.resource_path.get_file()
+		if not by.has(key): by[key] = []
+		by[key].push_back(n)
+	var full := await _time(14)
+	print("BENCH all %.1f ms" % full)
+	for key in by:
+		for n in by[key]: n.visible = false
+		print("BENCH %-24s %3d things  costs %.1f ms" % [key, by[key].size(), full - await _time(10)])
+		for n in by[key]: n.visible = true
+	game.hud.visible = false
+	print("BENCH hud costs %.1f ms" % (full - await _time(10)))
+	get_tree().quit()
+
+func _time(k: int) -> float:
+	for i in 3: await RenderingServer.frame_post_draw
+	var a := []
+	for i in k:
+		var t := Time.get_ticks_usec()
+		await RenderingServer.frame_post_draw
+		a.push_back((Time.get_ticks_usec() - t) / 1000.0)
+	a.sort()
+	return a[k / 2]
+
 func _process(dt: float) -> void:
+	if bench > 0.0:
+		RenderingServer.render_loop_enabled = game.clock >= bench
+		if game.clock >= bench and not get_tree().paused: get_tree().paused = true; process_mode = PROCESS_MODE_ALWAYS; _bench()
+		if not get_tree().paused: _steer(dt)
+		return
 	if shots_dir != "":            # skip the drawing, not the play, outside the part we want to see
 		var show_it: bool = game.clock >= from or (from <= 0.0)
 		if RenderingServer.render_loop_enabled != show_it: RenderingServer.render_loop_enabled = show_it
@@ -61,6 +107,7 @@ func _process(dt: float) -> void:
 
 func _steer(dt: float) -> void:
 	if game.state != "play": return
+	if game.arcade: game.arcade.auto(dt); return
 	var close := -99.0
 	for i in game.horde.n: close = maxf(close, game.horde.pz[i])
 	_deep = maxf(_deep, close)

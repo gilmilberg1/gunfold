@@ -30,6 +30,10 @@ var speed := PackedFloat32Array()
 var kind := PackedInt32Array()
 var head := PackedInt32Array()
 var link := PackedInt32Array()
+var burn := PackedFloat32Array()       # seconds left on fire, and in frost
+var cold := PackedFloat32Array()
+var rush := 1.0                        # everyone's speed at once
+var bite := 2.6                        # how deep behind the front they still reach someone
 var tag := PackedInt32Array()          # members of a planned wave, and the two ends of their path across the road
 var from_x := PackedFloat32Array()
 var to_x := PackedFloat32Array()
@@ -45,7 +49,7 @@ var _step := PackedFloat32Array()
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	px.resize(CAP); pz.resize(CAP); home.resize(CAP); hp.resize(CAP); hit.resize(CAP)
-	phase.resize(CAP); size.resize(CAP); speed.resize(CAP); kind.resize(CAP); link.resize(CAP); tag.resize(CAP); from_x.resize(CAP); to_x.resize(CAP)
+	phase.resize(CAP); size.resize(CAP); speed.resize(CAP); kind.resize(CAP); link.resize(CAP); burn.resize(CAP); cold.resize(CAP); tag.resize(CAP); from_x.resize(CAP); to_x.resize(CAP)
 	head.resize(GW * GH)
 	for name in world.monsters:
 		kind_id[name] = kinds.size()
@@ -71,7 +75,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 		if FileAccess.file_exists(world.monster_mesh % [s, 2]): tiny.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 2]), mat, CAP))
 
 func clear() -> void:
-	n = 0; dead.clear()
+	n = 0; dead.clear(); rush = 1.0; bite = 2.6
 
 func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
 	if n >= CAP:
@@ -80,7 +84,7 @@ func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
 	var d: Dictionary = kinds[k]
 	var i := n
 	n += 1
-	px[i] = x; pz[i] = z; home[i] = x; tag[i] = 0
+	px[i] = x; pz[i] = z; home[i] = x; tag[i] = 0; burn[i] = 0.0; cold[i] = 0.0
 	hp[i] = d.hp * hp_scale; hit[i] = 0.0
 	phase[i] = game.rng.randf(); size[i] = d.size * game.rng.randf_range(0.9, 1.12)
 	speed[i] = d.speed * game.rng.randf_range(0.9, 1.1); kind[i] = k
@@ -124,14 +128,14 @@ func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: 
 		if hp[i] <= 0.0 or pz[i] > 4.5:
 			n -= 1
 			px[i] = px[n]; pz[i] = pz[n]; home[i] = home[n]; hp[i] = hp[n]; hit[i] = hit[n]
-			phase[i] = phase[n]; size[i] = size[n]; speed[i] = speed[n]; kind[i] = kind[n]; tag[i] = tag[n]; from_x[i] = from_x[n]; to_x[i] = to_x[n]
+			phase[i] = phase[n]; size[i] = size[n]; speed[i] = speed[n]; kind[i] = kind[n]; tag[i] = tag[n]; burn[i] = burn[n]; cold[i] = cold[n]; from_x[i] = from_x[n]; to_x[i] = to_x[n]
 			continue
 		i += 1
 	head.fill(-1)
 	var fade := dt * 7.0
 	for j in n:
 		var h := hit[j]
-		var z := pz[j] + (moved + speed[j] * dt) * (1.0 - 0.72 * h)
+		var z := pz[j] + (moved + speed[j] * dt * rush * (0.45 if cold[j] > 0.0 else 1.0)) * (1.0 - 0.72 * h)
 		var x := px[j]
 		var want := home[j]
 		if z > -9.0 and tag[j] == 0:            # close enough to go for the squad wherever it stands
@@ -151,7 +155,7 @@ func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: 
 		x = clampf(x, -3.2, 3.2)
 		px[j] = x; pz[j] = z
 		hit[j] = maxf(0.0, h - fade)
-		if z > crew_front and z < crew_front + 2.6 and absf(x - crew_x) < crew_half + 0.45:
+		if z > crew_front and z < crew_front + bite and absf(x - crew_x) < crew_half + 0.45:
 			touched.emit(j)
 
 func draw() -> void:
@@ -169,8 +173,10 @@ func draw() -> void:
 			if j >= n:
 				var d: Array = dead[j - n]
 				card.put(d[0], 0.0, d[1], d[2], 1.0, 0.0, maxf(0.01, d[5]), 0.35, d[3], d[4])
+				card.dye(Color.WHITE)
 				continue
-			card.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, 0.0, hit[j], phase[j], _step[kind[j]])
+			card.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, 0.0, hit[j], phase[j], _step[kind[j]] * (0.45 if cold[j] > 0.0 else 1.0))
+			card.dye(Color(1.0, 0.62, 0.30) if burn[j] > 0.0 else (Color(0.50, 0.80, 1.0) if cold[j] > 0.0 else Color.WHITE))
 			if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.35, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
 		card.finish()
 		return

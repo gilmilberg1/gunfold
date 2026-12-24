@@ -41,6 +41,12 @@ func put(x: float, y: float, z: float, size: float, yaw_c: float, yaw_s: float, 
 	buf[k + 8] = -size * yaw_s; buf[k + 9] = 0.0; buf[k + 10] = size * yaw_c; buf[k + 11] = z
 	buf[k + 16] = a; buf[k + 17] = b; buf[k + 18] = c; buf[k + 19] = d
 
+## colours the one that was put last (white: as it is)
+func dye(c: Color) -> void:
+	if used == 0: return
+	var k := (used - 1) * 20 + 12
+	buf[k] = c.r; buf[k + 1] = c.g; buf[k + 2] = c.b
+
 func finish() -> void:
 	if used > 0:
 		multimesh.buffer = buf

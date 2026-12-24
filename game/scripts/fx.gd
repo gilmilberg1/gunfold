@@ -71,6 +71,7 @@ func _drops() -> ArrayMesh:
 	return m
 
 func quad(p: Vector3, size: float, life: float, kind: int, color: Color) -> void:
+	if kind == 5 and game.perf.step > 0 and game.rng.randf() < 0.6: return          # a slow phone does without most of the dust
 	var i := _q
 	_q = (_q + 1) % QUADS
 	quads.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(size, size, size)), p))

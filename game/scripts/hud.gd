@@ -294,11 +294,11 @@ func _mid(parent: Control, t: String, px: int, y: float, c: Color, f: Font = nul
 	_outline(l, maxi(6, px / 6))
 	return l
 
-func _button(parent: Control, t: String, y: float, then := Callable(), quiet := false) -> void:
+func _button(parent: Control, t: String, y: float, then := Callable(), quiet := false, wide := 380, dx := 0) -> void:
 	var b := Button.new()
 	b.text = t
 	b.add_theme_font_override("font", title)
-	b.add_theme_font_size_override("font_size", 50)
+	b.add_theme_font_size_override("font_size", 50 if wide > 300 else 34)
 	b.add_theme_color_override("font_color", Color.WHITE)
 	for st in ["normal", "hover", "pressed", "focus"]:
 		var s := StyleBoxFlat.new()
@@ -307,12 +307,48 @@ func _button(parent: Control, t: String, y: float, then := Callable(), quiet := 
 		if ui.has("skin"): s.set_corner_radius_all(20); s.corner_detail = 1; s.bg_color = (Color("#39434a") if quiet else Color("#f0a024")).darkened(0.2 if st == "pressed" else 0.0); s.border_color = Color("#1c2226") if quiet else Color("#7d4c08")
 		b.add_theme_stylebox_override(st, s)
 	b.anchor_left = 0.5; b.anchor_right = 0.5; b.anchor_top = y; b.anchor_bottom = y
-	b.offset_left = -190; b.offset_right = 190; b.offset_top = -56; b.offset_bottom = 56
+	b.offset_left = dx - wide / 2; b.offset_right = dx + wide / 2; b.offset_top = -56; b.offset_bottom = 56
 	parent.add_child(b)
+	var born := Time.get_ticks_msec()
 	b.pressed.connect(func():
+		# not in the first moment (the finger may still be playing), and never as part of a gesture with several fingers
+		var now := Time.get_ticks_msec()
+		if now - born < 550 or now - game.many_fingers < 700: return
 		game.audio.play("tap")
 		if then.is_valid(): then.call()
 		else: play_pressed.emit())
+
+## the small games need less on the screen: their number, the best one, and what they bring themselves
+func for_arcade(on: bool) -> void:
+	coins.get_parent().visible = not on; power.visible = not on; tag.visible = not on
+	if on: boss_box.hide()
+
+## after a run of a small game: the number, the best number, how close it was, and straight back in
+func _end_arcade(s: Dictionary) -> void:
+	var a: Arcade = game.arcade
+	var c := _cover(Color(0.03, 0.04, 0.05, 0.62))
+	play_only.hide()
+	_mid(c, Words.say("arcade." + a.over), 62, 0.15, Color("#ff8a72"), title)
+	var big := _mid(c, a.shown(a.score), 170, 0.265, Color("#ffcf5c") if a.fresh else Color.WHITE, title)
+	big.pivot_offset = Vector2(360, 170); big.scale = Vector2(0.5, 0.5)
+	create_tween().tween_property(big, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_mid(c, Words.say("arcade.new_best") if a.fresh else Words.say("arcade.best", a.shown(a.best)), 44, 0.355, Color("#ffcf5c") if a.fresh else Color("#ffdfa0"))
+	var near := a.near()
+	if near != "": _mid(c, near, 32, 0.41, Color("#dfe6ea"))
+	var story := a.rows()
+	var y: float = 0.46 * maxf(1280.0, root.size.y)
+	var box := _metal(c, Rect2(80, y, 560, 24 + 66 * story.size()))
+	for i in story.size():
+		var l := _text(box, Words.say(story[i][0]), 27, Rect2(30, 12 + 66 * i, 390, 66)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; l.add_theme_color_override("font_color", Color("#c3ccd1"))
+		var n := _text(box, story[i][1], 38, Rect2(400, 12 + 66 * i, 130, 66)); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_button(c, Words.say("run_again"), 0.70)
+	_button(c, Words.say("menu"), 0.795, func(): game.menu(), true)
+	_perf_lines(c, s)
+
+func _perf_lines(c: Control, s: Dictionary) -> void:
+	_mid(c, Words.say("perf_fps", [roundi(s.perf.avg), roundi(s.perf.low)]), 24, 0.885, Color("#d5dbde"))
+	_mid(c, Words.say("perf_more", [s.perf.monsters, roundi(s.perf.sharp * 100), ProjectSettings.get_setting("application/config/version")]), 21, 0.910, Color("#aeb8be"))
+	_mid(c, Words.say("arcade.runs_all", Arcade.NAMES.map(func(n): return Arcade.record(n).runs)), 21, 0.935, Color("#aeb8be"))
 
 func show_title() -> void:
 	var c := _cover(Color(0.04, 0.02, 0.13, 0.0))
@@ -322,9 +358,14 @@ func show_title() -> void:
 		_mid(c, Words.say("how"), 34, 0.2, Color.WHITE)
 		_button(c, Words.say("play"), 0.9)
 		return
-	_mid(c, Words.say("how"), 34, 0.19, Color("#f1e6d6"))
-	_button(c, Words.say("trial"), 0.80, func(): game.pick(0))
-	_button(c, Words.say("level_1"), 0.905, func(): game.pick(1), true)
+	for i in 3:              # the three new ones, each with how often it was played and its best result
+		var id: String = Arcade.NAMES[i]
+		var r := Arcade.record(id)
+		_button(c, Words.say(id), 0.60 + 0.098 * i, func(): game.pick(i), false, 500)
+		var note_ := "" if r.runs == 0 else (Words.say("arcade.one_run") if r.runs == 1 else Words.say("arcade.runs", r.runs)) + ("  ·  " + Words.say("arcade.best", Arcade.written(id, r.best)) if r.best > 0 else "")
+		if note_ != "": _mid(c, note_, 22, 0.60 + 0.098 * i + 0.0245, Color("#3b2405")).add_theme_constant_override("outline_size", 0)
+	_button(c, Words.say("trial"), 0.905, func(): game.pick(3), true, 290, -155)
+	_button(c, Words.say("level_1"), 0.905, func(): game.pick(4), true, 290, 155)
 
 ## a plate of dark metal with its corners cut
 func _metal(parent: Control, r: Rect2, bg := "#15191df0", line := "#565d62", cut := 18, w := 3) -> Panel:
@@ -342,6 +383,7 @@ func _coin() -> Texture2D:
 	return load(String(ui.skin) % "coin_only")
 
 func show_end(won: bool, s: Dictionary) -> void:
+	if game.arcade: _end_arcade(s); return
 	if ui.has("skin"):
 		_end_storm(won, s)
 		return
@@ -371,15 +413,9 @@ func _end_storm(won: bool, s: Dictionary) -> void:
 		var l := _text(box, Words.say(story[i][0]), 30, Rect2(34, 20 + 92 * i, 330, 92)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; l.add_theme_color_override("font_color", Color("#c3ccd1"))
 		var n := _text(box, story[i][1], 54 if i == 0 else 42, Rect2(340, 20 + 92 * i, 226, 92)); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		if i == 0: n.add_theme_color_override("font_color", Color("#ffcf5c"))
-	_mid(c, Words.say("tap"), 40, 0.66, Color.WHITE)
-	_button(c, Words.say("menu"), 0.79, func(): game.menu(), true)
-	_mid(c, Words.say("perf"), 22, 0.86, Color("#aeb8be"))
-	_mid(c, Words.say("perf_fps", [roundi(s.perf.avg), roundi(s.perf.low)]), 26, 0.888, Color.WHITE)
-	_mid(c, Words.say("perf_more", [s.perf.monsters, roundi(s.perf.sharp * 100), ProjectSettings.get_setting("application/config/version")]), 21, 0.915, Color("#d5dbde"))
-	# one tap anywhere starts over; the guard keeps the finger that was still steering from doing it
-	var born := Time.get_ticks_msec()
-	c.gui_input.connect(func(e):
-		if e is InputEventMouseButton and e.pressed and Time.get_ticks_msec() - born > 350: game.audio.play("tap"); play_pressed.emit())
+	_button(c, Words.say("run_again"), 0.70)
+	_button(c, Words.say("menu"), 0.795, func(): game.menu(), true)
+	_perf_lines(c, s)
 
 ## coins fly from the fallen to the counter, a few at a time
 var _flown := 0.0

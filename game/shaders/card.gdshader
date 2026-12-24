@@ -28,12 +28,14 @@ varying vec3 k;      // flash, haze, tone
 varying vec2 q;
 varying float high;
 varying float across;
+varying vec3 tint;
 varying float gone;       // a beast that was hit for the last time: 0..1
 float lump(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.9, 78.2)), dot(i + vec2(1.0, 0.0), vec2(12.9, 78.2)), dot(i + vec2(0.0, 1.0), vec2(12.9, 78.2)), dot(i + vec2(1.0), vec2(12.9, 78.2)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
 	float s = length(MODEL_MATRIX[1].xyz);
 	float seed = mix(INSTANCE_CUSTOM.x, INSTANCE_CUSTOM.z, beast);
+	tint = COLOR.rgb;
 	float speed = mix(cadence * (0.94 + 0.12 * fract(seed * 3.7)), INSTANCE_CUSTOM.w / 6.2832, beast);
 	float f = floor(fract(game_time * speed * max(gait, 0.001) + seed) * count);
 	s *= 0.95 + 0.1 * fract(seed * 5.77);
@@ -69,6 +71,7 @@ void fragment() {
 		ember = smoothstep(0.16, 0.0, l);
 	}
 	vec3 c = clamp((t.rgb * grade - 0.22) * lift + 0.22, 0.0, 1.0) * k.z * mix(0.66, 1.07, smoothstep(0.08, 0.78, high));      // darker towards the feet, so one stands out from the next
+	c *= tint;
 	c *= mix(warm, cool, smoothstep(0.25, 0.75, across));
 	if (rim.r > 0.0) c += rim * clamp(t.a - texture(sheet, q - vec2(0.028, -0.006) / grid).a, 0.0, 1.0) * smoothstep(0.1, 0.5, high) * 0.6;
 	ALBEDO = mix(mix(c, vec3(1.0, 0.86, 0.55), clamp(k.x, 0.0, 1.0) * 0.38), fog_color, k.y);

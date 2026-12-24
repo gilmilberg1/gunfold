@@ -156,7 +156,7 @@ func step(moved: float) -> void:
 			var f: Array = p[1]
 			fires.put(f[0] * 0.93, 0.03, p[0] + 0.3, f[2], 1.0, 0.0, f[3], 2.0, 1.0, 0.0)
 			if heaps and f.size() < 5: heaps.put(f[0] * 0.97, 0.0, p[0], f[2] * 0.75, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0)
-			if p[0] > -58.0: fires.put(f[0], 0.1, p[0] - 0.05, f[2] * 1.0, 1.0, 0.0, f[3], 1.0, 1.0, 0.0)
+			if p[0] > -58.0 and game.perf.step == 0: fires.put(f[0], 0.1, p[0] - 0.05, f[2] * 1.0, 1.0, 0.0, f[3], 1.0, 1.0, 0.0)
 			fires.put(f[0], 0.02, p[0], f[2], 1.0, 0.0, f[3], 0.0, 1.0, 0.0)
 		fires.finish()
 		if heaps: heaps.finish()
