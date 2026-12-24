@@ -68,7 +68,7 @@ func prize(what: String, n: int, need: float, x: float, z: float) -> void:
 		gun.position = Vector3(0, 0.95, 0)
 		gun.scale = Vector3.ONE * 1.5
 		top.add_child(gun)
-		sign_ = _label(Words.say("%s.%s.1" % [game.world.id, what]), 0.62, Vector3(0, 3.5, 0.1), look.sign, look.sign_outline)
+		sign_ = _label(Words.say("%s.%s.1" % [game.world.words, what]), 0.62, Vector3(0, 3.5, 0.1), look.sign, look.sign_outline)
 	node.add_child(sign_)
 	var num := _label(str(int(need)), 1.0, Vector3(0, 0.74, 0.9))
 	node.add_child(num)
@@ -115,7 +115,7 @@ func step(dt: float, moved: float) -> void:
 		var clear_ := clampf((it.z + (17.0 if i > 0 else 40.0)) / 4.0, 0.0, 1.0)
 		it.num.modulate.a = clear_; it.num.outline_modulate.a = clear_
 		if it.z > -30.0:
-			game.ground.put(it.x, 0.02, it.z + 0.15, 2.7, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
+			game.ground.put(it.x, 0.02, it.z + 0.15, 2.7, 1.0, 0.0, 1.0 if game.world.has("baked") else 0.0, 0.0, 0.0, 0.6)
 		if it.left <= 0.0:
 			items.remove_at(i)
 			_won(it)

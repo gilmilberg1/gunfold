@@ -1,0 +1,51 @@
+"""Exports the grown-up characters with all their light baked in. usage: STYLE=a|b grit_models.py OUTDIR name,..."""
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from grit import *
+import struct, time
+OUT=sys.argv[1]; names=sys.argv[2].split(','); EXPO=1.35 if A else 1.45
+os.makedirs(OUT,exist_ok=True); light(); t0=time.time()
+fl=P(); fl.box((12,12,.1),(0,0,-.052),mat('fl','#7a7a7c',.9,fog=False),bev=0); fl.obj('floor')
+GL={'hot':(1.0,.55,.12),'ember':(1.0,.62,.08)}
+for n in GL:
+    mm=bpy.data.materials[n]; mm.use_nodes=True; N=mm.node_tree.nodes; N.clear(); o=N.new('ShaderNodeOutputMaterial'); e=N.new('ShaderNodeEmission'); e.inputs[0].default_value=(*GL[n],1); e.inputs[1].default_value=1.2; mm.node_tree.links.new(e.outputs[0],o.inputs[0])
+def low(p,target,total,cull):
+    """reduce one part to its share of the budget and drop what the camera never sees"""
+    o=p.obj('part'); r=target/max(1,total)
+    if r<1:
+        md=o.modifiers.new('d','DECIMATE'); md.ratio=r; me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data=me
+    b=bmesh.new(); b.from_mesh(o.data); b.normal_update()
+    bmesh.ops.triangulate(b,faces=b.faces[:]); b.normal_update()
+    bad=[f for f in b.faces if f.normal.dot(CAMD)<cull]; bmesh.ops.delete(b,geom=bad,context='FACES')
+    for f in b.faces: f.smooth=True
+    b.to_mesh(o.data); b.free(); return o
+def export(name,parts,target,cull=-.35,spp=40):
+    total=sum(tris(p.bm) for p in parts.values()); obs=[(k,low(p,target,total,cull)) for k,p in parts.items() if len(p.bm.faces)]
+    V=[]; I=[]
+    for k,o in obs:
+        c=np.clip(bake(o,spp)*EXPO,0,1); me=o.data; mp={}
+        for poly in me.polygons:
+            tri=[]
+            for li in poly.loop_indices:
+                v=me.loops[li].vertex_index; q=c[li]; hit=None
+                for idx,col in mp.setdefault(v,[]):
+                    if abs(np.sqrt(col)-np.sqrt(q)).max()<.09: hit=idx; break
+                if hit is None: hit=len(V); mp[v].append((hit,q)); co=me.vertices[v].co; no=me.vertices[v].normal; V.append((co.x,co.z,-co.y,no.x,no.z,-no.y,0,k,*(np.where(q<.0031308,q*12.92,1.055*np.maximum(q,1e-6)**(1/2.4)-.055)),0.))
+                tri.append(hit)
+            I+=[tri[0],tri[2],tri[1]]
+    for k,o in obs: bpy.data.objects.remove(o)
+    V=np.array(V,np.float32)
+    with open(f'{OUT}/{name}.gmesh','wb') as f: f.write(b'GMSH'+struct.pack('<II',len(V),len(I))); f.write(V.tobytes()); f.write(np.array(I,np.uint32).tobytes())
+    print(name,'verts',len(V),'tris',len(I)//3,round(time.time()-t0),'s',flush=True)
+gmesh.setq(.8)
+for n in names:
+    k=n.split('_')
+    if k[0]=='crew': export(n,soldier(k[1],int(k[2])),(4600,2000,950)[int(k[2])])
+    elif k[0]=='beast': export(n,beast(int(k[1])),(2000,620)[int(k[2])])
+    elif k[0]=='boss': export(n,beast(1),7000,-.5)
+    elif k[0]=='gun': p=P(); rifle(p,0,0,0,k[1],2.1); export(n,{0:p},1500,-2)
+    elif k[0]=='drum':
+        am_=m('am','#f5a800','#d99a12',.4,.5,na=.05,nb=.75,dirt='#6b4a1a',scale=5,metal=0); dk=m('dk','#23272d','#25272a',.5,nb=.3); stl=m('stl','#c9ced2','#84857f',.35,.5,metal=.4,nb=.5); p=P(); R_=.78
+        for i in range(12): p.cyl(R_,R_,.12,(0,0,.06+.12*i),am_ if not 3<i<8 else dk,bev=0,seg=40)
+        for z in(.03,.47,.97,1.42): p.tor(R_+.005,.035,(0,0,z),am_ if .1<z<1.3 else dk,n=40,k=8)
+        for r_ in(.72,.5,.25): p.cyl(r_,r_,.02,(0,0,1.44+.002/r_),stl,bev=0,seg=32)
+        p.cyl(.07,.07,.05,(.42,-.2,1.46),dk,bev=.01,seg=14); export(n,{0:p},2600,-.3)

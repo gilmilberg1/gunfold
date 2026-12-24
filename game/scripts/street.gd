@@ -16,6 +16,9 @@ var side_every := 16.0
 func setup(g, world: Dictionary, prop_mat: Material) -> void:
 	game = g
 	var s: Dictionary = world.street
+	if world.has("baked"):
+		_real(world)
+		return
 	road = ShaderMaterial.new()
 	road.shader = load("res://shaders/road.gdshader")
 	for k in ["crowd_lane", "prize_lane", "line_color", "arrow_color"]: road.set_shader_parameter(k, Color(s[k]))
@@ -68,9 +71,36 @@ func _plane(size: Vector2, y: float, m: Material) -> void:
 	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(i)
 
+## the painted-light bridge: a repeating road picture, a repeating bay of steel and concrete, and open water
+func _real(world: Dictionary) -> void:
+	var b: Dictionary = world.baked
+	road = ShaderMaterial.new()
+	road.shader = load("res://shaders/deck.gdshader")
+	road.set_shader_parameter("deck", load(b.deck))
+	_plane(Vector2(7.2, FAR + BACK), 0.0, road)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/baked.gdshader")
+	m.set_shader_parameter("atlas", load(b.bay_picture))
+	for q in [road, m]:
+		q.set_shader_parameter("fog_color", Color(world.fog_color)); q.set_shader_parameter("fog_max", world.fog_max)
+	side_every = 10.0
+	var bays := CrowdMesh.make(self, GMesh.load_mesh(b.bay), m, 14)
+	bays.custom_aabb = AABB(Vector3(-8, -2, -130), Vector3(16, 14, 160))
+	bays.begin()
+	for i in 12: bays.put(0, 0, 20.0 - i * side_every, 1.0, 1.0, 0.0, 0, 0, 0, 0)
+	bays.finish()
+	sides.push_back(bays)
+	sea = ShaderMaterial.new()
+	sea.shader = load("res://shaders/water.gdshader")
+	sea.set_shader_parameter("waves", load(b.waves))
+	for k in ["deep", "sky_low", "sky_high"]: sea.set_shader_parameter(k, Color(b[k]))
+	sea.set_shader_parameter("rough", b.rough)
+	game.follow_time(sea)
+	_plane(Vector2(2400, 1300), -30.0, sea)
+
 func step(moved: float) -> void:
 	scroll += moved
 	road.set_shader_parameter("scroll", fmod(scroll, 1000.0))
 	if sea: sea.set_shader_parameter("scroll", fmod(scroll, 1000.0))
-	rails.position.z = fmod(scroll, rail_len)
+	if rails: rails.position.z = fmod(scroll, rail_len)
 	for m in sides: m.position.z = fmod(scroll, side_every * sides.size())

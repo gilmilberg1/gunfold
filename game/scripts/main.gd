@@ -63,7 +63,7 @@ func _ready() -> void:
 	rng.seed = int(level.seed)
 	RenderingServer.set_default_clear_color(Color(world.fog_color).darkened(0.6))
 	cam = Camera3D.new()
-	cam.fov = CAM_FOV; cam.near = 0.5; cam.far = 600.0; cam.keep_aspect = Camera3D.KEEP_HEIGHT
+	cam.fov = CAM_FOV; cam.near = 0.5; cam.far = 1500.0; cam.keep_aspect = Camera3D.KEEP_HEIGHT
 	add_child(cam)
 	cam.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-CAM_DOWN)), CAM_ONE)
 	_cam_base = cam.transform
@@ -73,6 +73,10 @@ func _ready() -> void:
 	gm.shader = load("res://shaders/ground.gdshader")
 	gm.render_priority = -1
 	var gq := QuadMesh.new(); gq.orientation = PlaneMesh.FACE_Y
+	if world.has("baked"):
+		gm.shader = load("res://shaders/shade.gdshader")
+		gm.set_shader_parameter("shape", load(world.baked.shadow))
+		gq.size = Vector2(2.29, 2.29)
 	ground = CrowdMesh.make(self, gq, gm, 260)
 	street = Street.new(); add_child(street); street.setup(self, world, _sheet("prop"))
 	horde = Horde.new(); add_child(horde); horde.setup(self, world, _sheet("monster"))
@@ -102,14 +106,19 @@ func _json(path: String) -> Dictionary:
 
 func _sheet(name: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
+	if world.has("baked"): name = {"monster": "beast", "crew": "soldier", "prop": "object", "burst": "chunks"}[name]
 	m.shader = load("res://shaders/%s.gdshader" % name)
-	m.set_shader_parameter("sheet", load(world.sheet))
+	if name == "chunks":
+		var p := PackedColorArray()
+		for c in world.baked.palette: p.push_back(Color(c))
+		m.set_shader_parameter("palette", p)
+	if world.has("sheet"): m.set_shader_parameter("sheet", load(world.sheet))
 	m.set_shader_parameter("fog_color", Color(world.fog_color))
 	m.set_shader_parameter("fog_max", world.fog_max)
 	return follow_time(m)
 
 func _build_backdrop() -> void:
-	var far := 420.0
+	var far := 1400.0
 	var h := 2.0 * far * tan(deg_to_rad(float(world.backdrop_fov)) * 0.5)
 	var q := QuadMesh.new()
 	q.size = Vector2(h * float(world.backdrop_aspect), h)
@@ -216,7 +225,7 @@ func _run_road() -> void:
 		elif e.has("boss"):
 			boss.enter(float(e.hp))
 			hud.boss_box.show(); hud.boss_bar.value = 1.0
-			hud.banner(Words.say(world.id + ".boss"), Color(world.boss.color), 1.0)
+			hud.banner(Words.say(world.words + ".boss"), Color(world.boss.color), 1.0)
 
 # ---- what happens when things meet
 
@@ -281,7 +290,7 @@ func prize_landed(what: String, n: int) -> void:
 		squad.pop = 0.6
 		for i in squad.n: squad.glow[i] = 0.8
 		_weapon_look()
-		hud.banner(Words.say("%s.%s.0" % [world.id, what]) + "!", Color(squad.weapon.color), 0.45)
+		hud.banner(Words.say("%s.%s.0" % [world.words, what]) + "!", Color(squad.weapon.color), 0.45)
 		audio.play("weapon")
 		fx.quad(Vector3(squad.x, 0.06, 0.4), 6.0, 0.5, 2, Color(squad.weapon.color))
 	fx.shake(0.25)

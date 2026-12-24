@@ -88,7 +88,7 @@ class PowerButton extends Control:
 		var full := charge >= 1.0
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.008)
 		if full: draw_circle(c, 62 + pulse * 7, Color(accent, 0.28))
-		draw_circle(c, 58, Color(panel, 0.93)); draw_arc(c, 58, 0, TAU, 48, line, 4.0, true)
+		draw_circle(c, 58, Color(panel, 0.93)); if line.a > 0.0: draw_arc(c, 58, 0, TAU, 48, line, 4.0, true)
 		draw_arc(c, 48, -PI / 2, -PI / 2 + TAU * clampf(charge, 0.001, 1.0), 48, accent, 8.0, true)
 		var k := 1.0 + (0.1 * pulse if full else 0.0)
 		var bolt := PackedVector2Array()
@@ -143,7 +143,7 @@ func setup(g, world: Dictionary) -> void:
 			pi.paused = not pi.paused; pi.queue_redraw(); pause_pressed.emit(pi.paused))
 	# boss
 	boss_box = Control.new(); boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP); boss_box.position = Vector2(-180, top + 84); boss_box.size = Vector2(360, 60); boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(boss_box)
-	boss_name = _text(boss_box, Words.say(world.id + ".boss"), 28, Rect2(0, 0, 360, 34)); _outline(boss_name, 8)
+	boss_name = _text(boss_box, Words.say(world.words + ".boss"), 28, Rect2(0, 0, 360, 34)); _outline(boss_name, 8)
 	boss_bar = Bar.new(); boss_bar.position = Vector2(4, 38); boss_bar.size = Vector2(352, 18); boss_bar.color = Color("#ff3b4e"); boss_bar.back = Color(0, 0, 0, 0.5); boss_box.add_child(boss_bar)
 	boss_box.hide()
 	# bottom row
@@ -156,14 +156,14 @@ func setup(g, world: Dictionary) -> void:
 	var ic := CrewIcon.new(); ic.ink = Color(ui.text); ic.position = Vector2(74, 9); ic.scale = Vector2(0.86, 0.86); tag.add_child(ic)
 	grown = _text(root, "", 64, Rect2(0, 0, 360, 80)); grown.add_theme_font_override("font", title); grown.modulate.a = 0.0; _outline(grown, 16); grown.add_theme_color_override("font_color", Color.WHITE)
 	hint = Arrows.new(); hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); hint.position = Vector2(-130, -112); hint.size = Vector2(260, 50); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(hint)
-	note = _text(root, "", 74, Rect2(0, 0, 10, 10)); note.anchor_left = 0.5; note.anchor_right = 0.5; note.offset_left = -360; note.offset_right = 360; note.offset_top = 300; note.offset_bottom = 410; note.pivot_offset = Vector2(360, 55); note.add_theme_font_override("font", title); _outline(note, 18); note.modulate.a = 0.0; note.add_theme_color_override("font_color", Color.WHITE)
+	note = _text(root, "", 74, Rect2(0, 0, 10, 10)); note.anchor_left = 0.5; note.anchor_right = 0.5; note.offset_left = -360; note.offset_right = 360; note.offset_top = 178; note.offset_bottom = 288; note.pivot_offset = Vector2(360, 55); note.add_theme_font_override("font", title); _outline(note, 18); note.modulate.a = 0.0; note.add_theme_color_override("font_color", Color.WHITE)
 	fps = _text(root, "", 18, Rect2(30, top + 78, 300, 26)); fps.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; fps.modulate = Color(1, 1, 1, 0.75); _outline(fps, 5)
 	root = screen
 
 func _panel(r: Rect2, ax: float, ay := 0.0) -> Panel:
 	var p := Panel.new()
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(Color(ui.panel), 0.9); s.border_color = Color(ui.line); s.set_border_width_all(4); s.set_corner_radius_all(20); s.anti_aliasing = true
+	s.bg_color = Color(Color(ui.panel), float(ui.get("solid", 0.9))); s.border_color = Color(ui.line); s.set_border_width_all(int(ui.get("border", 4))); s.set_corner_radius_all(int(ui.get("round", 20))); s.anti_aliasing = true
 	p.add_theme_stylebox_override("panel", s)
 	p.anchor_left = ax; p.anchor_right = ax; p.anchor_top = ay; p.anchor_bottom = ay
 	p.offset_left = r.position.x; p.offset_top = r.position.y; p.offset_right = r.end.x; p.offset_bottom = r.end.y

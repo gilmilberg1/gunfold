@@ -19,7 +19,9 @@ void fragment() {
 		float d = abs(q.x) / taper;
 		float ends = smoothstep(1.0, 0.8, abs(q.y));
 		float mid = smoothstep(0.34, 0.2, d) * ends;
-		float body = smoothstep(0.62, 0.48, d) * ends;
+		float trail = mix(1.0, smoothstep(1.0, -0.6, q.y), solid);      // a tracer burns out behind its tip
+		mid *= trail;
+		float body = smoothstep(0.62, 0.4, d) * ends * trail;
 		float halo = max(0.0, 1.0 - d); halo *= halo * ends;
 		c = mix(color * halo * 1.3 + mix(color * 1.1, core, 0.3) * mid, mix(color, core, mid) * body, solid);
 		a = body * solid;
@@ -28,7 +30,7 @@ void fragment() {
 		float d = length(r);
 		float round_ = smoothstep(0.62, 0.54, d);
 		float mid = smoothstep(0.42, 0.1, length(r - vec2(0.1, -0.12)));
-		float tail = max(0.0, 1.0 - abs(q.x) / mix(0.55, 0.08, clamp((q.y + 0.55) / 1.5, 0.0, 1.0))) * smoothstep(-0.6, -0.4, q.y) * smoothstep(1.0, -0.4, q.y);
+		float tail = max(0.0, 1.0 - abs(q.x) / mix(0.34, 0.04, clamp((q.y + 0.55) / 1.5, 0.0, 1.0))) * smoothstep(-0.6, -0.4, q.y) * smoothstep(1.0, -0.4, q.y);
 		float halo = max(0.0, 1.0 - d); 
 		c = mix(color, core, mid) * round_ + color * tail * 0.7 * (1.0 - round_) + color * halo * halo * 0.6 * (1.0 - solid);
 		a = max(round_, tail * 0.7) * solid;

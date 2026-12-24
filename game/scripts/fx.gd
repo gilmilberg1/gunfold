@@ -110,6 +110,9 @@ func muzzle(x: float, y: float, z: float, color: Color) -> void:
 
 func splash(p: Vector3, size: float, tile: float, color: Color) -> void:
 	burst(p, size, tile)
+	if game.world.has("baked"):
+		quad(p + Vector3(0, 0.1, 0.2), size * 1.5, 0.6, 5, color)
+		return
 	quad(Vector3(p.x, 0.035 + game.rng.randf() * 0.01, p.z), size * 0.85, 0.9, 1, color)
 	quad(p + Vector3(0, 0.1, 0.4), size * 1.0, 0.16, 0, color.lightened(0.35))
 

@@ -57,5 +57,25 @@
    "THUNDER CANNON",
    "CANNON"
   ]
+ },
+ "bridge": {
+  "name": "The Bridge",
+  "boss": "IRONHORN",
+  "blaster": [
+   "RIFLE",
+   "RIFLE"
+  ],
+  "rapid": [
+   "STORM GUN",
+   "STORM"
+  ],
+  "scatter": [
+   "SCATTER GUN",
+   "SCATTER"
+  ],
+  "plasma": [
+   "CANNON",
+   "CANNON"
+  ]
  }
 }

@@ -29,6 +29,7 @@ var glow := PackedFloat32Array()
 var cool := PackedFloat32Array()
 var slots := PackedVector2Array()
 var meshes := {}
+var muzzle_y := 1.0
 var _cz := 0.0
 var back := 0.6
 var marching := true
@@ -37,6 +38,7 @@ var pop := 0.0             # the whole squad jumps when it grows
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	ux.resize(SHOWN); uz.resize(SHOWN); phase.resize(SHOWN); recoil.resize(SHOWN); glow.resize(SHOWN); cool.resize(SHOWN)
+	muzzle_y = float(world.crew.get("muzzle", 1.0))
 	for id in world.weapons:
 		var gun: String = world.weapons[id].gun
 		meshes[gun] = [
@@ -156,11 +158,12 @@ func step(dt: float) -> void:
 			if cool[i] < 0.0: cool[i] = every * game.rng.randf()
 			recoil[i] = 1.0
 			var mx := ux[i] + 0.1 * size
+			var my := muzzle_y * size
 			var mz := uz[i] - 1.05 * size
 			for f in fan:
 				var turn: float = (f - (fan - 1) * 0.5) * float(weapon.get("turn", 0.0)) + game.rng.randf_range(-weapon.spread, weapon.spread)
-				game.shots.fire(mx, 1.0 * size, mz, turn, damage)
-			fired.emit(mx, 1.0 * size, mz)
+				game.shots.fire(mx, my, mz, turn, damage)
+			fired.emit(mx, my, mz)
 
 func draw() -> void:
 	var lean := clampf(vel * 0.13, -1.0, 1.0)
