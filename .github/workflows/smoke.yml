@@ -1,0 +1,52 @@
+name: smoke
+# Starts the game on an Android emulator, lets it play by itself, and keeps pictures and the log in android/smoke.
+# An emulator says whether it starts and draws correctly. It says nothing about a real phone's speed.
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: write
+jobs:
+  smoke:
+    if: contains(github.event.head_commit.message, '[smoke]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      T: 4.8.stable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-4.8-stable-android-1
+      - name: Export a self-playing copy
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config/godot out
+          ln -s ~/godot/templates ~/.local/share/godot/export_templates/$T
+          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME_17_X64" > ~/.config/godot/editor_settings-4.8.tres
+          sed -i 's#^architectures/x86_64=false#architectures/x86_64=true\ncommand_line/extra_args="-- --auto --rounds=9"#' game/export_presets.cfg
+          ~/godot/godot --headless --path game --import || true
+          ~/godot/godot --headless --path game --export-release Android $PWD/out/raw.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
+          keytool -genkeypair -keystore out/t.jks -storepass testtest -keypass testtest -alias t -keyalg RSA -validity 30 -dname CN=t
+          $BT/zipalign -f -p 4 out/raw.apk out/al.apk && $BT/apksigner sign --ks out/t.jks --ks-pass pass:testtest --out out/test.apk out/al.apk
+      - name: Run it
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); export PATH=$SM:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH
+          yes | sdkmanager --install emulator platform-tools 'system-images;android-34;google_apis;x86_64' > /dev/null
+          echo no | avdmanager create avd -n p -k 'system-images;android-34;google_apis;x86_64' --force
+          printf 'hw.lcd.width=720\nhw.lcd.height=1600\nhw.lcd.density=280\nhw.ramSize=4096\n' >> ~/.android/avd/p.avd/config.ini
+          (emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on > out/emu.log 2>&1 &)
+          timeout 400 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+          mkdir -p android/smoke && rm -f android/smoke/*
+          adb install -r out/test.apk && adb logcat -c
+          adb shell monkey -p com.gunfold.game -c android.intent.category.LAUNCHER 1
+          for i in 1 2 3 4; do sleep 14; adb exec-out screencap -p > android/smoke/$i.png; done
+          adb logcat -d | grep -iE "godot|gunfold|AndroidRuntime|DEBUG  " | tail -300 > android/smoke/log.txt
+      - name: Keep the result
+        if: always()
+        run: |
+          git checkout game; git config user.name github-actions && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f android/smoke; git commit -m "Emulator pictures" && git pull --rebase origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }}
