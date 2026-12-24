@@ -7,7 +7,7 @@ on:
     paths: ['game/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
@@ -57,3 +57,13 @@ jobs:
           path: out/gunfold-unsigned.apk
           compression-level: 0
           retention-days: 7
+      # The engine half of the APK (no game files). tools/pack_apk.py puts the game into it and signs it.
+      - name: Keep the engine shell
+        if: contains(github.event.head_commit.message, '[shell]')
+        run: |
+          mkdir -p android && cp out/gunfold-unsigned.apk android/engine-shell.apk
+          unzip -l android/engine-shell.apk > android/engine-shell.txt
+          zip -qd android/engine-shell.apk 'assets/*' || true
+          git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -f android/engine-shell.apk android/engine-shell.txt
+          git commit -m "Engine shell for local packing" && git push origin HEAD:${{ github.ref_name }}

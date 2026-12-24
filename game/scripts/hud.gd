@@ -1,0 +1,259 @@
+class_name Hud
+extends CanvasLayer
+## Everything drawn over the street, following the approved picture.
+
+signal play_pressed
+signal power_pressed
+signal pause_pressed(on: bool)
+
+var game
+var ui: Dictionary
+var bold: Font
+var title: Font
+var root: Control
+var coins: Label
+var wave: Label
+var bar: Bar
+var boss_box: Control
+var boss_bar: Bar
+var boss_name: Label
+var crew: Label
+var gun_name: Label
+var gun_dots: Dots
+var power: PowerButton
+var fps: Label
+var note: Label
+var cover: Control
+var hint: Control
+var _tw: Tween
+
+class Bar extends Control:
+	var value := 0.0: set = _set_value
+	var color := Color.WHITE
+	var back := Color(1, 1, 1, 0.18)
+	func _set_value(v: float) -> void:
+		if absf(v - value) > 0.002: value = v; queue_redraw()
+	func _draw() -> void:
+		_pill(size.x, back)
+		if value > 0.01: _pill(maxf(size.y, size.x * clampf(value, 0, 1)), color)
+	func _pill(w: float, c: Color) -> void:
+		var s := StyleBoxFlat.new()
+		s.bg_color = c
+		s.set_corner_radius_all(int(size.y / 2))
+		draw_style_box(s, Rect2(0, 0, w, size.y))
+		if c != back: draw_rect(Rect2(size.y * 0.5, size.y * 0.18, maxf(0, w - size.y), size.y * 0.2), Color(1, 1, 1, 0.35))
+
+class Dots extends Control:
+	var level := 1: set = _set_level
+	var color := Color.WHITE
+	func _set_level(v: int) -> void: level = v; queue_redraw()
+	func _draw() -> void:
+		for i in 5:
+			var s := StyleBoxFlat.new()
+			s.bg_color = color if i < level else Color(1, 1, 1, 0.3)
+			s.set_corner_radius_all(4)
+			draw_style_box(s, Rect2(i * 22, 0, 17, 17))
+
+class CoinIcon extends Control:
+	func _draw() -> void:
+		var c := size / 2
+		draw_circle(c, 19, Color("#ffb52e")); draw_arc(c, 13, 0, TAU, 28, Color("#c97a10"), 3.0, true); draw_circle(c, 7, Color("#ffdb7a"))
+
+class CrewIcon extends Control:
+	func _draw() -> void:
+		draw_circle(Vector2(18, 12), 10, Color.WHITE)
+		var s := StyleBoxFlat.new(); s.bg_color = Color.WHITE; s.corner_radius_top_left = 14; s.corner_radius_top_right = 14; s.corner_radius_bottom_left = 5; s.corner_radius_bottom_right = 5
+		draw_style_box(s, Rect2(2, 24, 32, 18))
+
+class PauseIcon extends Control:
+	var paused := false
+	func _draw() -> void:
+		var c := size / 2
+		if paused: draw_colored_polygon(PackedVector2Array([c + Vector2(-10, -15), c + Vector2(16, 0), c + Vector2(-10, 15)]), Color.WHITE)
+		else: draw_rect(Rect2(c.x - 13, c.y - 15, 9, 30), Color.WHITE); draw_rect(Rect2(c.x + 4, c.y - 15, 9, 30), Color.WHITE)
+
+class PowerButton extends Control:
+	var charge := 0.0
+	var line := Color.WHITE
+	var accent := Color.WHITE
+	func _process(_d: float) -> void:
+		queue_redraw()
+	func _draw() -> void:
+		var c := size / 2
+		var full := charge >= 1.0
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.008)
+		if full: draw_circle(c, 62 + pulse * 7, Color(accent, 0.28))
+		draw_circle(c, 58, Color("#1a1040ee")); draw_arc(c, 58, 0, TAU, 48, line, 4.0, true)
+		draw_arc(c, 48, -PI / 2, -PI / 2 + TAU * clampf(charge, 0.001, 1.0), 48, accent, 8.0, true)
+		var k := 1.0 + (0.1 * pulse if full else 0.0)
+		var bolt := PackedVector2Array()
+		for p in [Vector2(8, -32), Vector2(-20, 5), Vector2(-3, 5), Vector2(-9, 33), Vector2(21, -7), Vector2(4, -7)]: bolt.push_back(c + p * k)
+		draw_colored_polygon(bolt, Color("#ffd23a") if full else Color("#b08f45"))
+
+class Arrows extends Control:
+	func _process(_d: float) -> void: queue_redraw()
+	func _draw() -> void:
+		var c := size / 2
+		var t := Time.get_ticks_msec() * 0.001
+		for side in [-1, 1]:
+			for i in 3:
+				var a := 0.25 + 0.65 * maxf(0.0, sin(t * 5.0 - i * 0.9))
+				var o := c + Vector2(side * (52 + i * 24), 0)
+				draw_polyline(PackedVector2Array([o + Vector2(-side * 7, -14), o + Vector2(side * 6, 0), o + Vector2(-side * 7, 14)]), Color(1, 1, 1, a), 5.0, true)
+		draw_circle(c + Vector2(sin(t * 2.4) * 20, 0), 19, Color("#ff3fae")); draw_circle(c + Vector2(sin(t * 2.4) * 20, 0), 13, Color.WHITE)
+
+func _weight(path: String, w: int) -> Font:
+	var v := FontVariation.new()
+	v.base_font = load(path)
+	v.variation_opentype = {"wght": w}
+	return v
+
+func setup(g, world: Dictionary) -> void:
+	game = g
+	ui = world.ui
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	bold = _weight("res://fonts/Rubik.ttf", 800)
+	title = load("res://fonts/SecularOne.ttf")
+	root = Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	add_child(root)
+	# top row
+	var top := 58.0
+	var p := _panel(Rect2(28, top, 158, 72), 0.0)
+	var ci := CoinIcon.new(); ci.position = Vector2(14, 14); ci.size = Vector2(44, 44); p.add_child(ci)
+	coins = _text(p, "0", 28, Rect2(58, 0, 92, 72))
+	p = _panel(Rect2(-152, top, 304, 72), 0.5)
+	wave = _text(p, "גל 1", 30, Rect2(0, 3, 304, 40))
+	bar = Bar.new(); bar.position = Vector2(26, 46); bar.size = Vector2(252, 14); bar.color = Color(ui.line); p.add_child(bar)
+	p = _panel(Rect2(-102, top, 74, 72), 1.0)
+	var pi := PauseIcon.new(); pi.size = Vector2(74, 72); p.add_child(pi)
+	p.mouse_filter = Control.MOUSE_FILTER_STOP
+	p.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == 1:
+			pi.paused = not pi.paused; pi.queue_redraw(); pause_pressed.emit(pi.paused))
+	# boss
+	boss_box = Control.new(); boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP); boss_box.position = Vector2(-180, top + 84); boss_box.size = Vector2(360, 60); boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(boss_box)
+	boss_name = _text(boss_box, world.boss.name, 28, Rect2(0, 0, 360, 34)); _outline(boss_name, 8)
+	boss_bar = Bar.new(); boss_bar.position = Vector2(4, 38); boss_bar.size = Vector2(352, 18); boss_bar.color = Color("#ff3b4e"); boss_bar.back = Color(0, 0, 0, 0.5); boss_box.add_child(boss_bar)
+	boss_box.hide()
+	# bottom row
+	power = PowerButton.new(); power.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); power.position = Vector2(26, -176); power.size = Vector2(134, 134); power.line = Color(ui.line); power.accent = Color(ui.accent); root.add_child(power)
+	power.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == 1: power_pressed.emit())
+	p = _panel(Rect2(-65, -198, 130, 62), 0.5, 1.0)
+	crew = _text(p, "3", 34, Rect2(4, 0, 74, 62))
+	var ic := CrewIcon.new(); ic.position = Vector2(80, 9); p.add_child(ic)
+	p = _panel(Rect2(-258, -168, 230, 116), 1.0, 1.0)
+	gun_name = _text(p, "", 27, Rect2(8, 12, 214, 40))
+	var lv := _text(p, "עוצמה", 21, Rect2(140, 62, 78, 34)); lv.modulate = Color(ui.line)
+	gun_dots = Dots.new(); gun_dots.position = Vector2(24, 71); gun_dots.color = Color(ui.accent); p.add_child(gun_dots)
+	hint = Arrows.new(); hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); hint.position = Vector2(-130, -112); hint.size = Vector2(260, 50); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(hint)
+	note = _text(root, "", 74, Rect2(0, 0, 10, 10)); note.set_anchors_preset(Control.PRESET_CENTER_TOP); note.position = Vector2(-360, 330); note.size = Vector2(720, 110); note.pivot_offset = Vector2(360, 55); note.add_theme_font_override("font", title); _outline(note, 18); note.modulate.a = 0.0
+	fps = _text(root, "", 18, Rect2(30, top + 78, 300, 26)); fps.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; fps.modulate = Color(1, 1, 1, 0.75); _outline(fps, 5)
+
+func _panel(r: Rect2, ax: float, ay := 0.0) -> Panel:
+	var p := Panel.new()
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(Color(ui.panel), 0.9); s.border_color = Color(ui.line); s.set_border_width_all(4); s.set_corner_radius_all(20); s.anti_aliasing = true
+	p.add_theme_stylebox_override("panel", s)
+	p.anchor_left = ax; p.anchor_right = ax; p.anchor_top = ay; p.anchor_bottom = ay
+	p.offset_left = r.position.x; p.offset_top = r.position.y; p.offset_right = r.end.x; p.offset_bottom = r.end.y
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(p)
+	return p
+
+func _text(parent: Control, t: String, px: int, r: Rect2) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_override("font", bold)
+	l.add_theme_font_size_override("font_size", px)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.position = r.position; l.size = r.size
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l
+
+func _outline(l: Label, w: int) -> void:
+	l.add_theme_constant_override("outline_size", w)
+	l.add_theme_color_override("font_outline_color", Color("#150a33"))
+
+func banner(t: String, c: Color, hold := 0.7) -> void:
+	note.text = t
+	note.modulate = Color(c.lightened(0.35), 1.0)
+	note.scale = Vector2(0.4, 0.4)
+	if _tw: _tw.kill()
+	_tw = create_tween()
+	_tw.tween_property(note, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tw.tween_interval(hold)
+	_tw.tween_property(note, "modulate:a", 0.0, 0.3)
+
+func bump(c: Control) -> void:
+	c.pivot_offset = c.size / 2
+	c.scale = Vector2(1.45, 1.45)
+	create_tween().tween_property(c, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func close_cover() -> void:
+	if is_instance_valid(cover):
+		var c: Control = cover
+		cover = null
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var tw := create_tween()
+		tw.tween_property(c, "modulate:a", 0.0, 0.25)
+		tw.tween_callback(c.queue_free)
+
+func _cover(shade: Color) -> Control:
+	close_cover()
+	var r := ColorRect.new()
+	r.color = shade
+	cover = r
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cover.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(cover)
+	cover.modulate.a = 0.0
+	create_tween().tween_property(cover, "modulate:a", 1.0, 0.3)
+	return cover
+
+func _mid(parent: Control, t: String, px: int, y: float, c: Color, f: Font = null) -> Label:
+	var l := _text(parent, t, px, Rect2(0, 0, 0, 0))
+	if f: l.add_theme_font_override("font", f)
+	l.anchor_left = 0.0; l.anchor_right = 1.0; l.anchor_top = y; l.anchor_bottom = y
+	l.offset_left = 0; l.offset_right = 0; l.offset_top = -px; l.offset_bottom = px
+	l.modulate = c
+	_outline(l, maxi(6, px / 6))
+	return l
+
+func _button(parent: Control, t: String, y: float) -> void:
+	var b := Button.new()
+	b.text = t
+	b.add_theme_font_override("font", title)
+	b.add_theme_font_size_override("font_size", 50)
+	b.add_theme_color_override("font_color", Color.WHITE)
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color(ui.accent) if st != "pressed" else Color(ui.accent).darkened(0.25)
+		s.set_corner_radius_all(44); s.border_width_bottom = 10; s.border_color = Color(ui.accent).darkened(0.4)
+		b.add_theme_stylebox_override(st, s)
+	b.anchor_left = 0.5; b.anchor_right = 0.5; b.anchor_top = y; b.anchor_bottom = y
+	b.offset_left = -190; b.offset_right = 190; b.offset_top = -56; b.offset_bottom = 56
+	parent.add_child(b)
+	b.pressed.connect(func(): game.audio.play("tap"); play_pressed.emit())
+
+func show_title() -> void:
+	var c := _cover(Color(0.04, 0.02, 0.13, 0.0))
+	_mid(c, "GUNFOLD", 118, 0.26, Color("#8ff2ff"), title)
+	_mid(c, "גוררים כדי לזוז, הירי אוטומטי", 34, 0.345, Color.WHITE)
+	_button(c, "יאללה", 0.8)
+
+func show_end(won: bool, s: Dictionary) -> void:
+	var c := _cover(Color(0.04, 0.02, 0.13, 0.72))
+	_mid(c, "ניצחון!" if won else "הג'לי ניצח", 100, 0.24, Color("#7dffb0") if won else Color("#ff8ac8"), title)
+	_mid(c, "מפלצות שהתפוצצו: %d" % s.kills, 36, 0.35, Color.WHITE)
+	_mid(c, "מטבעות: %d" % s.coins, 36, 0.39, Color("#ffd27a"))
+	_mid(c, "הכי הרבה רובוטים: %d" % s.best, 36, 0.43, Color("#8ff2ff"))
+	_button(c, "עוד פעם" if won else "לנסות שוב", 0.56)
+	_mid(c, "בדיקת ביצועים (לצלם ולשלוח)", 26, 0.70, Color("#c9b8ff"))
+	_mid(c, "ממוצע %d תמונות בשנייה, ברגעים הקשים %d" % [roundi(s.perf.avg), roundi(s.perf.low)], 28, 0.735, Color.WHITE)
+	_mid(c, "עד %d מפלצות יחד, חדות %d%%, גרסה %s" % [s.perf.monsters, roundi(s.perf.sharp * 100), ProjectSettings.get_setting("application/config/version")], 26, 0.768, Color.WHITE)
