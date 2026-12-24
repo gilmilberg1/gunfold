@@ -67,7 +67,7 @@ func hurt(damage: float) -> void:
 		angry = true
 		game.audio.play("roar", 1.15)
 		game.fx.shake(0.6)
-		game.hud.banner("הוא התעצבן!", Color(info.color))
+		game.hud.banner(Words.say("angry"), Color(info.color))
 	if hp <= 0.0:
 		alive = false
 		balls.clear()

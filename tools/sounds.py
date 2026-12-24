@@ -76,3 +76,23 @@ m=np.stack([mixL,mixR]); m=np.tanh(m*1.25/np.percentile(np.abs(m),99.7)*.8); m=m
 with wave.open('/tmp/loop.wav','wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((m.T*32767).astype('<i2').tobytes())
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i','/tmp/loop.wav','-ar','44100','-c:a','libvorbis','-q:a','2',f'{OUT}/neon_loop.ogg'],check=True)
 print('ok')
+save('boom',tail(1.1*np.sin(sweep(.42,170,34,.5))*env(.42,k=5)+.8*lp(noise(.42),np.linspace(4200,300,int(.42*SR)),.3)*env(.42,k=8),.3,.3))
+save('shot_scatter',.8*np.sin(sweep(.17,900,150,.5))*env(.17,k=6)+.9*lp(noise(.17),3600)*env(.17,k=12)+.3*np.sin(sweep(.17,1400,300))*env(.17,k=9))
+# ---- daylight loop: 124 bpm, 8 bars, bright mallets, own melody
+B=60/124; S=B/4; bars=8; L=int(bars*4*B*SR); mixL=np.zeros(L); mixR=np.zeros(L)
+def mallet(m,d=.42): x=t(d); f=N(m); return (np.sin(2*pi*f*x)+.5*np.sin(2*pi*4*f*x)*np.exp(-22*x)+.18*np.sin(2*pi*9.2*f*x)*np.exp(-45*x))*env(d,.002,6)
+kick=np.sin(sweep(.25,150,48,.35))*env(.25,.001,5); clap=lp(noise(.18),5200)*env(.18,k=9)*(1+.6*np.sign(np.sin(2*pi*75*t(.18)))*np.exp(-60*t(.18))); shk=np.diff(noise(.05),prepend=0)*env(.05,.01,5)
+tune=[(0,79),(3,76),(6,79),(8,84),(11,83),(14,79),(16,81),(19,77),(22,81),(24,86),(27,84),(30,81),(32,79),(35,76),(38,72),(40,74),(43,76),(46,77),(48,79),(51,83),(54,86),(56,84),(60,84)]
+for b,(r,ch) in enumerate([(48,(64,67,72)),(53,(65,69,72)),(45,(64,69,72)),(43,(62,67,71))]*2):
+    at=b*4*B
+    for q in range(4): put(at+q*B,kick,.55)
+    for q in(1,3): put(at+q*B,tail(clap,.15,.3),.26)
+    for s in range(16): put(at+s*S,shk,.12 if s%4==2 else .05,.4)
+    for s in(0,3,6,8,11,14): put(at+s*S,lp(saw(2*pi*N(r-12+(12 if s in(3,11) else 0))*t(.22)),900)*env(.22,.004,3),.34)
+    for s in(2,6,10,14):
+        for k,m in enumerate(ch): put(at+s*S,lp(sq(2*pi*N(m)*t(.12)),2600)*env(.12,.003,5),.06,(-.5,0,.5)[k])
+for rep in range(2):
+    for s,m in tune: put((rep*4*4*B)+s*S,mallet(m),.3,-.15); put((rep*4*4*B)+(s+3)*S,mallet(m),.08,.6)
+m=np.stack([mixL,mixR]); m=np.tanh(m*1.2/np.percentile(np.abs(m),99.7)*.8); m=m/np.abs(m).max()*.89
+with wave.open('/tmp/loop2.wav','wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((m.T*32767).astype('<i2').tobytes())
+subprocess.run(['ffmpeg','-y','-loglevel','error','-i','/tmp/loop2.wav','-ar','44100','-c:a','libvorbis','-q:a','2',f'{OUT}/day_loop.ogg'],check=True)

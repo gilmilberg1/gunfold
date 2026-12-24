@@ -1,24 +1,25 @@
 class_name Props
 extends Node3D
-## Multiplier gates and weapon crates that ride down the street and react to being shot.
+## The prizes. Each one rides down its lane on a barrel with a number; every hit lowers the number, and at zero it is yours.
 
-const SPEED := 1.75
-const START := -34.0
 var game
 var items: Array[Dictionary] = []
 var fly: Array[Dictionary] = []
 var mat: ShaderMaterial
+var look: Dictionary
 var font: Font
 
-func setup(g, sheet_mat: ShaderMaterial) -> void:
+func setup(g, sheet_mat: ShaderMaterial, prize_look: Dictionary) -> void:
 	game = g
 	mat = sheet_mat
+	look = prize_look
 	font = load("res://fonts/SecularOne.ttf")
 
+static func times_word(n: int) -> String:
+	return Words.say("times%d" % n) if n < 4 else Words.say("times", n)
+
 func clear() -> void:
-	for it in items:
-		it.node.queue_free()
-		if it.has("glass"): game.clocked.erase(it.glass)
+	for it in items: it.node.queue_free()
 	for it in fly: it.node.queue_free()
 	items.clear(); fly.clear()
 
@@ -29,15 +30,15 @@ func _mesh(path: String, m: Material) -> MeshInstance3D:
 	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return i
 
-func _label(text: String, height: float, pos: Vector3, outline := "#07306e") -> Label3D:
+func _label(text: String, height: float, pos: Vector3, color := "#ffffff", outline := "") -> Label3D:
 	var l := Label3D.new()
 	l.text = text
 	l.font = font
-	l.font_size = 160
-	l.pixel_size = height / 160.0
-	l.outline_size = 34
-	l.modulate = Color("#f4feff")
-	l.outline_modulate = Color(outline)
+	l.font_size = 150
+	l.pixel_size = height / 110.0
+	l.outline_size = 36
+	l.modulate = Color(color)
+	l.outline_modulate = Color(outline if outline != "" else look.outline)
 	l.position = pos
 	l.shaded = false
 	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -45,117 +46,119 @@ func _label(text: String, height: float, pos: Vector3, outline := "#07306e") -> 
 	l.outline_render_priority = 2
 	return l
 
-func gate(side: String, times: int, need: float) -> void:
+## what: "crew" (n more people), "times" (n times as many) or a weapon's name
+func prize(what: String, n: int, need: float, x: float, z: float) -> void:
 	var node := Node3D.new()
-	var m: ShaderMaterial = mat.duplicate()
-	node.add_child(_mesh(game.world.gate_mesh, m))
-	var glass := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(2.9, 2.55)
-	glass.mesh = q
-	var gm := ShaderMaterial.new()
-	gm.shader = load("res://shaders/panel.gdshader")
-	gm.render_priority = 1
-	game.follow_time(gm)
-	glass.material_override = gm
-	glass.position = Vector3(0, 1.5, 0)
-	node.add_child(glass)
-	var word: String = {2: "כפול", 3: "פי שלוש", 4: "פי ארבע"}.get(times, "פי")
-	node.add_child(_label(word, 0.62, Vector3(0, 2.32, 0.1)))
-	var num := _label(str(times), 1.7, Vector3(0, 1.2, 0.12))
+	var m: ShaderMaterial = game.follow_time(mat.duplicate())
+	node.add_child(_mesh(look.barrel, m))
+	var top := Node3D.new()
+	top.position = Vector3(0, 1.56, 0)
+	node.add_child(top)
+	var sign_: Label3D
+	if what == "crew" or what == "times":
+		var many: int = mini(3, n) if what == "crew" else 2
+		for i in many:
+			var p := _mesh(game.world.crew.mesh % ["blaster", 1], m)
+			p.position = Vector3((i - (many - 1) * 0.5) * 0.62, 0.0, 0.0 if i % 2 == 0 else -0.25)
+			p.scale = Vector3.ONE * 0.82
+			top.add_child(p)
+		sign_ = _label(Words.say("more", n) if what == "crew" else times_word(n), 0.72, Vector3(0, 3.55, 0.1), look.sign, look.sign_outline)
+	else:
+		var gun := _mesh(game.world.weapons[what].pickup, m)
+		gun.position = Vector3(0, 0.95, 0)
+		gun.scale = Vector3.ONE * 1.5
+		top.add_child(gun)
+		sign_ = _label(Words.say("%s.%s.1" % [game.world.id, what]), 0.62, Vector3(0, 3.5, 0.1), look.sign, look.sign_outline)
+	node.add_child(sign_)
+	var num := _label(str(int(need)), 1.0, Vector3(0, 0.74, 0.9))
 	node.add_child(num)
+	node.position = Vector3(x, 0, z)
 	add_child(node)
-	items.push_back({"node": node, "type": "gate", "x": -1.78 if side == "left" else 1.78, "z": START, "w": 1.62, "need": need, "left": need, "times": times, "glass": gm, "num": num, "mat": m, "flash": 0.0, "bump": 0.0})
-
-func crate(side: String, weapon: String, need: float) -> void:
-	var node := Node3D.new()
-	var m: ShaderMaterial = mat.duplicate()
-	node.add_child(_mesh(game.world.crate_mesh, m))
-	var gun := _mesh(game.world.weapons[weapon].pickup, m)
-	gun.position = Vector3(0, 2.1, 0)
-	gun.scale = Vector3.ONE * 1.25
-	node.add_child(gun)
-	var num := _label(str(int(need)), 0.95, Vector3(0, 0.8, 0.95), "#3a1650")
-	node.add_child(num)
-	add_child(node)
-	items.push_back({"node": node, "type": "crate", "x": -2.0 if side == "left" else 2.0, "z": START, "w": 0.95, "need": need, "left": need, "weapon": weapon, "gun": gun, "num": num, "mat": m, "flash": 0.0, "bump": 0.0})
+	items.push_back({"node": node, "what": what, "n": n, "x": x, "z": z, "w": 1.05, "need": need, "left": need, "shown": int(need), "top": top, "num": num, "sign": sign_, "mat": m, "flash": 0.0, "bump": 0.0, "seed": game.rng.randf() * 6.0})
 
 ## a shot moved from z0 to z1 at x; true when something here stopped it
 func shot(x: float, z0: float, z1: float, damage: float) -> bool:
 	for it in items:
-		if absf(x - it.x) < it.w and z1 <= it.z + 0.3 and z0 >= it.z - 0.5:
-			if it.left <= 0.0:
-				return false
+		if absf(x - it.x) < it.w and z1 <= it.z + 0.9 and z0 >= it.z - 0.6:
+			if it.left <= 0.0: return false
 			it.left -= damage
 			it.flash = 1.0
 			it.bump = 1.0
-			game.audio.play("tick" if it.type == "gate" else "clank", 1.0 + 0.6 * (1.0 - it.left / it.need), -9.0)
+			game.audio.play("tick", 0.9 + 0.9 * (1.0 - it.left / it.need), -7.0)
 			return true
 	return false
 
-func step(dt: float) -> void:
+func step(dt: float, moved: float) -> void:
 	var i := items.size() - 1
 	while i >= 0:
 		var it: Dictionary = items[i]
-		it.z += SPEED * dt * (1.0 if it.z > -13.0 else 2.4)
-		it.flash = maxf(0.0, it.flash - dt * 8.0)
-		it.bump = maxf(0.0, it.bump - dt * 7.0)
+		it.z += moved
+		it.flash = maxf(0.0, it.flash - dt * 9.0)
+		it.bump = maxf(0.0, it.bump - dt * 9.0)
 		var n: Node3D = it.node
 		n.position = Vector3(it.x, 0.0, it.z)
-		n.scale = Vector3.ONE * (1.0 + 0.035 * it.bump)
-		it.mat.set_shader_parameter("flash", it.flash * 0.45)
-		if it.type == "gate":
-			it.glass.set_shader_parameter("fill", 1.0 - maxf(0.0, it.left) / it.need)
-			it.glass.set_shader_parameter("flash", it.flash)
-			it.num.scale = Vector3.ONE * (1.0 + 0.1 * it.bump)
-		else:
-			it.num.text = str(ceili(maxf(0.0, it.left)))
-			it.gun.rotation = Vector3(0.24, 1.08 + game.time * 1.1, 0.0)
-			it.gun.position.y = 2.1 + sin(game.time * 2.6) * 0.09
+		n.scale = Vector3(1.0 + 0.05 * it.bump, 1.0 - 0.04 * it.bump, 1.0 + 0.05 * it.bump)
+		it.mat.set_shader_parameter("flash", it.flash * 0.5)
+		var left := ceili(maxf(0.0, it.left))
+		if left != it.shown:
+			it.shown = left
+			it.num.text = str(left)
+		it.num.scale = Vector3.ONE * (1.0 + 0.22 * it.bump)
+		var t: float = game.time + it.seed
+		it.top.position.y = 1.56 + absf(sin(t * 4.0)) * (0.16 if it.what in ["crew", "times"] else 0.0)
+		if not it.what in ["crew", "times"]:
+			it.top.rotation.y = 1.1 + t * 1.6
+			it.top.position.y = 1.62 + sin(t * 3.0) * 0.1
+		it.sign.position.y = 3.5 + sin(t * 3.0) * 0.06
+		var seen := clampf((it.z + (22.0 if i > 0 else 34.0)) / 4.0, 0.0, 1.0)      # signs further off would only pile up
+		it.sign.modulate.a = seen; it.sign.outline_modulate.a = seen
+		var clear_ := clampf((it.z + (26.0 if i > 0 else 40.0)) / 6.0, 0.0, 1.0)
+		it.num.modulate.a = clear_; it.num.outline_modulate.a = clear_
+		if it.z > -30.0:
+			game.ground.put(it.x, 0.02, it.z + 0.15, 2.7, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
 		if it.left <= 0.0:
 			items.remove_at(i)
-			if it.has("glass"): game.clocked.erase(it.glass)
 			_won(it)
-		elif it.z > 0.2:
+		elif it.z > game.squad.front + 0.3:
 			items.remove_at(i)
-			if it.has("glass"): game.clocked.erase(it.glass)
+			game.clocked.erase(it.mat)
 			game.prop_missed(it)
 			var tw := create_tween()
-			tw.tween_property(n, "scale", Vector3(0.01, 0.01, 0.01), 0.25)
+			tw.tween_property(n, "scale", Vector3(0.01, 0.01, 0.01), 0.2)
 			tw.tween_callback(n.queue_free)
 		i -= 1
 	i = fly.size() - 1
 	while i >= 0:
 		var f: Dictionary = fly[i]
-		f.t += dt / 0.55
+		f.t += dt / f.life
 		var k: float = minf(1.0, f.t)
-		var to := Vector3(game.squad.x, 1.4, 0.4)
-		f.node.position = f.from.lerp(to, k * k) + Vector3(0, sin(k * PI) * 2.4, 0)
-		f.node.rotation.y += dt * 14.0
-		f.node.scale = Vector3.ONE * lerpf(1.5, 0.6, k)
+		var to := Vector3(game.squad.x + f.off, 0.3, game.squad.front + 0.9)
+		f.node.position = f.from.lerp(to, k) + Vector3(0, sin(k * PI) * 2.6, 0)
+		if f.spin: f.node.rotation.y += dt * 14.0
+		f.node.scale = Vector3.ONE * lerpf(f.size, f.size * 0.75, k)
 		if k >= 1.0:
 			f.node.queue_free()
 			fly.remove_at(i)
-			game.weapon_taken(f.weapon)
+			if f.last: game.prize_landed(f.what, f.n)
 		i -= 1
 
 func _won(it: Dictionary) -> void:
-	var p := Vector3(it.x, 1.3, it.z)
-	if it.type == "gate":
-		for k in 7:
-			game.fx.quad(p + Vector3(game.rng.randf_range(-1.4, 1.4), game.rng.randf_range(-1.0, 1.2), 0.3), 0.7, 0.35, 0, Color("#9ff6ff"))
-		game.fx.quad(Vector3(it.x, 0.05, it.z), 4.0, 0.5, 2, Color("#35d5ff"))
-		it.node.queue_free()
-		game.gate_won(it)
-	else:
-		game.fx.quad(Vector3(it.x, 0.05, it.z), 3.2, 0.5, 2, Color("#ffb23a"))
-		game.fx.quad(p, 2.2, 0.35, 0, Color("#ffd27a"))
-		var gun: MeshInstance3D = it.gun
-		var from := gun.global_position
-		it.node.remove_child(gun)
-		add_child(gun)
-		gun.position = from
-		it.node.queue_free()
-		fly.push_back({"node": gun, "from": from, "t": 0.0, "weapon": it.weapon})
-		game.audio.play("crate_open")
-	game.fx.shake(0.35)
+	var c := Color(look.color)
+	var p := Vector3(it.x, 0.9, it.z)
+	for k in 3: game.fx.burst(p + Vector3((k - 1) * 0.5, 0.2, 0.2), 1.7, float(look.tile), 0.6)
+	game.fx.quad(p + Vector3(0, 0.4, 0.8), 2.1, 0.2, 0, c)
+	game.fx.quad(Vector3(it.x, 0.06, it.z), 4.2, 0.45, 2, c)
+	game.audio.play("crate_open")
+	game.fx.shake(0.4)
+	var parts: Array = it.top.get_children()
+	var spin: bool = not it.what in ["crew", "times"]
+	for k in parts.size():
+		var part: MeshInstance3D = parts[k]
+		var from := part.global_position
+		it.top.remove_child(part)
+		add_child(part)
+		part.position = from
+		fly.push_back({"node": part, "from": from, "t": -0.06 * k, "life": 0.42, "what": it.what, "n": it.n, "off": (k - (parts.size() - 1) * 0.5) * 0.5, "spin": spin, "size": 1.5 if spin else 0.9, "last": k == parts.size() - 1})
+	it.node.queue_free()
+	game.clocked.erase(it.mat)
+	it.mat.set_shader_parameter("flash", 0.0)

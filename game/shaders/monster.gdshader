@@ -4,6 +4,7 @@ render_mode unshaded, shadows_disabled, fog_disabled;
 // per monster: x colour tile, y hit flash, z phase, w step speed
 uniform float hop = 0.3;
 uniform float squash = 0.16;
+uniform float shade = 0.42;
 uniform vec3 hit_color : source_color = vec3(1.0, 0.92, 0.98);
 
 void vertex() {
@@ -23,7 +24,8 @@ void vertex() {
 	VERTEX = v;
 	NORMAL = normalize(vec3(NORMAL.x / sx, NORMAL.y / sy, NORMAL.z / sx));
 	tile_uv = tile_origin(UV.x < 0.0 ? INSTANCE_CUSTOM.x : UV.x);
-	tint = COLOR.rgb;
+	// feet in shade, heads in light: seen from behind the squad this is what keeps a crowd from melting into one mass
+	tint = COLOR.rgb * mix(shade, 1.12, smoothstep(0.05, 0.95, VERTEX.y)) * (0.86 + 0.28 * fract(INSTANCE_CUSTOM.z * 7.31));
 	look = vec3(COLOR.a, hit, haze((MODELVIEW_MATRIX * vec4(v, 1.0)).z));
 }
 void fragment() {

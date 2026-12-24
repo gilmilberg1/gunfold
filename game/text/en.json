@@ -1,0 +1,61 @@
+{
+ "title": "GUNFOLD",
+ "how": "Drag to move. Your squad fires by itself.",
+ "play": "PLAY",
+ "again": "PLAY AGAIN",
+ "retry": "TRY AGAIN",
+ "level": "LEVEL %d",
+ "won": "VICTORY!",
+ "lost": "DEFEATED",
+ "kills": "Monsters popped: %d",
+ "coins": "Coins: %d",
+ "best": "Biggest squad: %d",
+ "perf": "Performance test (please screenshot)",
+ "perf_fps": "%d FPS average, %d in the heavy moments",
+ "perf_more": "Up to %d monsters, %d%% sharpness, version %s",
+ "more": "%d MORE",
+ "times2": "DOUBLE",
+ "times3": "TRIPLE",
+ "times": "%d TIMES",
+ "angry": "NOW IT'S ANGRY!",
+ "neon": {
+  "name": "Neon",
+  "boss": "BIG JELLY",
+  "blaster": [
+   "LASER PISTOL",
+   "LASER"
+  ],
+  "rapid": [
+   "PINK STORM",
+   "STORM"
+  ],
+  "scatter": [
+   "LIGHT FAN",
+   "FAN"
+  ],
+  "plasma": [
+   "PLASMA CANNON",
+   "CANNON"
+  ]
+ },
+ "day": {
+  "name": "Daylight",
+  "boss": "KING FUZZ",
+  "blaster": [
+   "BALL PISTOL",
+   "PISTOL"
+  ],
+  "rapid": [
+   "BALL STORM",
+   "STORM"
+  ],
+  "scatter": [
+   "BALL FAN",
+   "FAN"
+  ],
+  "plasma": [
+   "THUNDER CANNON",
+   "CANNON"
+  ]
+ }
+}

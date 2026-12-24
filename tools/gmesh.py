@@ -11,7 +11,7 @@ P.sph=lambda s,r,loc,m,rot=(0,0,0),seg=24:_s(s,r,loc,m,rot,_n(seg,6))
 P.cyl=lambda s,a,b,h,loc,m,rot=(0,0,0),bev=.02,seg=24,bs=2:_c(s,a,b,h,loc,m,rot,bev if Q>.45 else 0,_n(seg,5),max(1,int(bs*Q)))
 P.tor=lambda s,R,r,loc,m,rot=(0,0,0),sc=1,n=36,k=12,arc=360:_t(s,R,r,loc,m,rot,sc,_n(n,8),_n(k*.8,3),arc)
 P.tube=lambda s,pts,rad,m,k=14,sub=5,flat=1.0,cap=True:_tu(s,pts,rad,m,_n(k,5),max(1,int(sub*Q)),flat,cap)
-P.box=lambda s,size,loc,m,rot=(0,0,0),bev=.05,seg=3,taper=(1,1),shift=(0,0):_b(s,size,loc,m,rot,bev if (Q>.45 or min(size)>.1) and min(size)>.035 else 0,max(1,min(seg,int(seg*Q))),taper,shift)
+P.box=lambda s,size,loc,m,rot=(0,0,0),bev=.05,seg=3,taper=(1,1),shift=(0,0):_b(s,size,loc,m,rot,bev if Q>=.1 and (Q>.45 or min(size)>.1) and min(size)>.035 else 0,max(1,min(seg,int(seg*Q))),taper,shift)
 def setq(q,sharp=.55):
     global Q,SHARP; Q=q; SHARP=sharp
 def tris(bm): return sum(len(f.verts)-2 for f in bm.faces)

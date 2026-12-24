@@ -30,8 +30,10 @@ func setup(g) -> void:
 		if a.begins_with("--from="): from = float(a.trim_prefix("--from="))
 		if a.begins_with("--to="): to = float(a.trim_prefix("--to="))
 	game.perf.auto_quality = false
+	if every <= 0.0: game.hud.fps.hide()       # numbers from a recording mean nothing
 	if "--title" in OS.get_cmdline_user_args(): return
 	game.start.call_deferred()
+	(func(): game.audio._frame = 0; game.audio.log_it = "--sounds" in OS.get_cmdline_user_args()).call_deferred()
 	if "--end" in OS.get_cmdline_user_args():      # straight to an end screen
 		(func(): game.boss_down(Vector3(0, 1, -10)) if skill > 0.5 else game.crew_wiped()).call_deferred()
 
@@ -51,14 +53,14 @@ func _steer(dt: float) -> void:
 	var close := -99.0
 	for i in game.horde.n: close = maxf(close, game.horde.pz[i])
 	_deep = maxf(_deep, close)
-	if game.clock >= _log.size() * 5.0 + 5.0:       # robots left, how close the crowd got, crowd size
+	if game.clock >= _log.size() * 2.0 + 2.0:       # robots left, how close the crowd got, crowd size
 		_log.push_back("%d/%d/%d" % [game.squad.total(), roundi(_deep), game.horde.n]); _deep = -99.0
 	_think -= dt
 	if _think <= 0.0:
 		_think = 0.18 / skill
 		_target = _choose()
 	var s: Squad = game.squad
-	s.want_x = move_toward(s.want_x, clampf(_target, -s.limit(), s.limit()), dt * 6.0 * skill)
+	s.want_x = move_toward(s.want_x, clampf(_target, -s.limit(), s.limit()), dt * 9.0 * skill)
 	if game.charge >= 1.0 and (game.horde.n > 45 or game.boss.alive): game.zap()
 
 func _choose() -> float:
@@ -71,20 +73,25 @@ func _choose() -> float:
 	var at := 0.0
 	for i in h.n:
 		if h.pz[i] > danger: danger = h.pz[i]; at = h.px[i]
-	if danger > -8.0: return at
+	var near := -99.0
+	var prize := 0.0
 	for it in game.props.items:
-		if it.z > -26.0: return it.x
-	if game.boss.alive: return game.boss.x
-	return at if danger > -60.0 else 0.0
+		if it.z > -33.0 and it.z < s.front - 1.0 and it.z > near: near = it.z; prize = it.x
+	# monsters that get close come first; otherwise the prize
+	if near > -90.0 and danger < s.front - lerpf(4.5, 7.0, skill): return prize
+	if game.boss.alive and danger < -12.0: return game.boss.x
+	return at if danger > -45.0 else 0.0
 
 func _grab() -> void:
+	var at: int = game.audio._frame
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
-	img.save_png("%s/f_%03d_%s_%04.1f.png" % [shots_dir, _i, game.state, game.clock])
+	if every <= 0.0: img.save_jpg("%s/f_%05d.jpg" % [shots_dir, at], 0.94)
+	else: img.save_png("%s/f_%05d_%s_%04.1f.png" % [shots_dir, at, game.state, game.clock])
 	_i += 1
 
 func round_over() -> void:
-	print("EVERY5S ", " ".join(_log))
+	print("EVERY2S ", " ".join(_log))
 	_log.clear()
 	rounds -= 1
 	if rounds <= 0:

@@ -4,8 +4,9 @@ extends Node3D
 
 signal fired(x: float, y: float, z: float)
 
-const SHOWN := 48
-const REAR := 1.75
+const SHOWN := 72
+const REAR := 2.3
+const MOST_SHOTS := 150.0
 
 var game
 var n := 0               # robots on screen
@@ -29,6 +30,9 @@ var cool := PackedFloat32Array()
 var slots := PackedVector2Array()
 var meshes := {}
 var _cz := 0.0
+var back := 0.6
+var marching := true
+var pop := 0.0             # the whole squad jumps when it grows
 
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
@@ -36,16 +40,23 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 	for id in world.weapons:
 		var gun: String = world.weapons[id].gun
 		meshes[gun] = [
-			CrowdMesh.make(self, GMesh.load_mesh(world.crew.mesh % [gun, 0]), mat, 14),
-			CrowdMesh.make(self, GMesh.load_mesh(world.crew.mesh % [gun, 1]), mat, SHOWN)]
+			CrowdMesh.make(self, GMesh.load_mesh(world.crew.mesh % [gun, 0]), mat, 8),
+			CrowdMesh.make(self, GMesh.load_mesh(world.crew.mesh % [gun, 1]), mat, 24),
+			CrowdMesh.make(self, GMesh.load_mesh(world.crew.mesh % [gun, 2]), mat, SHOWN)]
 	# triangular lattice, nearest places first, a little wider than deep
 	var all: Array[Vector2] = []
-	for r in range(-6, 7):
-		for c in range(-6, 7):
+	for r in range(-8, 9):
+		for c in range(-8, 9):
 			all.push_back(Vector2(c + (0.5 if r % 2 != 0 else 0.0), r * 0.87))
-	all.sort_custom(func(a, b): return Vector2(a.x * 0.92, a.y * 1.12).length_squared() + a.y * 0.02 + a.x * 0.001 < Vector2(b.x * 0.92, b.y * 1.12).length_squared() + b.y * 0.02 + b.x * 0.001)
+	all.sort_custom(func(a, b): return _far(a) < _far(b))
 	for i in SHOWN:
 		slots.push_back(all[i])
+	_places = slots.duplicate()
+
+var _places := PackedVector2Array()
+## how far a place is from the middle of a small triangle, so that three stand as a triangle and not as a wall
+func _far(a: Vector2) -> float:
+	return Vector2((a.x - 0.5) * 0.94, (a.y - 0.29) * 1.08).length_squared() + a.y * 0.02 + a.x * 0.001
 
 func reset(count: int, weapon_name: String) -> void:
 	n = 0; extra = 0; x = 0.0; want_x = 0.0; vel = 0.0; firing = true
@@ -94,9 +105,13 @@ func nearest(px: float, pz: float) -> int:
 	return best
 
 func _measure() -> void:
-	var k := clampf((n - 8) / 32.0, 0.0, 1.0)
-	spacing = lerpf(1.04, 0.66, sqrt(k))
-	size = lerpf(1.0, 0.76, sqrt(k))
+	var k := clampf((n - 3) / 57.0, 0.0, 1.0)
+	spacing = lerpf(0.95, 0.56, pow(k, 0.45))
+	size = lerpf(1.0, 0.7, pow(k, 0.5))
+	var mid := Vector2.ZERO
+	for i in n: mid += _places[i]
+	mid /= maxf(1.0, n)
+	for i in n: slots[i] = _places[i] - mid
 	half = 0.35
 	var top := 0.0
 	var bot := 0.0
@@ -105,29 +120,34 @@ func _measure() -> void:
 		top = minf(top, slots[i].y * spacing); bot = maxf(bot, slots[i].y * spacing)
 	_cz = minf(REAR - bot, 0.35)
 	front = _cz + top - 0.75
+	back = _cz + bot
 
 func limit() -> float:
-	return maxf(0.5, 2.8 - half * 0.8)     # what the narrow end of the screen shows
+	return maxf(0.55, 3.15 - half)     # shoulder to the railing
 
 func step(dt: float) -> void:
 	want_x = clampf(want_x, -limit(), limit())
+	pop = maxf(0.0, pop - dt * 3.0)
 	var before := x
-	x = lerpf(x, want_x, 1.0 - exp(-dt * 16.0))
+	x = lerpf(x, want_x, 1.0 - exp(-dt * 30.0))       # nearly glued to the finger
 	vel = lerpf(vel, (x - before) / maxf(dt, 0.001), 1.0 - exp(-dt * 12.0))
+	var fan := int(weapon.get("fan", 1))
 	var rate: float = weapon.rate
-	var load := n * rate
+	var load := n * rate * fan
 	var boost := 1.0
-	if load > 78.0:             # keep the number of shots in the air bounded
-		boost = load / 78.0
+	if load > MOST_SHOTS:             # keep the number of shots in the air bounded; each one hits harder instead
+		boost = load / MOST_SHOTS
 		rate /= boost
 	boost *= float(total()) / maxf(1.0, n)
-	var follow := 1.0 - exp(-dt * 11.0)
+	var follow := 1.0 - exp(-dt * 20.0)
+	var settle := 1.0 - exp(-dt * 9.0)
 	var every := 1.0 / rate
 	var damage: float = weapon.damage * boost
+	var moved := x - before
 	for i in n:
 		var s := slots[i]
-		ux[i] += (x + s.x * spacing - ux[i]) * follow
-		uz[i] += (_cz + s.y * spacing - uz[i]) * follow
+		ux[i] += moved * follow + (x + s.x * spacing - ux[i]) * settle
+		uz[i] += (_cz + s.y * spacing - uz[i]) * settle
 		recoil[i] = maxf(0.0, recoil[i] - dt * 9.0)
 		glow[i] = maxf(0.0, glow[i] - dt * 2.6)
 		cool[i] -= dt
@@ -137,7 +157,9 @@ func step(dt: float) -> void:
 			recoil[i] = 1.0
 			var mx := ux[i] + 0.1 * size
 			var mz := uz[i] - 1.05 * size
-			game.shots.fire(mx, 1.0 * size, mz, game.rng.randf_range(-weapon.spread, weapon.spread), damage)
+			for f in fan:
+				var turn: float = (f - (fan - 1) * 0.5) * float(weapon.get("turn", 0.0)) + game.rng.randf_range(-weapon.spread, weapon.spread)
+				game.shots.fire(mx, 1.0 * size, mz, turn, damage)
 			fired.emit(mx, 1.0 * size, mz)
 
 func draw() -> void:
@@ -146,9 +168,10 @@ func draw() -> void:
 	for gun in meshes:
 		for m in meshes[gun]: m.begin()
 	var pair: Array = meshes[weapon.gun]
-	var m: CrowdMesh = pair[0] if n <= 13 else pair[1]
+	var m: CrowdMesh = pair[0] if n <= 8 else (pair[1] if n <= 24 else pair[2])
+	var big := size * (1.0 + 0.12 * pop)
 	for i in n:
-		m.put(ux[i], 0.02, uz[i], size, 1.0, -lean * 0.12, phase[i], recoil[i], lean, glow[i])
-		sh.put(ux[i], 0.03, uz[i], size * 1.55, 1.0, 0.0, 0.0, 0.16, 0.24, 0.6)
+		m.put(ux[i], 0.02 + pop * absf(sin(pop * 9.0 + phase[i])) * 0.35, uz[i], big, 1.0, -lean * 0.12, phase[i], recoil[i], lean, glow[i])
+		sh.put(ux[i], 0.03, uz[i], size * 1.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.62)
 	for gun in meshes:
 		for q in meshes[gun]: q.finish()

@@ -11,7 +11,8 @@ const GH := 74
 const CX := 0.7
 const X0 := -4.55
 const Z0 := -68.0
-const LOD_Z := -13.0
+const LANE := 3.2
+const LOD_Z := -11.0
 
 var game
 var n := 0
@@ -84,7 +85,15 @@ func damage(i: int, amount: float) -> bool:
 		return true
 	return false
 
-func step(dt: float, crew_x: float, crew_front: float, crew_half: float) -> void:
+## a stretch of crowd filling one lane, `per_m` monsters for every metre of road
+func fill(kind_name: String, z_near: float, z_far: float, per_m: float, cx: float, half: float, hp_scale: float) -> void:
+	var count := int((z_near - z_far) * per_m)
+	for i in count:
+		var z: float = z_near - (i + game.rng.randf()) / per_m
+		var seat := fmod(i * 0.618034, 1.0) * 2.0 - 1.0          # spreads neighbours apart instead of clumping
+		spawn(kind_name, clampf(cx + seat * half + game.rng.randf_range(-0.12, 0.12), -LANE, LANE), z, hp_scale)
+
+func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: float) -> void:
 	# drop the dead, move the rest, and file everyone by place for the shots
 	var i := 0
 	while i < n:
@@ -98,13 +107,13 @@ func step(dt: float, crew_x: float, crew_front: float, crew_half: float) -> void
 	var fade := dt * 7.0
 	for j in n:
 		var h := hit[j]
-		var z := pz[j] + speed[j] * dt * (1.0 - 0.65 * h)
+		var z := pz[j] + (moved + speed[j] * dt) * (1.0 - 0.72 * h)
 		var x := px[j]
 		var want := home[j]
-		if z > -15.0:
-			var pull := clampf((z + 15.0) / 11.0, 0.0, 1.0)
-			want = lerpf(want, crew_x + home[j] * 0.35, pull)
-		x += clampf(want - x, -1.0, 1.0) * dt * 1.7
+		if z > -9.0:            # close enough to go for the squad wherever it stands
+			var pull := clampf((z + 9.0) / 6.0, 0.0, 1.0)
+			want = lerpf(want, crew_x + (home[j] - crew_x) * 0.3, pull)
+		x += clampf(want - x, -1.0, 1.0) * dt * 3.0
 		var c := int((x - X0) / CX) + GW * int(z - Z0)
 		if c >= 0 and c < GW * GH:
 			var o := head[c]
@@ -115,7 +124,7 @@ func step(dt: float, crew_x: float, crew_front: float, crew_half: float) -> void
 					z -= dt * 0.7
 			link[j] = o
 			head[c] = j
-		x = clampf(x, -3.35, 3.35)
+		x = clampf(x, -3.2, 3.2)
 		px[j] = x; pz[j] = z
 		hit[j] = maxf(0.0, h - fade)
 		if z > crew_front and z < crew_front + 2.6 and absf(x - crew_x) < crew_half + 0.45:
@@ -133,7 +142,7 @@ func draw() -> void:
 		var yaw := x * 0.05
 		if z > LOD_Z:
 			near[_shape[k]].put(x, 0.02, z, s, 1.0, -yaw, _tile[k], hit[j], phase[j], _step[k])
-			sh.put(x, 0.025, z, s * 1.5, 1.0, 0.0, 0.05, 0.0, 0.09, 0.55)
+			sh.put(x, 0.025, z, s * 1.35, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
 		else:
 			far[_shape[k]].put(x, 0.02, z, s, 1.0, -yaw, _tile[k], hit[j], phase[j], _step[k])
 	for m in near: m.finish()

@@ -1,0 +1,160 @@
+{
+ "id": "day",
+ "backdrop": "res://worlds/day/sky.webp",
+ "backdrop_fov": 66.0,
+ "backdrop_aspect": 0.5294117647058824,
+ "sheet": "res://worlds/day/sheet.webp",
+ "fog_color": "#a5e2f5",
+ "fog_max": 0.62,
+ "ui": {
+  "panel": "#fffaf0",
+  "line": "#12a8a2",
+  "accent": "#ff6a3c",
+  "text": "#2b2352",
+  "good": "#2fd06a",
+  "ink": "#2b2352"
+ },
+ "music": "res://sfx/day_loop.ogg",
+ "crew": {
+  "mesh": "res://worlds/day/mesh/crew_%s_%d.gmesh",
+  "glow": "#ffffff"
+ },
+ "monster_mesh": "res://worlds/day/mesh/fuzz%d_%d.gmesh",
+ "monsters": {
+  "small": {
+   "shape": 0,
+   "tile": 1,
+   "hp": 1,
+   "speed": 1.5,
+   "size": 0.8,
+   "step": 8.0,
+   "coins": 1,
+   "color": "#9a5cff",
+   "stain": "#c9a8ff"
+  },
+  "big": {
+   "shape": 1,
+   "tile": 0,
+   "hp": 9,
+   "speed": 1.2,
+   "size": 1.35,
+   "step": 5.5,
+   "coins": 4,
+   "color": "#ff4a3c",
+   "stain": "#ffb09a"
+  },
+  "fast": {
+   "shape": 1,
+   "tile": 2,
+   "hp": 1,
+   "speed": 3.4,
+   "size": 0.74,
+   "step": 12.0,
+   "coins": 1,
+   "color": "#ff8a12",
+   "stain": "#ffd08a"
+  }
+ },
+ "boss": {
+  "mesh": "res://worlds/day/mesh/boss.gmesh",
+  "tile": 3,
+  "size": 3.3,
+  "color": "#8a48f2",
+  "throw_color": "#8a48f2"
+ },
+ "weapons": {
+  "blaster": {
+   "gun": "blaster",
+   "rate": 7.0,
+   "damage": 1.0,
+   "speed": 34.0,
+   "pierce": 0,
+   "spread": 0.01,
+   "size": [
+    0.17,
+    1.7
+   ],
+   "color": "#ff5a00",
+   "sound": "shot",
+   "core": "#ffd23a",
+   "ball": 1.0
+  },
+  "rapid": {
+   "gun": "rapid",
+   "rate": 11.0,
+   "damage": 0.8,
+   "speed": 42.0,
+   "pierce": 0,
+   "spread": 0.03,
+   "size": [
+    0.15,
+    2.0
+   ],
+   "color": "#ff2f86",
+   "sound": "shot_rapid",
+   "core": "#ffc0de",
+   "ball": 1.0,
+   "pickup": "res://worlds/day/mesh/gun_rapid.gmesh"
+  },
+  "scatter": {
+   "gun": "scatter",
+   "rate": 4.6,
+   "damage": 1.1,
+   "speed": 34.0,
+   "pierce": 0,
+   "spread": 0.01,
+   "size": [
+    0.17,
+    1.6
+   ],
+   "color": "#12b84a",
+   "sound": "shot_scatter",
+   "fan": 3,
+   "turn": 0.075,
+   "core": "#d8ff8a",
+   "ball": 1.0,
+   "pickup": "res://worlds/day/mesh/gun_scatter.gmesh"
+  },
+  "plasma": {
+   "gun": "plasma",
+   "rate": 2.6,
+   "damage": 4.0,
+   "speed": 30.0,
+   "pierce": 0,
+   "spread": 0.01,
+   "size": [
+    0.32,
+    2.6
+   ],
+   "color": "#ff3b6a",
+   "sound": "shot_plasma",
+   "blast": 1.5,
+   "core": "#ffe27a",
+   "ball": 1.0,
+   "pickup": "res://worlds/day/mesh/gun_plasma.gmesh"
+  }
+ },
+ "bright": 1.0,
+ "street": {
+  "rail": "res://worlds/day/mesh/rail.gmesh",
+  "sides": [
+   "res://worlds/day/mesh/side.gmesh"
+  ],
+  "side_every": 19.0,
+  "side_x": 4.7,
+  "crowd_lane": "#e9dcc3",
+  "prize_lane": "#8fd6ee",
+  "line_color": "#ffffff",
+  "arrow_color": "#ffffff",
+  "slab": 0.035,
+  "foam": "#ffffff"
+ },
+ "prize": {
+  "barrel": "res://worlds/day/mesh/barrel.gmesh",
+  "outline": "#123a8a",
+  "sign": "#ffffff",
+  "sign_outline": "#0f58c8",
+  "color": "#ffd23a",
+  "tile": 13
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "world": "neon",
+ "seed": 11,
+ "start_crew": 1,
+ "start_weapon": "blaster",
+ "pace": 5.0,
+ "length": 170,
+ "road": [
+  {
+   "at": 13,
+   "prize": "crew",
+   "n": 2,
+   "need": 5,
+   "side": "right"
+  },
+  {
+   "at": 24,
+   "prize": "rapid",
+   "n": 1,
+   "need": 12,
+   "side": "right"
+  },
+  {
+   "at": 36,
+   "prize": "times",
+   "n": 2,
+   "need": 26,
+   "side": "right"
+  },
+  {
+   "at": 48,
+   "prize": "crew",
+   "n": 6,
+   "need": 50,
+   "side": "right"
+  },
+  {
+   "at": 60,
+   "prize": "scatter",
+   "n": 1,
+   "need": 100,
+   "side": "right"
+  },
+  {
+   "at": 72,
+   "prize": "times",
+   "n": 2,
+   "need": 170,
+   "side": "right"
+  },
+  {
+   "at": 84,
+   "prize": "times",
+   "n": 2,
+   "need": 340,
+   "side": "right"
+  },
+  {
+   "at": 96,
+   "prize": "plasma",
+   "n": 1,
+   "need": 600,
+   "side": "right"
+  },
+  {
+   "at": 108,
+   "prize": "crew",
+   "n": 20,
+   "need": 800,
+   "side": "right"
+  },
+  {
+   "at": 15,
+   "long": 13,
+   "crowd": "small",
+   "per_m": 0.7,
+   "hp": 1.0,
+   "side": "left"
+  },
+  {
+   "at": 28,
+   "long": 20,
+   "crowd": "small",
+   "per_m": 1.5,
+   "hp": 1.0,
+   "side": "left"
+  },
+  {
+   "at": 48,
+   "long": 14,
+   "crowd": "small",
+   "per_m": 2.2,
+   "hp": 2.25,
+   "side": "left"
+  },
+  {
+   "at": 62,
+   "long": 18,
+   "crowd": "small",
+   "per_m": 2.8,
+   "hp": 3.75,
+   "side": "left"
+  },
+  {
+   "at": 58,
+   "long": 50,
+   "crowd": "big",
+   "per_m": 0.12,
+   "hp": 2.4,
+   "side": "left"
+  },
+  {
+   "at": 80,
+   "long": 24,
+   "crowd": "small",
+   "per_m": 3.2,
+   "hp": 6.0,
+   "side": "left"
+  },
+  {
+   "at": 104,
+   "long": 66,
+   "crowd": "small",
+   "per_m": 3.2,
+   "hp": 14.4,
+   "side": "left"
+  },
+  {
+   "at": 112,
+   "long": 58,
+   "crowd": "small",
+   "per_m": 2.4,
+   "hp": 14.4,
+   "side": "right"
+  },
+  {
+   "at": 112,
+   "long": 55,
+   "crowd": "big",
+   "per_m": 0.25,
+   "hp": 9.0,
+   "side": "left",
+   "wide": true
+  }
+ ]
+}

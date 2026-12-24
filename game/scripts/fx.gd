@@ -11,15 +11,18 @@ var _q := 0
 var _b := 0
 var _sparked := 0
 var trauma := 0.0
+var mat: ShaderMaterial
 var _quad_end := PackedFloat32Array()
 var _burst_end := PackedFloat32Array()
 const AWAY := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3(0, -50, 0))
 
 func setup(g, sheet: Material) -> void:
 	game = g
-	var mat := ShaderMaterial.new()
+	mat = ShaderMaterial.new()
 	mat.shader = load("res://shaders/fx.gdshader")
 	game.follow_time(mat)
+	mat.set_shader_parameter("solid", float(game.world.get("bright", 0.0)))
+	mat.render_priority = 2
 	var quad := QuadMesh.new()
 	quads = _make(quad, mat, QUADS)
 	bursts = _make(_drops(), sheet, BURSTS)
@@ -107,8 +110,11 @@ func muzzle(x: float, y: float, z: float, color: Color) -> void:
 
 func splash(p: Vector3, size: float, tile: float, color: Color) -> void:
 	burst(p, size, tile)
-	quad(Vector3(p.x, 0.035 + game.rng.randf() * 0.01, p.z), size * 0.95, 1.5, 1, color)
+	quad(Vector3(p.x, 0.035 + game.rng.randf() * 0.01, p.z), size * 0.85, 0.9, 1, color)
 	quad(p + Vector3(0, 0.1, 0.4), size * 1.0, 0.16, 0, color.lightened(0.35))
 
 func shake(amount: float) -> void:
 	trauma = minf(1.0, trauma + amount)
+
+func ride(pace: float) -> void:
+	mat.set_shader_parameter("road_speed", pace)

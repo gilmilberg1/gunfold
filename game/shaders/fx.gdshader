@@ -3,6 +3,8 @@ render_mode unshaded, shadows_disabled, fog_disabled, blend_premul_alpha, depth_
 // One quad per effect; everything it does follows from when it was born.
 // custom: x birth (on an 8 second dial), y life, z seed, w kind (0 flash, 1 splat, 2 ring, 3 glow, 4 warning circle)
 uniform float game_time = 0.0;
+uniform float road_speed = 0.0; // marks on the ground ride along with it
+uniform float solid = 0.0;      // 1 on a bright road, where light alone would not show
 varying vec2 q;
 varying vec3 col;
 varying vec4 k; // age 0..1, kind, seed, size
@@ -12,6 +14,7 @@ void vertex() {
 	q = UV * 2.0 - 1.0;
 	col = COLOR.rgb;
 	vec3 o = MODEL_MATRIX[3].xyz;
+	if (kind > 0.5 && kind < 2.5) { o.z += age * INSTANCE_CUSTOM.y * road_speed; }
 	float s = length(MODEL_MATRIX[0].xyz);
 	if (age < 0.0 || age >= 1.0) { s = 0.0; }
 	float grow = 1.0;
@@ -33,15 +36,17 @@ void fragment() {
 		float w = 0.62 + 0.38 * cos(a * 7.0 + k.z * 6.28);
 		float star = smoothstep(w, w * 0.45, r);
 		c = mix(col, vec3(1.0), 0.65) * star * left + col * max(0.0, 1.0 - r) * 0.4 * left;
+		al = star * left * solid; c = mix(c, mix(col, vec3(1.0), smoothstep(0.6, 0.1, r)) * al, solid);
 	} else if (k.y < 1.5) {     // jelly puddle
 		float w = 0.78 + 0.09 * sin(a * 3.0 + k.z * 20.0) + 0.06 * sin(a * 5.0 - k.z * 31.0) + 0.03 * sin(a * 9.0 + k.z * 50.0);
 		float body = smoothstep(w, w - 0.12, r);
 		float shine = smoothstep(0.2, 0.05, length(q - vec2(-0.18, -0.22)));
-		al = body * 0.8 * smoothstep(1.0, 0.55, k.x);
+		al = body * 0.55 * smoothstep(1.0, 0.55, k.x);
 		c = (col * (0.45 + 0.5 * smoothstep(0.2, w, r)) + shine * 0.5) * al;
 	} else if (k.y < 2.5) {     // shock ring
-		float b = smoothstep(0.72, 0.93, r) * smoothstep(1.0, 0.95, r);
-		c = (col + 0.35) * b * left * 1.3;
+		float b = smoothstep(0.84, 0.95, r) * smoothstep(1.0, 0.96, r);
+		c = (col + 0.12) * b * left * 0.9;
+		al = b * left * solid; c = mix(c, col * al, solid);
 	} else if (k.y < 3.5) {     // soft glow
 		float g = max(0.0, 1.0 - r);
 		c = col * g * g * left;

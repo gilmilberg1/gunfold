@@ -3,6 +3,7 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import gmesh
 from gmesh import *
 from neon_lib import *
+from guns import *
 OUT=sys.argv[1]; ONLY=sys.argv[2].split(',') if len(sys.argv)>2 else None
 W1=(1,1,1)
 def srgb(h): h=h.lstrip('#'); return tuple(int(h[i:i+2],16)/255 for i in (0,2,4))
@@ -38,16 +39,7 @@ def bot_parts(gun='blaster'):
     g.tube([(.34,0,1.08),(.42,.04,.92),(.22,.26,.93)],[.08,.075,.07],dark); g.tube([(-.34,0,1.08),(-.37,.24,.92),(-.02,.56,.95)],[.08,.075,.07],dark)
     g.tube([(.41,.07,.92),(.25,.24,.93)],[.105,.09],white); g.tube([(-.35,.28,.92),(-.1,.5,.945)],[.105,.09],white)
     for q in((.17,.3,.92),(.03,.6,.95)): g.sph((.08,.09,.075),q,grey,seg=12)
-    if gun=='blaster':
-        g.box((.12,.5,.17),(rx,.34,rz),white,bev=.045,seg=4,taper=(.75,.95)); g.box((.09,.34,.1),(rx,.72,rz),dark,bev=.03); g.box((.13,.4,.03),(rx,.38,rz),cy,bev=0); g.cyl(.05,.05,.14,(rx,.94,rz),grey,rot=(90,0,0),bev=.012); g.cyl(.036,.036,.02,(rx,1.015,rz),cy,rot=(90,0,0),bev=0)
-        for y in(.62,.7,.78): g.tor(.06,.014,(rx,y,rz),cy,rot=(90,0,0),n=18,k=8)
-        g.box((.05,.18,.05),(rx,.34,rz+.12),dark,bev=.02); g.box((.07,.09,.17),(rx,.34,rz-.15),orange,rot=(10,0,0),bev=.025)
-    elif gun=='rapid':                               # three short barrels
-        g.box((.2,.46,.2),(rx,.34,rz),white,bev=.06,seg=4,taper=(.8,.95)); g.box((.21,.3,.04),(rx,.36,rz+.02),orange,bev=0); g.cyl(.12,.12,.12,(rx,.62,rz),dark,rot=(90,0,0),bev=.02,seg=14)
-        for a in range(3):
-            t=a*2.094+.52; g.cyl(.04,.04,.42,(rx+.07*math.cos(t),.86,rz+.07*math.sin(t)),grey,rot=(90,0,0),bev=.0,seg=10); g.cyl(.03,.03,.02,(rx+.07*math.cos(t),1.08,rz+.07*math.sin(t)),mg,rot=(90,0,0),bev=0,seg=8)
-        g.tor(.13,.018,(rx,.72,rz),mg,rot=(90,0,0),n=18,k=8); g.cyl(.1,.1,.16,(rx,.3,rz+.17),orange,rot=(90,0,0),bev=.02,seg=14)
-    else: g.merge(cannon(),M((rx+.02,.5,rz+.06),(0,0,0),(.52,.52,.52)))
+    hold(g,gun,rx,rz)
     h=G[5]; hz=1.47; h.cyl(.12,.13,.1,(0,0,1.24),dark,bev=.0); h.sph((.27,.28,.26),(0,0,hz),white,seg=30); h.sph((.2,.16,.14),(0,.14,hz-.13),white,seg=14)
     h.sph((.235,.2,.13),(0,.135,hz+.02),dark,seg=18); h.tor(.262,.022,(0,.05,hz+.03),cy,sc=(.95,1.09,1.2),rot=(4,0,0)); h.box((.36,.03,.04),(0,.332,hz+.03),cy,bev=0)
     for q in(-1,1): h.box((.05,.26,.09),(q*.12,-.05,hz+.235),orange,rot=(-10,q*24,0),bev=.02,taper=(.7,.6),shift=(0,-.05))
@@ -55,23 +47,12 @@ def bot_parts(gun='blaster'):
     for q in(-1,1): h.cyl(.032,.032,.03,(q*.17,-.225,hz+.03),orange,rot=(90,0,-q*36),bev=0,seg=10)
     for sx in(-1,1): h.cyl(.085,.075,.06,(sx*.27,0,hz),grey,rot=(0,sx*90,0),bev=.018,seg=16); h.cyl(.04,.04,.065,(sx*.275,0,hz),cy,rot=(0,sx*90,0),bev=0,seg=10)
     h.tube([(.28,-.02,hz+.04),(.31,-.06,hz+.26),(.31,-.09,hz+.38)],[.014,.011,.008],grey,k=5); h.sph((.026,)*3,(.31,-.09,hz+.4),mg,seg=8); return G
-def cannon():
-    wq=P(); wq.box((.34,1.0,.38),(0,0,0),white,bev=.12,seg=5,taper=(.75,.95)); wq.box((.36,.6,.08),(0,-.02,.0),orange,bev=.03); wq.box((.26,.4,.26),(0,-.62,-.02),dark,bev=.08,seg=4); wq.box((.12,.14,.34),(0,-.35,-.3),dark,rot=(15,0,0),bev=.04)
-    for sz in(-1,1): wq.box((.1,.95,.09),(0,.85,sz*.13),grey,bev=.03); wq.box((.12,.8,.036),(0,.85,sz*.08),am,bev=0)
-    wq.sph((.1,.3,.1),(0,.72,0),am,seg=14)
-    for yy in(.5,.8,1.1): wq.tor(.2,.035,(0,yy,0),dark,rot=(90,0,0),n=24,k=8)
-    wq.cyl(.14,.14,.3,(0,.0,.28),grey,rot=(90,0,0),bev=.04); wq.cyl(.1,.1,.31,(0,.0,.28),am,rot=(90,0,0),bev=.0); return wq
-def rapid_gun():
-    g=P(); g.box((.4,.95,.42),(0,0,0),white,bev=.12,seg=5,taper=(.8,.95)); g.box((.42,.6,.09),(0,.02,.04),orange,bev=0); g.box((.26,.4,.26),(0,-.6,-.03),dark,bev=.08,seg=4); g.cyl(.25,.25,.24,(0,.58,0),dark,rot=(90,0,0),bev=.04,seg=20); g.box((.12,.14,.34),(0,-.3,-.32),dark,rot=(15,0,0),bev=.04)
-    for a in range(3):
-        t=a*2.094+.52; x,z=.145*math.cos(t),.145*math.sin(t); g.cyl(.085,.085,.9,(x,1.08,z),grey,rot=(90,0,0),bev=.02,seg=14); g.cyl(.06,.06,.03,(x,1.55,z),mg,rot=(90,0,0),bev=0,seg=12)
-    g.tor(.27,.04,(0,.8,0),mg,rot=(90,0,0),n=24,k=8); g.tor(.26,.035,(0,1.25,0),dark,rot=(90,0,0),n=24,k=8); g.cyl(.2,.2,.34,(0,-.05,.34),orange,rot=(90,0,0),bev=.05,seg=20); return g
-for gun in('blaster','rapid','plasma'):
-    for lod,q,cull in((0,.55,-.25),(1,.2,-.15)):
+for gun in('blaster','rapid','scatter','plasma'):
+    for lod,q,cull in((0,.55,-.25),(1,.2,-.15),(2,.05,-.1)):
         n=f'crew_{gun}_{lod}'
         if not want(n): continue
         o=Out()
-        for k in range(7): setq(q if lod==0 or k!=5 else .36,.55 if lod==0 else .2); o.add(bot_parts(gun)[k],tiler(CREWT),k,(CAMD,cull))
+        for k in range(7): setq(q if lod==0 or k!=5 else (.36,.24)[lod-1],.55 if lod==0 else .2); o.add(bot_parts(gun)[k],tiler(CREWT),k,(CAMD,cull))
         o.ao(.45,strength=.8).write(f'{OUT}/{n}.gmesh')
 if want('crew_hero'):
     setq(.9); o=Out(); [o.add(p,tiler(CREWT),k) for k,p in bot_parts('blaster').items()]; o.ao(.45,strength=.8).write(f'{OUT}/crew_hero.gmesh')
@@ -117,4 +98,23 @@ if want('crate'):
     Out().add(c,tiler(PROPT),0,(CAMD,-.3)).ao(.6,floor=0).write(f'{OUT}/crate.gmesh')
 if want('gun_plasma'): setq(1); Out().add(cannon(),tiler(PROPT)).ao(.4).write(f'{OUT}/gun_plasma.gmesh')
 if want('gun_rapid'): setq(1); Out().add(rapid_gun(),tiler(PROPT)).ao(.4).write(f'{OUT}/gun_rapid.gmesh')
-for t,n in(('כפול','double'),('פי','times')): pass
+if want('gun_scatter'): setq(1); Out().add(scatter_gun(),tiler(PROPT)).ao(.4).write(f'{OUT}/gun_scatter.gmesh')
+if want('barrel'):
+    setq(1); c=P(); c.cyl(.84,.84,1.5,(0,0,.77),white,bev=.14,bs=4,seg=30)
+    for z in(.18,1.36): c.tor(.85,.07,(0,0,z),cy,n=34,k=8)
+    c.cyl(.86,.86,.72,(0,0,.77),dark,bev=0,seg=30); c.cyl(.66,.66,.06,(0,0,1.53),cyd,bev=0,seg=26); Out().add(c,tiler(PROPT),0,(CAMD,-.3)).ao(.6,strength=.2).write(f'{OUT}/barrel.gmesh')
+if want('rail'):      # 2.5 m of road edge
+    setq(.6); c=P(); c.box((.34,2.5,.5),(0,0,.1),dark,bev=0); c.box((.12,2.5,.09),(0,0,.4),cy,bev=0); c.box((.3,.3,.75),(0,0,.3),grey,bev=.05,seg=2,taper=(.8,.8)); Out().add(c,tiler(PROPT),0,(CAMD,-.45)).ao(.5).write(f'{OUT}/rail.gmesh')
+for v in range(2):    # quiet towers that slide past, few lit windows so they never compete with the road
+    if not want(f'side{v}'): continue
+    rn=random.Random(20+v); setq(.6); c=P(); w,h=(4.4,15) if v==0 else (3.8,11); body=bpy.data.materials.new('tower'); w1=bpy.data.materials.new('w1'); w2=bpy.data.materials.new('w2'); edge=bpy.data.materials.new('edge')
+    c.box((w,5,h),(0,0,h/2-9),body,bev=0); c.box((w*.6,3,2.4),(0,0,h-9+1.2),body,bev=0); c.box((w+.06,5.06,.12),(0,0,h-9.1),edge,bev=0)
+    for sx in(-1,1):
+        for y in range(5):
+            for z in range(int(h/1.1)):
+                if rn.random()<.3: c.box((.04,.5,.55),(sx*(w/2+.01),y-2,z*1.1-8.6),rn.choice((w1,w1,w2)),bev=0)
+    for x in range(int(w)):
+        for z in range(int(h/1.1)):
+            if rn.random()<.3: c.box((.5,.04,.55),(x-w/2+.7,-2.51,z*1.1-8.6),rn.choice((w1,w1,w2)),bev=0)
+    TT=dict(tower=(0,srgb('#241a55'),0.),w1=(0,srgb('#5e6ad8'),0.),w2=(0,srgb('#c05cc0'),0.),edge=(0,srgb('#4b46b8'),0.))
+    Out().add(c,lambda n:TT[n],0,(CAMD,-.45)).ao(.1,rays=1).write(f'{OUT}/side{v}.gmesh')
