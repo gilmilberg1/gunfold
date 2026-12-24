@@ -8,6 +8,7 @@ uniform float radius = 4.4;
 uniform float heat = 0.0;
 uniform float fill = 0.0;
 uniform float seen = 1.0;
+uniform float ours = 0.0;                 // gold: help is coming down here, nothing to run from
 void fragment() {
 	if (kind < 0.5) {
 		vec2 p = (UV - 0.5) * radius * 2.1;
@@ -18,8 +19,9 @@ void fragment() {
 		float in_ = step(r, radius - 0.1);
 		float pulse = 0.5 + 0.5 * sin(game_time * 14.0);
 		vec3 c = mix(vec3(1.0, 0.62, 0.16), vec3(1.0, 0.25, 0.08), heat);
+		c = mix(c, mix(vec3(1.0, 0.80, 0.22), vec3(1.0, 0.93, 0.55), heat), ours);
 		ALBEDO = mix(c, vec3(1.0, 0.95, 0.8), heat * pulse * 0.6 * edge);
-		ALPHA = (edge * mix(dash * 0.95, 1.0, heat) + in_ * (0.30 + heat * (0.12 + 0.12 * pulse))) * seen;
+		ALPHA = (edge * mix(dash * 0.95, 1.0, heat) + in_ * (0.30 - 0.14 * ours + heat * (0.12 + 0.12 * pulse))) * seen;
 	} else {
 		vec2 e = min(UV, 1.0 - UV) * vec2(3.1, 19.0);
 		float rim = smoothstep(0.12, 0.05, min(e.x, e.y));

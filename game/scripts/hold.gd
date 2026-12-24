@@ -155,7 +155,7 @@ func step(dt: float) -> void:
 			_booms.remove_at(i)
 			game.fx.quad(Vector3(b[0], 0.7, b[1] + 0.3), b[2] * 1.5, 0.4, 6, Color.WHITE)
 			game.audio.play("boom", 1.25, -5.0)
-			if b[5] in ["barrage", "heli"]: bang(b[0], b[1], b[2], 0.45, 1.15)
+			if b[5] in ["barrage", "heli", "rocket"]: bang(b[0], b[1], b[2], 0.45, 1.15)
 			if has("inferno") and b[5] == "boom":
 				for j in h.n: if absf(h.px[j] - b[0]) < b[2] and absf(h.pz[j] - b[1]) < b[2]: h.burn[j] = 2.6
 			hurt(b[0], b[1], b[2], b[3], b[5])
@@ -553,6 +553,7 @@ func auto(dt: float) -> void:
 				if b.state == "charge" or (b.state == "mark" and b.t > 0.35 / k):
 					if absf(b.lane - x) < s.half + 0.9: v -= 260.0 * minf(1.0, k * k)
 				elif absf(b.x - x) < 1.0: v += 2.0
+			v += k * allies.worth(x)
 			for a in allies.crates: if a.z > -29.0 and absf(a.x - x) < s.half + 0.5: v += (3.2 if k >= 0.9 else 1.2) * (1.0 + 1.2 * (1.0 - a.hp / a.max))
 			for b in _balls:
 				if fmod(absf(b.to.x) * 37.7, 1.0) > k: continue         # a weak hand misses some of them altogether

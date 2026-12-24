@@ -8,6 +8,9 @@ signal touched(i: int)
 const CAP := 260
 var dead: Array = []         # [x, z, size, phase, step, age, side]: thrown back and burning away
 var card: CrowdMesh
+var fall: CrowdMesh          # his drawn fall, for the nearest dead; the rest are simply thrown back
+const FALLS := 22
+var falling := 0
 const GW := 9
 const GH := 74
 const CX := 1.1
@@ -65,6 +68,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 		shapes = maxi(shapes, s + 1)
 	if world.has("monster_cards"):
 		card = Cards.make(game, self, world.monster_cards, CAP, -2)
+		if world.has("monster_fall"): fall = Cards.make(game, self, world.monster_fall, FALLS, -3)
 		return
 	if world.has("monster_people"):       # with hide, muscle and a charge of their own (tools/crowdify.py)
 		var all := [near, far, tiny]
@@ -79,7 +83,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 		if FileAccess.file_exists(world.monster_mesh % [s, 2]): tiny.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 2]), mat, CAP))
 
 func clear() -> void:
-	n = 0; dead.clear(); dealt.clear(); by = "gun"; rush = 1.0; bite = 2.6
+	n = 0; dead.clear(); falling = 0; dealt.clear(); by = "gun"; rush = 1.0; bite = 2.6
 
 func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
 	if n >= CAP:
@@ -108,11 +112,17 @@ func damage(i: int, amount: float) -> bool:
 	hp[i] -= amount
 	hit[i] = 1.0
 	if hp[i] <= 0.0:
-		if card and dead.size() < 48: dead.push_back([px[i], pz[i], size[i], phase[i], _step[kind[i]], 0.0])
+		if card and dead.size() < 48: _fell(i)
 		was_cold = cold[i] > 0.0; was_lit = burn[i] > 0.0
 		died.emit(px[i], 0.5 * size[i], pz[i], kind[i], size[i])
 		return true
 	return false
+
+## the nearest get the whole drawn fall, those far off or beyond the limit the quick one
+func _fell(i: int) -> void:
+	var full: bool = fall != null and falling < ([FALLS, 14, 9, 6][mini(game.perf.step, 3)]) and pz[i] > -31.0
+	if full: falling += 1
+	dead.push_back([px[i], pz[i], size[i], phase[i], _step[kind[i]], 0.0, full])
 
 ## a stretch of crowd filling one lane, `per_m` monsters for every metre of road
 func fill(kind_name: String, z_near: float, z_far: float, per_m: float, cx: float, half: float, hp_scale: float) -> void:
@@ -125,9 +135,12 @@ func fill(kind_name: String, z_near: float, z_far: float, per_m: float, cx: floa
 func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: float) -> void:
 	for k in range(dead.size() - 1, -1, -1):
 		var d: Array = dead[k]
-		d[5] += dt / 0.42
-		d[1] += moved - dt * 5.0 * (1.0 - d[5])
-		if d[5] >= 1.0: dead.remove_at(k)
+		var full: bool = d.size() > 6 and d[6]
+		d[5] += dt / (0.78 if full else 0.42)
+		d[1] += moved - dt * (4.2 * maxf(0.0, 1.0 - 1.6 * d[5]) if full else 5.0 * (1.0 - d[5]))
+		if d[5] >= 1.0:
+			if full: falling -= 1
+			dead.remove_at(k)
 	# drop the dead, move the rest, and file everyone by place for the shots
 	var i := 0
 	while i < n:
@@ -172,12 +185,23 @@ func draw() -> void:
 	if card:
 		card.begin()
 		var all := pz
-		if not dead.is_empty():
+		var quick: Array = dead
+		if fall:
+			fall.begin()
+			var slow: Array = dead.filter(func(d): return d.size() > 6 and d[6])
+			quick = dead.filter(func(d): return not (d.size() > 6 and d[6]))
+			var zs := PackedFloat32Array(); for d in slow: zs.push_back(d[1])
+			for j in Cards.far_first(zs, slow.size()):
+				var d: Array = slow[j]
+				fall.put(d[0], 0.0, d[1], d[2], 1.0, 0.0, maxf(0.01, d[5]), 0.15 * maxf(0.0, 1.0 - 3.0 * d[5]), d[3], 0.0)
+				if d[5] < 0.7 and d[1] > -34.0: sh.put(d[0], 0.025, d[1], d[2] * 1.3, 1.0, 0.0, 0.0, 0.0, 0.0, 0.5 * (1.0 - d[5]))
+			fall.finish()
+		if not quick.is_empty():
 			all = pz.slice(0, n)
-			for d in dead: all.push_back(d[1])
-		for j in Cards.far_first(all, n + dead.size()):
+			for d in quick: all.push_back(d[1])
+		for j in Cards.far_first(all, n + quick.size()):
 			if j >= n:
-				var d: Array = dead[j - n]
+				var d: Array = quick[j - n]
 				card.put(d[0], 0.0, d[1], d[2], 1.0, 0.0, maxf(0.01, d[5]), 0.35, d[3], d[4])
 				card.dye(Color.WHITE)
 				continue

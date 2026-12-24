@@ -10,6 +10,7 @@ uniform float foot = 0.9;                 // where in the frame, from the top, t
 uniform float beast = 0.0;
 uniform float cadence = 1.9;              // whole strides a second
 uniform float gait = 1.0;
+uniform float once = 0.0;                 // 1: the sheet is a fall, played through once by INSTANCE_CUSTOM.x
 uniform float flash = 0.0;
 uniform float game_time = 0.0;
 uniform vec3 grade = vec3(1.0);
@@ -38,6 +39,7 @@ void vertex() {
 	tint = COLOR.rgb;
 	float speed = mix(cadence * (0.94 + 0.12 * fract(seed * 3.7)), INSTANCE_CUSTOM.w / 6.2832, beast);
 	float f = floor(fract(game_time * speed * max(gait, 0.001) + seed) * count);
+	if (once > 0.5) f = min(8.0, 1.0 + floor(INSTANCE_CUSTOM.x * 15.0));      // his last three pictures, flat with the arms spread, are never shown: it burns away first
 	s *= 0.95 + 0.1 * fract(seed * 5.77);
 	vec2 c = UV;                                   // 0..1, from the top left of the frame
 	vec2 p = vec2(c.x - 0.5, foot - c.y) * extent * s;
@@ -45,7 +47,8 @@ void vertex() {
 	vec3 right = INV_VIEW_MATRIX[0].xyz, up = INV_VIEW_MATRIX[1].xyz, to = CAMERA_POSITION_WORLD - o;
 	float hit = INSTANCE_CUSTOM.y;
 	gone = beast * INSTANCE_CUSTOM.x;
-	if (gone > 0.0) {               // thrown off its feet
+	if (once > 0.5) { p.y += sin(min(gone * 1.9, 1.0) * 3.1416) * 0.30 * s; gone = max(0.001, (gone - 0.46) * 1.85); }      // a short flight, drawn; embers only once it lies
+	else if (gone > 0.0) {               // thrown off its feet
 		float turn = (fract(seed * 7.7) > 0.5 ? 1.0 : -1.0) * gone * (0.5 + 0.7 * fract(seed * 3.1));
 		p = vec2(p.x * cos(turn) - p.y * sin(turn), p.x * sin(turn) + p.y * cos(turn));
 		p.y += sin(gone * 3.1416) * 0.45 * s;

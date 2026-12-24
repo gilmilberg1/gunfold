@@ -1,10 +1,10 @@
 """Gil's tank and gunship, cut from their magenta. gil_vehicles.py SRC_DIR OUT_DIR"""
 import sys; import numpy as np; from PIL import Image; from scipy import ndimage as N
 S,O=sys.argv[1:3]
-def key(f):
+def key(f,red=False):
     a=np.asarray(Image.open(f).convert('RGB'),np.float32)/255; r,g,b=a[...,0],a[...,1],a[...,2]
     m=np.minimum(r,b)-g; al=1-np.clip((m-.10)/.62,0,1); al=np.where(m<.10,1,al)
-    c=(a-(1-al[...,None])*np.array([.985,.012,.99]))/np.maximum(al[...,None],.08); lim=np.maximum(c[...,1]*1.12+.03,0); c[...,0]=np.minimum(c[...,0],np.maximum(lim*1.35,c[...,1]*1.6)); c[...,2]=np.minimum(c[...,2],lim); return np.clip(c,0,1),al
+    c=(a-(1-al[...,None])*np.array([.985,.012,.99]))/np.maximum(al[...,None],.08); lim=np.maximum(c[...,1]*1.12+.03,0); c[...,0]=np.where(red,c[...,0],np.minimum(c[...,0],np.maximum(lim*1.35,c[...,1]*1.6))); c[...,2]=np.minimum(c[...,2],lim); return np.clip(c,0,1),al
 def solid(c,al,q=2.5):
     al=N.minimum_filter(al,3)
     ins=(al>.96).astype(np.float32); w=N.gaussian_filter(ins,q)+1e-5; f=np.stack([N.gaussian_filter(c[...,i]*ins,q)/w for i in range(3)],-1); return np.where(al[...,None]>.96,c,f)
@@ -35,3 +35,9 @@ def short(a):
 c,al=solid(c,al),al; b=N.gaussian_filter1d(c[cut_:],1.6,axis=0); c=c.copy(); c[cut_:]=b; c,al=short(c),short(al)
 # the body behind the wings a little broader, as it is in the game's steeper view
 save(c,al,'heli',460,sy=.86)
+# the missile lies with its nose to the right; both pictures stand it up. On the barrel its fins are down inside the drum,
+# so that no bar crosses the body; in the air the whole of it flies, tail first in its own fire
+c,al=key(S+'/missile_magenta.jpg',True); c=solid(c,al); up=lambda a:np.rot90(a,1)
+save(up(c),up(al),'missile',150)
+yy,xx=np.mgrid[0:al.shape[0],0:al.shape[1]]; part=al*np.clip((xx-392+26*np.sqrt(np.clip(1-((yy-379)/84)**2,0,1)))/2,0,1)      # its foot is round, as it stands on the lid
+save(up(c),up(part),'missile_top',150)

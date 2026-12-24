@@ -121,7 +121,7 @@ func last_word(c: Control, y: float) -> void:
 	# what this run was built of, and how much each part did
 	var s: Dictionary = hold.shares()
 	var all: Array = hold.kept.duplicate()
-	for v in ["tank", "heli"]: if float(s.get(v, 0.0)) > 0.03: all.push_back(v)
+	for v in ["tank", "heli", "rocket"]: if float(s.get(v, 0.0)) > 0.03: all.push_back(v)
 	var n := all.size()
 	if n == 0: return
 	var step := minf(118.0, 590.0 / n)

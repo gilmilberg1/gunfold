@@ -225,6 +225,7 @@
   "brute_down": "BROKEN!",
   "tank": "TANK!",
   "heli": "GUNSHIP!",
+  "rocket": "YOU AIM IT!",
   "share": "SHARE OF YOUR DAMAGE",
   "fusions": "FUSIONS FOUND: %d OF 6",
   "why": {
@@ -236,7 +237,7 @@
    "almost_try": "Take %s or %s once more",
    "none": "This run had no fusion",
    "none_try": "%s wants %s: together they make %s",
-   "crate": "%d barrels with a vehicle went by",
+   "crate": "%d barrels went by unopened",
    "crate_try": "Shoot one open early: a tank holds a whole side",
    "slow": "They simply reached you too fast",
    "slow_try": "Try FROST or SQUAD: both buy time",

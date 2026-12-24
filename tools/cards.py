@@ -136,8 +136,10 @@ def tank_():
     p=Pic(at=(.5,.2)); p.fire(.5,.13,.20,51,.04); p.put(tank,.5,.62,.98,shade=1.2); p.embers(26,20); return p
 def heli_():
     p=Pic(at=(.5,.6)); p.put(heli,.5,.60,.66,rot=9,shade=1.2); X,Y=(p.x-.45)/.44,(p.y-.31)/.15; r=np.hypot(X,Y); a=np.arctan2(Y,X); m=np.clip((1-r)/.05,0,1)*np.clip((r-.03)/.1,0,1); q=m*(.10+.30*np.abs(np.cos(a-.35))**22+.3*np.exp(-((r-.94)/.03)**2)); p.a=p.a*(1-q[...,None])+q[...,None]*np.array([.62,.60,.57]); p.streak((.25,.62),(.02,.06),.02,BR,1.2); p.streak((.75,.62),(.98,.06),.02,BR,1.2); return p
+def rocket_():
+    p=Pic(at=(.4,.7)); p.fire(.24,.86,.22,61,.05); p.fire(.10,.98,.20,63,.04); m=load('../game/worlds/storm/prize/missile.png'); p.streak((.30,.78),(-.05,1.10),.16,BR,1.6); p.put(m,.52,.52,1.12,rot=-38,shade=1.25,rim=warm); p.embers(30,21); return p
 if __name__=='__main__':
-    ALL=[pierce,bounce,split,fire,frost,boom,bolt,fan,men,fast,heavy,drum,inferno,shatter,storm,swarm,rail,barrage,pact,frenzy,bounty,tank_,heli_]; want=sys.argv[2].split(',') if len(sys.argv)>2 else None
+    ALL=[pierce,bounce,split,fire,frost,boom,bolt,fan,men,fast,heavy,drum,inferno,shatter,storm,swarm,rail,barrage,pact,frenzy,bounty,tank_,heli_,rocket_]; want=sys.argv[2].split(',') if len(sys.argv)>2 else None
     def go(f): f().save(f.__name__.strip('_')); return f.__name__
     for i in(170,171,172,174,176,178,180,182,184,186): D(i)
     for i in(80,84,86,90): A(i)

@@ -3,27 +3,35 @@ extends Node3D
 ## Barrels that come down the bridge with a tank or a gunship on them. Shooting one open costs fire that the demons would
 ## have got; then it fights at the squad's side for a while. Often two come side by side, and there is time for one.
 
-const WHAT := {"tank": ["res://worlds/storm/prize/tank.png", 2.9, 3.39, 0.46], "heli": ["res://worlds/storm/prize/heli.png", 3.4, 2.48, 0.5]}
-const STAY := {"tank": 12.0, "heli": 11.0}
+const WHAT := {"tank": ["res://worlds/storm/prize/tank.png", 2.9, 3.39, 0.46], "heli": ["res://worlds/storm/prize/heli.png", 3.4, 2.48, 0.5],
+	"rocket": ["res://worlds/storm/prize/missile_top.png", 0.72, 3.62, 0.47], "flying": ["res://worlds/storm/prize/missile.png", 1.0, 4.79, 0.0]}
+const STAY := {"tank": 12.0, "heli": 11.0, "rocket": -3.0}
+const AIM_R := 3.9
+const LOCK := 2.25               # until then the mark follows, sideways the squad and lengthwise the nearest crowd ahead of it; after that it is on its way
+const FALL := 0.45
 var hold
 var game
 var crates: Array = []          # {x, z, hp, max, kind, node, sheets, label, flash}
 var friends: Array = []         # {kind, x, z, y, t, node, gun, state, sheet}
+var over: Shader                # the mark on the road drawn over the crowd, so that it is always seen
 var opened := 0
 var passed := 0
 var _next := 8.0
 var _last := ""
+var met: Array = []
 
 func setup(h) -> void:
 	hold = h; game = h.game
+	over = Shader.new(); over.code = (load("res://shaders/zone.gdshader") as Shader).code.replace("depth_draw_never;", "depth_draw_never, depth_test_disabled;")
 
 func clear() -> void:
 	for c in crates: c.node.queue_free()
 	for f in friends: _gone(f)
-	crates.clear(); friends.clear(); opened = 0; passed = 0; _next = 7.0; _last = ""
+	crates.clear(); friends.clear(); opened = 0; passed = 0; _next = 7.0; _last = ""; met.clear()
 
 func _gone(f: Dictionary) -> void:
 	if f.has("rotor"): game.clocked.erase(f.rotor)
+	if f.has("mark"): game.clocked.erase(f.mark.material_override); f.mark.queue_free()
 	f.node.queue_free()
 
 func _body(kind: String, parent: Node3D, k: float, nudge: float, order: int) -> Array:
@@ -39,16 +47,22 @@ func _body(kind: String, parent: Node3D, k: float, nudge: float, order: int) -> 
 
 func _roll_in() -> void:
 	var both: bool = game.clock > 20.0 and hold.rng.randf() < 0.6
-	var first: String = "tank" if _last == "" or (_last == "heli" and hold.rng.randf() < 0.75) or (_last == "tank" and hold.rng.randf() < 0.25) else "heli"
-	_last = first
+	var bag: Array = ["tank", "rocket", "heli"].filter(func(k): return k != _last)
+	if _last == "": bag = ["rocket"] if "--rocket" in OS.get_cmdline_user_args() else ["tank", "rocket"]
+	var fresh: Array = bag.filter(func(k): return not k in met)       # first those this run has not met yet
+	if not fresh.is_empty(): bag = fresh
+	var first: String = bag[hold.rng.randi_range(0, bag.size() - 1)]
+	_last = first; met.push_back(first)
+	var other: Array = ["tank", "rocket", "heli"].filter(func(k): return k != first)
 	var side: float = -1.0 if hold.rng.randf() < 0.5 else 1.0
 	for i in (2 if both else 1):
-		var kind: String = first if i == 0 else ("heli" if first == "tank" else "tank")
+		var kind: String = first if i == 0 else String(other[hold.rng.randi_range(0, 1)])
 		var node := Node3D.new(); add_child(node)
 		var m: ShaderMaterial = game.props._sheet(0.9, -2)
 		var b: MeshInstance3D = game.props._picture(game.world.prize.pictures.barrel, m); b.scale = Vector3.ONE * 1.25; node.add_child(b)
 		var top := Node3D.new(); node.add_child(top); top.position = Vector3(0, 1.95, 0)
-		var v := _body(kind, top, 0.68 if kind == "tank" else 0.72, 1.3, -1)
+		var v := _body(kind, top, {"tank": 0.68, "heli": 0.72, "rocket": 0.80}[kind], 1.3, -1)
+		if kind == "rocket": v[1].set_shader_parameter("spin", 0.13 * side)      # it leans, so that it never stands like a post
 		var l: Label3D = game.props._label("", 0.95, Vector3(0, 0.95, 1.0), "#ffffff"); l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.render_priority = 5; l.outline_render_priority = 4; node.add_child(l)
 		var hp: float = _strength() * (1.9 + 0.012 * game.clock)
 		crates.push_back({"x": side * 1.75 * (1.0 if i == 0 else -1.0), "z": -46.0, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": [m, v[1]], "rotor": v[2] if v.size() > 2 else null, "label": l, "flash": 0.0, "sound": 0.0})
@@ -87,6 +101,7 @@ func step(dt: float) -> void:
 		var f: Dictionary = friends[i]
 		f.t += dt
 		if f.kind == "tank": _tank(f, dt)
+		elif f.kind == "rocket": _rocket(f, dt)
 		else: _heli(f, dt)
 		if f.t > float(STAY[f.kind]) + 6.0: _gone(f); friends.remove_at(i)
 
@@ -97,6 +112,7 @@ func _open(c: Dictionary) -> void:
 	game._halt = 0.09; game._slow = maxf(game._slow, 0.35); game._punch = 0.8
 	game.hud.banner(Words.say("arcade.%s" % c.kind), Color("#ffcf5c"), 0.7)
 	game.audio.play("weapon", 0.8, 2.0)
+	if c.kind == "rocket": _launch(c); return
 	for f in friends:                    # the same one again: it stays longer
 		if f.kind == c.kind and f.t < float(STAY[f.kind]): f.t = minf(f.t, 1.0); return
 	var node := Node3D.new(); add_child(node)
@@ -104,6 +120,80 @@ func _open(c: Dictionary) -> void:
 	var f := {"kind": c.kind, "x": c.x, "z": c.z, "y": 0.0, "t": 0.0, "gun": 0.6, "big": 1.2, "node": node, "sheet": v[1], "kick": 0.0, "side": signf(c.x)}
 	if v.size() > 2: f["rotor"] = v[2]
 	friends.push_back(f)
+
+## up out of the picture, a mark on the road that follows the squad, and down on whoever stands there
+func _launch(c: Dictionary) -> void:
+	var node := Node3D.new(); add_child(node)
+	var v := _body("flying", node, 0.78, 1.0, 2)
+	var m := ShaderMaterial.new(); m.shader = over; m.render_priority = 3
+	m.set_shader_parameter("ours", 1.0); m.set_shader_parameter("radius", AIM_R); m.set_shader_parameter("seen", 0.0); game.follow_time(m)
+	var q := QuadMesh.new(); q.size = Vector2.ONE * AIM_R * 2.1; q.orientation = PlaneMesh.FACE_Y
+	var mark := MeshInstance3D.new(); mark.mesh = q; mark.material_override = m; mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mark)
+	mark.position = Vector3(game.squad.x, 0.05, _front(game.squad.x))
+	friends.push_back({"kind": "rocket", "x": c.x, "z": c.z, "t": 0.0, "node": node, "sheet": v[1], "mark": mark, "to": Vector3(game.squad.x, 0.4, _front(game.squad.x)), "said": false, "was": Vector3(c.x, 3.0, c.z)})
+	game.audio.play("throw", 0.55, 4.0)
+
+## where the crowd in front of x begins in earnest
+func _front(x: float) -> float:
+	var h: Horde = game.horde
+	var z := PackedFloat32Array()
+	for i in h.n: if absf(h.px[i] - x) < AIM_R * 0.7 and h.pz[i] < -4.0: z.push_back(h.pz[i])
+	if z.size() < 4: return -13.0
+	z.sort()
+	return clampf(z[int(z.size() * 0.8)] - 2.0, -22.0, -8.5)
+
+func _rocket(f: Dictionary, _dt: float) -> void:
+	var m: ShaderMaterial = f.mark.material_override
+	var p: Vector3
+	if f.t < LOCK:
+		var u: float = f.t
+		p = Vector3(f.x * (1.0 - 0.25 * minf(u, 1.0)), 3.2 + 3.0 * u + 22.0 * u * u, f.z - 1.0 - 3.0 * u)
+		f.to.x = lerpf(f.to.x, clampf(game.squad.x, -2.4, 2.4), 1.0 - exp(-_dt * 14.0)); f.to.z = lerpf(f.to.z, _front(f.to.x), 1.0 - exp(-_dt * 4.0))
+		m.set_shader_parameter("seen", clampf((f.t - 0.35) * 4.0, 0.0, 1.0)); m.set_shader_parameter("heat", 0.0)
+	else:
+		if not f.said: f.said = true; game.audio.play("throw", 1.0, 5.0)
+		var u: float = clampf((f.t - LOCK) / FALL, 0.0, 1.0)
+		var side: float = -1.0 if f.to.x > 0.0 else 1.0
+		p = f.to + Vector3(side * 3.4, 13.0, -5.0) * (1.0 - u)
+		m.set_shader_parameter("heat", 1.0)
+		if u >= 1.0: _land(f); return
+	f.mark.position = Vector3(f.to.x, 0.05, f.to.z)
+	f.node.position = p; f.node.visible = f.t < 1.3 or f.t >= LOCK
+	if not f.node.visible: f.was = f.to + Vector3(-3.4 if f.to.x > 0.0 else 3.4, 15.0, -5.6); return
+	# the nose points where it goes, as the player sees it
+	var cam: Camera3D = game.get_viewport().get_camera_3d()
+	var way: Vector3 = p - f.was
+	var a := cam.global_basis.x.dot(way); var b := cam.global_basis.y.dot(way)
+	if absf(a) + absf(b) > 0.001: f.sheet.set_shader_parameter("spin", atan2(-a, b))
+	var back: Vector3 = (cam.global_basis.x * -a + cam.global_basis.y * -b).normalized()
+	f.was = p
+	for k in 2: game.fx.quad(p + back * (1.85 + 0.75 * k) + cam.global_basis.z * 0.6, 1.7 - 0.4 * k, 0.16, 6, Color.WHITE)
+	game.fx.quad(p + back * 2.0 + cam.global_basis.z * 0.7, 2.0, 0.09, 3, Color("#ffc065"))
+	game.fx.quad(p + back * 3.4, 1.5, 0.6, 5, Color("#cfc8bd"))
+
+func _land(f: Dictionary) -> void:
+	var x: float = f.to.x
+	var z: float = f.to.z
+	hold.bang(x, z, 4.0, 1.0, 0.62)
+	for k in 5: hold._booms.push_back([x + 2.1 * cos(k * 1.257 + 0.4), z + 1.9 * sin(k * 1.257 + 0.4), 1.2, 0.0, 0.05 + 0.05 * k, "rocket"])
+	hold.hurt(x, z, AIM_R, hold._damage() * 30.0 + hold._hp() * 10.0, "rocket")
+	var h: Horde = game.horde
+	for i in h.n:                      # and whoever is left round about is blown back
+		var d := Vector2(h.px[i] - x, h.pz[i] - z).length()
+		if d < 11.0 and h.hp[i] > 0.0: h.pz[i] = maxf(h.pz[i] - 7.0 * (1.0 - d / 11.0) / maxf(1.0, h.size[i] * 0.6), -50.0)
+	for b in hold._brutes: if absf(b.z - z) < AIM_R + 1.0 and absf(b.x - x) < AIM_R: b.hp = 0.0
+	game._halt = 0.08; game._slow = maxf(game._slow, 0.3); game._punch = 1.0
+	f.t = 99.0; f.node.hide(); f.mark.hide()
+
+## for the pilot: how good it is to stand at x while a missile looks for its mark
+func worth(x: float) -> float:
+	var o := 0.0
+	var h: Horde = game.horde
+	for f in friends:
+		if f.kind != "rocket" or f.t > LOCK: continue
+		for i in h.n:
+			if absf(h.pz[i] - f.to.z) < AIM_R and absf(h.px[i] - x) < AIM_R * 0.8: o += 0.35
+	return o
 
 ## the place in the crowd where a shell does most
 func _thick(z0: float, z1: float, r: float) -> Vector3:

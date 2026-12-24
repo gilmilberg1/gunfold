@@ -131,7 +131,15 @@ def ice():
 fan_=bpy.data.materials.new('fan_'); fan_.use_nodes=True; fan_.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.28; fan_.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.03,.03,.03,1)
 brs=worn('brs',('#c8892a','#a86a1a'),.24,1.0,edge=.7,ecol='#ffe9b0',grime=.25,scale=2.5); cop=worn('cop',('#b8562a','#97401c'),.24,1.0,edge=.5,ecol='#ffd0a8',grime=.2,scale=3)
 icem=bpy.data.materials.new('icem'); icem.use_nodes=True; b_=icem.node_tree.nodes['Principled BSDF']; b_.inputs['Base Color'].default_value=(.28,.62,.95,1); b_.inputs['Roughness'].default_value=.12; b_.inputs['Emission Color'].default_value=(.10,.45,.95,1); b_.inputs['Emission Strength'].default_value=.55; b_.inputs['Coat Weight'].default_value=.6
-S={'truck':(truck,3.0,4.6,320,490,1.95,24,0,0),'wall':(wall,7.4,2.6,740,260,.95,20,0,0),'barrel':(barrel,1.86,2.12,308,352,.73,22,0,0),'rapid':(rapid,2.36,.98,560,232,.0,14,(0,0,16),.25),'scatter':(scatter,2.1,.87,560,232,-.02,14,(0,0,16),.14),'plasma':(plasma,2.1,.87,560,232,0,14,(0,0,16),.23),'pyre':(pyre,2.4,1.2,320,160,.42,20,0,0),'tank':(tank,4.0,6.4,400,640,2.25,30,0,0),'heli':(heli,4.6,4.6,460,460,2.0,20,0,0),'bullet':(bullet,2.6,2.6,520,520,.9,12,(0,42,20),.45),'shell':(shell,3.6,3.6,520,520,1.25,12,(0,28,20),.55),'ice':(ice,3.0,3.0,480,480,.75,14,0,0)}
+def rocket():
+    """a stand-in missile, seen from the side with its nose to the right; its fins sweep back like an arrow's feathers"""
+    p=P(); X90_=(0,90,0)
+    p.cyl(.30,.30,3.0,(0,0,0),wh,rot=X90_,bev=.03,seg=48); p.sph((.95,.30,.30),(1.5,0,0),rd,seg=48); p.tor(.302,.02,(1.48,0,0),gd,rot=X90_,n=48,k=8)
+    for x,m in((.95,ye),(1.10,bk),(-.55,gd),(-1.05,rd)): p.cyl(.306,.306,.10,(x,0,0),m,rot=X90_,bev=.004,seg=48)
+    p.cyl(.26,.30,.26,(-1.60,0,0),gd,rot=X90_,bev=.03,seg=40); p.cyl(.20,.20,.05,(-1.75,0,0),hot,rot=X90_,bev=0,seg=30); p.box((1.5,.06,.05),(.1,-.29,.06),gd,bev=.01,seg=1)
+    for i in(-1,1): p.box((1.05,.05,.30),(-1.72,0,i*.42),rd,rot=(0,i*38,0),bev=.03,seg=2); p.box((.5,.04,.16),(.55,0,i*.33),gd,rot=(0,i*30,0),bev=.02,seg=1)
+    return p
+S={'truck':(truck,3.0,4.6,320,490,1.95,24,0,0),'wall':(wall,7.4,2.6,740,260,.95,20,0,0),'barrel':(barrel,1.86,2.12,308,352,.73,22,0,0),'rapid':(rapid,2.36,.98,560,232,.0,14,(0,0,16),.25),'scatter':(scatter,2.1,.87,560,232,-.02,14,(0,0,16),.14),'plasma':(plasma,2.1,.87,560,232,0,14,(0,0,16),.23),'pyre':(pyre,2.4,1.2,320,160,.42,20,0,0),'tank':(tank,4.0,6.4,400,640,2.25,30,0,0),'heli':(heli,4.6,4.6,460,460,2.0,20,0,0),'bullet':(bullet,2.6,2.6,520,520,.9,12,(0,42,20),.45),'shell':(shell,3.6,3.6,520,520,1.25,12,(0,28,20),.55),'rocket':(rocket,4.8,1.9,576,228,0,8,0,.12),'ice':(ice,3.0,3.0,480,480,.75,14,0,0)}
 f,w,h,pw,ph,cz,pitch,rot,sx=S[W_]; o=f().obj('it'); 
 if rot: o.rotation_euler=[math.radians(q) for q in rot]
 if W_=='pyre': l=bpy.data.lights.new('f','POINT'); l.energy=160; l.color=(1,.45,.12); l.shadow_soft_size=.3; lo_=bpy.data.objects.new('f',l); lo_.location=(0,-.3,1.1); bpy.context.scene.collection.objects.link(lo_)
