@@ -64,7 +64,7 @@ func prize(what: String, n: int, need: float, x: float, z: float) -> void:
 			p.position = Vector3((i - (many - 1) * 0.5) * 0.62, 0.0, 0.0 if i % 2 == 0 else -0.25)
 			p.scale = Vector3.ONE * tall
 			top.add_child(p)
-		sign_ = _label(Words.say("%s.rank%d" % [game.world.words, n]) if what == "rank" else times_word(n), 0.72, Vector3(0, 3.55 if what == "times" else 3.95, 0.1), look.sign, look.sign_outline)
+		sign_ = _label(Words.say("%s.rank%d" % [game.world.words, n]) if what == "rank" else times_word(n), 0.72, Vector3(0, 3.55 if what == "times" else 1.95 + 1.95 * tall + 0.25, 0.1), look.sign, look.sign_outline)
 	else:
 		var gun := _mesh(game.world.weapons[what].pickup, m)
 		gun.position = Vector3(0, 0.95, 0)

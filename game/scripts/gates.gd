@@ -85,6 +85,7 @@ func step(dt: float, moved: float) -> void:
 		node.position.z = it.z
 		it.label.scale = Vector3.ONE * (1.0 + 0.1 * it.bump + 0.35 * it.turn)
 		it.mat.set_shader_parameter("hit", maxf(it.bump * 0.35, it.turn))
+		it.label.position.y = TALL * 0.5 + 0.1 + 2.0 * smoothstep(-13.0, -4.0, it.z)          # up and out from behind the squad
 		var clear_ := clampf((it.z + 38.0) / 6.0, 0.0, 1.0)
 		it.label.modulate.a = clear_; it.label.outline_modulate.a = clear_
 		if not it.used and it.z > game.squad.front + 0.4:

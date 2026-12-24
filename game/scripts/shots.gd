@@ -89,6 +89,7 @@ func step(dt: float) -> void:
 		i += 1
 
 var _booms := 0
+var _ring := -9.0
 ## A shell went off: everyone close by feels it too.
 func _boom(x: float, z: float, r: float, damage: float) -> void:
 	var h: Horde = game.horde
@@ -103,7 +104,9 @@ func _boom(x: float, z: float, r: float, damage: float) -> void:
 				j = h.link[j]
 	if _booms < 2:
 		_booms += 1
-		game.fx.quad(Vector3(x, 0.07, z), r * 1.15, 0.32, 2, game.shot_color)
+		if absf(game.time - _ring) > 0.14:         # one ring at a time, or they turn into a scribble
+			_ring = game.time
+			game.fx.quad(Vector3(x, 0.07, z), r * 1.15, 0.32, 2, game.shot_color)
 		game.fx.quad(Vector3(x, 0.8, z + 0.3), r * 1.0, 0.2, 0, game.shot_color)
 		game.audio.play("boom", 1.0, -6.0)
 

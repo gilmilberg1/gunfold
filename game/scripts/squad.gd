@@ -35,6 +35,7 @@ var muzzle_x := 0.1
 var _cz := 0.0
 var back := 0.6
 var world_crew := {}
+var _puff := 0.0
 var _mat: ShaderMaterial
 var kinds := 1
 var rank := 1
@@ -80,7 +81,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 var _places := PackedVector2Array()
 ## how far a place is from the middle of a small triangle, so that three stand as a triangle and not as a wall
 func _far(a: Vector2) -> float:
-	return Vector2((a.x - 0.5) * 0.94, (a.y - 0.29) * 1.08).length_squared() + a.y * 0.02 + a.x * 0.001
+	return Vector2((a.x - 0.5) * 1.05, (a.y - 0.29) * 0.98).length_squared() + a.y * 0.02 + a.x * 0.001
 
 func march(k: float) -> void:
 	_mat.set_shader_parameter("gait", clampf(k, 0.0, 1.0))
@@ -155,8 +156,8 @@ func nearest(px: float, pz: float) -> int:
 
 func _measure() -> void:
 	var k := clampf((n - 3) / 57.0, 0.0, 1.0)
-	spacing = lerpf(0.95, 0.56, pow(k, 0.45)) * float(me.room)
-	size = lerpf(1.0, 0.7, pow(k, 0.5)) * float(me.scale)
+	spacing = lerpf(0.95, 0.45, pow(k, 0.5)) * float(me.room)
+	size = lerpf(1.0, 0.62, pow(k, 0.55)) * float(me.scale)
 	var mid := Vector2.ZERO
 	for i in n: mid += _places[i]
 	mid /= maxf(1.0, n)
@@ -234,6 +235,10 @@ func draw() -> void:
 		if not bodies.is_empty(): bodies[first + int(p * kinds * 0.999)].put(ux[i] + ox, hop, uz[i] + oz, big, 1.0, yaw, p, recoil[i], lean, glow[i])
 		held.put(ux[i] + ox, hop, uz[i] + oz, big, 1.0, yaw, p, recoil[i], lean, glow[i])
 		sh.put(ux[i] + ox, 0.03, uz[i] + oz, size * 1.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.62)
+	if me.has("smoke") and n > 0 and game.time > _puff:            # someone always has a cigar going
+		_puff = game.time + 0.09
+		var i: int = game.rng.randi_range(0, n - 1)
+		game.fx.quad(Vector3(ux[i] + me.smoke[0] * size, me.smoke[1] * size, uz[i] + me.smoke[2] * size), 0.42 * size, 0.8, 5, Color("#dcdcdc"))
 	for all in [meshes, arms]:
 		for key in all:
 			for q in all[key]: q.finish()

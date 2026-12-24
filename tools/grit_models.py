@@ -19,7 +19,7 @@ def low(p,target,total,cull):
     bad=[f for f in b.faces if f.normal.dot(CAMD)<cull]; bmesh.ops.delete(b,geom=bad,context='FACES')
     for f in b.faces: f.smooth=True
     b.to_mesh(o.data); b.free(); return o
-def export(name,parts,target,cull=-.35,spp=40,detail=None,keep=1,puffs=None):
+def export(name,parts,target,cull=-.35,spp=40,detail=None,keep=1):
     w={k:tris(p.bm)*(1.9 if detail and k==5 else 1) for k,p in parts.items()}; total=sum(w.values()); obs=[(k,low(p,target*w[k]/total,tris(p.bm),cull)) for k,p in parts.items() if len(p.bm.faces)]
     if detail: obs+=[(k,low(p,keep,1,cull)) for k,p in detail.items()]
     V=[]; I=[]
@@ -35,12 +35,6 @@ def export(name,parts,target,cull=-.35,spp=40,detail=None,keep=1,puffs=None):
                 tri.append(hit)
             I+=[tri[0],tri[2],tri[1]]
     for k,o in obs: bpy.data.objects.remove(o)
-    if puffs:                  # cigar smoke: small balls the shader lets rise from the ember; u tells them apart
-        for i in range(puffs):
-            b=bmesh.new(); bmesh.ops.create_icosphere(b,subdivisions=1,radius=1); b0=len(V)
-            for v in b.verts: g_=.8+.14*v.co.z; V.append((v.co.x,v.co.z,-v.co.y,v.co.x,v.co.z,-v.co.y,i/puffs,7,g_,g_,g_,0))
-            for f in b.faces: j=[v.index for v in f.verts]; I+=[b0+j[0],b0+j[2],b0+j[1]]
-            b.free()
     V=np.array(V,np.float32)
     with open(f'{OUT}/{name}.gmesh','wb') as f: f.write(b'GMSH'+struct.pack('<II',len(V),len(I))); f.write(V.tobytes()); f.write(np.array(I,np.uint32).tobytes())
     print(name,'verts',len(V),'tris',len(I)//3,round(time.time()-t0),'s',flush=True)
@@ -49,7 +43,7 @@ for n in names:
     k=n.split('_')
     some=lambda D:{a:b for a,b in D.items() if len(b.bm.faces)}
     if k[0]=='body':           # body_RANK_LOD_VARIANT, its weapon only there to cast its shade
-        r,l=int(k[1]),int(k[2]); G,D,W=man(r,'blaster',int(k[3])); w=W.obj('w'); export(n,G,(3400,1400,560)[l],detail=some(D),keep=(1,.8,.4)[l],puffs=(4,3,2)[l] if r==3 else None); bpy.data.objects.remove(w)
+        r,l=int(k[1]),int(k[2]); G,D,W=man(r,'blaster',int(k[3])); w=W.obj('w'); export(n,G,(3400,1400,560)[l],detail=some(D),keep=(1,.8,.4)[l]); bpy.data.objects.remove(w)
     elif k[0]=='arm':          # arm_RANK_GUN_LOD, held by a body that is left out
         G,D,W=man(int(k[1]),k[2]); b=P(); [b.merge(x) for x in (*G.values(),*D.values())]; o=b.obj('b'); export(n,{6:W},(900,330)[int(k[3])]); bpy.data.objects.remove(o)
     elif k[0]=='fig':          # fig_RANK: whole, and facing the player, for the barrels
