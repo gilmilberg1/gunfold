@@ -36,7 +36,13 @@ func setup(g, world: Dictionary, mat: ShaderMaterial) -> void:
 func _tinted(src: PrimitiveMesh) -> ArrayMesh:
 	var a := src.get_mesh_arrays()
 	var n: int = a[Mesh.ARRAY_VERTEX].size()
+	if game.world.has("baked"):
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		for i in n: v[i] *= 0.92 + 0.16 * sin(v[i].x * 9.0 + 1.0) * cos(v[i].y * 8.0) + 0.1 * sin(v[i].z * 11.0 + v[i].x * 5.0)
+		a[Mesh.ARRAY_VERTEX] = v
 	var c := PackedColorArray(); c.resize(n); c.fill(Color(1, 1, 1, 1))
+	if game.world.has("baked"):          # a rock, with its own light and dark side
+		for i in n: c[i] = Color("#8d867c") * (0.45 + 0.6 * maxf(0.0, a[Mesh.ARRAY_NORMAL][i].dot(Vector3(-0.45, 0.72, 0.5).normalized())))
 	var u := PackedVector2Array(); u.resize(n); u.fill(Vector2(-1, 0))
 	a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = u
 	var m := ArrayMesh.new()
@@ -87,7 +93,7 @@ func step(dt: float) -> void:
 				_calls += 1
 				_throw(2 if angry else 1)
 				if _calls % 3 == 1:
-					game.horde.spawn_group("green" if angry else "pink", 14 if angry else 12, 3, z - 1.0)
+					game.horde.spawn_group("fast" if angry else "small", 14 if angry else 12, 3, z - 1.0)
 		if z > game.squad.front - 1.2:
 			game.crew_wiped()
 	var i := balls.size() - 1
@@ -109,11 +115,13 @@ func _throw(count: int) -> void:
 
 func _land(b: Dictionary) -> void:
 	var p: Vector3 = b.to
+	if info.has("rock"):
+		for k in 3: game.fx.quad(p + Vector3((k - 1) * 0.6, 0.5, 0.2), 1.9, 0.7, 5, Color("#a59d92"))
 	game.fx.splash(p + Vector3(0, 0.4, 0), 1.7, info.tile, Color(info.throw_color))
 	game.fx.quad(p + Vector3(0, 0.05, 0), 1.7, 0.4, 2, Color(info.throw_color))
 	game.audio.play("splat")
 	game.fx.shake(0.4)
-	game.crew_blast(p.x, p.z, 1.05)
+	game.crew_blast(p.x, p.z, 1.15, maxi(2, int(game.squad.n * 0.12)))
 
 func draw() -> void:
 	mesh.begin()

@@ -3,13 +3,14 @@ render_mode unshaded, shadows_disabled, fog_disabled;
 #include "res://shaders/common.gdshaderinc"
 // per robot: x phase, y recoil, z sideways lean, w spawn glow
 uniform float jog = 0.42;
+uniform float gait = 1.0;
 uniform float jog_speed = 9.0;
 
 void vertex() {
 	float t = game_time * jog_speed + INSTANCE_CUSTOM.x * 6.2832;
 	float recoil = INSTANCE_CUSTOM.y;
 	float lean = INSTANCE_CUSTOM.z;
-	float amp = jog + abs(lean) * 0.5;
+	float amp = jog * gait + abs(lean) * 0.5;
 	vec3 v = VERTEX;
 	vec3 n = NORMAL;
 	int part = int(UV.y + 0.5);

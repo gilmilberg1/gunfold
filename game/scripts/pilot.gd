@@ -75,8 +75,8 @@ func _choose() -> float:
 		if h.pz[i] > danger: danger = h.pz[i]; at = h.px[i]
 	var near := -99.0
 	var prize := 0.0
-	for it in game.props.items:
-		if it.z > -33.0 and it.z < s.front - 1.0 and it.z > near: near = it.z; prize = it.x
+	for it in game.props.items:                      # the nearest one; between two side by side, the one already begun
+		if it.z > -26.0 and it.z < s.front - 1.0 and (it.z > near + 0.5 or (absf(it.z - near) < 0.5 and absf(it.x - s.x) < absf(prize - s.x))): near = it.z; prize = it.x
 	# monsters that get close come first; otherwise the prize
 	if near > -90.0 and danger < s.front - lerpf(4.5, 7.0, skill): return prize
 	if game.boss.alive and danger < -12.0: return game.boss.x
@@ -92,6 +92,7 @@ func _grab() -> void:
 
 func round_over() -> void:
 	print("EVERY2S ", " ".join(_log))
+	print("COST ", costs())
 	_log.clear()
 	rounds -= 1
 	if rounds <= 0:
@@ -99,3 +100,18 @@ func round_over() -> void:
 		get_tree().quit()
 	else:
 		game.start()
+
+## how long each part of a frame took: average and slowest hundredth, in microseconds
+var _cost := [[], [], [], []]
+func note(us: Array) -> void:
+	for i in 4: _cost[i].push_back(us[i])
+
+func costs() -> String:
+	var o := ""
+	for i in 4:
+		var a: Array = _cost[i]
+		a.sort()
+		var sum := 0
+		for v in a: sum += v
+		o += "%s %d/%d  " % [["squad", "horde", "shots", "draw"][i], sum / maxi(1, a.size()), a[int(a.size() * 0.99)]]
+	return o

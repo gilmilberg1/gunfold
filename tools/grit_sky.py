@@ -21,9 +21,9 @@ cc=(h2('#ffffff') if A else h2('#f1ece2'))[None,None]*lit[...,None]+h2('#8fa6ba'
 # ridges
 for i,(base,amp,col,seed) in enumerate(((.004,.05,'#a9c1d2' if A else '#aebac0',5),(.002,.038,'#7ea2ae' if A else '#8d9fa3',8),(-.001,.024,'#4f7f74' if A else '#69797a',11))):
     r=fbm(W,1,3+i*2,1,7,.52,seed)[0]; r=(r-r.min())/(r.max()-r.min()); valley=np.clip(abs(np.linspace(-1,1,W))*1.5+.12,0,1); hh=(base+amp*r*valley)*H; m=np.clip(hor-y-0+hh*0,None,None); inside=np.clip((hh[None]-(hor-y)),0,1)*(y<=hor+2)
-    tex=fbm(W,H//8,40,14,5,.6,seed+30); tex=np.asarray(Image.fromarray(tex.astype(np.float32)).resize((W,int(H*.12)),Image.BICUBIC)); T=np.ones((H,W)); y0=max(0,int(hor)-tex.shape[0]); T[y0:y0+tex.shape[0]]=.82+.42*(tex-.3); hz=np.clip(1-(hor-y)/(amp*H*.55),0,1)[...,None]*.55
+    tex=fbm(W,H//8,40,14,5,.6,seed+30); tex=np.asarray(Image.fromarray(tex.astype(np.float32)).resize((W,int(H*.12)),Image.BICUBIC)); T=np.ones((H,W)); y0=max(0,int(hor)-tex.shape[0]); T[y0:y0+tex.shape[0]]=.82+.42*(tex-.3); hz=np.clip(1-(hor-y)/(amp*H*.4),0,1)[...,None]*(.42,.3,.16)[i]
     col_=h2(col)[None,None]*T[...,None]; col_=col_*(1-hz)+low*hz; im=im*(1-inside[...,None])+col_*inside[...,None]
-sea=h2('#dfeaee' if A else '#d2d6d3')*.86**2.2; s=np.clip((y-hor)/2,0,1)[...,None]; im=im*(1-s)+sea*s
+far=h2('#a9c6d4' if A else '#a3b0b3'); near=h2('#8fb6c8' if A else '#8f9fa4'); g_=np.clip((y-hor)/(H*.03),0,1)[...,None]; sea=far*(1-g_)+near*g_; s=np.clip((y-hor)/2,0,1)[...,None]; im=im*(1-s)+sea*s
 im=np.clip(im,0,1)**(1/2.2)*255+rng.normal(0,.7,im.shape); Image.fromarray(np.clip(im,0,255).astype('uint8')).save(f'{OUT}/sky.webp',quality=94)
 # waves: a patch of sea that repeats, kept as slopes
 n=256; kx=np.fft.fftfreq(n)*n; KX,KY=np.meshgrid(kx,kx); K=np.hypot(KX,KY); K[0,0]=1; wd=(KX*.55+KY*.83)/K; P=np.exp(-(3.2/K)**2)/K**3.4*(np.abs(wd)**2.2+.12); P[0,0]=0; hgt=np.fft.ifft2(np.sqrt(P)*(rng.normal(size=(n,n))+1j*rng.normal(size=(n,n)))).real; gx=np.roll(hgt,-1,1)-np.roll(hgt,1,1); gy=np.roll(hgt,-1,0)-np.roll(hgt,1,0); g=max(gx.std(),gy.std()); hn=(hgt-hgt.min())/(hgt.max()-hgt.min())

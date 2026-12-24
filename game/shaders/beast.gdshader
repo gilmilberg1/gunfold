@@ -31,4 +31,4 @@ void vertex() {
 	c = COLOR.rgb * (0.85 + 0.3 * fract(INSTANCE_CUSTOM.z * 7.31));
 	k = vec2(hit, clamp((-(MODELVIEW_MATRIX * vec4(v, 1.0)).z - 22.0) / 75.0, 0.0, 1.0) * fog_max);
 }
-void fragment() { ALBEDO = mix(mix(c, vec3(1.0, 0.8, 0.55), k.x * k.x * 0.55), fog_color, k.y); }
+void fragment() { ALBEDO = mix(mix(c, vec3(1.0, 0.8, 0.55), k.x * k.x * 0.36), fog_color, k.y); }

@@ -93,7 +93,7 @@ func _real(world: Dictionary) -> void:
 	sea = ShaderMaterial.new()
 	sea.shader = load("res://shaders/water.gdshader")
 	sea.set_shader_parameter("waves", load(b.waves))
-	for k in ["deep", "sky_low", "sky_high"]: sea.set_shader_parameter(k, Color(b[k]))
+	for k in ["deep", "sky_low", "sky_high", "horizon"]: sea.set_shader_parameter(k, Color(b[k]))
 	sea.set_shader_parameter("rough", b.rough)
 	game.follow_time(sea)
 	_plane(Vector2(2400, 1300), -30.0, sea)

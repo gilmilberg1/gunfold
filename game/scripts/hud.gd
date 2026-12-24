@@ -134,7 +134,7 @@ func setup(g, world: Dictionary) -> void:
 	coins = _text(p, "0", 28, Rect2(58, 0, 92, 72))
 	p = _panel(Rect2(-152, top, 304, 72), 0.5)
 	wave = _text(p, Words.say("level", 1), 30, Rect2(0, 3, 304, 40))
-	bar = Bar.new(); bar.position = Vector2(26, 46); bar.size = Vector2(252, 14); bar.color = Color(ui.line); p.add_child(bar)
+	bar = Bar.new(); bar.position = Vector2(26, 46); bar.size = Vector2(252, 14); bar.color = Color(ui.line) if Color(ui.line).a > 0.0 else Color(ui.accent); p.add_child(bar)
 	p = _panel(Rect2(-102, top, 74, 72), 1.0)
 	var pi := PauseIcon.new(); pi.ink = Color(ui.text); pi.size = Vector2(74, 72); pi.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(pi)
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -142,7 +142,7 @@ func setup(g, world: Dictionary) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == 1:
 			pi.paused = not pi.paused; pi.queue_redraw(); pause_pressed.emit(pi.paused))
 	# boss
-	boss_box = Control.new(); boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP); boss_box.position = Vector2(-180, top + 84); boss_box.size = Vector2(360, 60); boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(boss_box)
+	boss_box = Control.new(); boss_box.anchor_left = 0.5; boss_box.anchor_right = 0.5; boss_box.offset_left = -180; boss_box.offset_right = 180; boss_box.offset_top = top + 100; boss_box.offset_bottom = top + 160; boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(boss_box)
 	boss_name = _text(boss_box, Words.say(world.words + ".boss"), 28, Rect2(0, 0, 360, 34)); _outline(boss_name, 8)
 	boss_bar = Bar.new(); boss_bar.position = Vector2(4, 38); boss_bar.size = Vector2(352, 18); boss_bar.color = Color("#ff3b4e"); boss_bar.back = Color(0, 0, 0, 0.5); boss_box.add_child(boss_bar)
 	boss_box.hide()
@@ -151,9 +151,9 @@ func setup(g, world: Dictionary) -> void:
 	power.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == 1: power_pressed.emit())
 	# the number that matters most rides along under the squad
-	tag = _panel(Rect2(0, 0, 118, 56), 0.0); tag.size = Vector2(118, 56)
-	crew = _text(tag, "1", 36, Rect2(6, 0, 66, 56))
-	var ic := CrewIcon.new(); ic.ink = Color(ui.text); ic.position = Vector2(74, 9); ic.scale = Vector2(0.86, 0.86); tag.add_child(ic)
+	tag = _panel(Rect2(0, 0, 140, 56), 0.0); tag.size = Vector2(140, 56)
+	crew = _text(tag, "1", 36, Rect2(6, 0, 88, 56))
+	var ic := CrewIcon.new(); ic.ink = Color(ui.text); ic.position = Vector2(97, 9); ic.scale = Vector2(0.86, 0.86); tag.add_child(ic)
 	grown = _text(root, "", 64, Rect2(0, 0, 360, 80)); grown.add_theme_font_override("font", title); grown.modulate.a = 0.0; _outline(grown, 16); grown.add_theme_color_override("font_color", Color.WHITE)
 	hint = Arrows.new(); hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); hint.position = Vector2(-130, -112); hint.size = Vector2(260, 50); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(hint)
 	note = _text(root, "", 74, Rect2(0, 0, 10, 10)); note.anchor_left = 0.5; note.anchor_right = 0.5; note.offset_left = -360; note.offset_right = 360; note.offset_top = 178; note.offset_bottom = 288; note.pivot_offset = Vector2(360, 55); note.add_theme_font_override("font", title); _outline(note, 18); note.modulate.a = 0.0; note.add_theme_color_override("font_color", Color.WHITE)
@@ -190,6 +190,7 @@ func _outline(l: Label, w: int) -> void:
 
 func banner(t: String, c: Color, hold := 0.7) -> void:
 	note.text = t
+	note.offset_top = 178 + (75 if boss_box.visible else 0); note.offset_bottom = note.offset_top + 110
 	note.modulate = Color(c.lightened(0.35), 1.0)
 	note.scale = Vector2(0.4, 0.4)
 	if _tw: _tw.kill()
@@ -199,12 +200,12 @@ func banner(t: String, c: Color, hold := 0.7) -> void:
 	_tw.tween_property(note, "modulate:a", 0.0, 0.3)
 
 func follow(p: Vector2) -> void:
-	tag.position = Vector2(clampf(p.x - 59, 16, 720 - 134), minf(p.y + 14, 1600 - 260))
+	tag.position = Vector2(clampf(p.x - 70, 16, 720 - 156), minf(p.y + 14, 1600 - 260))
 
 ## "6 MORE" jumps out of the squad when it grows
 func grow(n: int) -> void:
 	grown.text = Words.say("more", n)
-	var at := tag.position + Vector2(59 - 180, -300)
+	var at := tag.position + Vector2(70 - 180, -300)
 	at.x = clampf(at.x, 0, 360)
 	grown.position = at + Vector2(0, 60); grown.pivot_offset = Vector2(180, 40); grown.scale = Vector2(0.3, 0.3)
 	grown.modulate = Color(Color(ui.good), 1.0)
@@ -272,13 +273,16 @@ func _button(parent: Control, t: String, y: float) -> void:
 func show_title() -> void:
 	var c := _cover(Color(0.04, 0.02, 0.13, 0.0))
 	play_only.hide()
-	_mid(c, Words.say("title"), 124, 0.13, Color("#8ff2ff"), title)
+	_mid(c, Words.say("title"), 124, 0.13, Color(ui.get("title", "#8ff2ff")), title)
 	_mid(c, Words.say("how"), 34, 0.2, Color.WHITE)
 	_button(c, Words.say("play"), 0.9)
 
 func show_end(won: bool, s: Dictionary) -> void:
 	var c := _cover(Color(0.04, 0.02, 0.13, 0.6))
 	play_only.hide()
+	var card := Panel.new()
+	var st := StyleBoxFlat.new(); st.bg_color = Color(Color(ui.panel), 0.72); st.set_corner_radius_all(28); card.add_theme_stylebox_override("panel", st)
+	card.anchor_left = 0.05; card.anchor_right = 0.95; card.anchor_top = 0.18; card.anchor_bottom = 0.8; card.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(card)
 	_mid(c, Words.say("won" if won else "lost"), 100, 0.24, Color("#7dffb0") if won else Color("#ff8ac8"), title)
 	_mid(c, Words.say("kills", s.kills), 36, 0.35, Color.WHITE)
 	_mid(c, Words.say("coins", s.coins), 36, 0.39, Color("#ffd27a"))
@@ -286,4 +290,4 @@ func show_end(won: bool, s: Dictionary) -> void:
 	_button(c, Words.say("again" if won else "retry"), 0.56)
 	_mid(c, Words.say("perf"), 26, 0.70, Color("#c9b8ff"))
 	_mid(c, Words.say("perf_fps", [roundi(s.perf.avg), roundi(s.perf.low)]), 28, 0.735, Color.WHITE)
-	_mid(c, Words.say("perf_more", [s.perf.monsters, roundi(s.perf.sharp * 100), ProjectSettings.get_setting("application/config/version")]), 26, 0.768, Color.WHITE)
+	_mid(c, Words.say("perf_more", [s.perf.monsters, roundi(s.perf.sharp * 100), ProjectSettings.get_setting("application/config/version")]), 23, 0.768, Color.WHITE)

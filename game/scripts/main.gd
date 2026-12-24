@@ -76,7 +76,7 @@ func _ready() -> void:
 	if world.has("baked"):
 		gm.shader = load("res://shaders/shade.gdshader")
 		gm.set_shader_parameter("shape", load(world.baked.shadow))
-		gq.size = Vector2(2.29, 2.29)
+		gq.size = Vector2(1.36, 1.36)
 	ground = CrowdMesh.make(self, gq, gm, 260)
 	street = Street.new(); add_child(street); street.setup(self, world, _sheet("prop"))
 	horde = Horde.new(); add_child(horde); horde.setup(self, world, _sheet("monster"))
@@ -180,16 +180,22 @@ func _process(real: float) -> void:
 	ground.begin()
 	street.step(moved)
 	squad.firing = state == "play"
-	squad.marching = pace > 0.5 or state == "title"
+	squad.march(pace / float(level.pace))
 	if state == "title": squad.want_x = sin(time * 0.8) * 0.5
+	var t0 := Time.get_ticks_usec()
 	squad.step(dt)
+	var t1 := Time.get_ticks_usec()
 	horde.step(dt, moved, squad.x, squad.front, squad.half)
 	props.step(dt, moved)
 	boss.step(dt)
+	var t2 := Time.get_ticks_usec()
 	shots.step(dt)
 	_step_zap(dt)
+	var t3 := Time.get_ticks_usec()
 	horde.draw(); squad.draw(); boss.draw(); shots.draw()
 	ground.finish()
+	var t4 := Time.get_ticks_usec()
+	if pilot: pilot.note([t1 - t0, t2 - t1, t3 - t2, t4 - t3])
 	_camera(real)
 	perf.most_monsters = maxi(perf.most_monsters, horde.n)
 	best = maxi(best, squad.total())
@@ -215,7 +221,11 @@ func _run_road() -> void:
 			var long := float(e.long)
 			var piece := minf(long, 6.0)
 			var whole: bool = e.get("wide", false)
-			horde.fill(e.crowd, z, z - piece, float(e.per_m), 0.0 if whole else 1.72 * side, 2.95 if whole else 1.32, float(e.get("hp", 1.0)))
+			var tough := float(e.get("hp", 1.0))
+			if e.has("press"):       # half from the plan, half from how strong this player has become
+				var arrive := float(e.per_m) * (float(level.pace) + float(world.monsters[e.crowd].speed)) * float(world.monsters[e.crowd].hp)
+				tough = maxf(1.0, sqrt(tough * float(e.press) * squad.power() / arrive))
+			horde.fill(e.crowd, z, z - piece, float(e.per_m), 0.0 if whole else 1.72 * side, 2.95 if whole else 1.32, tough)
 			if long > piece + 0.1:
 				var rest := e.duplicate()
 				rest.at = float(e.at) + piece; rest.long = long - piece
@@ -223,7 +233,7 @@ func _run_road() -> void:
 				while i < _spots.size() and float(_spots[i].at) < rest.at: i += 1
 				_spots.insert(i, rest)
 		elif e.has("boss"):
-			boss.enter(float(e.hp))
+			boss.enter(maxf(1500.0, sqrt(float(e.hp) * squad.power() * float(e.seconds))))
 			hud.boss_box.show(); hud.boss_bar.value = 1.0
 			hud.banner(Words.say(world.words + ".boss"), Color(world.boss.color), 1.0)
 
@@ -329,7 +339,9 @@ func boss_down(p: Vector3) -> void:
 		var o := Vector3(rng.randf_range(-2.0, 2.0), rng.randf_range(-1.0, 2.0), rng.randf_range(-0.5, 1.5))
 		fx.burst(p + o, 2.3, world.boss.tile, 0.8)
 		fx.quad(p + o, 2.4, 0.4, 0, Color(world.boss.color))
-	fx.quad(Vector3(p.x, 0.04, p.z + 0.5), 4.5, 2.5, 1, Color(world.boss.color))
+	if not world.has("baked"): fx.quad(Vector3(p.x, 0.04, p.z + 0.5), 4.5, 2.5, 1, Color(world.boss.color))
+	else:
+		for k in 6: fx.quad(p + Vector3(rng.randf_range(-1.8, 1.8), rng.randf_range(-1.0, 1.6), 0.8), 4.0, 1.4, 5, Color("#b5aa9c"))
 	fx.quad(Vector3(p.x, 0.06, p.z), 9.0, 0.8, 2, Color("#ffd27a"))
 	fx.shake(1.0)
 	audio.play("splat", 0.7, 3.0)

@@ -1,146 +1,223 @@
 {
- "world": "neon",
+ "world": "grit_a",
  "seed": 11,
  "start_crew": 1,
  "start_weapon": "blaster",
  "pace": 5.0,
- "length": 170,
+ "length": 258,
+ "boss": true,
  "road": [
   {
    "at": 13,
    "prize": "crew",
    "n": 2,
-   "need": 5,
+   "need": 3,
    "side": "right"
   },
   {
-   "at": 24,
+   "at": 25,
    "prize": "rapid",
    "n": 1,
-   "need": 12,
+   "need": 8,
    "side": "right"
   },
   {
-   "at": 36,
+   "at": 37,
    "prize": "times",
    "n": 2,
+   "need": 14,
+   "side": "right"
+  },
+  {
+   "at": 50,
+   "prize": "crew",
+   "n": 6,
    "need": 26,
    "side": "right"
   },
   {
-   "at": 48,
-   "prize": "crew",
-   "n": 6,
+   "at": 66,
+   "prize": "scatter",
+   "n": 1,
+   "need": 50,
+   "side": "left"
+  },
+  {
+   "at": 66,
+   "prize": "times",
+   "n": 2,
    "need": 50,
    "side": "right"
   },
   {
-   "at": 60,
-   "prize": "scatter",
-   "n": 1,
-   "need": 100,
-   "side": "right"
-  },
-  {
-   "at": 72,
-   "prize": "times",
-   "n": 2,
-   "need": 170,
-   "side": "right"
-  },
-  {
-   "at": 84,
-   "prize": "times",
-   "n": 2,
-   "need": 340,
-   "side": "right"
-  },
-  {
-   "at": 96,
-   "prize": "plasma",
-   "n": 1,
-   "need": 600,
-   "side": "right"
-  },
-  {
-   "at": 108,
-   "prize": "crew",
-   "n": 20,
-   "need": 800,
-   "side": "right"
-  },
-  {
-   "at": 15,
-   "long": 13,
-   "crowd": "small",
-   "per_m": 0.7,
-   "hp": 1.0,
-   "side": "left"
-  },
-  {
-   "at": 28,
-   "long": 20,
-   "crowd": "small",
-   "per_m": 1.5,
-   "hp": 1.0,
-   "side": "left"
-  },
-  {
-   "at": 48,
-   "long": 14,
-   "crowd": "small",
-   "per_m": 2.2,
-   "hp": 2.25,
-   "side": "left"
-  },
-  {
-   "at": 62,
-   "long": 18,
-   "crowd": "small",
-   "per_m": 2.8,
-   "hp": 3.75,
-   "side": "left"
-  },
-  {
-   "at": 58,
-   "long": 50,
-   "crowd": "big",
-   "per_m": 0.12,
-   "hp": 2.4,
-   "side": "left"
-  },
-  {
    "at": 80,
-   "long": 24,
-   "crowd": "small",
-   "per_m": 3.2,
-   "hp": 6.0,
+   "prize": "crew",
+   "n": 8,
+   "need": 110,
+   "side": "left"
+  },
+  {
+   "at": 92,
+   "prize": "times",
+   "n": 2,
+   "need": 190,
    "side": "left"
   },
   {
    "at": 104,
-   "long": 66,
-   "crowd": "small",
-   "per_m": 3.2,
-   "hp": 14.4,
+   "prize": "crew",
+   "n": 12,
+   "need": 240,
    "side": "left"
   },
   {
-   "at": 112,
-   "long": 58,
-   "crowd": "small",
-   "per_m": 2.4,
-   "hp": 14.4,
+   "at": 122,
+   "prize": "rapid",
+   "n": 1,
+   "need": 300,
    "side": "right"
   },
   {
-   "at": 112,
-   "long": 55,
-   "crowd": "big",
-   "per_m": 0.25,
-   "hp": 9.0,
+   "at": 134,
+   "prize": "times",
+   "n": 2,
+   "need": 420,
+   "side": "right"
+  },
+  {
+   "at": 147,
+   "prize": "plasma",
+   "n": 1,
+   "need": 620,
+   "side": "right"
+  },
+  {
+   "at": 159,
+   "prize": "crew",
+   "n": 25,
+   "need": 700,
+   "side": "right"
+  },
+  {
+   "at": 212,
+   "prize": "crew",
+   "n": 40,
+   "need": 900,
+   "side": "left"
+  },
+  {
+   "at": 212,
+   "prize": "times",
+   "n": 2,
+   "need": 1500,
+   "side": "right"
+  },
+  {
+   "at": 28,
+   "long": 14,
+   "crowd": "small",
+   "per_m": 0.3,
+   "hp": 1.0,
+   "side": "left"
+  },
+  {
+   "at": 42,
+   "long": 14,
+   "crowd": "small",
+   "per_m": 0.5,
+   "hp": 1.0,
+   "side": "left"
+  },
+  {
+   "at": 56,
+   "long": 10,
+   "crowd": "small",
+   "per_m": 0.9,
+   "hp": 1.0,
+   "side": "left"
+  },
+  {
+   "at": 78,
+   "long": 34,
+   "crowd": "small",
+   "per_m": 2.2,
+   "hp": 2.5,
+   "side": "right",
+   "press": 0.5
+  },
+  {
+   "at": 118,
+   "long": 46,
+   "crowd": "small",
+   "per_m": 2.8,
+   "hp": 10,
    "side": "left",
-   "wide": true
+   "press": 0.6
+  },
+  {
+   "at": 124,
+   "long": 40,
+   "crowd": "big",
+   "per_m": 0.12,
+   "hp": 6,
+   "side": "left",
+   "press": 0.12
+  },
+  {
+   "at": 170,
+   "long": 34,
+   "crowd": "small",
+   "per_m": 4.0,
+   "hp": 24.0,
+   "side": "left",
+   "wide": true,
+   "press": 1.2
+  },
+  {
+   "at": 176,
+   "long": 28,
+   "crowd": "big",
+   "per_m": 0.22,
+   "hp": 14,
+   "side": "left",
+   "wide": true,
+   "press": 0.3
+  },
+  {
+   "at": 190,
+   "long": 14,
+   "crowd": "fast",
+   "per_m": 1.2,
+   "hp": 12.0,
+   "side": "left",
+   "wide": true,
+   "press": 0.3
+  },
+  {
+   "at": 222,
+   "long": 24,
+   "crowd": "small",
+   "per_m": 4.2,
+   "hp": 60.0,
+   "side": "left",
+   "wide": true,
+   "press": 1.2
+  },
+  {
+   "at": 226,
+   "long": 18,
+   "crowd": "big",
+   "per_m": 0.3,
+   "hp": 35.0,
+   "side": "left",
+   "wide": true,
+   "press": 0.3
+  },
+  {
+   "at": 258,
+   "boss": 1,
+   "hp": 50000,
+   "seconds": 8
   }
  ]
 }

@@ -41,7 +41,7 @@ func run() -> void:
 		d.position = Vector2(300 + i * 14, 1000); d.relative = Vector2(14, 0); d.index = 0
 		Input.parse_input_event(d); await frames(2)
 	touch(Vector2(440, 1000), false); await frames(20)
-	check("dragging right moves the robots right (%.2f)" % (game.squad.x - x0), game.squad.x - x0 > 0.8)
+	check("dragging right moves the squad right (%.2f)" % (game.squad.x - x0), game.squad.x - x0 > 0.8)
 	game.charge = 1.0
 	await tap(Vector2(93, 1491))
 	check("lightning goes off when it is full", game.charge < 0.5)
@@ -56,6 +56,6 @@ func run() -> void:
 	check("no robots left means losing", game.state == "lost")
 	await create_timer(2.2).timeout
 	await tap(Vector2(360, 896))
-	check("try again starts over with 3 robots", game.state == "play" and game.squad.total() == 3)
+	check("try again starts over with 1 fighter", game.state == "play" and game.squad.total() == 1)
 	print("INPUT TEST ", "PASSED" if bad == 0 else "FAILED")
 	quit(bad)

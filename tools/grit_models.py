@@ -18,18 +18,19 @@ def low(p,target,total,cull):
     bad=[f for f in b.faces if f.normal.dot(CAMD)<cull]; bmesh.ops.delete(b,geom=bad,context='FACES')
     for f in b.faces: f.smooth=True
     b.to_mesh(o.data); b.free(); return o
-def export(name,parts,target,cull=-.35,spp=40):
-    total=sum(tris(p.bm) for p in parts.values()); obs=[(k,low(p,target,total,cull)) for k,p in parts.items() if len(p.bm.faces)]
+def export(name,parts,target,cull=-.35,spp=40,detail=None):
+    w={k:tris(p.bm)*(1.9 if detail and k==5 else 1) for k,p in parts.items()}; total=sum(w.values()); obs=[(k,low(p,target*w[k]/total,tris(p.bm),cull)) for k,p in parts.items() if len(p.bm.faces)]
+    if detail: obs+=[(k,low(p,1,1,cull)) for k,p in detail.items()]
     V=[]; I=[]
     for k,o in obs:
-        c=np.clip(bake(o,spp)*EXPO,0,1); me=o.data; mp={}
+        c=np.clip(bake(o,spp)*EXPO,0,1); me=o.data; mp={}; pm=[i for i,x in enumerate(me.materials) if x.name.startswith('paint')]
         for poly in me.polygons:
-            tri=[]
+            tri=[]; pt=float(poly.material_index in pm)
             for li in poly.loop_indices:
                 v=me.loops[li].vertex_index; q=c[li]; hit=None
-                for idx,col in mp.setdefault(v,[]):
-                    if abs(np.sqrt(col)-np.sqrt(q)).max()<.09: hit=idx; break
-                if hit is None: hit=len(V); mp[v].append((hit,q)); co=me.vertices[v].co; no=me.vertices[v].normal; V.append((co.x,co.z,-co.y,no.x,no.z,-no.y,0,k,*(np.where(q<.0031308,q*12.92,1.055*np.maximum(q,1e-6)**(1/2.4)-.055)),0.))
+                for idx,col,pp in mp.setdefault(v,[]):
+                    if pp==pt and abs(np.sqrt(col)-np.sqrt(q)).max()<.09: hit=idx; break
+                if hit is None: hit=len(V); mp[v].append((hit,q,pt)); co=me.vertices[v].co; no=me.vertices[v].normal; V.append((co.x,co.z,-co.y,no.x,no.z,-no.y,0,k,*(np.where(q<.0031308,q*12.92,1.055*np.maximum(q,1e-6)**(1/2.4)-.055)),pt))
                 tri.append(hit)
             I+=[tri[0],tri[2],tri[1]]
     for k,o in obs: bpy.data.objects.remove(o)
@@ -39,8 +40,8 @@ def export(name,parts,target,cull=-.35,spp=40):
 gmesh.setq(.8)
 for n in names:
     k=n.split('_')
-    if k[0]=='crew': export(n,soldier(k[1],int(k[2])),(4600,2000,950)[int(k[2])])
-    elif k[0]=='beast': export(n,beast(int(k[1])),(2000,620)[int(k[2])])
+    if k[0]=='crew': G,D=soldier(k[1],int(k[2])); export(n,G,(4300,1800,760)[int(k[2])],detail=D)
+    elif k[0]=='beast': export(n,beast(int(k[1])),(2000,620,230)[int(k[2])])
     elif k[0]=='boss': export(n,beast(1),7000,-.5)
     elif k[0]=='gun': p=P(); rifle(p,0,0,0,k[1],2.1); export(n,{0:p},1500,-2)
     elif k[0]=='drum':

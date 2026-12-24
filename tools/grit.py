@@ -12,9 +12,9 @@ def m(n,a,b,ra=.6,rb=None,na=0,nb=.5,dirt='#2a2520',scale=9,**k):
 CAMD=Vector((0,-math.cos(math.radians(24)),math.sin(math.radians(24))))     # towards the camera, seen from the road
 # --- squad
 cloth=m('cloth','#2c4668','#36424a',.85,na=.1,nb=.35,dirt='#22282c'); vest=m('vest','#1d2a3e','#2b3136',.8,nb=.45,dirt='#4d4a40'); plate=m('plate','#93a1ae','#8b9088',.45,.6,na=.12,nb=.55,dirt='#4c4a42'); strap=m('strap','#111a28','#1c1f20',.8,nb=.3); skin=m('skin','#c98d68','#b07c5c',.6,nb=.2,dirt='#6a4632')
-helm=m('helm','#a3b0bb','#9a9d92',.35,.55,na=.06,nb=.6,dirt='#5b584c'); boot=m('boot','#1b1d22','#2a241e',.7,nb=.4); accent=m('accent','#ffb000','#d8921e',.5,nb=.3); lensm=m('lens','#0c1218','#0c1012',.12,nb=0,coat=1); pack=m('pack','#23364f','#4a4d40',.85,na=.1,nb=.5,dirt='#2c2d25')
-gunm=m('gunm','#20262e','#1d1f21',.38,.45,metal=.5,nb=.3,dirt='#4a4a48'); gunl=m('gunl','#5d6b7a','#4c4d49',.45,metal=.3,nb=.4); wood_=m('stock','#2e3b4c','#3b3a33',.6,nb=.3)
-hot=bpy.data.materials.new('hot')
+helm=m('helm','#5b7a9c','#7a7f6e',.35,.55,na=.06,nb=.6,dirt='#5b584c'); boot=m('boot','#1b1d22','#2a241e',.7,nb=.4); accent=m('accent','#ffb000','#d8921e',.5,nb=.3); lensm=m('lens','#0c1218','#0c1012',.12,nb=0,coat=1); pack=m('pack','#23364f','#4a4d40',.85,na=.1,nb=.5,dirt='#2c2d25')
+gunm=m('gunm','#3a434e','#33363a',.38,.45,metal=.5,nb=.3,dirt='#4a4a48'); gunl=m('gunl','#8a99a8','#74756f',.45,metal=.3,nb=.4); wood_=m('stock','#2e3b4c','#3b3a33',.6,nb=.3)
+hot=bpy.data.materials.new('hot'); paint=m('paint','#f2f2ee','#e4e2da',.5,nb=.25)
 def rifle(g,x,y,z,kind='blaster',s=1.0):
     """y is the middle of the receiver"""
     B=lambda sz,l,mt,bev=.008,rot=(0,0,0),**k: g.box(tuple(q*s for q in sz),(x+l[0]*s,y+l[1]*s,z+l[2]*s),mt,rot=rot,bev=bev*s,seg=2,**k)
@@ -46,16 +46,24 @@ def soldier(gun='blaster',lod=0):
     for sx in(-1,1): p.box((.035,.19,.37),(sx*.085*w,-.235,1.25),strap,bev=0); p.box((.075,.12,.2),(sx*.185*w,-.23,1.18),pack,bev=.025,seg=3)
     if lod==0: p.box((.11*w,.012,.06),(0,-.38,1.2),accent,bev=0)
     p.tube([(-.12,-.26,1.42),(-.13,-.28,1.72),(-.14,-.31,1.98)],[.008,.006,.004],strap,k=5,sub=2)
-    g=G[6]; gz=1.24; gx=.1
-    g.tube([(.215*w,0,1.41),(.3*w,.05,1.2),(.14,.24,1.18)],[.075*w,.06*w,.05*w],cloth); g.tube([(-.215*w,0,1.41),(-.29*w,.17,1.19),(.03,.5,1.2)],[.075*w,.06*w,.05*w],cloth)
+    g=G[6]; gz=1.37; gx=.27*w
+    g.tube([(.215*w,0,1.41),(.36*w,.02,1.2),(.28*w,.24,1.26)],[.075*w,.06*w,.05*w],cloth); g.tube([(-.215*w,0,1.41),(-.2*w,.28,1.2),(.2*w,.56,1.32)],[.075*w,.06*w,.05*w],cloth)
     for sx in(-1,1): g.dome((.095*w,.1,.09),(sx*.235*w,0,1.41),plate,rot=(0,sx*25,0),cut=-.2,thick=.1,seg=18); g.box((.012,.07,.05),(sx*.335*w,0,1.38),accent,rot=(0,-sx*18,0),bev=0)
-    g.box((.075,.09,.075),(.12,.27,1.17),strap,bev=.025,seg=2); g.box((.07,.1,.07),(.05,.53,1.2),strap,bev=.025,seg=2); rifle(g,gx,.36,gz,gun,1.0 if not A else 1.12)
+    g.box((.075,.09,.075),(.27*w,.27,1.27),strap,bev=.025,seg=2); g.box((.07,.1,.07),(.23*w,.58,1.33),strap,bev=.025,seg=2); rifle(g,gx,.36,gz,gun,1.0 if not A else 1.12)
     e=G[5]; z=1.665+(.05 if A else 0); H=lambda x,y,zz: (x*h,y*h,z+zz*h)
     e.cyl(.06,.065,.12,(0,0,1.53),skin,bev=0,seg=14); e.sph((.1*h,.115*h,.13*h),H(0,.0,.0),skin); e.box((.17*h,.07*h,.07*h),H(0,.1,-.07),strap,bev=.02,seg=2)
-    d=P(); d.sph((.136*h,.16*h,.13*h),H(0,-.01,.045),helm,seg=28); d.sph((.13*h,.08*h,.09*h),H(0,-.085,-.005),helm,seg=20); e.merge(blob(d,helm,.014,5)); 
-    for sx in(-1,1): e.box((.02*h,.14*h,.035*h),H(sx*.137,-.005,.03),strap,bev=0); e.cyl(.045*h,.045*h,.035*h,H(sx*.13,-.005,-.035),strap,rot=(0,90,0),bev=.008,seg=14)
-    e.box((.04*h,.03*h,.06*h),H(0,.15,.09),strap,bev=.006); e.box((.17*h,.045*h,.06*h),H(0,.12,.01),lensm,bev=.015,seg=2); e.box((.045*h,.17*h,.012*h),H(0,-.05,.168),accent,bev=0,rot=(16,0,0)); e.box((.08*h,.012,.035*h),H(0,-.165,.02),strap,bev=0)
-    return G
+    d=P(); d.sph((.136*h,.16*h,.125*h),H(0,-.01,.045),helm,seg=28); d.box((.27*h,.2*h,.1*h),H(0,-.06,-.02),helm,bev=.04,seg=3,taper=(.96,.9)); d.box((.11*h,.24*h,.05*h),H(0,-.02,.15),helm,bev=.02,seg=2); e.merge(blob(d,helm,.013,3))
+    for sx in(-1,1): e.cyl(.05*h,.05*h,.045*h,H(sx*.137,-.005,-.035),strap,rot=(0,90,0),bev=.008,seg=14)
+    e.box((.17*h,.045*h,.06*h),H(0,.12,.01),lensm,bev=.015,seg=2)
+    D={5:P(),0:P(),6:P()}; q=D[5]           # small hard details that are never simplified away
+    for sx in(-1,1): q.box((.03*h,.2*h,.04*h),H(sx*.142,-.02,.035),strap,bev=0); q.box((.02*h,.03*h,.11*h),H(sx*.12,-.13,-.03),strap,bev=0,rot=(0,sx*10,0))
+    q.box((.25*h,.024,.036*h),H(0,-.163,.012),strap,bev=0); q.box((.1*h,.05*h,.06*h),H(0,-.175,-.01),vest,bev=0); q.box((.05*h,.15*h,.016*h),H(0,.02,.178),paint,bev=0); q.box((.05*h,.1*h,.016*h),H(0,-.115,.143),paint,bev=0,rot=(38,0,0)); q.box((.035*h,.05*h,.03*h),H(.09,-.02,.14),strap,bev=0)
+    q=D[0]                                   # the team's mark: two stacked chevrons on the pack
+    for zz in(0,.075):
+        for sx in(-1,1): q.box((.085*w,.014,.035),(sx*.033*w,-.383,1.17+zz),paint,bev=0,rot=(0,sx*32,0))
+    for sx in(-1,1): q.box((.05,.16,.012),(sx*.235*w,.0,1.51),paint if sx<0 else strap,bev=0,rot=(0,sx*25,0))
+    q=D[6]; k_=1.12 if A else 1.0; q.box((.03*k_,.2*k_,.02*k_),(gx,.36+.27*k_,gz+.05*k_),gunl,bev=0); q.box((.036*k_,.03,.036*k_),(gx,.36+.72*k_,gz+.01),paint if gun!='blaster' else gunl,bev=0)
+    return G,D
 # --- beasts
 hide=m('hide','#8a2a2c','#59342e',.5,.6,na=.35,nb=.7,dirt='#241416',scale=6); belly=m('belly','#b8543c','#7a5145',.6,.7,na=.3,nb=.6,dirt='#3a2020',scale=6); bone=m('bone','#e8d6b4','#b3a182',.45,.6,na=.2,nb=.6,dirt='#5a4a38'); hide2=m('hide2','#3d3f55','#33333a',.55,.65,na=.3,nb=.7,dirt='#16161c',scale=6); belly2=m('belly2','#6a5a78','#4e4a50',.6,na=.3,nb=.6,scale=6); maw=m('maw','#2b0c10','#1e0b0d',.5,nb=0); ember=bpy.data.materials.new('ember')
 def beast(kind=0,big=False):

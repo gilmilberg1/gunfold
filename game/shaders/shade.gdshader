@@ -7,7 +7,7 @@ varying vec2 q;
 void vertex() {
 	k = vec2(INSTANCE_CUSTOM.w, INSTANCE_CUSTOM.x);
 	q = VERTEX.xz;
-	VERTEX.xz = VERTEX.xz + vec2(0.39, -0.54) * (1.0 - k.y) + vec2(0.18, -0.24) * k.y;
+	VERTEX.xz = VERTEX.xz + vec2(0.32, -0.39) * (1.0 - k.y) + vec2(0.18, -0.24) * k.y;
 }
 void fragment() {
 	float a = texture(shape, UV).a;

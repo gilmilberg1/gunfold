@@ -6,13 +6,14 @@ signal died(x: float, y: float, z: float, kind: int, size: float)
 signal touched(i: int)
 
 const CAP := 260
-const GW := 13
+const GW := 9
 const GH := 74
-const CX := 0.7
-const X0 := -4.55
+const CX := 1.1
+const X0 := -4.95
 const Z0 := -68.0
 const LANE := 3.2
 const LOD_Z := -11.0
+const FAR_Z := -27.0
 
 var game
 var n := 0
@@ -31,6 +32,7 @@ var kinds: Array = []
 var kind_id := {}
 var near: Array[CrowdMesh] = []
 var far: Array[CrowdMesh] = []
+var tiny: Array[CrowdMesh] = []      # a third, very light shape for those deep in the haze, where a world has one
 var _shape := PackedInt32Array()
 var _tile := PackedFloat32Array()
 var _step := PackedFloat32Array()
@@ -51,6 +53,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 	for s in shapes:
 		near.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 0]), mat, 90))
 		far.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 1]), mat, CAP))
+		if FileAccess.file_exists(world.monster_mesh % [s, 2]): tiny.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 2]), mat, CAP))
 
 func clear() -> void:
 	n = 0
@@ -132,6 +135,7 @@ func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: 
 
 func draw() -> void:
 	for m in near: m.begin()
+	for m in tiny: m.begin()
 	for m in far: m.begin()
 	var sh: CrowdMesh = game.ground
 	for j in n:
@@ -143,7 +147,10 @@ func draw() -> void:
 		if z > LOD_Z:
 			near[_shape[k]].put(x, 0.02, z, s, 1.0, -yaw, _tile[k], hit[j], phase[j], _step[k])
 			sh.put(x, 0.025, z, s * 1.35, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
+		elif z < FAR_Z and not tiny.is_empty():
+			tiny[_shape[k]].put(x, 0.02, z, s, 1.0, -yaw, _tile[k], hit[j], phase[j], _step[k])
 		else:
 			far[_shape[k]].put(x, 0.02, z, s, 1.0, -yaw, _tile[k], hit[j], phase[j], _step[k])
 	for m in near: m.finish()
+	for m in tiny: m.finish()
 	for m in far: m.finish()

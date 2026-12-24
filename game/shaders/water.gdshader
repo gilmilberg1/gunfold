@@ -8,6 +8,7 @@ uniform vec3 deep : source_color = vec3(0.05, 0.2, 0.3);
 uniform vec3 sky_low : source_color = vec3(0.85, 0.9, 0.9);
 uniform vec3 sky_high : source_color = vec3(0.4, 0.6, 0.8);
 uniform float rough = 1.0;
+uniform vec3 horizon : source_color = vec3(0.6, 0.75, 0.8);
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
@@ -24,5 +25,5 @@ void fragment() {
 	vec3 c = mix(deep * (1.0 + 2.2 * max(a.y + b.y, 0.0)), mix(sky_low, sky_high, clamp(r.y * 1.6, 0.0, 1.0)), clamp(f * 1.6, 0.0, 1.0));
 	float sun = pow(max(dot(r, normalize(vec3(-0.35, 0.42, -0.84))), 0.0), 90.0);
 	c += vec3(1.0, 0.93, 0.8) * sun * 0.9;
-	ALBEDO = mix(c, sky_low * 0.86, smoothstep(120.0, 900.0, dist));
+	ALBEDO = mix(c, horizon, smoothstep(150.0, 1150.0, dist));
 }

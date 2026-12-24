@@ -69,7 +69,7 @@ if WHAT=='deck':
     for k in range(-2,3): o=bay(k*BAY).obj('bay'); o.visible_camera=False
     ortho(7.2,10,(0,5,30),736,1024,f'{OUT}/deck.png',28); Image.open(f'{OUT}/deck.png').convert('RGB').save(f'{OUT}/deck.webp',quality=92)
 if WHAT=='shadow':
-    q=P(); q.box((20,20,.1),(0,0,-.05),mat('w','#ffffff',1,fog=False),bev=0); q.obj('f'); p=P(); [p.merge(v) for v in soldier().values()]; o=p.obj('s'); o.visible_camera=False; ortho(3.2,3.2,(.55,.75,30),128,128,f'{OUT}/shadow.png',64)
+    q=P(); q.box((20,20,.1),(0,0,-.05),mat('w','#ffffff',1,fog=False),bev=0); q.obj('f'); p=P(); [p.merge(v) for v in soldier()[0].values()]; o=p.obj('s'); o.visible_camera=False; ortho(1.9,1.9,(.45,.55,30),96,96,f'{OUT}/shadow.png',64)
     a=np.asarray(Image.open(f'{OUT}/shadow.png').convert('L')).astype(float); a=a/np.percentile(a,97); al=np.clip((1-a)*1.25,0,.8)*255; from PIL import ImageFilter; al=np.asarray(Image.fromarray(al.astype('uint8')).filter(ImageFilter.GaussianBlur(1.8))).astype(float); al[:3]=al[-3:]=0; al[:,:3]=al[:,-3:]=0; Image.fromarray(np.stack([al*0,al*0,al*0,al],-1).astype('uint8'),'RGBA').save(f'{OUT}/shadow.png')
 if WHAT=='bay':
     deck().obj('deck')

@@ -3,7 +3,7 @@ extends Node3D
 ## Everything the robots fire.
 
 const CAP := 230
-const REACH := -34.0     # shots fade here, so the crowd always gets close enough to be scary
+const REACH := -25.0     # shots fade here, so the crowd always gets close enough to be scary
 var game
 var n := 0
 var sx := PackedFloat32Array()
@@ -41,6 +41,7 @@ func step(dt: float) -> void:
 	var speed: float = game.squad.weapon.speed
 	var blast := float(game.squad.weapon.get("blast", 0.0))
 	_booms = 0
+	var head := h.head
 	var wide := 0.16 if int(game.squad.weapon.pierce) > 0 else 0.0
 	var i := 0
 	while i < n:
@@ -55,16 +56,18 @@ func step(dt: float) -> void:
 			game.fx.spark(x + game.rng.randf_range(-0.2, 0.2), sy[i] + game.rng.randf_range(0.0, 1.4), game.boss.z + 1.3, game.shot_color)
 			gone = true
 		if not gone:
-			var c := int((x - Horde.X0) / Horde.CX)
-			var r := int(z - Horde.Z0)
-			for rr in range(r, r + 2):
-				for cc in range(maxi(0, c - 1), mini(Horde.GW, c + 2)):
-					var j := h.head[cc + Horde.GW * rr]
+			var c0 := maxi(0, int((x - 0.62 - Horde.X0) / Horde.CX))
+			var c1 := mini(Horde.GW - 1, int((x + 0.62 - Horde.X0) / Horde.CX))
+			var row := int(z - Horde.Z0) * Horde.GW
+			for step_ in 2:
+				for cc in range(c0, c1 + 1):
+					var j := head[cc + row]
 					while j >= 0:
-						if j != last[i] and h.hp[j] > 0.0 and absf(h.px[j] - x) < 0.46 * h.size[j] + wide and h.pz[j] >= z - 0.35 and h.pz[j] <= z0 + 0.45:
+						var hz := h.pz[j]
+						if hz >= z - 0.35 and hz <= z0 + 0.45 and j != last[i] and absf(h.px[j] - x) < 0.46 * h.size[j] + wide and h.hp[j] > 0.0:
 							last[i] = j
 							var dead := h.damage(j, dmg[i])
-							if not dead: game.fx.spark(x, sy[i] * 0.8, h.pz[j] + 0.5, game.shot_color)
+							if not dead: game.fx.spark(x, sy[i] * 0.8, hz + 0.5, game.shot_color)
 							pierce[i] -= 1
 							if pierce[i] < 0:
 								gone = true
@@ -72,6 +75,7 @@ func step(dt: float) -> void:
 						j = h.link[j]
 					if gone: break
 				if gone: break
+				row += Horde.GW
 		if absf(x) > 3.6: gone = true
 		if gone:
 			if blast > 0.0 and z > REACH and absf(x) < 3.6: _boom(x, z, blast, dmg[i])
@@ -85,11 +89,15 @@ var _booms := 0
 ## A shell went off: everyone close by feels it too.
 func _boom(x: float, z: float, r: float, damage: float) -> void:
 	var h: Horde = game.horde
-	for j in h.n:
-		var dz := h.pz[j] - z
-		if dz < r and dz > -r:
-			var dx := h.px[j] - x
-			if dx * dx + dz * dz < r * r: h.damage(j, damage * 0.7)
+	var r2 := r * r
+	for row in range(maxi(0, int(z - r - Horde.Z0)), mini(Horde.GH, int(z + r - Horde.Z0) + 1)):
+		for cc in range(maxi(0, int((x - r - Horde.X0) / Horde.CX)), mini(Horde.GW, int((x + r - Horde.X0) / Horde.CX) + 1)):
+			var j := h.head[cc + Horde.GW * row]
+			while j >= 0:
+				var dx := h.px[j] - x
+				var dz := h.pz[j] - z
+				if dx * dx + dz * dz < r2: h.damage(j, damage * 0.7)
+				j = h.link[j]
 	if _booms < 2:
 		_booms += 1
 		game.fx.quad(Vector3(x, 0.07, z), r * 1.15, 0.32, 2, game.shot_color)

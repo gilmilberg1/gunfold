@@ -104,9 +104,9 @@ func spark(x: float, y: float, z: float, color: Color) -> void:
 	quad(Vector3(x, y, z), 0.34, 0.12, 0, color)
 
 func muzzle(x: float, y: float, z: float, color: Color) -> void:
-	if _sparked >= 6: return
+	if _sparked >= 8: return
 	_sparked += 1
-	quad(Vector3(x, y, z), 0.36, 0.07, 0, color)
+	quad(Vector3(x, y, z), 0.62 if game.world.has("baked") else 0.36, 0.06, 0, color)
 
 func splash(p: Vector3, size: float, tile: float, color: Color) -> void:
 	burst(p, size, tile)

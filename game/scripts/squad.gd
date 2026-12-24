@@ -30,14 +30,17 @@ var cool := PackedFloat32Array()
 var slots := PackedVector2Array()
 var meshes := {}
 var muzzle_y := 1.0
+var muzzle_x := 0.1
 var _cz := 0.0
 var back := 0.6
-var marching := true
+var _mat: ShaderMaterial
 var pop := 0.0             # the whole squad jumps when it grows
 
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	ux.resize(SHOWN); uz.resize(SHOWN); phase.resize(SHOWN); recoil.resize(SHOWN); glow.resize(SHOWN); cool.resize(SHOWN)
+	_mat = mat
+	muzzle_x = float(world.crew.get("muzzle_x", 0.1))
 	muzzle_y = float(world.crew.get("muzzle", 1.0))
 	for id in world.weapons:
 		var gun: String = world.weapons[id].gun
@@ -60,6 +63,9 @@ var _places := PackedVector2Array()
 func _far(a: Vector2) -> float:
 	return Vector2((a.x - 0.5) * 0.94, (a.y - 0.29) * 1.08).length_squared() + a.y * 0.02 + a.x * 0.001
 
+func march(k: float) -> void:
+	_mat.set_shader_parameter("gait", clampf(k, 0.0, 1.0))
+
 func reset(count: int, weapon_name: String) -> void:
 	n = 0; extra = 0; x = 0.0; want_x = 0.0; vel = 0.0; firing = true
 	arm(weapon_name)
@@ -70,6 +76,10 @@ func reset(count: int, weapon_name: String) -> void:
 
 func total() -> int:
 	return n + extra
+
+## damage a second when everything lands
+func power() -> float:
+	return total() * float(weapon.rate) * float(weapon.damage) * float(weapon.get("fan", 1)) * (1.0 + float(weapon.get("blast", 0.0)))
 
 func arm(id: String) -> void:
 	weapon_id = id
@@ -157,11 +167,11 @@ func step(dt: float) -> void:
 			cool[i] += every
 			if cool[i] < 0.0: cool[i] = every * game.rng.randf()
 			recoil[i] = 1.0
-			var mx := ux[i] + 0.1 * size
+			var mx := ux[i] + muzzle_x * size
 			var my := muzzle_y * size
 			var mz := uz[i] - 1.05 * size
 			for f in fan:
-				var turn: float = (f - (fan - 1) * 0.5) * float(weapon.get("turn", 0.0)) + game.rng.randf_range(-weapon.spread, weapon.spread)
+				var turn: float = (f - (fan - 1) * 0.5) * float(weapon.get("turn", 0.0)) + game.rng.randf_range(-weapon.spread, weapon.spread) - (muzzle_x - 0.1) * size / 12.0      # the gun sits on the right shoulder but aims ahead of its owner
 				game.shots.fire(mx, my, mz, turn, damage)
 			fired.emit(mx, my, mz)
 
