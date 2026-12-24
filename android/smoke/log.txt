@@ -1,228 +1,72 @@
-12-24 16:01:07.656   520   809 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.gunfold.game, mAppProcessToken='null'}
-12-24 16:01:07.674   520   520 V GameManagerService_GamePackageConfiguration: No android.game_mode_config meta-data found for package com.gunfold.game
-12-24 16:01:07.678   520   520 V GameManagerService: Package configuration not found for com.gunfold.game
-12-24 16:01:07.755  2741  2741 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-24 16:01:07.758  2741  2741 I AndroidRuntime: Using default boot image
-12-24 16:01:07.758  2741  2741 I AndroidRuntime: Leaving lock profiling enabled
-12-24 16:01:07.943  2741  2741 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
-12-24 16:01:07.944  2741  2741 W Monkey  : args: [-p, com.gunfold.game, -c, android.intent.category.LAUNCHER, 1]
-12-24 16:01:07.944  2741  2741 W Monkey  :  arg: "com.gunfold.game"
-12-24 16:01:07.944  2741  2741 W Monkey  : data="com.gunfold.game"
-12-24 16:01:07.965   520   900 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
-12-24 16:01:07.998   840   872 V WindowManagerShell: Transition requested: android.os.BinderProxy@14727de TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=35387 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d25cdbf} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{e82fc8c com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-24 16:01:08.040   520   900 D CoreBackPreview: Window{941c389 u0 Splash Screen com.gunfold.game}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6fa0f45, mPriority=0, mIsAnimationCallback=false}
-12-24 16:01:08.301  1049  1049 D CarrierSvcBindHelper: onPackageAdded: com.gunfold.game
-12-24 16:01:08.311   520   552 I ActivityManager: Start proc 2792:com.gunfold.game/u0a192 for next-top-activity {com.gunfold.game/com.godot.game.GodotAppLauncher}
-12-24 16:01:08.334  2792  2792 I om.gunfold.game: Using CollectorTypeCC GC.
-12-24 16:01:08.334  2792  2792 W om.gunfold.game: Unexpected CPU variant for x86: x86_64.
-12-24 16:01:08.334  2792  2792 W om.gunfold.game: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
-12-24 16:01:08.352  2741  2741 I AndroidRuntime: VM exiting with result code 0.
-12-24 16:01:08.407   520   540 V WindowManager: Sent Transition #6 createdAt=12-24 16:01:07.958 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=35387 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{61e044d Task{c27e173 #8 type=standard A=10192:com.gunfold.game}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{a57b02 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-24 16:01:08.407   520   540 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{61e044d Task{c27e173 #8 type=standard A=10192:com.gunfold.game}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x712f811 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{77c2c13 Task{2ae4b60 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd8839e9 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
-12-24 16:01:08.648  1049  1370 D ImsResolver: maybeAddedImsService, packageName: com.gunfold.game
-12-24 16:01:08.790  2792  2792 W ziparchive: Unable to open '/data/app/~~fO6piobJ7a8fgfIES_P3Sg==/com.gunfold.game-FeTc1VgipINz1kgzOAfq8Q==/base.dm': No such file or directory
-12-24 16:01:08.790  2792  2792 W ziparchive: Unable to open '/data/app/~~fO6piobJ7a8fgfIES_P3Sg==/com.gunfold.game-FeTc1VgipINz1kgzOAfq8Q==/base.dm': No such file or directory
-12-24 16:01:08.958  2792  2792 D nativeloader: Configuring clns-6 for other apk /data/app/~~fO6piobJ7a8fgfIES_P3Sg==/com.gunfold.game-FeTc1VgipINz1kgzOAfq8Q==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~fO6piobJ7a8fgfIES_P3Sg==/com.gunfold.game-FeTc1VgipINz1kgzOAfq8Q==/lib/x86_64:/data/app/~~fO6piobJ7a8fgfIES_P3Sg==/com.gunfold.game-FeTc1VgipINz1kgzOAfq8Q==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.gunfold.game
-12-24 16:01:08.963  2792  2792 V GraphicsEnvironment: ANGLE GameManagerService for com.gunfold.game: false
-12-24 16:01:08.963  2792  2792 V GraphicsEnvironment: com.gunfold.game is not listed in per-application setting
-12-24 16:01:09.585  2792  2792 D GodotActivity: Project command line parameters: [--, --auto, --rounds=9, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
-12-24 16:01:09.585  2792  2792 D GodotActivity: Launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } with parameters []
-12-24 16:01:09.592  2792  2792 V GodotActivity: Creating new Godot fragment instance.
-12-24 16:01:09.639  2792  2792 V Godot   : Initializing Godot plugin registry
-12-24 16:01:09.679  2792  2792 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
-12-24 16:01:09.688  2792  2792 V Godot   : InitEngine with params: [--, --auto, --rounds=9, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
-12-24 16:01:09.732  2792  2792 V Godot   : Godot native layer initialization completed: true
-12-24 16:01:09.732  2792  2792 V Godot   : Setting up native layer with params: [--, --auto, --rounds=9, --xr-mode, off, --fullscreen]
-12-24 16:01:09.765   841   841 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.gunfold.game, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
-12-24 16:01:09.815  1049  1049 D CarrierSvcBindHelper: onPackageModified: com.gunfold.game
-12-24 16:01:09.823  1049  1370 D ImsResolver: maybeAddedImsService, packageName: com.gunfold.game
-12-24 16:01:09.880  2792  2792 V Godot   : Godot native layer setup completed
-12-24 16:01:09.880  2792  2792 V Godot   : OnInitRenderView: GodotFragment{e792f17} (8b34f875-29d7-49bd-a4be-20cfdda027d5 id=0x7f07002c)
-12-24 16:01:10.009  2792  2792 D Godot   : Render view should be transparent: false
-12-24 16:01:10.010  2792  2792 E godot   : WARNING: Property not found: 'xr/shaders/enabled'.
-12-24 16:01:10.010  2792  2792 E godot   :    at: get_setting_with_override (core/config/project_settings.cpp:439)
-12-24 16:01:10.010  2792  2792 D Godot   : renderingDevice: opengl3 (ProjectSettings)
-12-24 16:01:10.010  2792  2792 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
-12-24 16:01:10.046  2792  2792 V Godot   : OnStart: GodotFragment{e792f17} (8b34f875-29d7-49bd-a4be-20cfdda027d5 id=0x7f07002c)
-12-24 16:01:10.087  2792  2792 V Godot   : OnResume: GodotFragment{e792f17} (8b34f875-29d7-49bd-a4be-20cfdda027d5 id=0x7f07002c)
-12-24 16:01:10.109   520  2327 D CoreBackPreview: Window{b36d7cb u0 com.gunfold.game/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@140fdfd, mPriority=0, mIsAnimationCallback=false}
-12-24 16:01:10.201  2792  3008 I godot   : Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
-12-24 16:01:10.334   520   540 W ziparchive: Unable to open '/data/app/~~fO6piobJ7a8fgfIES_P3Sg==/com.gunfold.game-FeTc1VgipINz1kgzOAfq8Q==/base.dm': No such file or directory
-12-24 16:01:10.336   520   540 I ActivityTaskManager: Displayed com.gunfold.game/com.godot.game.GodotAppLauncher for user 0: +2s377ms
-12-24 16:01:10.360   520   907 I ImeTracker: com.gunfold.game:b84de772: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-12-24 16:01:10.360   520   907 I ImeTracker: com.gunfold.game:b84de772: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-24 16:01:10.402  1520  1520 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.gunfold.game fieldId=0 fieldName=null extras=null}, false)
-12-24 16:01:10.885  2792  3008 I godot   : 1: 
-12-24 16:01:10.885  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:10.885  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:10.885  2792  3008 E godot   : 
-12-24 16:01:10.885  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:10.885  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:10.885  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:10.911  2792  3008 I godot   : 1: 
-12-24 16:01:10.911  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:10.911  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:10.911  2792  3008 E godot   : 
-12-24 16:01:10.911  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:10.911  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:10.911  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:10.949  2792  3008 E godot   : WARNING: shader failed to compile, unable to bind shader.
-12-24 16:01:10.949  2792  3008 E godot   :    at: _version_bind_shader (./drivers/gles3/shader_gles3.h:217)
-12-24 16:01:10.953  2792  3008 I godot   : OpenGL API OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1) - Compatibility - Using Device: Google (Google Inc.) - Android Emulator OpenGL ES Translator (Google SwiftShader)
-12-24 16:01:10.954  2792  3008 D om.gunfold.game: PlayerBase::PlayerBase()
-12-24 16:01:10.954  2792  3008 D om.gunfold.game: TrackPlayerBase::TrackPlayerBase()
-12-24 16:01:10.960  2792  3008 I godot   : 
-12-24 16:01:11.209  2792  3018 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
-12-24 16:01:11.209  2792  3018 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
-12-24 16:01:11.210  2792  3018 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.gunfold.game/com.godot.game.GodotAppLauncher]#0) as ready
-12-24 16:01:11.607   520  3137 D CoreBackPreview: Window{941c389 u0 Splash Screen com.gunfold.game EXITING}: Setting back callback null
-12-24 16:01:11.617   520  1115 W InputManager-JNI: Input channel object '941c389 Splash Screen com.gunfold.game (client)' was disposed without first being removed with the input manager!
-12-24 16:01:11.891  2792  3008 V Godot   : OnGodotSetupCompleted
-12-24 16:01:12.521  2792  3008 V Godot   : OnGodotMainLoopStarted
-12-24 16:01:12.527   520   540 I ActivityTaskManager: Fully drawn com.gunfold.game/com.godot.game.GodotAppLauncher: +4s567ms
-12-24 16:01:12.528   520   540 W ziparchive: Unable to open '/data/app/~~fO6piobJ7a8fgfIES_P3Sg==/com.gunfold.game-FeTc1VgipINz1kgzOAfq8Q==/base.dm': No such file or directory
-12-24 16:01:12.653  2792  3008 I godot   : 1: 
-12-24 16:01:12.653  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:12.653  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:12.653  2792  3008 E godot   : 
-12-24 16:01:12.653  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:12.653  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:12.653  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:12.668  2792  3008 I godot   : 1: 
-12-24 16:01:12.670  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:12.670  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:12.670  2792  3008 E godot   : 
-12-24 16:01:12.670  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:12.670  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:12.670  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:13.395  2792  3008 I godot   : 1: 
-12-24 16:01:13.395  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:13.395  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:13.395  2792  3008 E godot   : 
-12-24 16:01:13.395  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:13.395  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:13.395  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:13.441  2792  3008 I godot   : 1: 
-12-24 16:01:13.441  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:13.441  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:13.441  2792  3008 E godot   : 
-12-24 16:01:13.441  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:13.441  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:13.441  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:13.825  2792  3008 I godot   : 1: 
-12-24 16:01:13.825  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:13.825  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:13.825  2792  3008 E godot   : 
-12-24 16:01:13.825  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:13.825  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:13.825  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:13.844  2792  3008 I godot   : 1: 
-12-24 16:01:13.846  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:13.846  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:13.846  2792  3008 E godot   : 
-12-24 16:01:13.846  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:13.846  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:13.846  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:17.572  2792  3008 I godot   : 1: 
-12-24 16:01:17.575  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:17.575  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:17.575  2792  3008 E godot   : 
-12-24 16:01:17.575  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:17.575  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:17.575  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:17.615  2792  3008 I godot   : 1: 
-12-24 16:01:17.617  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:17.617  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:17.617  2792  3008 E godot   : 
-12-24 16:01:17.617  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:17.617  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:17.617  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:18.131  1492  3351 I BlockstoreStorage: Clearing Blockstore Data for package com.gunfold.game [CONTEXT service_id=258 ]
-12-24 16:01:18.200  2792  3008 I godot   : 1: 
-12-24 16:01:18.201  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:18.201  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:18.201  2792  3008 E godot   : 
-12-24 16:01:18.201  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:18.201  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:18.201  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:18.216  2792  3008 I godot   : 1: 
-12-24 16:01:18.217  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:18.217  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:18.217  2792  3008 E godot   : 
-12-24 16:01:18.217  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:18.217  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:18.217  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:18.865  2792  3008 I godot   : 1: 
-12-24 16:01:18.866  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:18.866  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:18.866  2792  3008 E godot   : 
-12-24 16:01:18.866  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:18.866  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:18.866  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:18.893  2792  3008 I godot   : 1: 
-12-24 16:01:18.893  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:18.893  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:18.893  2792  3008 E godot   : 
-12-24 16:01:18.893  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:18.894  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:18.894  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:19.146  1650  1650 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.gunfold.game], userId:[0], reason:[package is added.].
-12-24 16:01:20.814  1650  1650 I AiAiEcho: AppFetcherImpl onPackageChanged com.gunfold.game.
-12-24 16:01:20.822  1650  2753 I AiAiEcho: AppIndexer Package:[com.gunfold.game] UserProfile:[0] Enabled:[true].
-12-24 16:01:20.822  1650  2753 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.gunfold.game], userId:[0], reason:[package is updated.].
-12-24 16:01:21.205  2792  3008 I godot   : 1: 
-12-24 16:01:21.205  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:21.205  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:21.205  2792  3008 E godot   : 
-12-24 16:01:21.205  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:21.205  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:21.205  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:21.238  2792  3008 I godot   : 1: 
-12-24 16:01:21.238  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:21.238  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:21.238  2792  3008 E godot   : 
-12-24 16:01:21.238  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:21.238  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:21.238  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:44.814  2792  3008 I godot   : 1: 
-12-24 16:01:44.814  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:44.814  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:44.814  2792  3008 E godot   : 
-12-24 16:01:44.814  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:44.814  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:44.814  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:44.830  2792  3008 I godot   : 1: 
-12-24 16:01:44.830  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:44.830  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:44.830  2792  3008 E godot   : 
-12-24 16:01:44.830  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:44.830  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:44.831  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:45.755  2792  3008 I godot   : 1: 
-12-24 16:01:45.755  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:45.755  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:45.755  2792  3008 E godot   : 
-12-24 16:01:45.755  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:45.755  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:45.755  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:45.772  2792  3008 I godot   : 1: 
-12-24 16:01:45.772  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:45.772  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:45.772  2792  3008 E godot   : 
-12-24 16:01:45.772  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:45.772  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:45.772  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:46.331  2792  3008 I godot   : 1: 
-12-24 16:01:46.331  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:46.331  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:46.331  2792  3008 E godot   : 
-12-24 16:01:46.331  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:46.331  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:46.331  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
-12-24 16:01:46.354  2792  3008 I godot   : 1: 
-12-24 16:01:46.354  2792  3008 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
-12-24 16:01:46.354  2792  3008 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
-12-24 16:01:46.354  2792  3008 E godot   : 
-12-24 16:01:46.354  2792  3008 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:275)
-12-24 16:01:46.355  2792  3008 E godot   : ERROR: Method/function failed.
-12-24 16:01:46.355  2792  3008 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:477)
+12-24 16:05:18.538  2967  2967 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 16:05:18.546  2967  2967 I AndroidRuntime: Using default boot image
+12-24 16:05:18.546  2967  2967 I AndroidRuntime: Leaving lock profiling enabled
+12-24 16:05:18.725  2967  2967 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-24 16:05:18.725  2967  2967 W Monkey  : args: [-p, com.gunfold.game, -c, android.intent.category.LAUNCHER, 1]
+12-24 16:05:18.725  2967  2967 W Monkey  :  arg: "com.gunfold.game"
+12-24 16:05:18.725  2967  2967 W Monkey  : data="com.gunfold.game"
+12-24 16:05:18.730   524   524 V GameManagerService_GamePackageConfiguration: No android.game_mode_config meta-data found for package com.gunfold.game
+12-24 16:05:18.731   524   809 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.gunfold.game, mAppProcessToken='null'}
+12-24 16:05:18.751   524   524 V GameManagerService: Package configuration not found for com.gunfold.game
+12-24 16:05:18.879   841   841 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.gunfold.game, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-24 16:05:19.047   839   889 V WindowManagerShell: Transition requested: android.os.BinderProxy@bebb8cd TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=38829 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@13a5582} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{703493 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 16:05:19.050   524   540 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-24 16:05:19.102   524  2220 D CoreBackPreview: Window{41c70a0 u0 Splash Screen com.gunfold.game}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ebcaafc, mPriority=0, mIsAnimationCallback=false}
+12-24 16:05:19.230  3062  3062 I om.gunfold.game: Using CollectorTypeCC GC.
+12-24 16:05:19.234  3062  3062 W om.gunfold.game: Unexpected CPU variant for x86: x86_64.
+12-24 16:05:19.234  3062  3062 W om.gunfold.game: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-24 16:05:19.242   524   555 I ActivityManager: Start proc 3062:com.gunfold.game/u0a192 for next-top-activity {com.gunfold.game/com.godot.game.GodotAppLauncher}
+12-24 16:05:19.353  2967  2967 I AndroidRuntime: VM exiting with result code 0.
+12-24 16:05:19.538   524   544 V WindowManager: Sent Transition #6 createdAt=12-24 16:05:18.813 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=38829 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{db2f7a5 Task{a7263c8 #8 type=standard A=10192:com.gunfold.game}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{b45e77a com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 16:05:19.538   524   544 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{db2f7a5 Task{a7263c8 #8 type=standard A=10192:com.gunfold.game}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x4b7126e sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{ba6eb2b Task{14eb366 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x3a50504 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-24 16:05:19.542  1056  1056 D CarrierSvcBindHelper: onPackageAdded: com.gunfold.game
+12-24 16:05:19.548  1056  1312 D ImsResolver: maybeAddedImsService, packageName: com.gunfold.game
+12-24 16:05:19.564  1056  1056 D CarrierSvcBindHelper: onPackageModified: com.gunfold.game
+12-24 16:05:19.634  1056  1312 D ImsResolver: maybeAddedImsService, packageName: com.gunfold.game
+12-24 16:05:19.659  3062  3062 W ziparchive: Unable to open '/data/app/~~8mm_lKByduNhrwRi3tCE8g==/com.gunfold.game-N1v9Wljapn-6LY2akwmqUg==/base.dm': No such file or directory
+12-24 16:05:19.659  3062  3062 W ziparchive: Unable to open '/data/app/~~8mm_lKByduNhrwRi3tCE8g==/com.gunfold.game-N1v9Wljapn-6LY2akwmqUg==/base.dm': No such file or directory
+12-24 16:05:20.205  3062  3062 D nativeloader: Configuring clns-6 for other apk /data/app/~~8mm_lKByduNhrwRi3tCE8g==/com.gunfold.game-N1v9Wljapn-6LY2akwmqUg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~8mm_lKByduNhrwRi3tCE8g==/com.gunfold.game-N1v9Wljapn-6LY2akwmqUg==/lib/x86_64:/data/app/~~8mm_lKByduNhrwRi3tCE8g==/com.gunfold.game-N1v9Wljapn-6LY2akwmqUg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.gunfold.game
+12-24 16:05:20.221  3062  3062 V GraphicsEnvironment: ANGLE GameManagerService for com.gunfold.game: false
+12-24 16:05:20.221  3062  3062 V GraphicsEnvironment: com.gunfold.game is not listed in per-application setting
+12-24 16:05:20.558  3062  3062 D GodotActivity: Project command line parameters: [--, --auto, --rounds=9, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-24 16:05:20.559  3062  3062 D GodotActivity: Launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } with parameters []
+12-24 16:05:20.579  3062  3062 V GodotActivity: Creating new Godot fragment instance.
+12-24 16:05:20.803  3062  3062 V Godot   : Initializing Godot plugin registry
+12-24 16:05:20.829  3062  3062 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
+12-24 16:05:20.838  3062  3062 V Godot   : InitEngine with params: [--, --auto, --rounds=9, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-24 16:05:20.867  3062  3062 V Godot   : Godot native layer initialization completed: true
+12-24 16:05:20.867  3062  3062 V Godot   : Setting up native layer with params: [--, --auto, --rounds=9, --xr-mode, off, --fullscreen]
+12-24 16:05:20.987  3062  3062 V Godot   : Godot native layer setup completed
+12-24 16:05:20.987  3062  3062 V Godot   : OnInitRenderView: GodotFragment{ec4972a} (736a8897-829e-445c-a970-a026cf5a6135 id=0x7f07002c)
+12-24 16:05:21.144  3062  3062 D Godot   : Render view should be transparent: false
+12-24 16:05:21.153  3062  3062 E godot   : WARNING: Property not found: 'xr/shaders/enabled'.
+12-24 16:05:21.153  3062  3062 E godot   :    at: get_setting_with_override (core/config/project_settings.cpp:439)
+12-24 16:05:21.153  3062  3062 D Godot   : renderingDevice: opengl3 (ProjectSettings)
+12-24 16:05:21.153  3062  3062 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
+12-24 16:05:21.483  3062  3062 V Godot   : OnStart: GodotFragment{ec4972a} (736a8897-829e-445c-a970-a026cf5a6135 id=0x7f07002c)
+12-24 16:05:21.487  3062  3062 V Godot   : OnResume: GodotFragment{ec4972a} (736a8897-829e-445c-a970-a026cf5a6135 id=0x7f07002c)
+12-24 16:05:21.635   524   541 D CoreBackPreview: Window{9562ede u0 com.gunfold.game/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a5ffe66, mPriority=0, mIsAnimationCallback=false}
+12-24 16:05:21.838  3062  3201 I godot   : Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-24 16:05:22.383  1579  1579 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.gunfold.game], userId:[0], reason:[package is added.].
+12-24 16:05:22.483  1579  1579 I AiAiEcho: AppFetcherImpl onPackageChanged com.gunfold.game.
+12-24 16:05:22.483  1579  2754 I AiAiEcho: AppIndexer Package:[com.gunfold.game] UserProfile:[0] Enabled:[true].
+12-24 16:05:22.484  1579  2754 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.gunfold.game], userId:[0], reason:[package is updated.].
+12-24 16:05:22.654   524   544 W ziparchive: Unable to open '/data/app/~~8mm_lKByduNhrwRi3tCE8g==/com.gunfold.game-N1v9Wljapn-6LY2akwmqUg==/base.dm': No such file or directory
+12-24 16:05:22.655   524   540 I ImeTracker: com.gunfold.game:9a20fde2: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-24 16:05:22.655   524   540 I ImeTracker: com.gunfold.game:9a20fde2: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 16:05:22.666   524   544 I ActivityTaskManager: Displayed com.gunfold.game/com.godot.game.GodotAppLauncher for user 0: +3s722ms
+12-24 16:05:22.738  1464  1464 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.gunfold.game fieldId=0 fieldName=null extras=null}, false)
+12-24 16:05:22.760  3062  3241 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
+12-24 16:05:22.760  3062  3241 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
+12-24 16:05:22.760  3062  3241 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.gunfold.game/com.godot.game.GodotAppLauncher]#0) as ready
+12-24 16:05:23.216   524  2226 W InputManager-JNI: Input channel object '41c70a0 Splash Screen com.gunfold.game (client)' was disposed without first being removed with the input manager!
+12-24 16:05:23.223   524   540 D CoreBackPreview: Window{41c70a0 u0 Splash Screen com.gunfold.game EXITING}: Setting back callback null
+12-24 16:05:23.766  3062  3201 I godot   : OpenGL API OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1) - Compatibility - Using Device: Google (Google Inc.) - Android Emulator OpenGL ES Translator (Google SwiftShader)
+12-24 16:05:23.768  3062  3201 D om.gunfold.game: PlayerBase::PlayerBase()
+12-24 16:05:23.768  3062  3201 D om.gunfold.game: TrackPlayerBase::TrackPlayerBase()
+12-24 16:05:23.806  3062  3201 I godot   : 
+12-24 16:05:24.620  3062  3201 V Godot   : OnGodotSetupCompleted
+12-24 16:05:25.153  3062  3201 V Godot   : OnGodotMainLoopStarted
+12-24 16:05:25.165   524   544 I ActivityTaskManager: Fully drawn com.gunfold.game/com.godot.game.GodotAppLauncher: +6s366ms
+12-24 16:05:25.167   524   544 W ziparchive: Unable to open '/data/app/~~8mm_lKByduNhrwRi3tCE8g==/com.gunfold.game-N1v9Wljapn-6LY2akwmqUg==/base.dm': No such file or directory
+12-24 16:05:34.002  1481  3678 I BlockstoreStorage: Clearing Blockstore Data for package com.gunfold.game [CONTEXT service_id=258 ]
