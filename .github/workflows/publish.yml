@@ -1,0 +1,21 @@
+name: publish
+# Lives on the "downloads" branch. That branch holds only the signed APK and this file;
+# each push turns the APK into the latest release, so the download link never changes:
+# https://github.com/gilmilberg1/gunfold/releases/latest/download/Gunfold.apk
+on:
+  push:
+    branches: [downloads]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          V=$(cat VERSION)
+          sha256sum -c Gunfold.apk.sha256
+          gh release view "v$V" > /dev/null 2>&1 && gh release delete "v$V" --yes --cleanup-tag
+          gh release create "v$V" Gunfold.apk --latest --target "$GITHUB_SHA" --title "Gunfold $V" --notes-file NOTES.md
