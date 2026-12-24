@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled, cull_disabled;
 // The painted street. The wet road shimmers and light runs along the rails.
-global uniform float game_time;
+uniform float game_time = 0.0;
 uniform sampler2D picture : source_color, filter_linear, repeat_disable;
 uniform vec4 road = vec4(0.5, 0.19, 0.06, 0.58); // centre x, top v, half width at top, half width at bottom
 uniform float dim = 0.0;

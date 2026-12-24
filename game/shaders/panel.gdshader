@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled, blend_premul_alpha, depth_draw_never, cull_disabled;
 // The glass of a multiplier gate. It fills with light as shots land.
-global uniform float game_time;
+uniform float game_time = 0.0;
 uniform vec3 color : source_color = vec3(0.1, 0.62, 1.0);
 uniform float fill = 0.0;
 uniform float flash = 0.0;

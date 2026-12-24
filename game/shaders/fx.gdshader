@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled, blend_premul_alpha, depth_draw_never, cull_disabled, world_vertex_coords;
 // One quad per effect; everything it does follows from when it was born.
 // custom: x birth (on an 8 second dial), y life, z seed, w kind (0 flash, 1 splat, 2 ring, 3 glow, 4 warning circle)
-global uniform float game_time;
+uniform float game_time = 0.0;
 varying vec2 q;
 varying vec3 col;
 varying vec4 k; // age 0..1, kind, seed, size

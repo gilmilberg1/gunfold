@@ -44,7 +44,7 @@ jobs:
           mkdir -p android/smoke && rm -f android/smoke/*
           adb install -r out/test.apk && adb logcat -c
           adb shell monkey -p com.gunfold.game -c android.intent.category.LAUNCHER 1
-          for i in 1 2 3 4; do sleep 14; adb exec-out screencap -p > android/smoke/$i.png; done
+          for i in 1 2 3 4 5; do sleep 22; adb exec-out screencap -p > android/smoke/$i.png; done
           adb logcat -d | grep -iE "godot|gunfold|AndroidRuntime|DEBUG  " | tail -300 > android/smoke/log.txt
       - name: Keep the result
         if: always()

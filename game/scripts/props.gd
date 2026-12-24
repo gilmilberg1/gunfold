@@ -16,7 +16,9 @@ func setup(g, sheet_mat: ShaderMaterial) -> void:
 	font = load("res://fonts/SecularOne.ttf")
 
 func clear() -> void:
-	for it in items: it.node.queue_free()
+	for it in items:
+		it.node.queue_free()
+		if it.has("glass"): game.clocked.erase(it.glass)
 	for it in fly: it.node.queue_free()
 	items.clear(); fly.clear()
 
@@ -54,6 +56,7 @@ func gate(side: String, times: int, need: float) -> void:
 	var gm := ShaderMaterial.new()
 	gm.shader = load("res://shaders/panel.gdshader")
 	gm.render_priority = 1
+	game.follow_time(gm)
 	glass.material_override = gm
 	glass.position = Vector3(0, 1.5, 0)
 	node.add_child(glass)
@@ -111,9 +114,11 @@ func step(dt: float) -> void:
 			it.gun.position.y = 2.1 + sin(game.time * 2.6) * 0.09
 		if it.left <= 0.0:
 			items.remove_at(i)
+			if it.has("glass"): game.clocked.erase(it.glass)
 			_won(it)
 		elif it.z > 0.2:
 			items.remove_at(i)
+			if it.has("glass"): game.clocked.erase(it.glass)
 			game.prop_missed(it)
 			var tw := create_tween()
 			tw.tween_property(n, "scale", Vector3(0.01, 0.01, 0.01), 0.25)

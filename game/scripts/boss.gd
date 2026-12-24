@@ -22,14 +22,14 @@ var _grow := 1.0
 func setup(g, world: Dictionary, mat: ShaderMaterial) -> void:
 	game = g
 	info = world.boss
-	var m: ShaderMaterial = mat.duplicate()
+	var m: ShaderMaterial = game.follow_time(mat.duplicate())
 	m.set_shader_parameter("hop", 0.05)
 	m.set_shader_parameter("squash", 0.07)
 	m.set_shader_parameter("hit_color", Color(1.0, 0.75, 0.6))
 	mesh = CrowdMesh.make(self, GMesh.load_mesh(info.mesh), m, 1)
 	var ball := SphereMesh.new()
 	ball.radial_segments = 14; ball.rings = 8; ball.radius = 0.5; ball.height = 1.0
-	var bm: ShaderMaterial = mat.duplicate()
+	var bm: ShaderMaterial = game.follow_time(mat.duplicate())
 	bm.set_shader_parameter("hop", 0.0)
 	_balls_mesh = CrowdMesh.make(self, _tinted(ball), bm, 12)
 

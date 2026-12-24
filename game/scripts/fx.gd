@@ -19,6 +19,7 @@ func setup(g, sheet: Material) -> void:
 	game = g
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/fx.gdshader")
+	game.follow_time(mat)
 	var quad := QuadMesh.new()
 	quads = _make(quad, mat, QUADS)
 	bursts = _make(_drops(), sheet, BURSTS)

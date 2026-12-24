@@ -132,7 +132,7 @@ func setup(g, world: Dictionary) -> void:
 	wave = _text(p, "גל 1", 30, Rect2(0, 3, 304, 40))
 	bar = Bar.new(); bar.position = Vector2(26, 46); bar.size = Vector2(252, 14); bar.color = Color(ui.line); p.add_child(bar)
 	p = _panel(Rect2(-102, top, 74, 72), 1.0)
-	var pi := PauseIcon.new(); pi.size = Vector2(74, 72); p.add_child(pi)
+	var pi := PauseIcon.new(); pi.size = Vector2(74, 72); pi.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(pi)
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	p.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == 1:

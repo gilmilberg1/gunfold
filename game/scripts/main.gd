@@ -40,6 +40,13 @@ var _punch := 0.0
 var _drag := false
 var _length := 1.0
 var _warm := 4
+var clocked: Array[ShaderMaterial] = []     # everything whose shader follows the game's own time
+
+## (One shared engine-wide value would be simpler, but some Android drivers refuse shaders that use those.)
+func follow_time(m: ShaderMaterial) -> ShaderMaterial:
+	clocked.push_back(m)
+	m.set_shader_parameter("game_time", time)
+	return m
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -90,7 +97,7 @@ func _sheet(name: String) -> ShaderMaterial:
 	m.set_shader_parameter("sheet", load(world.sheet))
 	m.set_shader_parameter("fog_color", Color(world.fog_color))
 	m.set_shader_parameter("fog_max", world.fog_max)
-	return m
+	return follow_time(m)
 
 func _build_backdrop() -> void:
 	var far := 420.0
@@ -99,6 +106,7 @@ func _build_backdrop() -> void:
 	q.size = Vector2(h * float(world.backdrop_aspect), h)
 	backdrop = ShaderMaterial.new()
 	backdrop.shader = load("res://shaders/backdrop.gdshader")
+	follow_time(backdrop)
 	backdrop.set_shader_parameter("picture", load(world.backdrop))
 	var m := MeshInstance3D.new()
 	m.mesh = q
@@ -130,7 +138,7 @@ func _process(real: float) -> void:
 		return
 	var dt := minf(real, 0.05) * speed_now
 	time += dt
-	RenderingServer.global_shader_parameter_set("game_time", time)
+	for m in clocked: m.set_shader_parameter("game_time", time)
 	fx.new_frame()
 	if state == "play":
 		clock += dt
