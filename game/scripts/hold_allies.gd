@@ -5,7 +5,7 @@ extends Node3D
 
 const WHAT := {"tank": ["res://worlds/storm/prize/tank.png", 2.9, 3.39, 0.46], "heli": ["res://worlds/storm/prize/heli.png", 3.4, 2.48, 0.5],
 	"rocket": ["res://worlds/storm/prize/missile_top.png", 0.72, 3.62, 0.47], "flying": ["res://worlds/storm/prize/missile.png", 1.0, 4.79, 0.0]}
-const STAY := {"tank": 7.0, "heli": 7.0, "rocket": -3.0}
+const STAY := {"tank": 15.0, "heli": 13.0, "rocket": -3.0}
 const AIM_R := 3.9
 const LOCK := 2.25               # until then the mark follows, sideways the squad and lengthwise the nearest crowd ahead of it; after that it is on its way
 const FALL := 0.45
@@ -99,8 +99,6 @@ func shot(x: float, a: float, b: float, damage: float) -> bool:
 	return false
 
 func step(dt: float) -> void:
-	_next -= dt
-	if _next <= 0.0: _next = 22.0; _roll_in()
 	for i in range(crates.size() - 1, -1, -1):
 		var c: Dictionary = crates[i]
 		c.z += dt * (9.0 if c.z < -27.0 else 2.9)
@@ -135,6 +133,17 @@ func _open(c: Dictionary) -> void:
 	var node := Node3D.new(); add_child(node)
 	var v := _body(c.kind, node, 0.84 if c.kind == "heli" else 1.0, 0.0, 1 if c.kind == "heli" else -1)
 	var f := {"kind": c.kind, "x": c.x, "z": c.z, "y": 0.0, "t": 0.0, "gun": 0.6, "big": 1.2, "node": node, "sheet": v[1], "kick": 0.0, "side": signf(c.x)}
+	if v.size() > 2: f["rotor"] = v[2]
+	friends.push_back(f)
+
+## paid for with men: it is here at once
+func give(kind: String, side: float) -> void:
+	game.hud.banner(Words.say("arcade.%s" % kind), Color("#ffcf5c"), 0.7)
+	game.audio.play("weapon", 0.8, 2.0); opened += 1
+	if kind == "rocket": _launch({"x": side * 2.2, "z": game.squad.front - 2.0}); return
+	var node := Node3D.new(); add_child(node)
+	var v := _body(kind, node, 0.84 if kind == "heli" else 1.0, 0.0, 1 if kind == "heli" else -1)
+	var f := {"kind": kind, "x": side * 2.2, "z": 1.5, "y": 0.0, "t": 0.0, "gun": 0.6, "big": 1.2, "node": node, "sheet": v[1], "kick": 0.0, "side": side}
 	if v.size() > 2: f["rotor"] = v[2]
 	friends.push_back(f)
 
@@ -194,7 +203,7 @@ func _land(f: Dictionary) -> void:
 	var z: float = f.to.z
 	hold.bang(x, z, 4.0, 1.0, 0.62)
 	for k in 5: hold._booms.push_back([x + 2.1 * cos(k * 1.257 + 0.4), z + 1.9 * sin(k * 1.257 + 0.4), 1.2, 0.0, 0.05 + 0.05 * k, "rocket"])
-	hold.hurt(x, z, AIM_R, hold._damage() * 30.0 + hold._hp() * 10.0, "rocket")
+	hold.hurt(x, z, AIM_R, hold.siege.giant_hp() * 0.8, "rocket")
 	var h: Horde = game.horde
 	for i in h.n:                      # and whoever is left round about is blown back
 		var d := Vector2(h.px[i] - x, h.pz[i] - z).length()
@@ -237,7 +246,7 @@ func _tank(f: Dictionary, dt: float) -> void:
 	var h: Horde = game.horde
 	h.by = "tank"
 	for i in h.n:                      # nobody gets past it on its side
-		if absf(h.px[i] - f.x) < 1.35 and h.pz[i] > f.z - 2.6 and h.pz[i] < f.z + 0.8 and h.hp[i] > 0.0: h.damage(i, 1e5 if f.t > stay else hold._damage() * 16.0 * dt + 9.0 * dt); h.pz[i] = minf(h.pz[i], f.z - 1.9)
+		if absf(h.px[i] - f.x) < 1.35 and h.pz[i] > f.z - 2.6 and h.pz[i] < f.z + 0.8 and h.hp[i] > 0.0: h.damage(i, 1e5 if f.t > stay else hold.siege.giant_hp() * 0.7 * dt); h.pz[i] = minf(h.pz[i], f.z - 1.9)
 	h.by = "gun"
 	for b in hold._brutes:
 		if b.hp > 0.0 and absf(b.x - f.x) < 1.7 and b.z > f.z - 3.0 and b.z < f.z + 1.0: b.hp = 0.0
@@ -245,12 +254,13 @@ func _tank(f: Dictionary, dt: float) -> void:
 	if f.gun <= 0.0 and f.t < stay + 1.0:
 		f.gun = 1.25
 		var at := _thick(-34.0, f.z - 5.0, 1.8)
+		if not hold.siege.boss.is_empty() and hold.siege.boss.z > -26.0: at = Vector3(hold.siege.boss.x, 0.0, hold.siege.boss.z)
 		if at.y < 0.0: return
 		f.kick = 1.0
 		var from := Vector3(f.x, 3.1, f.z - 0.9)
 		game.fx.quad(from, 1.7, 0.22, 6, Color.WHITE); game.fx.quad(from, 2.6, 0.16, 3, Color("#ffb04a"))
 		for q in 4: game.fx.quad(from.lerp(at + Vector3(0, 0.8, 0), 0.25 + 0.2 * q), 0.5, 0.12, 0, Color("#ffd27a"))
-		hold.bang(at.x, at.z, 2.3, 0.6, 0.85); hold.hurt(at.x, at.z, 2.3, hold._damage() * 6.0 + hold._hp() * 0.15, "tank")
+		hold.bang(at.x, at.z, 2.3, 0.6, 0.85); hold.hurt(at.x, at.z, 2.3, hold.siege.giant_hp() * 0.42, "tank")
 
 func _heli(f: Dictionary, dt: float) -> void:
 	var stay: float = STAY.heli
@@ -267,7 +277,7 @@ func _heli(f: Dictionary, dt: float) -> void:
 		f.gun = 0.085
 		for s in [-1.0, 1.0]:
 			if hold.volley.n >= Shots.CAP: break
-			hold.volley.shoot(f.x + s * 0.75, 2.4, f.z - 1.5, hold.rng.randf_range(-0.06, 0.06) - s * 0.03, -1.0, hold._damage() * 0.55 + hold._hp() * 0.05, 1, 0, 0, 0.0, 30.0, 0.9); hold.volley.who[hold.volley.n - 1] = "heli"
+			hold.volley.shoot(f.x + s * 0.75, 2.4, f.z - 1.5, hold.rng.randf_range(-0.06, 0.06) - s * 0.03, -1.0, hold._hp() * 0.55, 1, 0, 0, 0.0, 30.0, 0.9); hold.volley.who[hold.volley.n - 1] = "heli"
 		game.fx.muzzle(f.x + 0.75 * (1.0 if hold.rng.randf() < 0.5 else -1.0), f.y - 0.5, f.z - 0.3, game.shot_color)
 		game.audio.play("shot_rapid", 0.8, -3.0)
 	if f.big <= 0.0:
@@ -276,5 +286,5 @@ func _heli(f: Dictionary, dt: float) -> void:
 			var at := _thick(-32.0, -8.0, 1.5)
 			if at.y < 0.0: continue
 			for q in 5: game.fx.quad(Vector3(f.x + s * 1.1, f.y - 0.4, f.z).lerp(at + Vector3(0, 0.6, 0), 0.12 + 0.19 * q), 0.55, 0.25 + 0.05 * q, 5, Color("#cfc8bd"))
-			hold._booms.push_back([at.x, at.z, 1.7, hold._damage() * 6.0 + hold._hp() * 0.4, 0.25 + 0.1 * maxf(0.0, s), "heli"])
+			hold._booms.push_back([at.x, at.z, 1.7, hold._hp() * 3.0, 0.25 + 0.1 * maxf(0.0, s), "heli"])
 		game.audio.play("throw", 1.5, -1.0)

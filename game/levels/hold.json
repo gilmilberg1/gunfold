@@ -1,1 +1,13 @@
-{"world": "storm", "game": "hold", "name": "hold", "seed": 5, "start_crew": 4, "start_rank": 3, "start_weapon": "blaster", "pace": 5.0, "length": 1, "range": 40.0, "road": []}
+{
+ "world": "storm",
+ "game": "hold",
+ "name": "hold",
+ "seed": 5,
+ "start_crew": 5,
+ "start_rank": 1,
+ "start_weapon": "blaster",
+ "pace": 5.0,
+ "length": 1,
+ "range": 40.0,
+ "road": []
+}

@@ -1,0 +1,297 @@
+class_name Siege
+extends Node3D
+## The plan of a run on the bridge: six waves and Ironhorn. Before every wave two choices, both made by where the squad stands:
+##   the fork    left or right: each side shows the wave that will come and the men it brings
+##   the market  two things for sale, one at each railing, paid for in men; the middle of the road buys nothing
+## A swarm calls for many men, ironhides shrug off weak bullets and call for a higher rank, giants call for a tank.
+
+const LAST := 6
+const RUN := 10.5                 # how fast the screens come, metres a second
+const KINDS := ["swarm", "iron", "giant"]
+const HP := [0.0, 0.7, 1.1, 1.8, 2.7, 3.7, 4.8, 4.8]        # one demon of the swarm, wave by wave
+var hold
+var game
+var stage := 1
+var wave := 0                     # 1..LAST, then the boss
+var state := "calm"               # calm, fork, market, fight, boss
+var t := 0.0                      # seconds in this state
+var plan := {}                    # the wave that was chosen: {what, n, hard}
+var sides: Array = []             # the two waves on offer
+var wares: Array = []             # the two things for sale: {what, price}
+var log_: Array = []              # every decision, for the simulation
+var _queue: Array = []            # who is still to come: [seconds, kind]
+var _screens: Array = []
+var _spit := 0.0
+var _charge := 0.0
+var bought := 0
+var view: SiegeView
+var boss := {}
+
+func setup(h) -> void:
+	hold = h; game = h.game
+	view = SiegeView.new(); view.setup(self)
+
+func begin() -> void:
+	wave = 0; plan = {}; sides = []; wares = []; log_.clear(); _queue.clear(); _screens.clear(); bought = 0; boss = {}
+	stage = maxi(1, Arcade.saved("stage", "hold")) if not Pilot.wanted() else 1
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--stage="): stage = int(a.trim_prefix("--stage="))
+	view.clear(); _go("calm")
+
+func _go(s: String) -> void: state = s; t = 0.0
+
+func hp() -> float: return HP[clampi(wave, 1, LAST)] * k("hp") * pow(1.28, stage - 1)
+const GIANT := 80.0
+const IRON := 13.0
+func giant_hp() -> float: return hp() * GIANT
+
+## numbers the simulation may try out: --tune=name:value,name:value
+static var _t := {"more": 2.6, "rew0": 5.0, "rew": 2.0, "easy0": 4.0, "easy": 1.5, "hp": 1.2, "car": 1.0, "tier": 1.0, "boss": 1.0}
+static var _read := false
+static func k(name: String) -> float:
+	if not _read:
+		_read = true
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--tune="): for q in a.trim_prefix("--tune=").split(","): _t[q.split(":")[0]] = float(q.split(":")[1])
+	return _t[name]
+
+# ---- what comes
+
+static func amount(what: String, w: int, hard: bool) -> int:
+	match what:
+		"swarm": return roundi((36.0 + 17.0 * w) * (k("more") if hard else 1.0))
+		"iron": return roundi((2.0 + 1.1 * w) * (k("more") if hard else 1.0))
+	return roundi((0.7 + 0.45 * w) * (k("more") if hard else 1.0))
+static func reward(w: int, hard: bool) -> int: return roundi(k("rew0") + k("rew") * w) if hard else roundi(k("easy0") + k("easy") * w)
+
+func _draw_sides() -> void:
+	var a: String = KINDS[hold.rng.randi_range(0, 2)]
+	var b: String = KINDS[hold.rng.randi_range(0, 2)]
+	if wave == 2: a = "swarm"; b = "swarm"                 # the first fork asks only one thing: more demons for more men?
+	var left_hard: bool = hold.rng.randf() < 0.5
+	sides = [{"what": a, "hard": left_hard}, {"what": b, "hard": not left_hard}]
+	for s in sides: s["n"] = amount(s.what, wave, s.hard); s["men"] = reward(wave, s.hard)
+
+func price(what: String) -> int:
+	match what:
+		"rank2": return roundi(10.0 * k("tier"))
+		"rank3": return roundi(24.0 * k("tier"))
+		"tank": return roundi((2 + wave) * k("car"))
+		"heli": return roundi((2 + wave) * k("car"))
+	return roundi((1 + wave) * k("car"))
+
+func _draw_wares() -> void:
+	var o: Array = []
+	var r: int = game.squad.rank
+	if r < 3 and wave > 2: o.push_back("rank%d" % (r + 1))
+	var rest := ["tank", "rocket", "heli"]
+	if wave == 2: rest.erase("tank")            # against the first swarm: the cheap things that help against one
+	while o.size() < 2: o.push_back(rest.pop_at(hold.rng.randi_range(0, rest.size() - 1)))
+	if hold.rng.randf() < 0.5: o.reverse()
+	wares = o.map(func(w): return {"what": w, "price": price(w)})
+
+# ---- the run
+
+func step(dt: float) -> void:
+	t += dt
+	for it in _screens.duplicate():
+		it.z += RUN * dt
+		if it.used and it.z > 5.0: _screens.erase(it)
+	match state:
+		"calm":
+			if t > (0.4 if wave == 0 else 0.9):
+				wave += 1
+				if wave == 1: plan = {"what": "swarm", "n": 20, "hard": false}; view.next(plan); _fight()
+				elif wave > LAST: plan = {"what": "boss", "n": 1, "hard": true}; view.next(plan); _market(-52.0); _go("market")
+				else: _draw_sides(); _fork(); _go("fork")
+		"fight":
+			while not _queue.is_empty() and _queue[0][0] <= t: _bring(_queue.pop_front()[1])
+			_trouble(dt)
+			if _queue.is_empty() and game.horde.n == 0 and hold._brutes.is_empty() and hold._balls.is_empty(): _won_wave()
+		"boss": _step_boss(dt)
+
+func _won_wave() -> void:
+	log_.push_back({"wave": wave, "left": game.squad.total(), "took": snappedf(t, 0.1)})
+	view.done(wave)
+	_go("calm")
+	hold.after_wave()
+
+func _fork() -> void:
+	view.fork(sides)
+	for k in 2:
+		var it: Dictionary = game.gates.gate(int(sides[k].men), 0.0, -1.62 + 3.24 * k, 1.56, -42.0)
+		it["siege"] = "fork"; it["k"] = k; _screens.push_back(it)
+
+func _market(z: float) -> void:
+	_draw_wares()
+	for k in 2:
+		var it: Dictionary = game.gates.gate(0, 0.0, -2.2 + 4.4 * k, 1.0, z)
+		it["siege"] = "market"; it["k"] = k; it["ware"] = wares[k]; view.dress(it, wares[k]); _screens.push_back(it)
+
+## a screen has reached the squad; its middle says which side was meant
+func passed(it: Dictionary) -> bool:
+	var x: float = game.squad.x
+	if it.siege == "fork":
+		if (x > 0.0) != (it.k == 1): return false
+		plan = sides[it.k]
+		log_.push_back({"wave": wave, "fork": plan.what, "hard": plan.hard, "over": sides[1 - it.k].what, "men": game.squad.total()})
+		view.next(plan)
+		game.gate_passed(int(plan.men), it.x, 1.0 if it.k == 1 else -1.0)
+		_market(-26.0); _go("market")
+		return true
+	var mine: bool = signf(x) == signf(it.x) and absf(x) > 1.05
+	if it.k == 1: _fight() if plan.what != "boss" else _boss_comes()          # both sides pass at the same time
+	if not mine: return false
+	return _buy(it.ware)
+
+func _buy(w: Dictionary) -> bool:
+	var s: Squad = game.squad
+	if s.total() <= w.price: hold.game.hud.banner("%d MEN NEEDED" % (w.price + 1), Color("#ff8a72"), 0.5); return false
+	log_.push_back({"wave": wave, "buy": w.what, "price": w.price, "men": s.total(), "for": plan.what})
+	bought += 1
+	hold.spent += int(w.price)
+	game.gate_passed(-int(w.price), s.x)
+	if w.what.begins_with("rank"): game._promoted(int(w.what.right(1))); hold._refit()
+	else: hold.allies.give(w.what, signf(s.x))
+	return true
+
+func _fight() -> void:
+	_go("fight"); _queue.clear(); _spit = 0.0; _charge = 0.0
+	var n: int = plan.n
+	var span := 1.0
+	match plan.what:
+		"swarm":
+			span = 3.0 + n * 0.06
+			for i in n: _queue.push_back([span * i / n, "small" if hold.rng.randf() > 0.12 or wave < 3 else "fast"])
+		"iron":
+			for i in n: _queue.push_back([i * 1.15, "iron"])
+			for i in 6 + 2 * wave: _queue.push_back([hold.rng.randf_range(0.0, 6.0), "small"])
+		"giant":
+			for i in n: _queue.push_back([i * 2.4, "big"])
+			for i in 6 + 2 * wave: _queue.push_back([hold.rng.randf_range(0.0, 6.0), "small"])
+	_queue.sort_custom(func(a, b): return a[0] < b[0])
+	if plan.what != "swarm": game.audio.play("roar", 1.1, -3.0)
+
+func _bring(kind: String) -> void:
+	var h: Horde = game.horde
+	if h.n >= Horde.CAP - 2: return
+	var x: float = hold.rng.randf_range(-3.0, 3.0)
+	var z: float = -30.0 - hold.rng.randf_range(0.0, 3.0)
+	var i := h.n
+	h.spawn(kind, x, z)
+	h.hp[i] = {"small": hp(), "fast": hp() * 0.7, "iron": hp() * IRON, "big": giant_hp()}[kind]
+	if kind == "iron": h.armour[i] = 0.5 * pow(1.28, stage - 1); h.home[i] = lerpf(x, game.squad.x, 0.4)
+
+## now and then somebody throws fire, and later one of the chargers comes along
+func _trouble(dt: float) -> void:
+	_spit += dt; _charge += dt
+	if wave >= 3 and _spit > 4.5 and not _queue.is_empty(): _spit = 0.0; hold._throw()
+	if wave >= 4 and _charge > 5.0 and _charge < 90.0: _charge = 99.0; hold._bring_brute()
+
+# ---- Ironhorn
+
+func _boss_comes() -> void:
+	_go("boss")
+	var full: float = hp() * 520.0 * k("boss")
+	boss = {"x": 0.0, "z": -46.0, "hp": full, "max": full, "hit": 0.0, "angry": false, "throw": 0.0, "call": 2.0, "stomp": 0.0, "sound": 0.0}
+	game.audio.play("roar", 0.75, 3.0); game.fx.shake(0.6); view.boss(true)
+	game.hud.banner(Words.say(game.world.words + ".boss"), Color("#ff8a3a"), 1.1)
+
+func _step_boss(dt: float) -> void:
+	if boss.is_empty(): return
+	var s: Squad = game.squad
+	boss.hit = maxf(0.0, boss.hit - dt * 5.0)
+	if boss.z < -17.0: boss.z += dt * 7.0
+	else:
+		boss.z = minf(s.front - 1.4, boss.z + dt * (0.62 if boss.angry else 0.42))
+		boss.x = move_toward(boss.x, clampf(s.x * 0.6 + sin(t * 0.7), -1.7, 1.7), dt * 1.1)
+		boss.throw += dt; boss.call += dt
+		if boss.throw > (2.4 if boss.angry else 3.4): boss.throw = 0.0; for k in (3 if boss.angry else 2): hold._throw(Vector3(boss.x + (k - 1) * 0.8, 4.0, boss.z), k)
+		if boss.call > 6.5: boss.call = 0.0; for i in 12: _bring("small")
+		if boss.z > s.front - 1.8:
+			boss.stomp += dt
+			if boss.stomp > 0.9: boss.stomp = 0.0; hold.crushed(maxi(2, roundi(s.total() * 0.16)))
+	if not boss.angry and boss.hp < boss.max * 0.5:
+		boss.angry = true; game.audio.play("roar", 1.1, 3.0); game.fx.shake(0.6); game.hud.banner(Words.say("angry"), Color("#ff8a3a"), 0.8)
+	view.boss_hp(boss.hp / boss.max)
+	if boss.hp <= 0.0:
+		var p := Vector3(boss.x, 1.8, boss.z); boss = {}
+		view.boss(false); hold.won(p)
+
+func hurt_boss(d: float, plain := true) -> void:
+	if boss.is_empty(): return
+	if plain: d = maxf(d * 0.2, d - 0.36 * pow(1.28, stage - 1))
+	boss.hp -= d; boss.hit = minf(1.0, boss.hit + 0.12)
+	game.horde.dealt[game.horde.by] = float(game.horde.dealt.get(game.horde.by, 0.0)) + d
+
+func shot(x: float, a: float, b: float, damage: float) -> bool:
+	if boss.is_empty() or absf(x - boss.x) > 1.35 or a > boss.z + 1.0 or b < boss.z - 1.0: return false
+	hurt_boss(damage)
+	if game.time > boss.sound: boss.sound = game.time + 0.1; game.audio.play("clank", 0.8, -8.0)
+	return true
+
+# ---- the test pilot: --fork=easy|hard|random|fit  --buy=always|never|wave|random|tier|cars
+
+var _mind := {}
+func _word(key: String, or_: String) -> String:
+	if not _mind.has(key):
+		_mind[key] = or_
+		for a in OS.get_cmdline_user_args(): if a.begins_with("--%s=" % key): _mind[key] = a.split("=")[1]
+	return _mind[key]
+var _pick := -9
+var _for := ""
+## where the pilot wants to stand while screens are coming, or 99
+func wish() -> float:
+	if _screens.is_empty() or _screens[-1].used: return 99.0
+	var key := "%d %s" % [wave, state]
+	if _for != key: _for = key; _pick = _decide()
+	return _pick * (1.0 if state == "fork" else 1.9)
+
+func _decide() -> int:
+	var s: Squad = game.squad
+	if state == "fork":
+		var hard := 0 if sides[0].hard else 1
+		var k := hard
+		match _word("fork", "random"):
+			"easy": k = 1 - hard
+			"random": k = hold.rng.randi_range(0, 1)
+			"fit": k = 0 if _suits(sides[0]) >= _suits(sides[1]) else 1
+		return 1 if k == 1 else -1
+	var best := 0
+	var rich: Array = [0, 1].filter(func(i): return s.total() > int(wares[i].price) + 1)
+	if rich.is_empty(): return 0
+	var how := _word("buy", "random")
+	match how:
+		"always": best = _side(rich[hold.rng.randi_range(0, rich.size() - 1)])
+		"random": best = _side(rich[hold.rng.randi_range(0, rich.size() - 1)]) if hold.rng.randf() < 0.5 else 0
+		"tier": for i in rich: if wares[i].what.begins_with("rank"): best = _side(i)
+		"cars": for i in rich: if not wares[i].what.begins_with("rank"): best = _side(i)
+		"wave":
+			var top := 0.0
+			for i in rich:
+				var v := _use(wares[i], s.total())
+				if v > top: top = v; best = _side(i)
+	return best
+func _side(i: int) -> int: return 1 if i == 1 else -1
+
+## how many seconds this many men of this rank need for that wave
+func _secs(what: String, n: int, men: float, r: int) -> float:
+	var hard: float = 0.56 * [1.0, 2.1, 4.6][r - 1] * pow(1.75, hold.up.heavy)
+	var shots: float = maxf(1.0, men) * 3.4 * [1.0, 1.12, 1.25][r - 1] * 0.7 * pow(1.45, hold.up.fast)
+	match what:
+		"swarm": return n * ceilf(hp() / hard) / shots
+		"iron": return n * hp() * IRON / maxf(hard * 0.2, hard - 0.5) / shots
+		"giant": return n * giant_hp() / hard / shots
+	return hp() * 520.0 / maxf(hard * 0.2, hard - 0.36) / shots * 0.45
+
+func _suits(o: Dictionary) -> float:
+	return int(o.men) - maxf(0.0, _secs(o.what, o.n, game.squad.total() + int(o.men), game.squad.rank) - 8.0) * 2.5
+
+## what a purchase is worth against the wave that is coming, less the men it costs
+func _use(w: Dictionary, men: int) -> float:
+	var r: int = game.squad.rank
+	var now := maxf(0.0, _secs(plan.what, plan.n, men, r) - 8.0) * 2.5
+	var left := men - int(w.price)
+	if w.what.begins_with("rank"):
+		return now - maxf(0.0, _secs(plan.what, plan.n, left, r + 1) - 8.0) * 2.5 - int(w.price) + (15.0 if r == 1 else 20.0)
+	var ease_: float = {"tank": {"swarm": 0.75, "iron": 0.5, "giant": 0.35, "boss": 0.75}, "rocket": {"swarm": 0.45, "iron": 0.7, "giant": 0.8, "boss": 0.95}, "heli": {"swarm": 0.55, "iron": 0.65, "giant": 0.75, "boss": 0.85}}[w.what][plan.what]
+	return now - maxf(0.0, _secs(plan.what, plan.n, left, r) * ease_ - 8.0) * 2.5 - int(w.price)

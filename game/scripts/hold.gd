@@ -9,6 +9,8 @@ const UPS := {"pierce": 3, "bounce": 3, "split": 2, "fire": 3, "frost": 2, "boom
 const FUSE := {"inferno": ["fire", "boom"], "shatter": ["frost", "heavy"], "storm": ["bounce", "bolt"], "swarm": ["split", "fan"], "rail": ["pierce", "fast"], "barrage": ["men", "drum"]}
 const RISKS := ["pact", "frenzy", "bounty"]
 const ROOM := 5
+const RANKS := [[1, 1.0, 1.0, 48], [2, 1.12, 2.1, 46], [3, 1.25, 4.6, 44]]       # who, how fast, how hard, how many are drawn
+var _born: Array = []
 const FAST := 1.45              # RAPID: the rate of fire, each time
 const HEAVY := 1.75             # HEAVY: the damage, each time
 static func _heat(n: int) -> int: return 220 * n                        # FIRE: percent of a bullet's damage every second
@@ -48,9 +50,12 @@ var _gem_mesh: CrowdMesh
 var _brute_card: CrowdMesh
 var view: HoldView
 var allies: HoldAllies
+var siege: Siege
+var spent := 0                  # men paid for things, not lost
 
 func setup(g, name: String) -> void:
 	super(g, name)
+	_born = g.squad.ranks.duplicate()
 	eye = Vector3(0, 9.0, 9.2)
 	_use_volley()
 	volley.on_shot = _on_shot
@@ -60,6 +65,7 @@ func setup(g, name: String) -> void:
 	_brute_card = Cards.make(game, self, game.world.trial.brute, 3, -2)
 	view = HoldView.new(); view.setup(self)
 	allies = HoldAllies.new(); add_child(allies); allies.setup(self)
+	siege = Siege.new(); add_child(siege); siege.setup(self)
 
 func warm(on: bool) -> void:
 	allies.warm(on); view.warm(on)
@@ -92,8 +98,8 @@ func begin() -> void:
 	volley.clear()
 	_base = game.squad.weapon.duplicate(); _base.rate = 3.4; _base.damage = 0.56; _base.turn = 0.10
 	_refit()
-	for i in 14: _send(rng.randf_range(-29.0, -17.0))
-	for i in 22: _send(rng.randf_range(-42.0, -29.0))
+	spent = 0; siege.begin(); game.squad.least = 1.7
+	game.squad.ranks = RANKS.map(func(r): return _born[r[0] - 1].merged({"rate": r[1], "damage": r[2], "shown": r[3]}, true)); game.squad.promote(1)
 	game.hud.hint.show()
 
 func has(f: String) -> bool: return kept.has(f)
@@ -129,9 +135,9 @@ func _dress(w: Dictionary) -> void:
 	w.size = size_
 
 var _thin := 1.0
-func _hp() -> float: return 5.0 * pow(1.033, game.clock) * lerpf(1.0, _thin, 0.8)
+func _hp() -> float: return siege.hp()
 func _damage() -> float: return float(game.squad.me.damage) * float(game.squad.weapon.damage)
-func need() -> float: return [8.0, 18.0, 34.0, 46.0][picks] if picks < 4 else 54.0 + 7.0 * (picks - 4)
+func need() -> float: return 22.0 + 14.0 * picks
 
 func _send(z: float, kind := "small", tough := 1.0) -> void:
 	game.horde.spawn(kind, rng.randf_range(-3.0, 3.0), z, _hp() * tough / float(game.horde.kinds[game.horde.kind_id[kind]].hp))
@@ -147,29 +153,15 @@ func step(dt: float) -> void:
 	if game.state != "play" or busy: return
 	var t: float = game.clock
 	var h: Horde = game.horde
-	h.rush = (1.35 + minf(1.6, t * 0.02)) * rage
 	score = int(t * 10.0)
 	if score > best and best > 0 and not fresh: gain(0)
 	_tell()
-	# the flood: a steady stream that keeps growing, with surges
-	var most: int = [105, 90, 75, 62][mini(game.perf.step, 3)]         # a phone that falls behind gets fewer but tougher demons, before any sharpness goes
-	_thin = 125.0 / most
-	_debt += dt / _thin * (4.2 + 0.16 * t) * (1.0 + 0.75 * maxf(0.0, sin(t * 0.55)))
-	while _debt >= 1.0 and h.n < most:
-		_debt -= 1.0
-		var quick := t > 25.0 and rng.randf() < 0.14
-		_send(rng.randf_range(-46.0, -42.0), "fast" if quick else "small", 0.7 if quick else 1.0)
-	_debt = minf(_debt, 12.0)
-	_big += dt
-	if _big > 15.0: _big = 0.0; _send(-44.0, "big", 14.0); game.audio.play("roar", 1.2, -4.0)
-	_charge += dt
-	if t > 16.0 and _charge > maxf(5.5, 12.0 - t * 0.06): _charge = 0.0; _bring_brute()
-	_spit += dt
-	if t > 30.0 and _spit > maxf(2.2, 6.5 - t * 0.04): _spit = 0.0; _throw()
+	h.rush = 2.1 * rage
+	_thin = 1.0
+	siege.step(dt)
 	_step_gems(dt); _step_brutes(dt); _step_balls(dt); allies.step(dt)
+	if over != "": return
 	_since += dt
-	if "--talk" in OS.get_cmdline_user_args() and _have >= need() and over == "" and _since > 4.0: print("PICK %.1f after %.1f" % [game.clock, _since])
-	if _have >= need() and over == "" and _since > 4.0: _have = minf(_have - need(), 0.35 * need()); _since = 0.0; view.choose(_offers())
 	_tick += dt
 	if _tick > 0.25: _tick -= 0.25; _shards = 0; _smoulder()
 	for i in h.n: h.burn[i] = maxf(0.0, h.burn[i] - dt); h.cold[i] = maxf(0.0, h.cold[i] - dt)
@@ -193,7 +185,9 @@ func step(dt: float) -> void:
 			hurt(b[0], b[1], b[2], b[3], b[5])
 
 func hurt(x: float, z: float, r: float, damage: float, by: String) -> void:
-	game.horde.by = by; strike(x, z, r, damage); game.horde.by = "gun"
+	game.horde.by = by; strike(x, z, r, damage)
+	if not siege.boss.is_empty() and absf(siege.boss.x - x) < r + 1.0 and absf(siege.boss.z - z) < r + 0.8: siege.hurt_boss(damage * 0.3, false)
+	game.horde.by = "gun"
 
 # ---- what the upgrades do
 
@@ -281,7 +275,7 @@ func _on_shot(x: float, z0: float, z1: float, damage: float) -> bool:
 	var a := minf(z0, z1); var b := maxf(z0, z1)
 	for d in _drums:
 		if d.hp > 0.0 and absf(x - d.x) < 0.65 and a <= d.z + 0.4 and b >= d.z - 0.4 and d.z > -22.0: d.hp = 0.0; return true
-	if allies.shot(x, a, b, damage): return true
+	if siege.shot(x, a, b, damage): return true
 	for d in _brutes:
 		if d.hp > 0.0 and absf(x - d.x) < 0.95 and a <= d.z + 0.7 and b >= d.z - 0.7:
 			d.hp -= damage; d.hit = minf(1.0, d.hit + 0.25)
@@ -351,7 +345,7 @@ func touched(i: int) -> void:
 	if u < 0 or absf(s.ux[u] - h.px[i]) + absf(s.uz[u] - h.pz[i]) > 1.25: return
 	var big: bool = h.size[i] > 1.5
 	h.hp[i] = 0.0; h.dead.push_back([h.px[i], h.pz[i], h.size[i], h.phase[i], 9.0, 0.0])
-	for b in (3 if big else 1): _take_from_line("giant" if big else "crowd", s.nearest(h.px[i], h.pz[i]))
+	for b in (maxi(3, roundi(s.total() * 0.16)) if big else 1): _take_from_line("giant" if big else "crowd", s.nearest(h.px[i], h.pz[i]))
 	game.fx.shake(0.12)
 
 func _warn(what: String) -> void:
@@ -377,7 +371,7 @@ func _step_brutes(dt: float) -> void:
 		match b.state:
 			"come":
 				b.z += dt * 11.0
-				if b.z >= -20.0: b.state = "mark"; b.t = 0.0; b.lane = 1.5 * (signf(s.x) if absf(s.x) > 0.15 else (1.0 if rng.randf() < 0.5 else -1.0))     # always one side, so that even a wide squad has somewhere to go; b.zone.position = Vector3(b.lane, 0.05, -9.5); b.zone.show(); game.audio.play("throw", 0.7, 2.0); _warn("brute")
+				if b.z >= -20.0: b.state = "mark"; b.t = 0.0; b.lane = 1.5 * (signf(s.x) if absf(s.x) > 0.15 else (1.0 if rng.randf() < 0.5 else -1.0)); b.zone.position = Vector3(b.lane, 0.05, -9.5); b.zone.show(); game.audio.play("throw", 0.7, 2.0); _warn("brute")
 			"mark":
 				b.x = move_toward(b.x, b.lane, dt * 5.0)
 				b.zone.material_override.set_shader_parameter("fill", clampf(b.t / 1.7, 0.0, 1.0))
@@ -388,7 +382,7 @@ func _step_brutes(dt: float) -> void:
 					b.struck = true; game.fx.shake(0.5)
 					var hit: Array = []
 					for u in s.n: if absf(s.ux[u] - b.lane) < 1.0: hit.push_back(u)
-					_struck("brute", hit, 3)
+					_struck("brute", hit, maxi(3, roundi(s.total() * 0.22)))
 					if hit.is_empty() and over == "": pop(Vector3(s.x, 2.4, s.front), Words.say("arcade.dodged"), 0.8, Color("#9adcff"), 0.7)
 		if b.hp <= 0.0:
 			bang(b.x, b.z, 2.2, 0.8); _drop(b.x, b.z, 1, 12)
@@ -396,18 +390,22 @@ func _step_brutes(dt: float) -> void:
 		if b.hp <= 0.0 or b.z > 6.0: b.zone.queue_free(); game.clocked.erase(b.zone.material_override); _brutes.remove_at(i)
 
 ## someone in the crowd hurls fire at the place where the squad stands now
-func _throw() -> void:
+func _throw(at := Vector3.INF, k := 0) -> void:
 	game.perf.mark("fireball")
 	var h: Horde = game.horde
 	var from := -1
-	for k in 12:
+	if at != Vector3.INF: _hurl(at, 0.0 if k == 0 else rng.randf_range(-2.6, 2.6) - game.squad.x); return
+	for q in 12:
 		if h.n == 0: return
 		var i := rng.randi_range(0, h.n - 1)
 		if h.pz[i] > -32.0 and h.pz[i] < -11.0: from = i; break
 	if from < 0: return
+	_hurl(Vector3(h.px[from], 1.4, h.pz[from]), game.squad.half * rng.randf_range(0.45, 0.75) * (1.0 if rng.randf() < 0.5 else -1.0))
+
+func _hurl(from: Vector3, off: float) -> void:
 	var s: Squad = game.squad
-	var to := Vector3(clampf(s.x + s.half * rng.randf_range(0.45, 0.75) * (1.0 if rng.randf() < 0.5 else -1.0), -2.9, 2.9), 0.0, clampf(s.front + 0.8, -2.0, 0.6))
-	_balls.push_back({"from": Vector3(h.px[from], 1.4, h.pz[from]), "to": to, "t": 0.0, "life": 1.8, "puff": 0.0})
+	var to := Vector3(clampf(s.x + off, -2.9, 2.9), 0.0, clampf(s.front + 0.8, -2.0, 0.6))
+	_balls.push_back({"from": from, "to": to, "t": 0.0, "life": 1.8, "puff": 0.0})
 	game.fx.quad(to + Vector3(0, 0.06, 0), 1.25, 1.8, 4, Color("#ff4a2c"))
 	game.audio.play("throw", 1.0, -2.0); _warn("ball")
 
@@ -424,7 +422,35 @@ func _step_balls(dt: float) -> void:
 		var s: Squad = game.squad
 		var hit: Array = []
 		for u in s.n: if Vector2(s.ux[u] - b.to.x, s.uz[u] - b.to.z).length() < 0.95: hit.push_back(u)
-		_struck("ball", hit, 2)
+		_struck("ball", hit, maxi(2, roundi(s.total() * 0.09)))
+
+func _exit_tree() -> void:
+	super(); game.squad.ranks = _born; game.squad.least = 0.55
+
+# ---- the waves
+
+## a card, if enough gems were caught; only between waves, so that a fight is never cut in two
+func after_wave() -> void:
+	for g in _gems: _have += g[2] * rich; caught += g[2]
+	_gems.clear()
+	if _have >= need() and over == "": _have = minf(_have - need(), 0.5 * need()); view.choose(_offers())
+
+func _more_men() -> int: return maxi(3, roundi(game.squad.total() * 0.25))
+
+## Ironhorn has reached the squad
+func crushed(count: int) -> void:
+	game.fx.shake(0.7); game.audio.play("boom", 0.7, 2.0)
+	for k in count: _take_from_line("boss", game.squad.n - 1)
+
+func won(p: Vector3) -> void:
+	for k in 7: bang(p.x + rng.randf_range(-1.8, 1.8), p.z + rng.randf_range(-1.2, 1.2), 2.4, 0.8, 0.7 + 0.1 * k)
+	for i in game.horde.n: game.horde.damage(i, 9999.0)
+	_booms.clear(); _balls.clear()
+	over = "held"; fresh = score > best
+	if not Pilot.wanted():
+		if fresh: _keep("best", id, score)
+		_keep("stage", id, siege.stage + 1)
+	game.win()
 
 # ---- choosing
 
@@ -446,7 +472,7 @@ func change(u: String) -> Array:
 		"boom": return ["%.1f" % _blast(n), "%.1f WIDE" % _blast(n + 1)]
 		"bolt": return ["%d" % _strikes(n), "%d BOLTS" % _strikes(n + 1)]
 		"fan": return ["%d" % (1 + 2 * n), "%d SHOTS" % (3 + 2 * n)]
-		"men": return ["%d" % game.squad.total(), "%d MEN" % (game.squad.total() + 2)]
+		"men": return ["%d" % game.squad.total(), "%d MEN" % (game.squad.total() + _more_men())]
 		"fast": return ["%.1f" % (rate * pow(FAST, n)), "%.1f/SEC" % (rate * pow(FAST, n + 1))]
 		"heavy": return ["x%.1f" % pow(HEAVY, n), "x%.1f" % pow(HEAVY, n + 1)]
 		"drum": return ["%d" % n, "%d DRUMS" % (n + 1)] if n > 0 else ["0", "1 DRUM"]
@@ -455,7 +481,7 @@ func change(u: String) -> Array:
 		"bounty": return ["2 GIANTS"]
 	return ["FUSION"]
 
-func ripe(f: String) -> bool: return not has(f) and held(FUSE[f][0]) and held(FUSE[f][1]) and int(up[FUSE[f][0]]) + int(up[FUSE[f][1]]) >= 3
+func ripe(f: String) -> bool: return not has(f) and held(FUSE[f][0]) and held(FUSE[f][1])
 
 func _offers() -> Array:
 	var o: Array = []
@@ -494,7 +520,7 @@ func take(u: String) -> void:
 		game.audio.play("roar", 1.1)
 	else:
 		up[u] += 1
-		if u == "men": game.squad.add(2)
+		if u == "men": game.squad.add(_more_men())
 		var f: String = partner(u)[1]
 		if not kept.has(u) and not has(f): kept.push_back(u)
 	_refit()
@@ -576,7 +602,7 @@ func rows() -> Array: return [["arcade.kills", str(game.kills)], ["arcade.picked
 func story() -> Dictionary:
 	var s := shares()
 	for k in s: s[k] = snappedf(s[k], 0.01)
-	return {"kept": kept, "lost": lost, "seen": seen, "caught": caught, "shares": s, "why": lesson()[0], "picks": picks, "opened": allies.opened, "passed": allies.passed}
+	return {"kept": kept, "lost": lost, "seen": seen, "caught": caught, "shares": s, "why": lesson()[0], "picks": picks, "spent": spent, "wave": siege.wave, "bought": siege.bought, "log": siege.log_, "rank": game.squad.rank, "men": game.squad.total()}
 
 # ---- the test pilot. --pick= random | fuse | wide | a,b,c (what it wants, in this order)
 var _think := 0.0
@@ -615,7 +641,9 @@ func auto(dt: float) -> void:
 				if fmod(absf(b.to.x) * 37.7, 1.0) > k: continue         # a weak hand misses some of them altogether
 				if b.t > 0.35 / k and absf(b.to.x - x) < s.half + 0.85: v -= 200.0 * minf(1.0, k * k)
 			if v > top: top = v; _goal = x
-	s.want_x = move_toward(s.want_x, _goal, dt * 8.0 * k)
+	var w := siege.wish()
+	if w < 90.0: _goal = w
+	s.want_x = move_toward(s.want_x, _goal, dt * 8.0 * maxf(k, 0.5))
 
 func _pick(o: Array) -> String:
 	if _wish.is_empty():

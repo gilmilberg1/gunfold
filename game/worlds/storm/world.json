@@ -1,1 +1,821 @@
-{"id": "storm", "backdrop": "res://worlds/storm/sky.webp", "backdrop_fov": 66.0, "backdrop_aspect": 0.5294117647058824, "fog_color": "#b8937a", "fog_max": 0.88, "ui": {"panel": "#10151c", "line": "#10151c00", "border": 0, "round": 14, "solid": 0.72, "accent": "#ffb52e", "text": "#ffffff", "good": "#ffc83a", "ink": "#0c0e10", "title": "#ffffff", "skin": "res://worlds/storm/ui/%s.png"}, "music": "res://sfx/day_loop.ogg", "crew": {"body": "res://worlds/grit_a/mesh/body_%d_%d_%d.gmesh", "arm": "res://worlds/grit_a/mesh/arm_%d_%s_%d.gmesh", "figure": "res://worlds/grit_a/mesh/fig_%d.gmesh", "variants": 3, "glow": "#ffffff", "ranks": [{"scale": 1.1, "room": 1.08, "shown": 48, "rate": 1.0, "damage": 1.0, "shot": 1.0, "muzzle": [0.14, 1.25], "figure": 1}, {"scale": 1.2, "room": 1.1, "shown": 40, "rate": 1.35, "damage": 1.7, "shot": 1.25, "muzzle": [0.14, 1.28], "figure": 2}, {"scale": 1.32, "room": 1.12, "shown": 30, "rate": 1.8, "damage": 3.4, "shot": 1.55, "muzzle": [-0.095, 1.62], "smoke": [-0.13, 1.6, -0.25], "figure": 3}], "people": "res://worlds/grit_a/people/", "cards": [{"sheet": "res://worlds/storm/recruit.png", "grid": [10, 2], "count": 20, "extent": [0.828, 1.932], "foot": 0.889, "cadence": 1.5, "grade": [1.0, 0.97, 0.93], "lift": 1.18, "warm": [1.05, 0.98, 0.9], "cool": [0.84, 0.87, 0.94], "rim": "#b8642c", "hull": [[0.2092, 0.2233], [0.3502, 0.0833], [0.4484, 0.0506], [0.5843, 0.0506], [0.9931, 0.2878], [0.9931, 0.3839], [0.7781, 0.997], [0.2054, 0.997], [0.1578, 0.7675]]}, {"sheet": "res://worlds/storm/trooper.png", "grid": [10, 2], "count": 20, "extent": [0.828, 1.932], "foot": 0.889, "cadence": 1.5, "grade": [1.0, 0.97, 0.93], "lift": 1.18, "warm": [1.05, 0.98, 0.9], "cool": [0.84, 0.87, 0.94], "rim": "#b8642c", "hull": [[0.1667, 0.7738], [0.1667, 0.2093], [0.3839, 0.0438], [0.4867, 0.0], [0.6459, 0.0187], [0.9861, 0.273], [0.9861, 0.375], [0.7714, 0.997], [0.211, 0.997]]}, {"sheet": "res://worlds/storm/gunner.png", "grid": [10, 2], "count": 20, "extent": [0.787, 1.836], "foot": 0.93, "cadence": 1.55, "grade": [1.0, 0.97, 0.93], "lift": 1.18, "warm": [1.05, 0.98, 0.9], "cool": [0.84, 0.87, 0.94], "rim": "#b8642c", "hull": [[0.0556, 0.2708], [0.2681, 0.0553], [0.4346, 0.0], [0.8832, 0.342], [0.9132, 0.4062], [0.6808, 0.9746], [0.6319, 0.9851], [0.3362, 0.9851], [0.0, 0.4576]]}]}, "monster_mesh": "res://worlds/grit_a/mesh/beast_%d_%d.gmesh", "monsters": {"small": {"shape": 0, "tile": 0, "hp": 1, "speed": 1.5, "size": 1.12, "step": 9.5, "coins": 1, "color": "#b5533a", "stain": "#6f5d52"}, "big": {"shape": 1, "tile": 1, "hp": 9, "speed": 1.2, "size": 1.75, "step": 6.5, "coins": 4, "color": "#c4583a", "stain": "#6f5d52"}, "fast": {"shape": 0, "tile": 0, "hp": 1, "speed": 3.4, "size": 0.8, "step": 12.0, "coins": 1, "color": "#a08f84", "stain": "#6f5d52"}}, "boss": {"mesh": "res://worlds/grit_a/mesh/boss.gmesh", "tile": 3, "size": 2.7, "color": "#ff8a3a", "throw_color": "#8a8a92", "rock": true, "cards": {"sheet": "res://worlds/filmed/demon.png", "grid": [8, 3], "count": 24, "extent": [1.12, 1.79], "foot": 0.9, "beast": 1, "grade": [0.8, 0.5, 0.52], "lift": 1.3, "warm": [1.12, 1.0, 0.88], "cool": [0.82, 0.82, 0.9], "rim": "#ff7a2a", "hull": [[0.0059, 0.5245], [0.1343, 0.1071], [0.2705, 0.0078], [0.7232, 0.0078], [0.8594, 0.1071], [0.957, 0.4242], [0.9447, 0.5845], [0.6582, 0.9844], [0.3355, 0.9844]]}}, "weapons": {"blaster": {"gun": "blaster", "rate": 7.0, "damage": 1.0, "speed": 46.0, "pierce": 0, "spread": 0.01, "size": [0.038, 2.2], "color": "#ff9a2a", "sound": "shot", "core": "#fff3c4", "ball": 0.0}, "rapid": {"gun": "rapid", "rate": 11.0, "damage": 0.8, "speed": 52.0, "pierce": 0, "spread": 0.03, "size": [0.034, 2.6], "color": "#ff8a1e", "sound": "shot_rapid", "core": "#fff2b8", "ball": 0.0, "pickup": "res://worlds/grit_a/mesh/gun_rapid.gmesh"}, "scatter": {"gun": "scatter", "rate": 4.6, "damage": 1.1, "speed": 44.0, "pierce": 0, "spread": 0.01, "size": [0.038, 1.6], "color": "#ffb84a", "sound": "shot_scatter", "fan": 5, "turn": 0.055, "core": "#fff6d8", "ball": 0.0, "pickup": "res://worlds/grit_a/mesh/gun_scatter.gmesh"}, "plasma": {"gun": "plasma", "rate": 2.6, "damage": 4.0, "speed": 46.0, "pierce": 0, "spread": 0.01, "size": [0.17, 1.7], "color": "#ff5a10", "sound": "shot_plasma", "blast": 1.5, "core": "#fff0c0", "ball": 1.0, "pickup": "res://worlds/grit_a/mesh/gun_plasma.gmesh", "breaks": true}}, "bright": 0.35, "street": {}, "prize": {"barrel": "res://worlds/grit_a/mesh/drum.gmesh", "outline": "#14181d", "sign": "#ffffff", "sign_outline": "#14181d", "color": "#ffc14a", "tile": 4, "pictures": {"barrel": ["res://worlds/storm/prize/barrel.png", 1.86, 2.12, 0.44], "rapid": ["res://worlds/storm/prize/rapid.png", 1.75, 0.72], "scatter": ["res://worlds/storm/prize/scatter.png", 1.6, 0.66], "plasma": ["res://worlds/storm/prize/plasma.png", 1.6, 0.66]}}, "words": "bridge", "baked": {"deck": "res://worlds/storm/road.webp", "bay": "res://worlds/storm/mesh/bay.gmesh", "bay_picture": "res://worlds/storm/bay.webp", "waves": "res://worlds/grit_a/waves.png", "shadow": "res://worlds/grit_a/shadow.png", "deep": "#1d3945", "sky_low": "#9a8c80", "sky_high": "#33434f", "rough": 1.9, "palette": ["#8f7d69", "#7d7a78", "#86735c", "#7d7a78", "#8a6434", "#6c6660"], "horizon": "#8fb6c8", "deck_long": 21.6, "clouds": "res://worlds/storm/clouds.png", "far": 420.0, "tail": 1, "cast": [1.05, 0.62], "sun": [-0.62, 0.16, -0.76], "sun_color": "#ffb469", "sun_wide": 60.0, "sun_much": 1.5, "spans": [{"mesh": "res://worlds/storm/mesh/span.gmesh", "picture": "res://worlds/storm/span.webp", "count": 6, "shift": -6.0}, {"mesh": "res://worlds/storm/mesh/props.gmesh", "picture": "res://worlds/storm/props.webp", "count": 3}], "fires": [[3.2, 42, 2.6, 0.13], [-3.25, 31, 1.6, 0.71], [3.25, 11, 1.5, 0.42], [-3.2, 1, 1.9, 0.27]], "light": "res://worlds/storm/light.webp", "gain": [1.7, 1.55, 1.42], "pyre": "res://worlds/storm/prize/pyre.png"}, "screens": {"good": "#1c8dff", "bad": "#ff2436", "post": "res://worlds/storm/posts.png"}, "monster_people": "res://worlds/grit_a/people/", "monster_cards": {"sheet": "res://worlds/filmed/demon.png", "grid": [8, 3], "count": 24, "extent": [1.12, 1.79], "foot": 0.9, "beast": 1, "grade": [1.0, 0.93, 0.9], "lift": 1.15, "warm": [1.12, 1.0, 0.88], "cool": [0.82, 0.82, 0.9], "rim": "#a85a28", "hull": [[0.0059, 0.5245], [0.1343, 0.1071], [0.2705, 0.0078], [0.7232, 0.0078], [0.8594, 0.1071], [0.957, 0.4242], [0.9447, 0.5845], [0.6582, 0.9844], [0.3355, 0.9844]]}, "fog_reach": 105.0, "sharp": 1, "camera": {"down": 19.0, "one": [5.5, 8.2], "many": [8.2, 11.8]}, "prize_grade": [0.92, 0.8, 0.7], "backdrop_part": 0.3746031746031746, "fog_from": 46.0, "born": 60.0, "trial": {"truck": ["res://worlds/storm/prize/truck.png", 2.7, 4.83, 0.47], "wall": ["res://worlds/storm/prize/wall.png", 7.4, 2.6, 0.34], "brute": {"sheet": "res://worlds/storm/armoured.png", "grid": [4, 4], "count": 16, "extent": [1.9, 1.9], "foot": 0.932, "beast": 1, "grade": [1.3, 1.22, 1.18], "lift": 1.15, "warm": [1.12, 1.0, 0.88], "cool": [0.82, 0.82, 0.9], "rim": "#ff8a3a", "core_at": [0.498, 0.447], "hull": [[0.1053, 0.4261], [0.2254, 0.186], [0.498, 0.0], [0.7707, 0.186], [0.8908, 0.4261], [0.8709, 0.6349], [0.6095, 0.9414], [0.3866, 0.9414], [0.1252, 0.6349]]}, "burnt": ["res://worlds/storm/prize/truck_burnt.png", 2.7, 4.83, 0.47], "parts": "res://worlds/storm/prize/truck_parts.png"}, "monster_fall": {"beast": 1, "grade": [1.0, 0.93, 0.9], "lift": 1.15, "warm": [1.12, 1.0, 0.88], "cool": [0.82, 0.82, 0.9], "rim": "#a85a28", "sheet": "res://worlds/filmed/fall.png", "grid": [6, 2], "count": 12, "extent": [1.35, 1.8], "foot": 0.94, "once": 1}, "fx_sheet": "res://worlds/storm/fx.png"}
+{
+ "id": "storm",
+ "backdrop": "res://worlds/storm/sky.webp",
+ "backdrop_fov": 66.0,
+ "backdrop_aspect": 0.5294117647058824,
+ "fog_color": "#b8937a",
+ "fog_max": 0.88,
+ "ui": {
+  "panel": "#10151c",
+  "line": "#10151c00",
+  "border": 0,
+  "round": 14,
+  "solid": 0.72,
+  "accent": "#ffb52e",
+  "text": "#ffffff",
+  "good": "#ffc83a",
+  "ink": "#0c0e10",
+  "title": "#ffffff",
+  "skin": "res://worlds/storm/ui/%s.png"
+ },
+ "music": "res://sfx/day_loop.ogg",
+ "crew": {
+  "body": "res://worlds/grit_a/mesh/body_%d_%d_%d.gmesh",
+  "arm": "res://worlds/grit_a/mesh/arm_%d_%s_%d.gmesh",
+  "figure": "res://worlds/grit_a/mesh/fig_%d.gmesh",
+  "variants": 3,
+  "glow": "#ffffff",
+  "ranks": [
+   {
+    "scale": 1.1,
+    "room": 1.08,
+    "shown": 48,
+    "rate": 1.0,
+    "damage": 1.0,
+    "shot": 1.0,
+    "muzzle": [
+     0.14,
+     1.25
+    ],
+    "figure": 1
+   },
+   {
+    "scale": 1.2,
+    "room": 1.1,
+    "shown": 40,
+    "rate": 1.35,
+    "damage": 1.7,
+    "shot": 1.25,
+    "muzzle": [
+     0.14,
+     1.28
+    ],
+    "figure": 2
+   },
+   {
+    "scale": 1.32,
+    "room": 1.12,
+    "shown": 30,
+    "rate": 1.8,
+    "damage": 3.4,
+    "shot": 1.55,
+    "muzzle": [
+     -0.095,
+     1.62
+    ],
+    "smoke": [
+     -0.13,
+     1.6,
+     -0.25
+    ],
+    "figure": 3
+   }
+  ],
+  "people": "res://worlds/grit_a/people/",
+  "cards": [
+   {
+    "sheet": "res://worlds/storm/recruit.png",
+    "grid": [
+     10,
+     2
+    ],
+    "count": 20,
+    "extent": [
+     0.828,
+     1.932
+    ],
+    "foot": 0.889,
+    "cadence": 1.5,
+    "grade": [
+     1.0,
+     0.97,
+     0.93
+    ],
+    "lift": 1.18,
+    "warm": [
+     1.05,
+     0.98,
+     0.9
+    ],
+    "cool": [
+     0.84,
+     0.87,
+     0.94
+    ],
+    "rim": "#b8642c",
+    "hull": [
+     [
+      0.2092,
+      0.2233
+     ],
+     [
+      0.3502,
+      0.0833
+     ],
+     [
+      0.4484,
+      0.0506
+     ],
+     [
+      0.5843,
+      0.0506
+     ],
+     [
+      0.9931,
+      0.2878
+     ],
+     [
+      0.9931,
+      0.3839
+     ],
+     [
+      0.7781,
+      0.997
+     ],
+     [
+      0.2054,
+      0.997
+     ],
+     [
+      0.1578,
+      0.7675
+     ]
+    ]
+   },
+   {
+    "sheet": "res://worlds/storm/trooper.png",
+    "grid": [
+     10,
+     2
+    ],
+    "count": 20,
+    "extent": [
+     0.828,
+     1.932
+    ],
+    "foot": 0.889,
+    "cadence": 1.5,
+    "grade": [
+     1.0,
+     0.97,
+     0.93
+    ],
+    "lift": 1.18,
+    "warm": [
+     1.05,
+     0.98,
+     0.9
+    ],
+    "cool": [
+     0.84,
+     0.87,
+     0.94
+    ],
+    "rim": "#b8642c",
+    "hull": [
+     [
+      0.1667,
+      0.7738
+     ],
+     [
+      0.1667,
+      0.2093
+     ],
+     [
+      0.3839,
+      0.0438
+     ],
+     [
+      0.4867,
+      0.0
+     ],
+     [
+      0.6459,
+      0.0187
+     ],
+     [
+      0.9861,
+      0.273
+     ],
+     [
+      0.9861,
+      0.375
+     ],
+     [
+      0.7714,
+      0.997
+     ],
+     [
+      0.211,
+      0.997
+     ]
+    ]
+   },
+   {
+    "sheet": "res://worlds/storm/gunner.png",
+    "grid": [
+     10,
+     2
+    ],
+    "count": 20,
+    "extent": [
+     0.787,
+     1.836
+    ],
+    "foot": 0.93,
+    "cadence": 1.55,
+    "grade": [
+     1.0,
+     0.97,
+     0.93
+    ],
+    "lift": 1.18,
+    "warm": [
+     1.05,
+     0.98,
+     0.9
+    ],
+    "cool": [
+     0.84,
+     0.87,
+     0.94
+    ],
+    "rim": "#b8642c",
+    "hull": [
+     [
+      0.0556,
+      0.2708
+     ],
+     [
+      0.2681,
+      0.0553
+     ],
+     [
+      0.4346,
+      0.0
+     ],
+     [
+      0.8832,
+      0.342
+     ],
+     [
+      0.9132,
+      0.4062
+     ],
+     [
+      0.6808,
+      0.9746
+     ],
+     [
+      0.6319,
+      0.9851
+     ],
+     [
+      0.3362,
+      0.9851
+     ],
+     [
+      0.0,
+      0.4576
+     ]
+    ]
+   }
+  ]
+ },
+ "monster_mesh": "res://worlds/grit_a/mesh/beast_%d_%d.gmesh",
+ "monsters": {
+  "small": {
+   "shape": 0,
+   "tile": 0,
+   "hp": 1,
+   "speed": 1.5,
+   "size": 1.12,
+   "step": 9.5,
+   "coins": 1,
+   "color": "#b5533a",
+   "stain": "#6f5d52"
+  },
+  "big": {
+   "shape": 1,
+   "tile": 1,
+   "hp": 9,
+   "speed": 1.2,
+   "size": 1.75,
+   "step": 6.5,
+   "coins": 4,
+   "color": "#c4583a",
+   "stain": "#6f5d52"
+  },
+  "fast": {
+   "shape": 0,
+   "tile": 0,
+   "hp": 1,
+   "speed": 3.4,
+   "size": 0.8,
+   "step": 12.0,
+   "coins": 1,
+   "color": "#a08f84",
+   "stain": "#6f5d52"
+  },
+  "iron": {
+   "shape": 1,
+   "tile": 1,
+   "hp": 11,
+   "speed": 1.5,
+   "size": 1.12,
+   "step": 6.5,
+   "coins": 4,
+   "color": "#c4583a",
+   "stain": "#6f5d52"
+  }
+ },
+ "boss": {
+  "mesh": "res://worlds/grit_a/mesh/boss.gmesh",
+  "tile": 3,
+  "size": 2.7,
+  "color": "#ff8a3a",
+  "throw_color": "#8a8a92",
+  "rock": true,
+  "cards": {
+   "sheet": "res://worlds/filmed/demon.png",
+   "grid": [
+    8,
+    3
+   ],
+   "count": 24,
+   "extent": [
+    1.12,
+    1.79
+   ],
+   "foot": 0.9,
+   "beast": 1,
+   "grade": [
+    0.8,
+    0.5,
+    0.52
+   ],
+   "lift": 1.3,
+   "warm": [
+    1.12,
+    1.0,
+    0.88
+   ],
+   "cool": [
+    0.82,
+    0.82,
+    0.9
+   ],
+   "rim": "#ff7a2a",
+   "hull": [
+    [
+     0.0059,
+     0.5245
+    ],
+    [
+     0.1343,
+     0.1071
+    ],
+    [
+     0.2705,
+     0.0078
+    ],
+    [
+     0.7232,
+     0.0078
+    ],
+    [
+     0.8594,
+     0.1071
+    ],
+    [
+     0.957,
+     0.4242
+    ],
+    [
+     0.9447,
+     0.5845
+    ],
+    [
+     0.6582,
+     0.9844
+    ],
+    [
+     0.3355,
+     0.9844
+    ]
+   ]
+  }
+ },
+ "weapons": {
+  "blaster": {
+   "gun": "blaster",
+   "rate": 7.0,
+   "damage": 1.0,
+   "speed": 46.0,
+   "pierce": 0,
+   "spread": 0.01,
+   "size": [
+    0.038,
+    2.2
+   ],
+   "color": "#ff9a2a",
+   "sound": "shot",
+   "core": "#fff3c4",
+   "ball": 0.0
+  },
+  "rapid": {
+   "gun": "rapid",
+   "rate": 11.0,
+   "damage": 0.8,
+   "speed": 52.0,
+   "pierce": 0,
+   "spread": 0.03,
+   "size": [
+    0.034,
+    2.6
+   ],
+   "color": "#ff8a1e",
+   "sound": "shot_rapid",
+   "core": "#fff2b8",
+   "ball": 0.0,
+   "pickup": "res://worlds/grit_a/mesh/gun_rapid.gmesh"
+  },
+  "scatter": {
+   "gun": "scatter",
+   "rate": 4.6,
+   "damage": 1.1,
+   "speed": 44.0,
+   "pierce": 0,
+   "spread": 0.01,
+   "size": [
+    0.038,
+    1.6
+   ],
+   "color": "#ffb84a",
+   "sound": "shot_scatter",
+   "fan": 5,
+   "turn": 0.055,
+   "core": "#fff6d8",
+   "ball": 0.0,
+   "pickup": "res://worlds/grit_a/mesh/gun_scatter.gmesh"
+  },
+  "plasma": {
+   "gun": "plasma",
+   "rate": 2.6,
+   "damage": 4.0,
+   "speed": 46.0,
+   "pierce": 0,
+   "spread": 0.01,
+   "size": [
+    0.17,
+    1.7
+   ],
+   "color": "#ff5a10",
+   "sound": "shot_plasma",
+   "blast": 1.5,
+   "core": "#fff0c0",
+   "ball": 1.0,
+   "pickup": "res://worlds/grit_a/mesh/gun_plasma.gmesh",
+   "breaks": true
+  }
+ },
+ "bright": 0.35,
+ "street": {},
+ "prize": {
+  "barrel": "res://worlds/grit_a/mesh/drum.gmesh",
+  "outline": "#14181d",
+  "sign": "#ffffff",
+  "sign_outline": "#14181d",
+  "color": "#ffc14a",
+  "tile": 4,
+  "pictures": {
+   "barrel": [
+    "res://worlds/storm/prize/barrel.png",
+    1.86,
+    2.12,
+    0.44
+   ],
+   "rapid": [
+    "res://worlds/storm/prize/rapid.png",
+    1.75,
+    0.72
+   ],
+   "scatter": [
+    "res://worlds/storm/prize/scatter.png",
+    1.6,
+    0.66
+   ],
+   "plasma": [
+    "res://worlds/storm/prize/plasma.png",
+    1.6,
+    0.66
+   ]
+  }
+ },
+ "words": "bridge",
+ "baked": {
+  "deck": "res://worlds/storm/road.webp",
+  "bay": "res://worlds/storm/mesh/bay.gmesh",
+  "bay_picture": "res://worlds/storm/bay.webp",
+  "waves": "res://worlds/grit_a/waves.png",
+  "shadow": "res://worlds/grit_a/shadow.png",
+  "deep": "#1d3945",
+  "sky_low": "#9a8c80",
+  "sky_high": "#33434f",
+  "rough": 1.9,
+  "palette": [
+   "#8f7d69",
+   "#7d7a78",
+   "#86735c",
+   "#7d7a78",
+   "#8a6434",
+   "#6c6660"
+  ],
+  "horizon": "#8fb6c8",
+  "deck_long": 21.6,
+  "clouds": "res://worlds/storm/clouds.png",
+  "far": 420.0,
+  "tail": 1,
+  "cast": [
+   1.05,
+   0.62
+  ],
+  "sun": [
+   -0.62,
+   0.16,
+   -0.76
+  ],
+  "sun_color": "#ffb469",
+  "sun_wide": 60.0,
+  "sun_much": 1.5,
+  "spans": [
+   {
+    "mesh": "res://worlds/storm/mesh/span.gmesh",
+    "picture": "res://worlds/storm/span.webp",
+    "count": 6,
+    "shift": -6.0
+   },
+   {
+    "mesh": "res://worlds/storm/mesh/props.gmesh",
+    "picture": "res://worlds/storm/props.webp",
+    "count": 3
+   }
+  ],
+  "fires": [
+   [
+    3.2,
+    42,
+    2.6,
+    0.13
+   ],
+   [
+    -3.25,
+    31,
+    1.6,
+    0.71
+   ],
+   [
+    3.25,
+    11,
+    1.5,
+    0.42
+   ],
+   [
+    -3.2,
+    1,
+    1.9,
+    0.27
+   ]
+  ],
+  "light": "res://worlds/storm/light.webp",
+  "gain": [
+   1.7,
+   1.55,
+   1.42
+  ],
+  "pyre": "res://worlds/storm/prize/pyre.png"
+ },
+ "screens": {
+  "good": "#1c8dff",
+  "bad": "#ff2436",
+  "post": "res://worlds/storm/posts.png"
+ },
+ "monster_people": "res://worlds/grit_a/people/",
+ "monster_cards": {
+  "sheet": "res://worlds/filmed/demon.png",
+  "grid": [
+   8,
+   3
+  ],
+  "count": 24,
+  "extent": [
+   1.12,
+   1.79
+  ],
+  "foot": 0.9,
+  "beast": 1,
+  "grade": [
+   1.0,
+   0.93,
+   0.9
+  ],
+  "lift": 1.15,
+  "warm": [
+   1.12,
+   1.0,
+   0.88
+  ],
+  "cool": [
+   0.82,
+   0.82,
+   0.9
+  ],
+  "rim": "#a85a28",
+  "hull": [
+   [
+    0.0059,
+    0.5245
+   ],
+   [
+    0.1343,
+    0.1071
+   ],
+   [
+    0.2705,
+    0.0078
+   ],
+   [
+    0.7232,
+    0.0078
+   ],
+   [
+    0.8594,
+    0.1071
+   ],
+   [
+    0.957,
+    0.4242
+   ],
+   [
+    0.9447,
+    0.5845
+   ],
+   [
+    0.6582,
+    0.9844
+   ],
+   [
+    0.3355,
+    0.9844
+   ]
+  ]
+ },
+ "fog_reach": 105.0,
+ "sharp": 1,
+ "camera": {
+  "down": 19.0,
+  "one": [
+   5.5,
+   8.2
+  ],
+  "many": [
+   8.2,
+   11.8
+  ]
+ },
+ "prize_grade": [
+  0.92,
+  0.8,
+  0.7
+ ],
+ "backdrop_part": 0.3746031746031746,
+ "fog_from": 46.0,
+ "born": 60.0,
+ "trial": {
+  "truck": [
+   "res://worlds/storm/prize/truck.png",
+   2.7,
+   4.83,
+   0.47
+  ],
+  "wall": [
+   "res://worlds/storm/prize/wall.png",
+   7.4,
+   2.6,
+   0.34
+  ],
+  "brute": {
+   "sheet": "res://worlds/storm/armoured.png",
+   "grid": [
+    4,
+    4
+   ],
+   "count": 16,
+   "extent": [
+    1.9,
+    1.9
+   ],
+   "foot": 0.932,
+   "beast": 1,
+   "grade": [
+    1.3,
+    1.22,
+    1.18
+   ],
+   "lift": 1.15,
+   "warm": [
+    1.12,
+    1.0,
+    0.88
+   ],
+   "cool": [
+    0.82,
+    0.82,
+    0.9
+   ],
+   "rim": "#ff8a3a",
+   "core_at": [
+    0.498,
+    0.447
+   ],
+   "hull": [
+    [
+     0.1053,
+     0.4261
+    ],
+    [
+     0.2254,
+     0.186
+    ],
+    [
+     0.498,
+     0.0
+    ],
+    [
+     0.7707,
+     0.186
+    ],
+    [
+     0.8908,
+     0.4261
+    ],
+    [
+     0.8709,
+     0.6349
+    ],
+    [
+     0.6095,
+     0.9414
+    ],
+    [
+     0.3866,
+     0.9414
+    ],
+    [
+     0.1252,
+     0.6349
+    ]
+   ]
+  },
+  "burnt": [
+   "res://worlds/storm/prize/truck_burnt.png",
+   2.7,
+   4.83,
+   0.47
+  ],
+  "parts": "res://worlds/storm/prize/truck_parts.png"
+ },
+ "monster_fall": {
+  "beast": 1,
+  "grade": [
+   1.0,
+   0.93,
+   0.9
+  ],
+  "lift": 1.15,
+  "warm": [
+   1.12,
+   1.0,
+   0.88
+  ],
+  "cool": [
+   0.82,
+   0.82,
+   0.9
+  ],
+  "rim": "#a85a28",
+  "sheet": "res://worlds/filmed/fall.png",
+  "grid": [
+   6,
+   2
+  ],
+  "count": 12,
+  "extent": [
+   1.35,
+   1.8
+  ],
+  "foot": 0.94,
+  "once": 1
+ },
+ "fx_sheet": "res://worlds/storm/fx.png"
+}

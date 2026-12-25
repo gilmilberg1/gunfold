@@ -220,8 +220,9 @@ func _measure() -> void:
 	front = _cz + top - 0.75
 	back = _cz + bot
 
+var least := 0.55           # how far the middle of even the widest squad can go to a side; its flank squeezes against the railing
 func limit() -> float:
-	return maxf(0.55, 3.15 - half)     # shoulder to the railing
+	return maxf(least, 3.15 - half)     # shoulder to the railing
 
 func step(dt: float) -> void:
 	want_x = clampf(want_x, -limit(), limit())
@@ -247,7 +248,7 @@ func step(dt: float) -> void:
 		var s := slots[i]
 		late[i] = maxf(0.0, late[i] - dt * 1.7)
 		var pull := settle * (1.0 - 0.86 * late[i])
-		ux[i] += moved * follow + (x + s.x * spacing - ux[i]) * pull
+		ux[i] += moved * follow + (clampf(x + s.x * spacing, -3.2, 3.2) - ux[i]) * pull
 		uz[i] += (_cz + s.y * spacing - uz[i]) * pull
 		recoil[i] = maxf(0.0, recoil[i] - dt * 9.0)
 		glow[i] = maxf(0.0, glow[i] - dt * 2.6)

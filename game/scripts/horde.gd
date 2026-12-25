@@ -35,6 +35,8 @@ var head := PackedInt32Array()
 var link := PackedInt32Array()
 var burn := PackedFloat32Array()       # seconds left on fire, and in frost
 var cold := PackedFloat32Array()
+var armour := PackedFloat32Array()     # what every plain bullet loses on this one's hide
+const BULLETS := ["gun", "pierce", "bounce", "split", "shatter"]
 var rush := 1.0                        # everyone's speed at once
 var by := "gun"                       # who gets the credit for damage done now, for games that ask
 var dealt := {}
@@ -56,7 +58,7 @@ var _step := PackedFloat32Array()
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	px.resize(CAP); pz.resize(CAP); home.resize(CAP); hp.resize(CAP); hit.resize(CAP)
-	phase.resize(CAP); size.resize(CAP); speed.resize(CAP); kind.resize(CAP); link.resize(CAP); burn.resize(CAP); cold.resize(CAP); tag.resize(CAP); from_x.resize(CAP); to_x.resize(CAP)
+	phase.resize(CAP); size.resize(CAP); speed.resize(CAP); kind.resize(CAP); link.resize(CAP); burn.resize(CAP); cold.resize(CAP); armour.resize(CAP); tag.resize(CAP); from_x.resize(CAP); to_x.resize(CAP)
 	head.resize(GW * GH)
 	for name in world.monsters:
 		kind_id[name] = kinds.size()
@@ -92,7 +94,7 @@ func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
 	var d: Dictionary = kinds[k]
 	var i := n
 	n += 1
-	px[i] = x; pz[i] = z; home[i] = x; tag[i] = 0; burn[i] = 0.0; cold[i] = 0.0
+	px[i] = x; pz[i] = z; home[i] = x; tag[i] = 0; burn[i] = 0.0; cold[i] = 0.0; armour[i] = 0.0
 	hp[i] = d.hp * hp_scale; hit[i] = 0.0
 	phase[i] = game.rng.randf(); size[i] = d.size * game.rng.randf_range(0.9, 1.12)
 	speed[i] = d.speed * game.rng.randf_range(0.9, 1.1); kind[i] = k
@@ -108,6 +110,7 @@ func spawn_group(kind_name: String, count: int, rows: int, z := -46.0, half := 3
 func damage(i: int, amount: float) -> bool:
 	if hp[i] <= 0.0:
 		return false
+	if armour[i] > 0.0 and by in BULLETS: amount = maxf(amount * 0.2, amount - armour[i])
 	if game.arcade: dealt[by] = float(dealt.get(by, 0.0)) + minf(amount, hp[i])
 	hp[i] -= amount
 	hit[i] = 1.0
@@ -147,14 +150,14 @@ func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: 
 		if hp[i] <= 0.0 or pz[i] > 4.5:
 			n -= 1
 			px[i] = px[n]; pz[i] = pz[n]; home[i] = home[n]; hp[i] = hp[n]; hit[i] = hit[n]
-			phase[i] = phase[n]; size[i] = size[n]; speed[i] = speed[n]; kind[i] = kind[n]; tag[i] = tag[n]; burn[i] = burn[n]; cold[i] = cold[n]; from_x[i] = from_x[n]; to_x[i] = to_x[n]
+			phase[i] = phase[n]; size[i] = size[n]; speed[i] = speed[n]; kind[i] = kind[n]; tag[i] = tag[n]; burn[i] = burn[n]; cold[i] = cold[n]; armour[i] = armour[n]; from_x[i] = from_x[n]; to_x[i] = to_x[n]
 			continue
 		i += 1
 	head.fill(-1)
 	var fade := dt * 7.0
 	for j in n:
 		var h := hit[j]
-		var z := pz[j] + (moved + speed[j] * dt * rush * (0.45 if cold[j] > 0.0 else 1.0)) * (1.0 - 0.72 * h)
+		var z := pz[j] + (moved + speed[j] * dt * rush * (0.45 if cold[j] > 0.0 else 1.0)) * (1.0 - (0.72 if armour[j] <= 0.0 and size[j] < 1.5 else 0.2) * h)          # the heavy ones hardly slow down under fire
 		var x := px[j]
 		var want := home[j]
 		if z > -9.0 and tag[j] == 0:            # close enough to go for the squad wherever it stands

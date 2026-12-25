@@ -166,6 +166,7 @@ func _stand_posts() -> void:
 func _pass(it: Dictionary) -> void:
 	it.used = true
 	var through: bool = absf(game.squad.x - it.x) <= it.w
+	if it.has("siege"): through = game.arcade.siege.passed(it)
 	if it.get("pair", false): through = (it.side > 0) == (game.squad.x > 0.0)       # exactly one of the two, by the squad's middle
 	var tw := create_tween()
 	tw.tween_method(func(v): it.mat.set_shader_parameter("fade", v); it["lit"] = v, 1.0, 0.0, 0.3 if through else 0.6)
@@ -174,4 +175,4 @@ func _pass(it: Dictionary) -> void:
 		game.trial.passed(it)
 		if it.has("gift"): game.prize_landed(it.gift, 1)
 		else: game.gate_passed(it.n, it.x, float(it.side) if it.side != 0 else -1.0)
-	elif through: game.gate_passed(it.n, it.x)
+	elif through and not it.has("siege"): game.gate_passed(it.n, it.x)
