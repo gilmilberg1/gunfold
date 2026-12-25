@@ -1,5 +1,5 @@
 """One of gil's creature sheets (4 x 3 poses on magenta) made into a sheet for the game.
-creature_sheet.py SRC OUT.png POSES [tall=256] [core=blue|green] [json=FILE:key] [fall]
+creature_sheet.py SRC OUT.png POSES [tall=256] [core=blue|green|orange] [json=FILE:key] [fall]
 POSES: the poses in their order, e.g. 5,9,8,6,7,3; an m turns one over (m5). For a run they are half a stride: the game shows the other half turned over.
 Writes under "creatures" in FILE how the sheet is laid out. The feet stand at the same height in every cell."""
 import sys,json,numpy as np
@@ -19,8 +19,8 @@ for p in poses.split(','):
     if FALL: mid=(k%4+.5)*W
     else: t=np.where(body[y0+int(.36*(y1-y0)):y0+int(.46*(y1-y0))].any(0))[0]; s=body[y0+int(.40*(y1-y0))]; seg=np.split(np.where(s)[0],np.where(np.diff(np.where(s)[0])>2)[0]+1); s=max(seg,key=len); mid=(s[0]+s[-1])/2
     if opt.get('core'):          # the light in the chest was drawn as a four-pointed spark: made round
-        s=c[...,2]-c[...,0] if opt['core']=='blue' else c[...,1]-np.maximum(c[...,0],c[...,2]); v=c.sum(-1)/3; e=N.gaussian_filter((np.clip(s,0,1)*(v>.55)*(q>.5)).astype(np.float32),4*K/3); e[:y0+int(.24*(y1-y0))]=0; e[y0+int(.55*(y1-y0)):]=0
-        cy,cx=np.unravel_index(np.argmax(e),e.shape); yy,xx=np.mgrid[cy-40*K:cy+40*K,cx-40*K:cx+40*K]; d=np.hypot(yy-cy,xx-cx)/K; col=np.array([.25,.80,1.]) if opt['core']=='blue' else np.array([.30,1.,.42]); z=np.s_[cy-40*K:cy+40*K,cx-40*K:cx+40*K]
+        s={'blue':c[...,2]-c[...,0],'green':c[...,1]-np.maximum(c[...,0],c[...,2]),'orange':np.minimum(c[...,0],c[...,1]*1.5)-c[...,2]*1.6}[opt['core']]; v=c.sum(-1)/3; e=N.gaussian_filter((np.clip(s,0,1)*(v>.55)*(q>.5)).astype(np.float32),4*K/3); e[:y0+int(.24*(y1-y0))]=0; e[y0+int(.55*(y1-y0)):]=0
+        cy,cx=np.unravel_index(np.argmax(e),e.shape); yy,xx=np.mgrid[cy-40*K:cy+40*K,cx-40*K:cx+40*K]; d=np.hypot(yy-cy,xx-cx)/K; col=np.array({'blue':[.25,.80,1.],'green':[.30,1.,.42],'orange':[1.,.62,.16]}[opt['core']]); z=np.s_[cy-40*K:cy+40*K,cx-40*K:cx+40*K]
         base=np.stack([N.median_filter(c[z][::3,::3,i],19) for i in range(3)],-1); base=np.asarray(Image.fromarray((np.clip(base,0,1)*255).astype('uint8')).resize((80*K,80*K),Image.BICUBIC)).astype(np.float32)/255
         k1=np.clip((21-d)/5,0,1)[...,None]; u=c[z]*(1-k1)+base*k1*.8; u=np.clip(u+col*np.exp(-(d/10)**2)[...,None]*.95+.75*np.exp(-(d/4.2)**2)[...,None],0,1); c[z]=u
     P.append((q,mid,y0,y1,xs.min(),xs.max(),ys.min(),p[0]=='m'))

@@ -40,3 +40,25 @@ if who=='paris':
     json.dump(w,open(f'{O}/world.json','w'),indent=1); P='9,7,10,m5'
     sheet('gargoyle_run','run',P); sheet('gargoyle_fall','fall','0,1,2,3,8,9,10,11','fall'); sheet('gargoyle_armour','armour',P,'tall=320'); sheet('gargoyle_boss','boss',P,'tall=384','core=green'); col=([26,24,18],[130,112,72])
     face('swarm','run',(0,2,1),*col,box=.7); face('iron','armour',(1,),*col,box=.7); face('giant','run',(3,),*col,box=.7,zoom=.95); face('boss','boss',(1,),*col,box=.7,zoom=.95)
+if who=='rome':            # night, a mountain that burns, lava for a river; the red demons live here. Pictures that aren't there yet are stood in for
+    have=lambda n: os.path.exists(f'{F}/{n}.jpg'); storm=json.load(open(f'{G}/storm/world.json')); LIT=dict(warm=[1.16,.96,.80],cool=[.80,.76,.90],rim='#ff7a2c')
+    w['fog_color']='#5b2f28'; w['fog_max']=.86; w['lava']=at+'lava.png'; run(f'{T}/lava.py',f'{O}/lava.png')
+    for n in('bay','span','props'): shutil.copy(f'{B}/{n}.webp',f'{O}/{n}.webp')
+    shutil.copy(f'{B}/light.webp',f'{O}/light.webp')
+    if have('italy'): run(f'{T}/city_sky.py',f'{F}/italy.jpg',f'{O}/sky.webp','.085','.12',os.environ.get('QUAY','620'))
+    else: a=np.asarray(Image.open(f'{G}/storm/sky.webp').convert('RGB')).astype(np.float32)/255; v=a.mean(-1,keepdims=True); a=(a*.45+v*.55)*np.array([.95,.42,.36]); Image.fromarray((a.clip(0,1)*255).astype('uint8')).save(f'{O}/sky.webp',quality=92)
+    if have('burnt_road'): run(f'{T}/burnt_road.py',f'{F}/burnt_road.jpg',f'{O}/road.webp')
+    else: a=np.asarray(Image.open(f'{G}/storm/road.webp').convert('RGB')).astype(np.float32)/255; a=a.mean(-1,keepdims=True)*.35+a*.65; Image.fromarray(((a*np.array([.80,.72,.70])).clip(0,1)*255).astype('uint8')).save(f'{O}/road.webp',quality=92)
+    for c in w['crew']['cards']: c.update(LIT,grade=[.94,.92,.95])
+    for m in w['monsters'].values(): m.update(color='#d0452a',stain='#5a2a20')
+    k.update(palette=['#6b4a40','#584a48','#7a4030','#4c4442','#8a4a28','#5a4e4a'],deck=at+'road.webp',bay_picture=at+'bay.webp',light=at+'light.webp',horizon='#7a3826',gain=[1.5,1.42,1.4]); k['spans'][0]['picture']=at+'span.webp'; k['spans'][1].update(picture=at+'props.webp',mesh=at+'mesh/props.gmesh'); shutil.copy(f'{B}/props.gmesh',f'{O}/mesh/props.gmesh')
+    w['prize_grade']=[.92,.78,.70]; keep=lambda d,**o: {**{q:v for q,v in d.items() if q not in('sheet','beast','once')},**LIT,**o}
+    w['creatures']=dict(light=dict(edge_glow='#ff8c24',lift=1.15,**LIT),run=keep(storm['monster_cards']),fall=keep(storm['monster_fall']),armour=keep(storm['trial']['brute']),giant=dict(grade=[1.0,.93,.9]),boss=dict(grade=[1.0,.93,.9]))
+    json.dump(w,open(f'{O}/world.json','w'),indent=1); P='5,9,8,6,7,3'
+    for a,b in(('filmed/demon','run'),('filmed/fall','fall'),('storm/armoured','armour')): shutil.copy(f'{G}/{a}.png',f'{O}/{b}.png')
+    if have('demon_giant'): sheet('demon_giant','giant',P,'tall=320')
+    if have('demon_boss'): sheet('demon_boss','boss',P,'tall=384')          # add core=orange if the light in his chest is drawn as a spark
+    for n in('swarm','iron','giant','boss'): shutil.copy(f'{G}/storm/cards/foe_{n}.webp',f'{O}/cards/foe_{n}.webp')
+    col=([30,10,8],[150,60,24])
+    if have('demon_giant'): face('giant','giant',(0,),*col)
+    if have('demon_boss'): face('boss','boss',(1,),*col,zoom=.92)

@@ -360,5 +360,16 @@
    "giant": "GIANTS",
    "boss": "NOCTURNE"
   }
+ },
+ "rome": {
+  "name": "Rome",
+  "boss": "CALDERA",
+  "brute": "IRONHIDE",
+  "foe": {
+   "swarm": "SWARM",
+   "iron": "IRONHIDES",
+   "giant": "GIANTS",
+   "boss": "CALDERA"
+  }
  }
 }

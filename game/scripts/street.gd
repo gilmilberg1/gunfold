@@ -95,15 +95,15 @@ func _real(world: Dictionary) -> void:
 	var bays := CrowdMesh.make(self, GMesh.load_mesh(b.bay), m, 14)
 	bays.custom_aabb = AABB(Vector3(-8, -2, -130), Vector3(16, 14, 160))
 	bays.begin()
-	var near := 3 if b.has("bay_far") else 12          # a bay with much small work on it is only drawn close by; further off a plainer one takes over
+	var near: Array = [1, 2] if b.has("bay_far") else range(12)          # a bay with much small work on it is only drawn close by; further off, and behind the eye, a plainer one takes over
 	for i in near: bays.put(0, 0, 20.0 - i * side_every, 1.0, 1.0, 0.0, 0, 0, 0, 0)
 	bays.finish()
 	riding.push_back([bays, 10.0])
-	if near < 12:
+	if near.size() < 12:
 		bays = CrowdMesh.make(self, GMesh.load_mesh(b.bay_far), m, 14)
 		bays.custom_aabb = AABB(Vector3(-8, -2, -130), Vector3(16, 14, 160))
 		bays.begin()
-		for i in range(near, 12): bays.put(0, 0, 20.0 - i * side_every, 1.0, 1.0, 0.0, 0, 0, 0, 0)
+		for i in range(12): if not near.has(i): bays.put(0, 0, 20.0 - i * side_every, 1.0, 1.0, 0.0, 0, 0, 0, 0)
 		bays.finish()
 		riding.push_back([bays, 10.0])
 	if b.has("tail"):            # deep in the haze one stretched piece stands in for all the rest
@@ -132,7 +132,10 @@ func _real(world: Dictionary) -> void:
 			var hq := QuadMesh.new(); hq.size = Vector2(1.5, 0.75); hq.center_offset = Vector3(0, 0.26, 0)
 			heaps = CrowdMesh.make(self, hq, hm, 12)
 	sea = ShaderMaterial.new()
-	sea.shader = load("res://shaders/water.gdshader")
+	if world.has("lava"):
+		sea.shader = load("res://shaders/lava.gdshader"); sea.set_shader_parameter("lava", load(world.lava)); sea.set_shader_parameter("horizon", Color(b.horizon)); _dissolve(sea, world)
+		game.follow_time(sea); _plane(Vector2(2400, 1300), float(b.get("sea_level", -30.0)), sea); return
+	sea.shader = load("res://shaders/%s.gdshader" % ("floes" if b.has("floes") else "water"))
 	sea.set_shader_parameter("waves", load(b.waves))
 	for k in ["deep", "sky_low", "sky_high", "horizon"]: sea.set_shader_parameter(k, Color(b[k]))
 	sea.set_shader_parameter("rough", b.rough)

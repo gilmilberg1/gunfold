@@ -56,6 +56,7 @@ var view: HoldView
 var allies: HoldAllies
 var siege: Siege
 var extras: Extras
+var cinders: Cinders              # only where the creatures burn
 var gift := ""                  # the card that opens in this stage: it is handed over before the first wave
 var open_: Array = []           # the cards this run may offer
 var coins := 0                  # what this run has brought
@@ -75,11 +76,13 @@ func setup(g, name: String) -> void:
 	view = HoldView.new(); view.setup(self)
 	allies = HoldAllies.new(); add_child(allies); allies.setup(self)
 	extras = Extras.new(); add_child(extras); extras.setup(self)
+	if game.world.has("lava"): cinders = Cinders.new(); add_child(cinders); cinders.setup(self)
 	siege = Siege.new(); add_child(siege); siege.setup(self)
 
 func warm(on: bool) -> void:
 	for u in UPS: if not up.has(u): up[u] = 0
 	allies.warm(on); view.warm(on); extras.warm(on)
+	if cinders: cinders.warm(on)
 	if on:
 		_bring_brute(); _brutes[0].z = -16.0; _brutes[0].zone.position = Vector3(1.5, 0.05, -9.5); _brutes[0].zone.show()
 		_gems.push_back([0.0, -8.0, 1, 0.0, false]); _gems.push_back([0.5, -8.0, 1, 0.0, true])
@@ -112,6 +115,7 @@ func begin() -> void:
 	for u in UPS: up[u] = 0
 	super()
 	quirk = Stages.quirk(Stages.now()); open_ = Stages.cards(); gift = Stages.gift(); coins = 0; view.clear(); allies.clear(); extras.clear()
+	if cinders: cinders.clear()
 	volley.clear()
 	_base = game.squad.weapon.duplicate(); _base.rate = 3.4; _base.damage = 0.56; _base.turn = 0.10
 	_refit()
@@ -177,6 +181,7 @@ func step(dt: float) -> void:
 	_thin = 1.0
 	siege.step(dt)
 	_step_gems(dt); _step_brutes(dt); _step_balls(dt); allies.step(dt); extras.step(dt)
+	if cinders: cinders.step(dt)
 	if over != "": return
 	if gift != "" and siege.wave == 0 and siege.t > 0.25: _ask(); return
 	if _have >= need() and siege.quiet() and _since > 7.0: _have -= need(); _filled += 1; _ask(); return
@@ -305,6 +310,7 @@ func _on_shot(x: float, z0: float, z1: float, damage: float) -> bool:
 func killed(x: float, z: float, size: float) -> void:
 	var h: Horde = game.horde
 	extras.fell(x, z)
+	if cinders and quirk == "fire": cinders.fell(x, z)
 	if up.boom > 0 and _booms.size() < 8: _booms.push_back([x, z, _blast(up.boom) * 0.5 * (1.3 if has("inferno") else 1.0), _damage() * (1.2 + 0.9 * up.boom) * (1.6 if has("inferno") else 1.0), 0.07, "boom"])
 	if has("shatter") and h.was_cold and _shards < 5:
 		_shards += 1
@@ -663,7 +669,7 @@ func lesson() -> Array:
 	if siege.wave > siege.last and game.squad.rank == 1: return [Words.say("arcade.why.boss", _boss_name()), Words.say("arcade.why.boss_try")]
 	var all := 0
 	for k in lost: all += lost[k]
-	var marked := int(lost.get("brute", 0)) + int(lost.get("ball", 0))
+	var marked := int(lost.get("brute", 0)) + int(lost.get("ball", 0)) + int(lost.get("cinder", 0))
 	if marked >= 2 and marked * 2 >= all: return [Words.say("arcade.why.marked", [marked, all]), Words.say("arcade.why.marked_try")]
 	var missed := seen - caught - _gems.size()
 	if not open_.is_empty() and missed > 0.4 * seen and missed > 20: return [Words.say("arcade.why.gems", missed), Words.say("arcade.why.gems_try", maxi(1, roundi(missed / (need() * 0.75))))]
@@ -735,6 +741,7 @@ func auto(dt: float) -> void:
 				elif absf(b.x - x) < 1.0: v += 2.0
 			v += k * allies.worth(x)
 			for a in allies.crates: if a.z > -29.0 and absf(a.x - x) < 0.5 + s.half * 0.4: v += _greed(a, h) * (1.0 + 1.2 * (1.0 - a.hp / a.max))
+			if cinders and cinders.burning() and cinders.it.t > 0.4 / k and cinders.at(x) and fmod(absf(cinders.it.x) * 53.3, 1.0) < k: v -= 120.0 * minf(1.0, k * k)
 			for b in _balls:
 				if fmod(absf(b.to.x) * 37.7, 1.0) > k: continue         # a weak hand misses some of them altogether
 				if b.t > 0.35 / k and absf(b.to.x - x) < s.half + 0.85: v -= 200.0 * minf(1.0, k * k)

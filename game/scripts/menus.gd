@@ -253,17 +253,19 @@ func _build_tour() -> void:
 	Steel.word(tour, "ONLY A LOOK: NOTHING HERE IS SAVED", 20, Rect2(130, 396, 460, 34), Steel.GREY)
 	var lands := Countries.open()
 	for l in lands.size():
-		var top := 440.0 + (640.0 / maxi(2, lands.size())) * l
+		var tall := 650.0 / maxi(2, lands.size()); var row := minf(112.0, (tall - 44.0) * 0.5)
+		var top := 434.0 + tall * l
 		Steel.word(tour, lands[l].name, 30, Rect2(110, top, 500, 44), Steel.AMBER)
 		for i in Countries.STAGES:
 			var n: int = l * Countries.STAGES + i + 1
-			var x := 78.0 + 114.0 * (i % 5); var y := top + 46.0 + 112.0 * (i / 5)
+			var x := 78.0 + 114.0 * (i % 5); var y := top + 42.0 + row * (i / 5)
 			var b := Steel.press(tour, "btn_num", x, y, game, func():
 				Stages.jump(n)
 				if n >= Stages.SHOP_AT: store("tour")
 				else: game.pick(1))
-			b.scale = Vector2(0.42, 0.68)
-			Steel.word(tour, str(n), 34, Rect2(x + 4, y + 8, 104, 88))
+			var k := minf(0.68, row / 136.0)
+			b.scale = Vector2(0.42, k)
+			Steel.word(tour, str(n), 34, Rect2(x + 4, y + 8 * k / 0.68, 104, 129.0 * k))
 	Steel.press(tour, "btn_back", 84, 1112, game, func(): title())
 
 func tours() -> void: _show(tour, "back")

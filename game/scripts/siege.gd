@@ -234,6 +234,7 @@ func quiet() -> bool:
 ## now and then somebody throws fire, and later one of the chargers comes along
 func _trouble(dt: float) -> void:
 	_spit += dt; _charge += dt
+	if hold.cinders and hold.cinders.burning(): return          # one danger at a time
 	if wave >= 3 and _spit > 4.5 and not _queue.is_empty(): _spit = 0.0; hold._throw()
 	if wave >= 4 and _charge > 5.0 and _charge < 90.0: _charge = 99.0; hold._bring_brute()
 

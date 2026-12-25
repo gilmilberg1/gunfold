@@ -5,7 +5,7 @@ from kit import *
 import numpy as np
 from PIL import Image
 reset(); kit_fog=None
-OUT,WHAT=sys.argv[1],sys.argv[2]; os.makedirs(OUT,exist_ok=True); SPP=int(os.environ.get('SPP','32')); SIZE=int(os.environ.get('SIZE','1024')); BAY=10.; SPAN=60.; EXPO=1.0; ICE=os.environ.get('WORLD')=='ice'
+OUT,WHAT=sys.argv[1],sys.argv[2]; os.makedirs(OUT,exist_ok=True); SPP=int(os.environ.get('SPP','32')); SIZE=int(os.environ.get('SIZE','1024')); BAY=10.; SPAN=60.; EXPO=1.0; ICE=os.environ.get('WORLD')=='ice'; LAVA=os.environ.get('WORLD')=='lava'
 CAMD=Vector((0,-math.cos(math.radians(22)),math.sin(math.radians(22))))
 def light():
     # low, warm, from the left and ahead; the rest of the sky is cold cloud
@@ -17,6 +17,15 @@ def light():
 _light=light
 def light():
     _light()
+    if LAVA:           # night: the glow of the mountain from ahead, a little cold sky from above, and fire from the river below
+        o=bpy.data.objects['sun']; o.data.energy=3.4; o.data.color=(1,.42,.17); e,a=math.radians(24),math.radians(52); o.rotation_euler=Vector((-math.cos(e)*math.cos(a),math.cos(e)*math.sin(a),math.sin(e))).to_track_quat('Z','Y').to_euler(); o.data.angle=math.radians(7)
+        t=bpy.context.scene.world.node_tree; N,L=t.nodes,t.links; bg=N['Background']; bg.inputs[1].default_value=.62
+        for n in N:
+            if n.type=='VALTORGB':
+                for el,c in zip(n.color_ramp.elements,((.62,.40,.34),(.36,.38,.50),(.30,.40,.62),(.30,.40,.62))): el.color=(*c,1)
+            if n.type=='SEPXYZ': xyz=n
+            if n.type=='OUTPUT_WORLD': out=n
+        low=N.new('ShaderNodeBackground'); low.inputs[0].default_value=(1,.27,.045,1); low.inputs[1].default_value=3.6; r=N.new('ShaderNodeMapRange'); r.inputs[1].default_value=-.02; r.inputs[2].default_value=-.25; L.new(xyz.outputs[2],r.inputs[0]); m=N.new('ShaderNodeMixShader'); L.new(r.outputs[0],m.inputs[0]); L.new(bg.outputs[0],m.inputs[1]); L.new(low.outputs[0],m.inputs[2]); L.new(m.outputs[0],out.inputs[0]); return
     if not ICE: return
     o=bpy.data.objects['sun']; o.data.energy=4.2; o.data.color=(1,.84,.68); w=bpy.context.scene.world.node_tree.nodes
     for n in w:

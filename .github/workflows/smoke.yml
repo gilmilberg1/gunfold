@@ -36,15 +36,18 @@ jobs:
           printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME_17_X64" > ~/.config/godot/editor_settings-4.8.tres
           if [ ${{ matrix.kind }} = official-x86 ]; then
             sed -i 's#^architectures/x86_64=false#architectures/x86_64=true\ncommand_line/extra_args="-- --auto --rounds=9 --level=hold"#' game/export_presets.cfg
-          else
-            sed -i "s#^architectures/x86_64=false#architectures/x86_64=false\ncustom_template/release=\"$HOME/small/android_release.apk\"\ncommand_line/extra_args=\"-- --auto --rounds=9 --level=hold\"#" game/export_presets.cfg
           fi
-          tail -25 game/export_presets.cfg
           ~/godot/godot --headless --path game --import || true
-          ~/godot/godot --headless --path game --export-release Android $PWD/out/raw.apk
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
-          keytool -genkeypair -keystore out/t.jks -storepass testtest -keypass testtest -alias t -keyalg RSA -validity 30 -dname CN=t
-          $BT/zipalign -f -p 4 out/raw.apk out/al.apk && $BT/apksigner sign --ks out/t.jks --ks-pass pass:testtest --out out/test.apk out/al.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); export PATH=$BT:$PATH
+          echo testtest > out/pass.txt; keytool -genkeypair -keystore out/t.jks -storepass testtest -keypass testtest -alias gunfold -keyalg RSA -validity 30 -dname CN=t
+          if [ ${{ matrix.kind }} = official-x86 ]; then
+            tail -25 game/export_presets.cfg
+            ~/godot/godot --headless --path game --export-release Android $PWD/out/raw.apk
+            zipalign -f -p 4 out/raw.apk out/al.apk && apksigner sign --ks out/t.jks --ks-pass pass:testtest --out out/test.apk out/al.apk
+          else          # put together in the same way as the file that is published, only signed with a key of the moment
+            GAME_ARGS="-- --auto --rounds=9 --level=hold --stage=21" python3 tools/pack_apk.py ~/godot/godot $PWD/out/test.apk 0.0.1 1 out/t.jks out/pass.txt
+          fi
+          ls -la out
       - name: Run it
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
