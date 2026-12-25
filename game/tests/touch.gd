@@ -11,48 +11,66 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Arcade.SAVE))
 	await _wait(1.0)
+	var m: Menus = game.hud.menus
 	_check("the title draws no bridge behind its painting", root.disable_3d)
-	await _tap(Vector2(300, 1440)); await _wait(0.7); _check("the fusion book opens", game.hud.menus.book.is_visible_in_tree()); await _tap(Vector2(360, 1186)); await _wait(0.7); _check("and closes", game.hud.menus.main.is_visible_in_tree())
+	await _tap(Vector2(250, 1450)); await _wait(0.6); _check("no shop before stage 10", m.main.is_visible_in_tree())
 	await _tap(Vector2(520, 1436)); await _wait(0.2); _check("sound off", not game.audio.on); await _tap(Vector2(520, 1436)); await _wait(0.2); _check("sound on", game.audio.on)
-	await _tap(Vector2(360, 1250)); _check("PLAY opens HOLD", game.arcade != null and game.arcade.id == "hold")
+	await _tap(PLAY); _check("PLAY opens stage 1", game.arcade != null and game.arcade.id == "hold" and game.arcade.siege.stage == 1)
 	await _wait(0.4)
 	var x: float = game.squad.want_x
 	_touch(Vector2(300, 1300), true); for i in 8: _drag(Vector2(300 + 12 * i, 1300)); await _wait(0.02)
 	_touch(Vector2(384, 1300), false); _check("the squad follows the finger", game.squad.want_x > x + 0.3)
-	await _tap(Vector2(664, 98)); await _wait(0.8); _check("pause", paused and game.hud.menus.stop.is_visible_in_tree()); var t: float = game.clock
+	await _tap(Vector2(664, 98)); await _wait(0.8); _check("pause", paused and m.stop.is_visible_in_tree()); var t: float = game.clock
 	await _tap(Vector2(550, 1140)); await _wait(0.2); _check("shake off", game.fx.shaky == false); await _tap(Vector2(550, 1140)); await _wait(0.2); _check("time stands still", game.clock == t)
 	await _tap(Vector2(360, 704)); await _wait(0.3); _check("resume", not paused and game.clock > t)
 	var g: Siege = game.arcade.siege
-	_check("the run starts with five recruits and wave one", game.squad.total() == 5 and game.squad.rank == 1 and g.wave == 1)
-	g._queue.clear(); game.horde.n = 0; game.arcade._balls.clear(); await _until(func(): return g.state == "fork"); _check("two waves are offered", g.sides.size() == 2 and g.view._plates[0].all.visible)
-	game.squad.x = 1.6; game.squad.want_x = 1.6; var more: int = 5 + int(g.sides[1].men); await _until(func(): return g.state == "market")
+	_check("the run starts with five recruits and wave one of three", game.squad.total() == 5 and game.squad.rank == 1 and g.wave == 1 and g.last == 3)
+	game.arcade._have = 999.0; _skip(); await _until(func(): return g.state == "fork"); _check("stage 1 has no cards, and two waves are offered", game.arcade.picks == 0 and g.sides.size() == 2 and g.view._plates[0].all.visible)
+	_stand(1.6); var more: int = 5 + int(g.sides[1].men); await _until(func(): return g.state == "market")
 	_check("the right side brings its men and its wave", game.squad.total() == more and g.plan == g.sides[1])
-	game.squad.x = 2.6; game.squad.want_x = 2.6; await _until(func(): return g.state == "fight")
-	_check("standing at the railing buys, and is paid in men", g.bought == 1 and game.squad.total() == more - int(g.wares[1].price))
-	g._queue.clear(); game.horde.n = 0; game.arcade._balls.clear(); game.arcade._have = 999.0
-	await _until(func(): return game.arcade.busy); _check("a card comes after the wave", game.arcade.busy)
-	await _wait(0.7); await _tap(Vector2(360, 818)); _check("a card is taken", game.arcade.picks == 1 and not game.arcade.busy)
+	_stand(-1.5 * g.wares[0].side); await _until(func(): return g.state == "fight"); _check("a gate can be walked round", g.bought == 0 and game.squad.total() == more)
+	_skip(); await _until(func(): return g.state == "fork"); game.squad.add(20); await _until(func(): return g.state == "market"); more = game.squad.total()
+	_stand(2.6 * g.wares[0].side); await _until(func(): return g.state == "fight"); _check("standing at its railing buys, and is paid in men", g.bought == 1 and game.squad.total() == more - int(g.wares[0].price))
+	game.arcade.allies.roll("rocket", 1.0); for c in game.arcade.allies.crates: c.z = -12.0; c.hp = 0.1; _stand(c.x)
+	await _until(func(): return game.arcade.allies.opened > 0); _check("a barrel is shot open", game.arcade.allies.opened > 0)
+	game.arcade.coins = 70; game.arcade.won(Vector3(0, 1, -10)); await _wait(4.0); _check("Ironhorn's fall ends the run as a win", game.state == "won")
+	_check("coins and the stage are kept", Stages.coins() == 120 and Stages.reached() == 2)
+	await _tap(PLAY); await _wait(0.4); _check("NEXT STAGE is stage 2", game.state == "play" and game.arcade.siege.stage == 2)
+	game.menu(); await _wait(0.8); Arcade._keep("stage", "hold", 3); await _tap(PLAY); await _until(func(): return game.arcade.busy)
+	_check("stage 3 begins with its new card, alone", game.arcade.view.offer == ["fan"]); await _wait(0.9); await _tap(Vector2(360, 818)); _check("it is taken", game.arcade.up.fan == 1 and not game.arcade.busy)
+	g = game.arcade.siege; await _until(func(): return g.state == "fight" and g.t > 2.2); game.arcade._have = 999.0; game.arcade._since = 9.0; await _until(func(): return game.arcade.busy)
+	_check("the full bar stops the fight for a choice", game.arcade.view.offer.size() == 2 and game.arcade.view.offer.has("fan") and game.arcade.view.offer.has("men")); await _wait(0.9); await _tap(Vector2(360, 600)); _check("one is taken", game.arcade.picks == 2)
 	for u in ["fire", "boom"]: game.arcade.up[u] = 2; if not game.arcade.kept.has(u): game.arcade.kept.push_back(u)
 	game.arcade.view.choose(game.arcade._offers()); await _wait(0.8); await _tap(Vector2(360, 434)); _check("the first card is the fusion, and takes one place", game.arcade.has("inferno") and not game.arcade.kept.has("fire"))
-	game.arcade.allies._roll_in(); for c in game.arcade.allies.crates: c.z = -12.0; c.hp = 0.1
-	await _wait(0.7); _check("an opened barrel sends its vehicle", game.arcade.allies.opened > 0 or game.arcade.allies.friends.size() > 0 or absf(game.squad.x - game.arcade.allies.crates[0].x) > 1.0)
 	var before: int = Arcade.record("hold").runs
 	game.arcade.lost = {"ball": 3}; game.arcade.end("overrun"); await _wait(1.0)
-	await _tap(Vector2(360, 1250)); _check("a tap in the first moment does nothing", game.state == "lost")
+	await _tap(PLAY); _check("a tap in the first moment does nothing", game.state == "lost")
 	await _wait(0.9); _touch(Vector2(300, 1250), true, 1); _touch(Vector2(300, 1250), false, 1)
-	await _tap(Vector2(360, 1250)); _check("a gesture with several fingers does nothing", game.state == "lost")
-	await _wait(0.9); await _tap(Vector2(360, 1250)); _check("the run was counted", Arcade.record("hold").runs == before + 1); _check("RUN AGAIN after a hold run", game.state == "play" and game.arcade.kept.is_empty())
-	game.arcade.siege.wave = 7; game.arcade.won(Vector3(0, 1, -10)); await _wait(4.0); _check("Ironhorn's fall ends the run as a win", game.state == "won")
-	await _tap(Vector2(360, 1250)); await _wait(0.4); _check("NEXT STAGE", game.state == "play" and game.arcade.siege.wave <= 1)
-	game.menu(); await _wait(0.8); await _other(0); _check("the test level still opens", game.arcade == null and game.trial.on and game.state == "play")
+	await _tap(PLAY); _check("a gesture with several fingers does nothing", game.state == "lost")
+	await _wait(0.9); await _tap(PLAY); _check("RUN AGAIN after a lost run, and it is counted", game.state == "play" and game.arcade.kept.is_empty() and Arcade.record("hold").runs == before + 1)
+	game.menu(); await _wait(0.8); var had := Stages.coins()
+	await _tap(Vector2(620, 1436)); await _wait(0.7); await _tap(Vector2(360, 547)); await _wait(0.7); _check("any stage can be tried", m.tour.is_visible_in_tree())
+	await _tap(Vector2(500, 1016)); await _wait(0.7); _check("stage 10 opens the shop, with play money", m.shop.is_visible_in_tree() and Stages.coins() == 3000)
+	await _tap(Vector2(290, 830)); await _wait(0.2); await _tap(Vector2(360, 1228)); await _wait(0.2); _check("the saw is bought", Stages.owned() == ["saw"] and Stages.coins() == 2500)
+	await _tap(Vector2(505, 1420)); await _wait(0.5); _check("and stage 10 played with it", game.arcade.siege.stage == 10 and game.arcade.open_.has("saw"))
+	game.arcade.coins = 50; game.arcade.end("overrun"); await _wait(1.9); game.menu(); await _wait(0.8); _check("nothing of that visit is kept", Stages.coins() == had and Stages.reached() == 3 and Stages.now() == 3 and Stages.owned().is_empty())
+	Arcade._keep("stage", "hold", 10); Arcade._keep("coins", "hold", 600); game.menu(); await _wait(0.8); await _tap(Vector2(250, 1450)); await _wait(0.7); _check("the real shop opens at stage 10", m.shop.is_visible_in_tree())
+	await _tap(Vector2(160, 340)); await _wait(0.2); await _tap(Vector2(360, 1228)); await _wait(0.2); _check("a card is bought for good", Stages.owned() == ["fire"] and Stages.coins() == 350)
+	await _tap(Vector2(505, 1420)); await _wait(0.7); _check("the fusion book opens", m.book.is_visible_in_tree()); await _tap(Vector2(360, 1186)); await _wait(0.7); _check("and closes", m.shop.is_visible_in_tree())
+	await _tap(Vector2(200, 1420)); await _wait(0.7); _check("back to the menu", m.main.is_visible_in_tree())
+	await _other(0); _check("the test level still opens", game.arcade == null and game.trial.on and game.state == "play")
 	game.menu(); await _wait(0.8); await _other(1); _check("level one still opens", game.arcade == null and not game.trial.on and game.state == "play")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Arcade.SAVE))
 	print("TOUCH ", "all good" if bad == 0 else "%d wrong" % bad)
 	quit(bad)
 
-const AGAIN_MENU := Vector2(360, 1272)
+const PLAY := Vector2(360, 1250)
+func _stand(at: float) -> void: game.squad.x = at; game.squad.want_x = at
+func _skip() -> void: game.arcade.siege._queue.clear(); game.horde.n = 0; game.arcade._balls.clear(); game.arcade.siege._barrel = 999.0
 ## one of the earlier tries, behind MORE
-func _other(i: int) -> void: await _tap(Vector2(620, 1436)); await _wait(0.7); await _tap(Vector2(360, 530 + 160 * i))
+func _other(i: int) -> void: await _tap(Vector2(620, 1436)); await _wait(0.7); await _tap(Vector2(360, 775 + 150 * i))
 
 func _check(what: String, ok: bool) -> void:
 	print("  ok   " if ok else "  WRONG ", what)

@@ -133,7 +133,7 @@
     "Bullets leap on to the next demon"
    ],
    "split": [
-    "SPLIT",
+    "SPLINTERS",
     "A hit throws out two more bullets"
    ],
    "fire": [
@@ -145,16 +145,16 @@
     "Hits freeze demons to half speed"
    ],
    "boom": [
-    "BOOM",
-    "The fallen explode"
+    "DEATH BLAST",
+    "Demons explode when they die"
    ],
    "bolt": [
     "THUNDER",
     "Lightning strikes the closest"
    ],
    "fan": [
-    "FAN",
-    "Two more bullets with every shot"
+    "SPLIT SHOT",
+    "Each shot splits into more"
    ],
    "men": [
     "SQUAD",
@@ -288,7 +288,9 @@
    "boss": "Ironhorn's armour ate your bullets",
    "boss_try": "Raise your men in rank before the last wave",
    "won": "Ironhorn is down. Stage %d is yours",
-   "won_try": "Stage %d: the same bridge, tougher demons"
+   "won_try": "Stage %d: the same bridge, tougher demons",
+   "won_card": "The next stage brings a power-up: %s",
+   "won_shop": "The shop opens in the next stage"
   },
   "names": {
    "tank": "TANK",
@@ -302,7 +304,8 @@
    "acid": "ACID",
    "mine": "MINES",
    "saw": "SAW",
-   "wall": "FIREWALL"
+   "wall": "FIREWALL",
+   "gun": "RIFLES"
   },
   "foe": {
    "swarm": "SWARM",
@@ -315,13 +318,15 @@
   "poor": "NOT ENOUGH MEN",
   "wave_done": "WAVE %d OF %d HELD",
   "standing": "%d MEN STANDING",
-  "fell": "FELL IN WAVE %d OF 6",
+  "fell": "FELL IN WAVE %d OF %d",
+  "fell_boss": "FELL TO IRONHORN",
   "wave": "WAVE %d OF %d",
   "paid": "PAID %d",
   "blocked": "BLOCKED",
   "up_again": "BACK UP",
   "opened": "NEW CARD: %s",
   "double": "DOUBLED!",
-  "shoot": "SHOOT IT OPEN"
+  "shoot": "SHOOT IT OPEN",
+  "stage": "STAGE %d"
  }
 }

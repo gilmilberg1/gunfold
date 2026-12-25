@@ -1,12 +1,10 @@
 class_name Extras
 extends Node3D
 ## The newer power-ups. SLUG, HAUNT and ACID change the shots and the dying, MINE, SAW, WALL and WIND are things on the road;
-## ACID, MINE and SAW open up as stages are won, the last two wait for the shop. LASER, SENTRY and SHIELD are never on a card: they stand behind the gates and are paid for in men.
+## all of them come from the shop. LASER, SENTRY and SHIELD are never on a card: they stand behind the gates and are paid for in men.
 
 const PAID := {"laser": 2, "sentry": 2, "shield": 2}                       # how often each can be bought
-const COST := {"laser": 7, "sentry": 6, "shield": 4}
-const OPENS := {"acid": 3, "mine": 6, "saw": 9}          # the stage that must be won for each of these cards
-const SHOP := ["wall", "wind"]                            # for the shop that opens after stage 10; closed until it exists
+const COST := {"laser": 9, "sentry": 8, "shield": 5}
 const LONG := 30.0
 var hold
 var game
@@ -54,24 +52,6 @@ func warm(on: bool) -> void:
 		_beam.position = Vector3(0, 0.5, -16); _shield.position = Vector3(0, 1, -4)
 		_lay_mine(Vector3(1, 0, -9)); _throw_saw(); buy("sentry", 1.0)
 	else: clear()
-
-# ---- what is open
-
-static func stage() -> int:
-	if Pilot.wanted():
-		for a in OS.get_cmdline_user_args(): if a.begins_with("--open="): return int(a.trim_prefix("--open="))
-		return 1
-	return maxi(1, Arcade.saved("stage", "hold"))
-static func open(u: String) -> bool:
-	if SHOP.has(u): return "--shop" in OS.get_cmdline_user_args()
-	return not OPENS.has(u) or stage() > int(OPENS[u])
-## the card that winning stage n opens, or ""
-static func opens(n: int) -> String:
-	for u in OPENS: if int(OPENS[u]) == n: return u
-	return ""
-static func next_open(n: int) -> int:             # the next stage that opens one, from stage n on, or 0
-	for u in OPENS: if int(OPENS[u]) >= n: return OPENS[u]
-	return 0
 
 # ---- paid for
 
@@ -245,10 +225,10 @@ func _step_laser(dt: float, busy: bool) -> void:
 	h.by = "laser"
 	for j in h.n:
 		if absf(h.px[j] - x) < 0.62 + 0.12 * own.laser and h.pz[j] < z0 and h.pz[j] > z0 - LONG and h.hp[j] > 0.0:
-			h.damage(j, hold.siege.hp() * 15.0 * own.laser * dt)
+			h.damage(j, hold.siege.hp() * 11.0 * own.laser * dt)
 			if hold.rng.randf() < 0.05: game.fx.quad(Vector3(h.px[j], 1.0, h.pz[j] + 0.4), 1.3, 0.2, 3, Color("#7fe0ff"))
 	h.by = "gun"
-	if not hold.siege.boss.is_empty() and absf(hold.siege.boss.x - x) < 1.5: hold.siege.hurt_boss(hold.siege.hp() * 13.0 * own.laser * dt, false)
+	if not hold.siege.boss.is_empty() and absf(hold.siege.boss.x - x) < 1.5: hold.siege.hurt_boss(hold.siege.hp() * 9.0 * own.laser * dt, false)
 	game.fx.quad(Vector3(x, 1.0, z0), 1.1, 0.06, 3, Color("#8fe8ff"))
 
 func _step_guns(dt: float) -> void:
@@ -267,9 +247,9 @@ func _step_guns(dt: float) -> void:
 		if near > 22.0:
 			if hold.siege.boss.is_empty() or hold.siege.boss.z < -26.0: continue
 			to = Vector2(hold.siege.boss.x, hold.siege.boss.z)
-		g.gun = 0.15; g.kick = 1.0
+		g.gun = 0.19; g.kick = 1.0
 		g.sheet.set_shader_parameter("spin", clampf(-(to.x - g.x) * 0.035, -0.22, 0.22))
-		if hold.volley.n < Shots.CAP: hold.volley.shoot(g.x * 0.97, 1.1, -5.4, to.x - g.x, to.y + 5.4, hold.siege.hp() * (0.35 + 0.25 * own.sentry), 1, 0, 0, 0.0, 26.0, 1.0); hold.volley.who[hold.volley.n - 1] = "sentry"
+		if hold.volley.n < Shots.CAP: hold.volley.shoot(g.x * 0.97, 1.1, -5.4, to.x - g.x, to.y + 5.4, hold.siege.hp() * (0.22 + 0.2 * own.sentry), 1, 0, 0, 0.0, 26.0, 1.0); hold.volley.who[hold.volley.n - 1] = "sentry"
 		game.fx.muzzle(g.x * 0.97, 1.45, -5.6, game.shot_color); game.audio.play("shot_rapid", 1.15, -9.0)
 
 func _step_shield(dt: float) -> void:

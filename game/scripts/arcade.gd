@@ -72,7 +72,7 @@ func warm(_on: bool) -> void: pass
 
 func begin() -> void:
 	score = 0; over = ""; fresh = false; busy = false; acted = false
-	if not Pilot.wanted() and game.state == "play": _keep("runs", id, int(record(id).runs) + 1)
+	if not Pilot.wanted() and Stages.visit == 0 and game.state == "play": _keep("runs", id, int(record(id).runs) + 1)
 	best = int(record(id).best)
 	if Pilot.wanted(): rng.seed = Pilot.seed_()
 	else: rng.randomize()
@@ -107,7 +107,7 @@ func end(why: String) -> void:
 	if over != "": return
 	over = why
 	fresh = score > best
-	if fresh and not Pilot.wanted(): _keep("best", id, score)
+	if fresh and not Pilot.wanted() and Stages.visit == 0: _keep("best", id, score)
 	game.lose()
 
 ## a word or number that leaps up at a place in the scene

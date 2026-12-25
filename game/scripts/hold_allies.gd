@@ -132,6 +132,7 @@ func step(dt: float) -> void:
 		if c.hp <= 0.0: _open(c)
 		if c.hp <= 0.0 or c.z > 3.5:
 			if c.hp > 0.0: passed += 1
+			if c.hp > 0.0 and "--talk" in OS.get_cmdline_user_args(): print("PASSED %.1f %s %.0f%% left, squad x %.1f barrel %.1f men %d" % [game.clock, c.kind, 100.0 * c.hp / c.max, game.squad.x, c.x, game.squad.total()])
 			if c.rotor: game.clocked.erase(c.rotor)
 			c.node.queue_free(); crates.remove_at(i)
 	for i in range(friends.size() - 1, -1, -1):

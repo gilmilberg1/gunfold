@@ -78,7 +78,7 @@ func fight() -> void:
 	var tw := c.create_tween().set_parallel(); tw.tween_property(c, "modulate:a", 0.0, 0.5).set_delay(0.9)
 
 func done(w: int) -> void:
-	game.hud.banner(Words.say("arcade.wave_done", [w, Siege.LAST]), Color("#ffe2a8"), 0.5)
+	game.hud.banner(Words.say("arcade.wave_done", [w, siege.last]), Color("#ffe2a8"), 0.5)
 
 func boss(on: bool) -> void:
 	_next.all.hide(); _boss.visible = on; _fill.size.x = 478.0

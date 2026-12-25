@@ -9,6 +9,8 @@ var fin: Control
 var stop: Control
 var more: Control
 var book: Control
+var shop: Control
+var tour: Control
 var _back: TextureRect
 var _dim: ColorRect
 var _w := {}                      # the labels and pictures that change
@@ -20,8 +22,8 @@ func setup(g, h: Hud) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_back = TextureRect.new(); _back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; _back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _back.mouse_filter = Control.MOUSE_FILTER_STOP; add_child(_back)
 	_dim = ColorRect.new(); _dim.color = Color(0.015, 0.018, 0.022, 0.74); _dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _dim.mouse_filter = Control.MOUSE_FILTER_STOP; add_child(_dim)
-	main = _page(); fin = _page(); stop = _page(); more = _page(); book = _page()
-	_build_main(); _build_end(); _build_stop(); _build_more(); _build_book()
+	for k in ["main", "fin", "stop", "more", "book", "shop", "tour"]: set(k, _page())
+	_build_main(); _build_end(); _build_stop(); _build_more(); _build_book(); _build_shop(); _build_tour()
 	close()
 
 func _page() -> Control:
@@ -30,13 +32,13 @@ func _page() -> Control:
 	return p
 
 func close() -> void:
-	for p in [main, fin, stop, more, book]: p.get_meta("whole").hide()
+	for p in [main, fin, stop, more, book, shop, tour]: p.get_meta("whole").hide()
 	_back.hide(); _dim.hide(); hide()
 	game.get_viewport().disable_3d = false
 
 ## picture: an opaque painting behind the page, so the bridge itself need not be drawn; else the scene shows through, darker
 func _show(p: Control, picture := "") -> void:
-	for q in [main, fin, stop, more, book]: q.get_meta("whole").visible = q == p
+	for q in [main, fin, stop, more, book, shop, tour]: q.get_meta("whole").visible = q == p
 	show(); _born = Time.get_ticks_msec()
 	_back.visible = picture != ""; _dim.visible = picture == ""
 	if picture != "": _back.texture = Steel.tex(picture)
@@ -54,28 +56,40 @@ func _build_main() -> void:
 	Steel.embers(main)
 	Steel.lay(main, Steel.tex("title"), 0, 100)
 	_w.best = Steel.lay(main, Steel.tex("best"), 150, 1020)
-	Steel.word(_w.best, "BEST", 32, Rect2(62, 0, 120, 122), Steel.AMBER, HORIZONTAL_ALIGNMENT_LEFT)
-	_w.best_n = Steel.word(_w.best, "", 40, Rect2(170, 0, 188, 122), Steel.CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+	_w.stage = Steel.word(_w.best, "", 36, Rect2(58, 0, 170, 122), Steel.AMBER, HORIZONTAL_ALIGNMENT_LEFT)
+	Steel.lay(_w.best, Steel.tex("coin_small"), 318, 39, 44, 44)
+	_w.coins = Steel.word(_w.best, "", 34, Rect2(212, 0, 98, 122), Steel.CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 	var b := Steel.press(main, "btn_play", 28, 1130, game, func(): game.pick(1))
 	_w.play = b
-	Steel.lay(main, Steel.tex("panel_fusions"), 30, 1360)
-	Steel.word(main, "FUSIONS FOUND", 20, Rect2(70, 1392, 200, 32), Steel.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
-	_w.found = Steel.word(main, "", 20, Rect2(300, 1392, 130, 32), Steel.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
-	_w.icons = []
-	for i in 6: _w.icons.push_back(_shot(main, Hold.FUSE.keys()[i], Rect2(70 + i * 62, 1438, 50, 66)))
-	var open := Button.new(); open.flat = true; open.position = Vector2(48, 1376); open.size = Vector2(404, 150); open.focus_mode = Control.FOCUS_NONE; main.add_child(open); open.pressed.connect(func(): if Time.get_ticks_msec() - _born > 350: game.audio.play("tap"); fusions())
+	_w.road = Steel.lay(main, Steel.tex("panel_road"), 30, 1360)
+	_w.road_t = Steel.word(_w.road, "", 21, Rect2(38, 26, 370, 34), Steel.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+	_w.steps = []
+	for i in 4:
+		var at := Rect2(38 + i * 96, 70, 76, 58)
+		var pic := _shot(_w.road, Stages.FIRST.values()[i], at) if i < 3 else Steel.lay(_w.road, Steel.tex("coin_small"), at.position.x + 3, at.position.y + 12, 34, 34)
+		_w.steps.push_back([pic, Steel.word(_w.road, "", 26 if i < 3 else 24, at if i < 3 else Rect2(at.position.x + 36, at.position.y, 38, 58), Color("#8b9297") if i < 3 else Steel.AMBER)])
+	_w.store = Steel.lay(main, Steel.tex("panel_shop"), 30, 1360)
+	_w.store_t = Steel.word(_w.store, "", 24, Rect2(160, 96, 200, 34), Steel.AMBER)
+	var open := Button.new(); open.flat = true; open.position = Vector2(48, 1376); open.size = Vector2(404, 150); open.focus_mode = Control.FOCUS_NONE; main.add_child(open)
+	open.pressed.connect(func(): if Stages.shop() and Time.get_ticks_msec() - _born > 350: game.audio.play("tap"); store("main"))
 	_w.knobs = Steel.lay(main, Steel.tex("panel_knobs"), 450, 1360)
 	for k in 2:
 		var o := Button.new(); o.flat = true; o.position = Vector2(470 + 100 * k, 1378); o.size = Vector2(100, 146); o.focus_mode = Control.FOCUS_NONE; main.add_child(o)
 		o.pressed.connect((func(): sound(not game.audio.on)) if k == 0 else (func(): if Time.get_ticks_msec() - _born > 350: game.audio.play("tap"); _show(more, "back")))
 
 func title() -> void:
-	var r := Arcade.record("hold")
-	_w.best.visible = r.best > 0
-	Steel.write(_w.best_n, Arcade.written("hold", r.best))
-	var known := HoldView.known()
-	Steel.write(_w.found, "%d / 6" % known.size())
-	for i in 6: _w.icons[i].visible = known.has(Hold.FUSE.keys()[i])
+	Stages.home()
+	var n := Stages.now()
+	Steel.write(_w.stage, Words.say("arcade.stage", n)); Steel.write(_w.coins, str(Stages.coins()))
+	_w.road.visible = not Stages.shop(); _w.store.visible = Stages.shop()
+	Steel.write(_w.store_t, "%d COINS" % Stages.coins())
+	var next := Stages.next_gift()
+	Steel.write(_w.road_t, ("THE SHOP OPENS AT STAGE %d" if next == Stages.SHOP_AT else "NEXT POWER-UP AT STAGE %d") % next)
+	for i in 4:
+		var at: int = Stages.FIRST.keys()[i] if i < 3 else Stages.SHOP_AT
+		var on := n >= at
+		if i < 3: _w.steps[i][0].visible = on; Steel.write(_w.steps[i][1], "" if on else str(at))
+		else: Steel.write(_w.steps[i][1], str(at))
 	_w.knobs.texture = Steel.tex("panel_knobs" if game.audio.on else "panel_knobs_off")
 	_show(main, "back")
 
@@ -92,6 +106,7 @@ func _build_end() -> void:
 	Steel.lay(fin, Steel.tex("counter"), 28, 250)
 	_w.time = Steel.word(fin, "", 134, Rect2(96, 282, 440, 196), Steel.AMBER)
 	_w.sec = Steel.lay(fin, Steel.tex("back"), 0, 0, 1, 1); _w.sec.hide()
+	_w.which = Steel.word(fin, "", 27, Rect2(104, 316, 170, 40), Steel.GREY, HORIZONTAL_ALIGNMENT_LEFT)
 	_w.was = Steel.word(fin, "", 25, Rect2(230, 498, 260, 50))
 	Steel.lay(fin, Steel.tex("panel_why"), 30, 558)
 	_w.why = Steel.word(fin, "", 28, Rect2(94, 588, 556, 56), Steel.RED, HORIZONTAL_ALIGNMENT_LEFT)
@@ -108,22 +123,28 @@ func _build_end() -> void:
 		_w.rows.push_back(row)
 	_w.again = Steel.press(fin, "btn_again", 28, 1136, game, func(): hud.play_pressed.emit(), 550)
 	Steel.press(fin, "btn_menu", 32, 1354, game, func(): game.menu(), 550)
-	Steel.press(fin, "btn_fusions", 356, 1354, game, func(): fusions(true), 550)
+	_w.got = Steel.lay(fin, Steel.tex("plate_coins"), 356, 1354)
+	_w.to_shop = Steel.press(fin, "btn_shop", 356, 1354, game, func(): store("end"), 550)
+	_w.gain = Steel.word(fin, "", 34, Rect2(458, 1376, 196, 54), Steel.AMBER); _w.sum = Steel.word(fin, "", 19, Rect2(458, 1426, 196, 32), Steel.CREAM)
 	_w.p1 = Steel.word(fin, "", 16, Rect2(40, 1504, 640, 24), Steel.GREY); _w.p2 = Steel.word(fin, "", 14, Rect2(40, 1530, 640, 22), Color("#8b9297")); _w.p3 = Steel.word(fin, "", 14, Rect2(40, 1554, 640, 22), Color("#8b9297"))
 
 func ending() -> void:
 	var a: Hold = game.arcade
 	var held: bool = a.over == "held"
 	Steel.write(_w.over_t, ""); _w.over.show(); _w.over.texture = Steel.tex("head_held" if held else "head_overrun"); _w.again.texture_normal = Steel.tex("btn_next" if held else "btn_again")
-	Steel.write(_w.was, (Words.say("arcade.standing", game.squad.total()) if held else Words.say("arcade.fell", a.siege.wave)) if not a.fresh or held else Words.say("arcade.new_best"))
-	_w.was.add_theme_color_override("font_color", Steel.AMBER if a.fresh else Steel.CREAM)
+	Steel.write(_w.which, Words.say("arcade.stage", a.siege.stage))
+	Steel.write(_w.was, Words.say("arcade.standing", game.squad.total()) if held else (Words.say("arcade.fell", [a.siege.wave, a.siege.last]) if a.siege.wave <= a.siege.last else Words.say("arcade.fell_boss")))
+	_w.was.add_theme_color_override("font_color", Steel.CREAM)
+	Steel.write(_w.gain, "%d COINS" % a.coins)
+	Steel.write(_w.sum, ("SHOP  %d" if Stages.shop() else "TOTAL  %d") % Stages.coins())
+	_w.got.visible = not Stages.shop(); _w.to_shop.visible = Stages.shop()
 	var why := a.lesson()
 	_w.why.add_theme_color_override("font_color", Steel.AMBER if held else Steel.RED)
 	Steel.write(_w.why, String(why[0]).to_upper()); Steel.write(_w.try, why[1])
 	var s := a.shares()
 	var all: Array = a.kept.duplicate()
-	for v in ["tank", "heli", "rocket"]: if float(s.get(v, 0.0)) > 0.005: all.push_back(v)
-	all = all.filter(func(u): return u != "frost")
+	for v in ["tank", "heli", "rocket", "laser", "sentry", "gun"]: if float(s.get(v, 0.0)) > 0.005: all.push_back(v)
+	all = all.filter(func(u): return not u in ["frost", "men", "wind"])
 	all.sort_custom(func(p, q): return float(s.get(p, 0.0)) > float(s.get(q, 0.0)))
 	var top := maxf(0.01, float(s.get(all[0], 0.0))) if not all.is_empty() else 1.0
 	for i in 5:
@@ -132,8 +153,8 @@ func ending() -> void:
 		for k in ["pic", "name", "bar", "n"]: r[k].visible = on
 		if not on: continue
 		var part := float(s.get(all[i], 0.0))
-		r.pic.texture = Steel.pic(all[i])
-		Steel.write(r.name, Words.say("arcade.names." + all[i]) if all[i] in ["tank", "heli", "rocket"] else HoldView.say(all[i], 0))
+		r.pic.texture = Steel.pic(all[i] if all[i] != "gun" else "men")
+		Steel.write(r.name, Words.say("arcade.names." + all[i]) if all[i] in ["tank", "heli", "rocket", "gun"] else HoldView.say(all[i], 0))
 		Steel.write(r.n, "%d%%" % roundi(part * 100.0))
 		r.bar.size.x = 0.0
 		var tw := create_tween(); tw.tween_interval(0.25 + 0.07 * i); tw.tween_property(r.bar, "size:x", maxf(20.0, 318.0 * part / top), 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
@@ -183,10 +204,11 @@ func resume() -> void:
 
 func _build_more() -> void:
 	Steel.lay(more, Steel.tex("sheet_more"), 40, 240)
+	Steel.press(more, "btn_stages", 84, 470, game, func(): tours())
 	var all := [["btn_trial", 3], ["btn_level_1", 4]]
-	for i in 2: Steel.press(more, all[i][0], 84, 470 + 160 * i, game, func(): game.pick(all[i][1]))
+	for i in 2: Steel.press(more, all[i][0], 84, 700 + 150 * i, game, func(): game.pick(all[i][1]))
 	Steel.press(more, "btn_back", 84, 1070, game, func(): title())
-	Steel.word(more, "EARLIER TRIES", 20, Rect2(200, 408, 320, 40), Steel.GREY)
+	Steel.word(more, "FOR TESTING", 20, Rect2(200, 416, 320, 40), Steel.GREY); Steel.word(more, "EARLIER TRIES", 20, Rect2(200, 648, 320, 40), Steel.GREY)
 
 func _build_book() -> void:
 	Steel.lay(book, Steel.tex("sheet_fusions"), 40, 240)
@@ -199,11 +221,9 @@ func _build_book() -> void:
 		g.name = Steel.word(book, "", 32, Rect2(214, y + 8, 250, 46), Steel.AMBER, HORIZONTAL_ALIGNMENT_LEFT); g.what = Steel.word(book, "", 18, Rect2(214, y + 54, 270, 38), Steel.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 		g.halves = [_shot(book, Hold.FUSE[f][0], Rect2(496, y + 24, 54, 54)), _shot(book, Hold.FUSE[f][1], Rect2(556, y + 24, 54, 54))]
 		_w.pages.push_back(g)
-	_w.back = Steel.press(book, "btn_back", 84, 1112, game, func(): (_show(fin, "back_end") if _from_end else title()))
+	_w.back = Steel.press(book, "btn_back", 84, 1112, game, func(): store(_from))
 
-var _from_end := false
-func fusions(from_end := false) -> void:
-	_from_end = from_end
+func fusions() -> void:
 	var known := HoldView.known()
 	for i in 6:
 		var f: String = Hold.FUSE.keys()[i]
@@ -213,4 +233,77 @@ func fusions(from_end := false) -> void:
 		Steel.write(g.name, HoldView.say(f, 0) if on else "NOT FOUND YET"); g.name.add_theme_color_override("font_color", Steel.AMBER if on else Color("#7b8389"))
 		Steel.write(g.what, HoldView.say(f, 1) if on else "%s with %s" % [HoldView.say(Hold.FUSE[f][0], 0), HoldView.say(Hold.FUSE[f][1], 0)])
 		for h_ in g.halves: h_.modulate = Color.WHITE if on else Color(0.62, 0.62, 0.66)
-	_show(book, "back_end" if from_end else "back")
+	_show(book, "back_end" if _from == "end" else "back")
+
+# ---- any stage, only to look at it
+
+func _build_tour() -> void:
+	Steel.lay(tour, Steel.tex("sheet_stages"), 40, 240)
+	Steel.word(tour, "ONLY A LOOK: NOTHING HERE IS SAVED", 20, Rect2(130, 396, 460, 34), Steel.GREY)
+	for i in 10:
+		var x := 84.0 + 284.0 * (i % 2); var y := 432.0 + 128.0 * (i / 2)
+		Steel.press(tour, "btn_num", x, y, game, func():
+			Stages.jump(i + 1)
+			if i + 1 >= Stages.SHOP_AT: store("tour")
+			else: game.pick(1))
+		Steel.word(tour, str(i + 1), 40, Rect2(x + 16, y + 16, 236, 112))
+	Steel.press(tour, "btn_back", 84, 1112, game, func(): title())
+
+func tours() -> void: _show(tour, "back")
+
+# ---- the shop
+
+var _from := "main"              # the screen the shop was opened from: main, end or tour
+var _look := ""                  # the card that is looked at
+
+func _build_shop() -> void:
+	Steel.lay(shop, Steel.tex("sheet_shop"), 10, 52)
+	_w.purse = Steel.word(shop, "", 28, Rect2(290, 198, 180, 46), Steel.AMBER)
+	_w.mark = Steel.lay(shop, Steel.tex("cell_on"), 0, 0)
+	_w.goods = {}
+	for i in Stages.PRICES.size():
+		var u: String = Stages.PRICES.keys()[i]
+		var at := Vector2(98 + (i % 4) * 133, 274 + (i / 4) * 168)
+		var pic := _shot(shop, u, Rect2(at.x + 9, at.y + 9, 106, 106))
+		var l := Steel.word(shop, "", 19, Rect2(at.x - 4, at.y + 119, 132, 32))
+		var b := Button.new(); b.flat = true; b.position = at; b.size = Vector2(124, 152); b.focus_mode = Control.FOCUS_NONE; shop.add_child(b)
+		b.pressed.connect(func(): if Time.get_ticks_msec() - _born > 300: game.audio.play("tap"); look(u))
+		_w.goods[u] = [pic, l, at]
+	_w.good = Steel.word(shop, "", 36, Rect2(108, 972, 504, 56), Steel.CREAM)
+	_w.good_w = Steel.word(shop, "", 22, Rect2(108, 1026, 504, 40), Steel.CREAM)
+	_w.good_m = Steel.word(shop, "", 19, Rect2(108, 1070, 504, 36), Steel.GREY)
+	_w.buy = Steel.press(shop, "btn_buy", 80, 1138, game, func(): _purchase(), 300)
+	_w.no = Steel.word(shop, "", 26, Rect2(100, 1158, 520, 140), Steel.GREY)
+	var out := Steel.press(shop, "btn_menu", 62, 1356, game, func(): title(), 300)
+	_w.books = Steel.press(shop, "btn_fusions", 358, 1356, game, func(): fusions(), 300)
+	_w.go = Steel.press(shop, "btn_go", 358, 1356, game, func(): game.pick(1), 300)
+	for b in [out, _w.books, _w.go]: b.scale = Vector2(0.9, 0.9)
+
+func store(from: String) -> void:
+	_from = from
+	if _look == "": _look = Stages.PRICES.keys()[0]
+	_w.books.visible = from != "tour"; _w.go.visible = from == "tour"
+	look(_look)
+	_show(shop, "back_end" if from == "end" else "back")
+
+func look(u: String) -> void:
+	_look = u
+	var mine := Stages.owned()
+	Steel.write(_w.purse, str(Stages.coins()))
+	for v in _w.goods:
+		var g: Array = _w.goods[v]
+		var have := mine.has(v)
+		g[0].modulate = Color.WHITE if have or Stages.coins() >= Stages.PRICES[v] else Color(0.5, 0.5, 0.53)
+		Steel.write(g[1], "OWNED" if have else str(Stages.PRICES[v]))
+		g[1].add_theme_color_override("font_color", Steel.CREAM if have else (Steel.AMBER if Stages.coins() >= Stages.PRICES[v] else Color("#8b9297")))
+	_w.mark.position = _w.goods[u][2] - Vector2(22, 22)
+	Steel.write(_w.good, HoldView.say(u, 0)); Steel.write(_w.good_w, HoldView.say(u, 1))
+	var p := Hold.partner(u)
+	Steel.write(_w.good_m, "WITH %s IT BECOMES %s" % [HoldView.say(p[0], 0), HoldView.say(p[1], 0)] if p[0] != "" else "")
+	var short: int = int(Stages.PRICES[u]) - Stages.coins()
+	_w.buy.visible = not mine.has(u) and short <= 0
+	Steel.write(_w.no, "" if _w.buy.visible else ("YOURS: IT NOW COMES UP AMONG THE CHOICES" if mine.has(u) else "%d MORE COINS" % short))
+
+func _purchase() -> void:
+	if not Stages.buy(_look): return
+	game.audio.play("double", 1.1); look(_look)

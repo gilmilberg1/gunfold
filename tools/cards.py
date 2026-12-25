@@ -138,8 +138,58 @@ def heli_():
     p=Pic(at=(.5,.6)); p.put(heli,.5,.60,.66,rot=9,shade=1.2); X,Y=(p.x-.45)/.44,(p.y-.31)/.15; r=np.hypot(X,Y); a=np.arctan2(Y,X); m=np.clip((1-r)/.05,0,1)*np.clip((r-.03)/.1,0,1); q=m*(.10+.30*np.abs(np.cos(a-.35))**22+.3*np.exp(-((r-.94)/.03)**2)); p.a=p.a*(1-q[...,None])+q[...,None]*np.array([.62,.60,.57]); p.streak((.25,.62),(.02,.06),.02,BR,1.2); p.streak((.75,.62),(.98,.06),.02,BR,1.2); return p
 def rocket_():
     p=Pic(at=(.4,.7)); p.fire(.24,.86,.22,61,.05); p.fire(.10,.98,.20,63,.04); m=load('../game/worlds/storm/prize/missile.png'); p.streak((.30,.78),(-.05,1.10),.16,BR,1.6); p.put(m,.52,.52,1.12,rot=-38,shade=1.25,rim=warm); p.embers(30,21); return p
+P_='../game/worlds/storm/prize/'
+def slug():                      # one shell that ploughs through the line
+    p=Pic(at=(.5,.55)); p.put(D(171),.16,.52,.70,rot=30,shade=.6,rim=warm); p.put(D(180),.86,.50,.70,rot=-32,shade=.6,rim=warm,flip=True); p.put(D(178),.52,.26,.50,shade=.5,rim=(0,-6,(1,.55,.2)))
+    p.streak((.5,1.25),(.5,.52),.20,BR,1.1); p.glow(.5,.42,.26,(1,.7,.3),1.0); p.put(shl,.5,.60,.74,rot=-28,shade=1.15,rim=warm); p.embers(44,71,box=(.1,.1,.9,.8),r=.008); return p
+def ghost(p,i,x,y,h,al=.9,rot=0):
+    l=p.put(D(i),x,y,h,rot=rot,shade=.55,tint=(.35,.85,1.5),alpha=al*.62); p.add(N.gaussian_filter(l,10)*.55,(.2,.6,1.)); e=np.clip(N.gaussian_filter(l,1.5)-N.gaussian_filter(l,6),0,1); p.add(e*1.6,(.5,.9,1.2))
+def haunt():
+    p=Pic((.2,.5,1.),(.5,.35),.40,True); p.put(D(171),.22,.92,.46,rot=78,shade=.4,tint=(.8,.9,1.2)); p.put(D(184),.82,.90,.46,rot=-74,shade=.4,tint=(.8,.9,1.2))
+    ghost(p,176,.5,.42,.86); ghost(p,172,.16,.36,.44,.7,-10); ghost(p,182,.86,.34,.44,.7,12)
+    for x in (.3,.5,.7): p.streak((x,1.05),(x+.03,.70),.05,(.3,.75,1.1),.6)
+    p.embers(40,72,(.55,.85,1.),r=.007); return p
+def acid():
+    p=Pic((.35,1.,.12),(.5,.85),.40); p.put(D(176),.5,.62,.86,shade=.75,tint=(.75,1.15,.45),rim=(0,-7,(.5,1.3,.2))); p.put(D(171),.14,.60,.50,shade=.45,tint=(.8,1.1,.5)); p.put(D(184),.87,.60,.50,shade=.45,tint=(.8,1.1,.5))
+    rn=np.random.default_rng(5); n=N.zoom(rn.standard_normal((9,9)),S/6.,order=3)[:S,:S]; Y=(p.y-.90)/.17; X=(p.x-.5)/.54; d=np.hypot(X,Y)+n*.07; on=np.clip((1-d)/.05,0,1); w=np.clip((1-d)/.5,0,1)
+    c=np.array([.10,.36,.03])+w[...,None]*np.array([.30,.62,.05]); hi=np.exp(-((d-.82)/.045)**2); p.a=p.a*(1-on[...,None])+(c+hi[...,None]*np.array([.6,.9,.3]))*on[...,None]
+    r=random.Random(4)
+    for k in range(15):
+        x,y,q=r.uniform(.12,.88),r.uniform(.80,.98),r.uniform(.012,.034); d=np.hypot(p.x-x,(p.y-y)*1.25)/q; ring=np.exp(-((d-1)/.22)**2); p.add(ring*.75,(.7,1.,.4)); p.glow(x-q*.3,y-q*.35,q*.35,(1,1,.9),1.1)
+    for x,y,l in ((.42,.30,.12),(.60,.36,.16),(.52,.55,.12)): p.streak((x,y),(x,y+l),.016,(.5,1.,.15),1.3)
+    p.embers(30,73,(.6,1.,.2)); return p
+def mine():
+    p=Pic((1.,.25,.08),(.5,.6),.42); p.fire(.80,.26,.24,74,.05); p.put(D(180),.70,.16,.36,rot=34,shade=.4,rim=(5,-2,(1,.55,.2))); p.put(D(172),.24,.30,.50,shade=.6,rim=warm); m=load(P_+'mine.png'); m=m.crop(m.getbbox())
+    p.put(m,.80,.60,.16,shade=.8); p.put(m,.46,.76,.40,shade=1.25,rim=warm); p.glow(.46,.62,.12,(1,.12,.05),1.1); p.embers(34,74,box=(.4,0,1,.6)); return p
+def saw():
+    p=Pic(at=(.55,.5)); p.put(D(171),.18,.66,.66,rot=14,shade=.6,rim=warm); p.put(D(184),.84,.70,.62,rot=-18,shade=.55,rim=warm,flip=True); m=load(P_+'saw.png'); m=m.crop(m.getbbox())
+    p.streak((-.1,1.15),(.5,.52),.22,BR,.55); p.glow(.5,.5,.42,(1,.55,.2),.5); p.put(m,.5,.50,.70,rot=17,shade=1.2,rim=(-6,5,(1.,.6,.25)))
+    r=random.Random(9)
+    for k in range(26): a=math.radians(r.uniform(-60,100)); q=r.uniform(.12,.34); x,y=.74,.70; p.streak((x,y),(x+q*math.cos(a),y+q*math.sin(a)*.8),.006,(1,.7,.25),1.2)
+    p.glow(.74,.70,.09,(1,.85,.5),1.3); return p
+def wall():
+    p=Pic((1.,.4,.1),(.5,.7),.38); [p.put(D(i),x,.42,.62,shade=.42,rim=(0,-6,(1.2,.55,.15))) for i,x in((171,.16),(184,.84),(176,.5))]
+    for k in range(7): p.flame(.05+k*.15,1.03-.02*(k%2),.125,.60+.12*((k*3)%4)/3,80+k)
+    for k in range(6): p.flame(.12+k*.15,1.07,.10,.36,95+k)
+    p.embers(56,75,r=.008); return p
+def wind():
+    p=Pic((.35,.6,1.),(.5,.40),.48,True); p.glow(.5,.18,.34,(.55,.8,1.05),.9)
+    for x,w in((.30,.07),(.5,.12),(.70,.07)): q=np.exp(-((p.x-x-(p.y-.0)*(x-.5)*.35)/w)**2)*np.clip(1.05-p.y,0,1); p.add(q*.42,(.45,.75,1.))
+    p.put(crop(A(84),0,.80),.17,.86,.50,shade=.35,tint=(.8,.95,1.25)); p.put(crop(A(90),0,.80),.84,.86,.50,shade=.35,tint=(.8,.95,1.25)); p.put(crop(A(80),0,.74),.5,.66,.86,shade=1.05,tint=(.9,1.,1.2),rim=(0,7,(.6,.95,1.4)))
+    p.embers(46,76,(.6,.85,1.),r=.007); return p
+def laser():
+    p=Pic((1.,.12,.10),(.5,.4),.38); p.put(D(176),.5,.30,.52,shade=.55,rim=(0,-6,(1.4,.3,.2))); p.put(D(171),.20,.34,.42,shade=.4,rim=(5,0,(1.2,.2,.1))); p.put(D(184),.82,.34,.42,shade=.4,rim=(-5,0,(1.2,.2,.1)))
+    w=.012+.055*np.clip(p.y-.2,0,1); on=np.clip((p.y-.22)/.05,0,1); d=np.abs(p.x-.5)/w; p.add(np.exp(-(d/3.2)**2)*on*.9,(1.1,.10,.06)); q=np.exp(-d**2)*on; p.a=p.a*(1-q[...,None])+q[...,None]*np.array([1.,.93,.86])
+    p.glow(.5,.24,.16,(1,.6,.4),1.5); p.put(crop(A(80),0,.62),.5,.92,.40,shade=.8,rim=(0,8,(1.5,.35,.2))); p.embers(40,77,(1,.35,.15),r=.007); return p
+def sentry():
+    p=Pic(at=(.6,.3)); p.put(D(171),.86,.36,.44,shade=.45,rim=warm); m=load(P_+'sentry.png'); m=m.crop(m.getbbox()); p.put(m,.46,.62,.88,shade=1.25,rim=warm)
+    p.embers(24,78,box=(.3,0,1,.5)); return p
+def shield():
+    p=Pic((.2,.5,1.),(.5,.5),.42,True); p.put(crop(A(84),0,.80),.24,.82,.56,shade=.6,tint=(.8,.95,1.25)); p.put(crop(A(90),0,.80),.76,.82,.56,shade=.6,tint=(.8,.95,1.25)); p.put(crop(A(80),0,.80),.5,.80,.66,shade=1.,tint=(.9,1.,1.15))
+    r=np.hypot((p.x-.5)/.44,(p.y-.88)/.72); up_=(p.y<.97); p.add(np.exp(-((r-1)/.030)**2)*1.5*up_,(.35,.75,1.2)); p.add(np.clip(1-r,0,1)**.0*(r<1)*(.10+.30*np.clip(r,0,1)**6)*up_,(.2,.55,1.))
+    p.fire(.80,.20,.17,79,.05); p.glow(.72,.30,.13,(.8,.95,1.2),1.2); p.embers(28,79,(1,.6,.2),box=(.5,0,1,.4)); return p
 if __name__=='__main__':
-    ALL=[pierce,bounce,split,fire,frost,boom,bolt,fan,men,fast,heavy,drum,inferno,shatter,storm,swarm,rail,barrage,pact,frenzy,bounty,tank_,heli_,rocket_]; want=sys.argv[2].split(',') if len(sys.argv)>2 else None
+    ALL=[pierce,bounce,split,fire,frost,boom,bolt,fan,men,fast,heavy,drum,inferno,shatter,storm,swarm,rail,barrage,pact,frenzy,bounty,tank_,heli_,rocket_,slug,haunt,acid,mine,saw,wall,wind,laser,sentry,shield]; want=sys.argv[2].split(',') if len(sys.argv)>2 else None
     def go(f): f().save(f.__name__.strip('_')); return f.__name__
     for i in(170,171,172,174,176,178,180,182,184,186): D(i)
     for i in(80,84,86,90): A(i)

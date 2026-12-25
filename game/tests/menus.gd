@@ -10,10 +10,13 @@ func _snap(n: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(out + n + ".png")
 func _run() -> void:
-	Arcade._keep("best", "hold", 481); Arcade._keep("found", "inferno", 1); Arcade._keep("found", "barrage", 1)
+	Arcade._keep("best", "hold", 481); Arcade._keep("stage", "hold", 4); Arcade._keep("coins", "hold", 128); Arcade._keep("found", "inferno", 1); Arcade._keep("found", "barrage", 1)
 	await _wait(1.0); game.hud.menus.title(); await _wait(1.0); await _snap("main")
-	game.hud.menus.fusions(); await _wait(0.5); await _snap("fusions")
+	Arcade._keep("coins", "hold", 340); game.hud.menus.tours(); await _wait(0.5); await _snap("stages")
 	game.hud.menus._show(game.hud.menus.more, "back"); await _wait(0.5); await _snap("more")
+	Arcade._keep("stage", "hold", 10); game.hud.menus.title(); await _wait(0.5); await _snap("main10")
+	Arcade._keep("own", "bolt", 1); game.hud.menus.store("main"); game.hud.menus.look("saw"); await _wait(0.5); await _snap("shop")
+	game.hud.menus.fusions(); await _wait(0.5); await _snap("fusions"); Arcade._keep("stage", "hold", 4); game.hud.menus.title()
 	game.pick(1); await _wait(2.0)
 	var h: Hold = game.arcade
 	h.up.boom = 2; h.up.heavy = 1; h.up.pierce = 1; h.up.fire = 1; h.kept.assign(["boom", "heavy", "pierce"]); h.up.fire = 0; h.view._places()

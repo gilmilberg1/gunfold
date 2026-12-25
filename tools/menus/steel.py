@@ -69,7 +69,7 @@ def small(n,t,w,h,th):
     @piece
     def f(): button(100,620,w,h,t,th,False); save(n,84,604,w+32,h+42)
     P[n]=P.pop('f')
-small('btn_menu','MENU',300,112,38); small('btn_fusions','FUSIONS',300,112,34); small('btn_over','START OVER',520,118,40); small('btn_menu_wide','MENU',520,118,40); small('btn_blast','BLAST',520,118,40); small('btn_merge','MERGE',520,118,40); small('btn_trial','TEST LEVEL',520,118,40); small('btn_level_1','LEVEL 1',520,118,40); small('btn_back','BACK',520,118,40)
+small('btn_menu','MENU',300,112,38); small('btn_go','PLAY',300,112,38); small('btn_fusions','FUSIONS',300,112,34); small('btn_over','START OVER',520,118,40); small('btn_menu_wide','MENU',520,118,40); small('btn_blast','BLAST',520,118,40); small('btn_merge','MERGE',520,118,40); small('btn_trial','TEST LEVEL',520,118,40); small('btn_level_1','LEVEL 1',520,118,40); small('btn_back','BACK',520,118,40)
 @piece
 def fusions():
     panel(48,1376,404,150)
@@ -94,6 +94,8 @@ def card_red(): card('red')
 def head_choose(): head('CHOOSE ONE'); save('head_choose',90,100,540,140)
 @piece
 def head_fusion(): head('FUSION READY',gold); save('head_fusion',90,100,540,140)
+@piece
+def head_new(): head('NEW POWER-UP',gold); save('head_new',90,100,540,140)
 @piece
 def ribbon(): k.box(460,248,206,44,44,18,orange,10,3); k.text('FUSION READY',563,281,22,cream,48,4,bev=.6); save('ribbon',446,234,236,78)
 @piece
@@ -144,5 +146,48 @@ def wave_gold(): wave('plate_wave_gold',gold)
 def held_head(): head('BRIDGE HELD',gold,th=58,w=580,x=70,y=122,hz=True); save('head_held',50,104,620,140)
 @piece
 def btn_next(): button(48,1156,624,186,'NEXT STAGE',70); save('btn_next',28,1136,664,236)
+def coin(x,y,r,z):
+    """a gold coin with a bullet on it"""
+    k.shape([k.disc(x,y,r)],z+r*.18,r*.22,gold,r*.07); k.shape([k.disc(x,y,r),k.disc(x,y,r*.80)],z+r*.30,r*.16,gold,r*.05)
+    w=r*.21; k.shape([[(x-w,y+r*.48),(x-w,y-r*.12),(x-w*.72,y-r*.36),(x,y-r*.58),(x+w*.72,y-r*.36),(x+w,y-r*.12),(x+w,y+r*.48)]],z+r*.32,r*.18,cream if r<14 else orange,r*.03)
+@piece
+def coins():
+    coin(140,340,40,20); coin(260,340,21,20); f='/tmp/menu/_coin.png'; k.render(f,SM*2,border=(80,280,240,120)); im=Image.open(f); im.crop((92,292,188,388)).save(f'{OUT}/coin.png'); im.crop((234,314,286,366)).save(f'{OUT}/coin_small.png')
+@piece
+def road():                      # what opens when: three power-ups and the shop
+    panel(48,1376,404,150)
+    for i in range(4): px=64+i*96; k.box(px+3,1429,78,60,18.6,3,dark,8,1); k.frame(px,1426,84,66,5,22,8,gold if i==3 else gun,10,2)
+    for i in range(3): k.box(150+i*96,1457,10,5,21,3,ambs,1,.5)
+    save('panel_road',30,1360,440,190)
+@piece
+def shop_panel():
+    panel(48,1376,404,150); k.frame(62,1390,376,122,6,26,9,gold,16,3); k.box(72,1400,356,102,19,4,dark,12,1.5); coin(126,1451,36,20); k.text('SHOP',290,1450,40,cream,28,8,bev=1.5,space=1.06); save('panel_shop',30,1360,440,190)
+@piece
+def btn_shop(): button(356+16,1354+16,300,112,'',34,False); coin(420,1426,30,26); save('btn_shop',356,1354,332,154)
+@piece
+def plate_coins(): panel(372,1370,300,112); k.frame(384,1382,276,88,5,24,8,dark,14,2); coin(424,1426,30,22); save('plate_coins',356,1354,332,154)
+@piece
+def btn_stages(): button(100,620,520,118,'TRY ANY STAGE',38,False); save('btn_stages',84,604,552,160)
+@piece
+def btn_num(): button(100,620,236,112,'',38,False); save('btn_num',84,604,268,154)
+@piece
+def sheet_stages(): sheet('STAGES',60,300,600,980); save('sheet_stages',40,240,640,1070)
+def cell(x,y,m=None): k.box(x+4,y+4,116,116,19.5,3,dark,10,1); k.frame(x,y,124,124,7,28,11,m or steel,12,2.5); k.box(x-8,y+118,140,34,30,10,gun,8,2.5); k.box(x-2,y+123,128,24,30.6,2,dark,5,1)
+@piece
+def sheet_shop():
+    k.box(30,110,660,1440,18,24,gun,50,8); k.frame(46,126,628,1408,8,28,12,steel,40,3); k.box(64,144,592,1372,20,4,dark,30,2)
+    k.box(150,72,420,104,40,30,gun,28,6); k.text('SHOP',360,152,58,cream,52,14,bev=2,space=1.08,w=300); k.box(170,100,8,48,44,5,amb,2,1); k.box(542,100,8,48,44,5,amb,2,1)
+    for sx in(32,668): k.box(sx,640,20,150,30,12,haz,4,2)
+    k.box(230,192,260,58,24,8,gun,14,3); k.box(238,199,244,44,25,2,dark,10,1); coin(262,221,19,25)
+    for r in range(4):
+        for c in range(4): cell(98+c*133,274+r*168) if r*4+c<15 else None
+    k.box(84,952,552,176,24,8,gun,18,3); k.box(94,962,532,156,25,2,dark,12,1)
+    save('sheet_shop',10,52,700,1520)
+@piece
+def cell_on(): k.frame(100,300,136,136,9,34,13,gold,15,3); save('cell_on',84,284,168,168)
+@piece
+def btn_buy(): button(100,620,520,140,'BUY',58); save('btn_buy',80,600,560,190)
+@piece
+def btn_take(): button(100,620,520,140,'PLAY',58); save('btn_take',80,600,560,190)
 if __name__=='__main__':
     for n in (list(P) if sys.argv[1]=='all' else sys.argv[1].split(',')): scene(); P[n]()

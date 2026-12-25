@@ -76,7 +76,7 @@ func choose(o: Array) -> void:
 	hold.game.perf.mark("cards")
 	offer = o; hold.busy = true
 	hold.game.audio.play("ready", 1.0, 2.0)
-	_head.texture = Steel.tex("head_fusion" if hold.FUSE.has(o[0]) else "head_choose")
+	_head.texture = Steel.tex("head_fusion" if hold.FUSE.has(o[0]) else ("head_new" if o.size() == 1 else "head_choose"))
 	for i in 3:
 		var c: Dictionary = _cards[i]
 		c.all.visible = i < o.size()
@@ -121,6 +121,18 @@ func close() -> void:
 	hold.game.perf.mark("close")
 	_whole.hide()
 	_places()
+
+# ---- the coins of this run, under the pause button
+
+var _purse: Label
+var _shown := -1
+func coins(n: int) -> void:
+	if not _purse:
+		var p := Steel.page(hold.ui)
+		Steel.lay(p, Steel.tex("coin_small"), 652, 152, 44, 44)
+		_purse = Steel.word(p, "", 28, Rect2(546, 152, 98, 44), Steel.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+	if n == _shown: return
+	_shown = n; Steel.write(_purse, str(n))
 
 # ---- after the run
 
