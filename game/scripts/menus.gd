@@ -106,7 +106,7 @@ func _build_end() -> void:
 	Steel.lay(fin, Steel.tex("counter"), 28, 250)
 	_w.time = Steel.word(fin, "", 134, Rect2(96, 282, 440, 196), Steel.AMBER)
 	_w.sec = Steel.lay(fin, Steel.tex("back"), 0, 0, 1, 1); _w.sec.hide()
-	_w.which = Steel.word(fin, "", 27, Rect2(104, 316, 170, 40), Steel.GREY, HORIZONTAL_ALIGNMENT_LEFT)
+	_w.which = Steel.word(fin, "", 27, Rect2(520, 316, 122, 40), Steel.CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 	_w.was = Steel.word(fin, "", 25, Rect2(230, 498, 260, 50))
 	Steel.lay(fin, Steel.tex("panel_why"), 30, 558)
 	_w.why = Steel.word(fin, "", 28, Rect2(94, 588, 556, 56), Steel.RED, HORIZONTAL_ALIGNMENT_LEFT)

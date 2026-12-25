@@ -169,6 +169,7 @@ func passed(it: Dictionary) -> bool:
 		_go("market")
 		return true
 	var mine: bool = signf(x) == signf(it.x) and absf(x) > 1.05
+	if "--talk" in OS.get_cmdline_user_args(): print("GATE %.1f %s %s" % [game.clock, it.ware.what, "through" if mine else "round it"])
 	_gate = it.k + 1
 	var got: bool = _buy(it.ware) if mine else false
 	if _gate >= wares.size(): _fight() if plan.what != "boss" else _boss_comes()          # that was the last one

@@ -190,7 +190,7 @@ func step(dt: float) -> void:
 	_step_gems(dt); _step_brutes(dt); _step_balls(dt); allies.step(dt); extras.step(dt)
 	if over != "": return
 	if gift != "" and siege.wave == 0 and siege.t > 0.25: _ask(); return
-	if _have >= need() and siege.quiet() and _since > 3.0: _have -= need(); _filled += 1; _ask(); return
+	if _have >= need() and siege.quiet() and _since > 7.0: _have -= need(); _filled += 1; _ask(); return
 	_since += dt
 	_tick += dt
 	if _tick > 0.25: _tick -= 0.25; _shards = 0; _smoulder()
@@ -473,7 +473,10 @@ func _exit_tree() -> void:
 func after_wave() -> void:
 	for g in _gems: _got(g)
 	_gems.clear()
-	if over == "": coins += 8 + 2 * siege.wave; _ask()
+	if over != "": return
+	coins += 8 + 2 * siege.wave
+	if _have >= need(): _have -= need(); _filled += 1
+	_ask()
 var _filled := 0
 func _ask() -> void:
 	if open_.is_empty() or (_since < 5.0 and gift == "" and siege.state == "calm"): return
@@ -652,18 +655,20 @@ func lesson() -> Array:
 	var marked := int(lost.get("brute", 0)) + int(lost.get("ball", 0))
 	if marked >= 2 and marked * 2 >= all: return [Words.say("arcade.why.marked", [marked, all]), Words.say("arcade.why.marked_try")]
 	var missed := seen - caught - _gems.size()
-	if missed > 0.4 * seen and missed > 20: return [Words.say("arcade.why.gems", missed), Words.say("arcade.why.gems_try", maxi(1, roundi(missed / (need() * 0.75))))]
+	if not open_.is_empty() and missed > 0.4 * seen and missed > 20: return [Words.say("arcade.why.gems", missed), Words.say("arcade.why.gems_try", maxi(1, roundi(missed / (need() * 0.75))))]
 	var fused := kept.filter(func(u): return FUSE.has(u)).size()
-	if fused == 0:
+	if fused == 0 and siege.stage >= Stages.SHOP_AT:
 		var near_ := ""
 		for u in kept:
-			if FUSE.has(partner(u)[1]) and (near_ == "" or held(partner(u)[0])): near_ = u
+			if FUSE.has(partner(u)[1]) and (open_.has(partner(u)[0]) or partner(u)[0] == "men") and (near_ == "" or held(partner(u)[0])): near_ = u
 		if near_ != "":
 			var p := partner(near_)
 			if held(p[0]): return [Words.say("arcade.why.almost", _n(p[1])), Words.say("arcade.why.almost_try", [_n(near_), _n(p[0])])]
 			return [Words.say("arcade.why.none"), Words.say("arcade.why.none_try", [_n(near_), _n(p[0]), _n(p[1])])]
-	if allies.passed > 0 and allies.opened == 0: return [Words.say("arcade.why.crate", allies.passed), Words.say("arcade.why.crate_try")]
-	if up.frost == 0 and up.men == 0: return [Words.say("arcade.why.slow"), Words.say("arcade.why.slow_try")]
+	if allies.passed > allies.opened: return [Words.say("arcade.why.crate", allies.passed), Words.say("arcade.why.crate_try")]
+	if game.squad.rank == 1: return [Words.say("arcade.why.crowd"), Words.say("arcade.why.rank_try")]
+	if open_.size() < 3: return [Words.say("arcade.why.slow"), Words.say("arcade.why.men_try")]
+	if open_.has("frost") and up.frost == 0 and up.men == 0: return [Words.say("arcade.why.slow"), Words.say("arcade.why.slow_try")]
 	return [Words.say("arcade.why.crowd"), Words.say("arcade.why.crowd_try", _n(_weakest()))]
 func _tell() -> void:
 	game.hud.wave.text = Words.say("arcade.stage", siege.stage if siege else 1); _line.text = ""

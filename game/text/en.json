@@ -278,7 +278,7 @@
    "none": "This run had no fusion",
    "none_try": "%s wants %s: together they make %s",
    "crate": "%d barrels went by unopened",
-   "crate_try": "Shoot one open early: a tank holds a whole side",
+   "crate_try": "Stay on one until it breaks: it costs no men",
    "slow": "They simply reached you too fast",
    "slow_try": "Try FROST or SQUAD: both buy time",
    "crowd": "The crowd outgrew your guns",
@@ -290,7 +290,9 @@
    "won": "Ironhorn is down. Stage %d is yours",
    "won_try": "Stage %d: the same bridge, tougher demons",
    "won_card": "The next stage brings a power-up: %s",
-   "won_shop": "The shop opens in the next stage"
+   "won_shop": "The shop opens in the next stage",
+   "rank_try": "Walk through a soldier gate: stronger men hit harder",
+   "men_try": "The harder side brings more men: dare it earlier"
   },
   "names": {
    "tank": "TANK",
