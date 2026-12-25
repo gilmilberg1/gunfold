@@ -9,8 +9,9 @@ const UPS := {"pierce": 3, "bounce": 3, "split": 2, "fire": 3, "frost": 2, "boom
 const FUSE := {"inferno": ["fire", "boom"], "shatter": ["frost", "heavy"], "storm": ["bounce", "bolt"], "swarm": ["split", "fan"], "rail": ["pierce", "fast"], "barrage": ["men", "drum"]}
 const RISKS := ["pact", "frenzy", "bounty"]
 const ROOM := 5
-const RANKS := [[1, 1.0, 1.0, 48], [2, 1.12, 2.1, 46], [3, 1.25, 4.6, 44]]       # who, how fast, how hard, how many are drawn
+const RANKS := [[1, 1.0, 1.0, 48], [2, 1.12, 1.4, 46], [3, 1.25, 2.0, 44]]       # who, how fast, how hard, how many are drawn
 var _born: Array = []
+const PIERCE := [1.0, 0.35, 0.0]       # what each rank leaves of an ironhide's armour
 const FAST := 1.45              # RAPID: the rate of fire, each time
 const HEAVY := 1.75             # HEAVY: the damage, each time
 static func _heat(n: int) -> int: return 220 * n                        # FIRE: percent of a bullet's damage every second
@@ -48,6 +49,7 @@ var _balls: Array = []          # {from, to, t, life}
 var _base := {}
 var _gem_mesh: CrowdMesh
 var _brute_card: CrowdMesh
+var _boss_card: CrowdMesh
 var view: HoldView
 var allies: HoldAllies
 var siege: Siege
@@ -62,7 +64,8 @@ func setup(g, name: String) -> void:
 	volley.on_jump = _on_jump
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true; m.disable_fog = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_gem_mesh = CrowdMesh.make(self, _crystal(), m, 90)
-	_brute_card = Cards.make(game, self, game.world.trial.brute, 3, -2)
+	_brute_card = Cards.make(game, self, game.world.boss.cards, 3, -2)
+	_boss_card = Cards.make(game, self, game.world.trial.brute, 1, -1)
 	view = HoldView.new(); view.setup(self)
 	allies = HoldAllies.new(); add_child(allies); allies.setup(self)
 	siege = Siege.new(); add_child(siege); siege.setup(self)
@@ -106,6 +109,7 @@ func has(f: String) -> bool: return kept.has(f)
 
 ## the squad's gun as this run has made it
 func _refit() -> void:
+	game.horde.hide = PIERCE[game.squad.rank - 1]
 	var w := _base.duplicate()
 	w.rate = float(_base.rate) * pow(FAST, up.fast)
 	w.damage = float(_base.damage) * pow(HEAVY, up.heavy) * fury * pow(1.35, kept.filter(func(u): return FUSE.has(u)).size())
@@ -293,7 +297,8 @@ func killed(x: float, z: float, size: float) -> void:
 			var a := k * TAU / 5.0 + rng.randf_range(-0.45, 0.45)
 			if volley.n >= Shots.CAP: break
 			volley.shoot(x, 0.95, z, cos(a), sin(a), _damage() * 2.9, 1, 0, 0, 0.0, 6.0, 0.8); volley.who[volley.n - 1] = "shatter"
-	if size > 1.5:
+	if size > 0.99 and size < 1.5 and h.last_hard: bang(x, z, 1.5, 0.45, 1.2); _drop(x, z, 1, 3)
+	elif size > 1.5:
 		bang(x, z, 2.4, 0.7); hurt(x, z, 2.4, _damage() * 10.0, "boom")
 		_drop(x, z, 1, 8)
 	else: _drop(x, z, int(_thin + rng.randf()), 1)
@@ -425,7 +430,7 @@ func _step_balls(dt: float) -> void:
 		_struck("ball", hit, maxi(2, roundi(s.total() * 0.09)))
 
 func _exit_tree() -> void:
-	super(); game.squad.ranks = _born; game.squad.least = 0.55
+	super(); game.horde.hide = 1.0; game.squad.ranks = _born; game.squad.least = 0.55
 
 # ---- the waves
 
@@ -533,7 +538,7 @@ func take(u: String) -> void:
 	game.hud.banner(Words.say("arcade.up.%s.0" % u) + "!", Color("#ffcf5c") if not RISKS.has(u) else Color("#ff8a72"), 0.35 if not FUSE.has(u) else 0.8)
 
 func draw() -> void:
-	game.hud.bar.value = _have / need()
+	game.hud.bar.value = clampf(_have / need(), 0.0, 1.0)
 	_gem_mesh.begin()
 	for g in _gems:
 		var a: float = game.time * 3.0 + g[3]
@@ -543,9 +548,15 @@ func draw() -> void:
 	_gem_mesh.finish()
 	_brute_card.begin()
 	for b in _brutes:
-		_brute_card.put(b.x, 0.0, b.z, 1.45, 1.0, 0.0, 0.0, b.hit * 0.4, 0.2, {"charge": 11.0, "mark": 1.5}.get(b.state, 6.0))
+		_brute_card.put(b.x, 0.0, b.z, 1.9, 1.0, 0.0, 0.0, b.hit * 0.4, 0.2, {"charge": 11.0, "mark": 1.5}.get(b.state, 6.0))
 		game.ground.put(b.x, 0.03, b.z, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.7)
 	_brute_card.finish()
+	_boss_card.begin()
+	if not siege.boss.is_empty():
+		var b: Dictionary = siege.boss
+		_boss_card.put(b.x, 0.0, b.z, 2.75, 1.0, 0.0, 0.0, b.hit * 0.4, 0.2, 5.0 if b.angry else 3.6)
+		game.ground.put(b.x, 0.03, b.z + 0.3, 4.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.75)
+	_boss_card.finish()
 
 # ---- what the run was made of, and what it was short of
 
@@ -569,6 +580,11 @@ func shares() -> Dictionary:
 
 ## [what happened, what to try]: the one thing that would have helped most
 func lesson() -> Array:
+	if over == "held": return [Words.say("arcade.why.won", siege.stage), Words.say("arcade.why.won_try", siege.stage + 1)]
+	var last: Dictionary = {}
+	for e in siege.log_: if e.has("buy"): last = e
+	if not last.is_empty() and last.wave == siege.wave and siege.plan.what == "swarm" and last.men - last.price < 10: return [Words.say("arcade.why.poor", last.men - last.price), Words.say("arcade.why.poor_try")]
+	if siege.wave > Siege.LAST and game.squad.rank == 1: return [Words.say("arcade.why.boss"), Words.say("arcade.why.boss_try")]
 	var all := 0
 	for k in lost: all += lost[k]
 	var marked := int(lost.get("brute", 0)) + int(lost.get("ball", 0))
@@ -587,6 +603,9 @@ func lesson() -> Array:
 	if allies.passed > 0 and allies.opened == 0: return [Words.say("arcade.why.crate", allies.passed), Words.say("arcade.why.crate_try")]
 	if up.frost == 0 and up.men == 0: return [Words.say("arcade.why.slow"), Words.say("arcade.why.slow_try")]
 	return [Words.say("arcade.why.crowd"), Words.say("arcade.why.crowd_try", _n(_weakest()))]
+func _tell() -> void:
+	super()
+	if siege and siege.wave > 0: _line.text = Words.say("arcade.wave", [siege.wave, Siege.LAST]) if siege.wave <= Siege.LAST else ""
 static func _n(u: String) -> String: return Words.say("arcade.up.%s.0" % u)
 
 func _weakest() -> String:

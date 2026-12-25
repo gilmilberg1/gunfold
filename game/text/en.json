@@ -158,7 +158,7 @@
    ],
    "men": [
     "SQUAD",
-    "Two more commandos"
+    "A quarter more men"
    ],
    "fast": [
     "RAPID",
@@ -242,12 +242,31 @@
    "slow": "They simply reached you too fast",
    "slow_try": "Try FROST or SQUAD: both buy time",
    "crowd": "The crowd outgrew your guns",
-   "crowd_try": "%s did least: give its place to something else"
+   "crowd_try": "%s did least: give its place to something else",
+   "poor": "You had %d men left when the swarm came",
+   "poor_try": "Count the wave first: a swarm calls for many men",
+   "boss": "Ironhorn's armour ate your bullets",
+   "boss_try": "Raise your men in rank before the last wave",
+   "won": "Ironhorn is down. Stage %d is yours",
+   "won_try": "Stage %d: the same bridge, tougher demons"
   },
   "names": {
    "tank": "TANK",
    "heli": "GUNSHIP",
    "rocket": "MISSILE"
-  }
+  },
+  "foe": {
+   "swarm": "SWARM",
+   "iron": "IRONHIDES",
+   "giant": "GIANTS",
+   "boss": "IRONHORN",
+   "last": "BOSS"
+  },
+  "price": "PAY %d",
+  "poor": "NOT ENOUGH MEN",
+  "wave_done": "WAVE %d OF %d HELD",
+  "standing": "%d MEN STANDING",
+  "fell": "FELL IN WAVE %d OF 6",
+  "wave": "WAVE %d OF %d"
  }
 }

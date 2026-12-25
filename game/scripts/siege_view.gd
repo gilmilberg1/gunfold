@@ -1,13 +1,106 @@
 class_name SiegeView
 extends RefCounted
-## What the player sees of the plan: the waves on offer, the one that is coming, the prices.
+## What the player sees of the plan: the waves on offer, the one that is coming, the prices, Ironhorn's strength.
+
+const TOP := 214.0
 var siege
 var game
-func setup(s) -> void: siege = s; game = s.game
-func clear() -> void: pass
-func next(_p: Dictionary) -> void: pass
-func fork(_s: Array) -> void: pass
-func done(_w: int) -> void: pass
-func boss(_on: bool) -> void: pass
-func boss_hp(_k: float) -> void: pass
-func dress(_it: Dictionary, _w: Dictionary) -> void: pass
+var _page: Control
+var _plates: Array = []          # the two sides of the fork
+var _next: Dictionary            # the wave that was chosen
+var _at := Vector2.ZERO
+var _side := 0
+var _boss: Control
+var _fill: NinePatchRect
+var _count: Label
+
+func setup(s) -> void:
+	siege = s; game = s.game
+	_page = Steel.page(s.hold.ui)
+	for k in 2: _plates.push_back(_plate(Vector2(2 + 350 * k, TOP)))
+	_next = _plate(Vector2(176, TOP))
+	_boss = Control.new(); _boss.size = Vector2(720, 100); _boss.mouse_filter = Control.MOUSE_FILTER_IGNORE; _page.add_child(_boss)
+	Steel.word(_boss, Words.say(game.world.words + ".boss"), 34, Rect2(160, 150, 400, 50), Color("#ff9a4a"))
+	var under := ColorRect.new(); under.color = Color(0.03, 0.035, 0.04, 0.85); under.position = Vector2(118, 204); under.size = Vector2(484, 26); under.mouse_filter = Control.MOUSE_FILTER_IGNORE; _boss.add_child(under)
+	_fill = NinePatchRect.new(); _fill.texture = Steel.tex("fill"); _fill.patch_margin_left = 9; _fill.patch_margin_right = 9; _fill.position = Vector2(121, 206); _fill.size = Vector2(478, 22); _fill.modulate = Color(1.0, 0.42, 0.3); _fill.mouse_filter = Control.MOUSE_FILTER_IGNORE; _boss.add_child(_fill)
+	clear()
+
+func _plate(at: Vector2) -> Dictionary:
+	var c := Control.new(); c.size = Vector2(368, 168); c.position = at; c.pivot_offset = Vector2(184, 84); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; _page.add_child(c)
+	var o := {"all": c}
+	o.back = Steel.lay(c, Steel.tex("plate_wave"), 0, 0)
+	o.pic = Steel.lay(c, Steel.pic("foe_swarm"), 38, 36, 92, 92); o.pic.clip_contents = true
+	o.n = Steel.word(c, "", 50, Rect2(148, 26, 186, 64), Steel.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+	o.name = Steel.word(c, "", 25, Rect2(148, 88, 186, 40), Steel.AMBER, HORIZONTAL_ALIGNMENT_LEFT)
+	return o
+
+func _show(o: Dictionary, p: Dictionary) -> void:
+	o.pic.texture = Steel.pic("foe_" + p.what)
+	Steel.write(o.n, str(p.n) if p.what != "boss" else Words.say("arcade.foe.last")); Steel.write(o.name, Words.say("arcade.foe." + p.what))
+	o.back.texture = Steel.tex("plate_wave"); o.all.show(); o.all.modulate = Color.WHITE
+
+func clear() -> void:
+	for p in _plates: p.all.hide()
+	_next.all.hide(); _boss.hide()
+
+## two waves, one over each side of the road; the one the squad stands under leans forward
+func fork(s: Array) -> void:
+	_next.all.hide(); _side = 0
+	for k in 2:
+		_show(_plates[k], s[k])
+		var c: Control = _plates[k].all
+		c.position.y = TOP - 60.0; c.modulate.a = 0.0
+		var tw := c.create_tween().set_parallel(); tw.tween_property(c, "position:y", TOP, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tw.tween_property(c, "modulate:a", 1.0, 0.15)
+	game.audio.play("ready", 0.9, -2.0)
+
+func step() -> void:
+	if siege.state != "fork": return
+	var k := 1 if game.squad.x > 0.0 else 0
+	if _side == k + 1: return
+	_side = k + 1
+	for q in 2:
+		var c: Control = _plates[q].all
+		_plates[q].back.texture = Steel.tex("plate_wave_gold" if q == k else "plate_wave")
+		var tw := c.create_tween().set_parallel(); tw.tween_property(c, "scale", Vector2.ONE * (1.0 if q == k else 0.86), 0.14); tw.tween_property(c, "modulate", Color.WHITE if q == k else Color(0.62, 0.64, 0.68), 0.14)
+
+## the chosen one moves to the middle and stays while the squad shops and fights
+func next(p: Dictionary) -> void:
+	var from: Vector2 = _plates[_side - 1].all.position if _side > 0 else Vector2(176, TOP - 60.0)
+	for q in _plates: q.all.hide()
+	_show(_next, p); _next.back.texture = Steel.tex("plate_wave_gold")
+	var c: Control = _next.all
+	c.position = from; c.scale = Vector2.ONE
+	c.create_tween().tween_property(c, "position", Vector2(176, TOP), 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+## the fight has begun: the plate has said what it had to say
+func fight() -> void:
+	var c: Control = _next.all
+	var tw := c.create_tween().set_parallel(); tw.tween_property(c, "modulate:a", 0.0, 0.5).set_delay(0.9)
+
+func done(w: int) -> void:
+	game.hud.banner(Words.say("arcade.wave_done", [w, Siege.LAST]), Color("#ffe2a8"), 0.5)
+
+func boss(on: bool) -> void:
+	_next.all.hide(); _boss.visible = on; _fill.size.x = 478.0
+
+func boss_hp(k: float) -> void: _fill.size.x = maxf(18.0, 478.0 * clampf(k, 0.0, 1.0))
+
+## something for sale: its picture in the light of the screen, and what it costs
+func dress(it: Dictionary, w: Dictionary) -> void:
+	var tint := Color("#ffa51f")
+	it.mat.set_shader_parameter("tint", tint)
+	var p: MeshInstance3D
+	if w.what.begins_with("rank"):
+		var r := int(w.what.right(1))
+		for s in [-0.42, 0.42, 0.0]:
+			p = game.props._filmed(r); p.scale = Vector3.ONE * (1.02 if s == 0.0 else 0.84); p.position = Vector3(s, 1.86 if s == 0.0 else 1.98, 0.1 + (0.05 if s == 0.0 else 0.0)); it.node.add_child(p)
+	else:
+		var info: Array = HoldAllies.WHAT[w.what]
+		var big: float = {"tank": 0.56, "heli": 0.60, "rocket": 0.62}[w.what]
+		var m: ShaderMaterial = game.props._sheet(1.2, 2)
+		p = game.props._picture([info[0], info[1], info[2]], m); p.scale = Vector3.ONE * big; p.position = Vector3(0, 2.05, 0.1)
+		if w.what == "rocket": m.set_shader_parameter("spin", 0.2)
+		it.node.add_child(p)
+	var l: Label3D = it.label
+	l.text = Words.say("arcade.price", int(w.price)); l.pixel_size = 0.0052; l.outline_modulate = Color("#3a1c02"); it["price"] = true
+	it["low"] = 0.55

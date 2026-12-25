@@ -15,10 +15,9 @@ var field: Shader
 func setup(g, words_look: Dictionary) -> void:
 	game = g
 	look = words_look
-	font = load("res://fonts/SecularOne.ttf")
+	font = load("res://fonts/Anton.ttf")
 	field = load("res://shaders/energy.gdshader" if look.has("post") else "res://shaders/screen.gdshader")
 	if look.has("post"):
-		var v := FontVariation.new(); v.base_font = load("res://fonts/Rubik.ttf"); v.variation_opentype = {"wght": 800}; font = v
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/gatepost.gdshader"); m.render_priority = 1
 		m.set_shader_parameter("sheet", load(look.post)); m.set_shader_parameter("fog_color", Color(game.world.fog_color)); m.set_shader_parameter("fog_max", game.world.fog_max); m.set_shader_parameter("fog_from", float(game.world.get("fog_from", 22.0))); m.set_shader_parameter("fog_reach", float(game.world.get("fog_reach", 75.0)))
 		var q := QuadMesh.new(); q.size = Vector2(POST * 0.25, POST); q.center_offset = Vector3(0, POST * 0.5, 0)
@@ -132,14 +131,14 @@ func step(dt: float, moved: float) -> void:
 			it["pick"] = move_toward(it.get("pick", 0.5), 1.0 if mine else 0.0, dt * 7.0)
 			it.mat.set_shader_parameter("pick", it.pick)
 			it.mat.set_shader_parameter("full", 1.0 if it.loads and it.n >= it.most else 0.0)
-		it.label.position.y = TALL * 0.5 + 0.1 + (0.55 if posts else 1.7) * smoothstep(-12.0, -4.0, it.z)          # up and out from behind the squad
+		it.label.position.y = it.low if it.has("low") else TALL * 0.5 + 0.1 + (0.55 if posts else 1.7) * smoothstep(-12.0, -4.0, it.z)          # up and out from behind the squad
 		var open := true                 # a barrel or a nearer screen in front keeps this one's words back
 		for p in game.props.items:
 			if p.z > it.z and p.z < it.z + 13.0 and p.z < game.squad.front and absf(p.x - it.x) < 2.0: open = false
 		for t in game.trial.trucks:             # a fuel truck, too: its front must not look labelled
 			if t.z > it.z and t.z < it.z + 13.0 and absf(t.x - it.x) < 2.0: open = false
 		for g in items:
-			if not g.used and g.z > it.z + 1.0 and g.z < it.z + 22.0: open = false
+			if not g.used and g.z > it.z + 1.0 and g.z < it.z + (22.0 if not it.has("siege") else 4.0): open = false
 		it.veil = move_toward(it.veil, 1.0 if open else 0.0, dt * 6.0)
 		var clear_: float = it.veil * clampf((it.z + 38.0) / 6.0, 0.0, 1.0)
 		it.label.modulate.a = clear_; it.label.outline_modulate.a = clear_
@@ -157,7 +156,7 @@ func _stand_posts() -> void:
 	posts.begin()
 	for i in range(items.size() - 1, -1, -1):
 		var it := items[i]
-		var kind := 0.0 if it.n >= 0 else 2.0
+		var kind := 0.0 if it.n >= 0 and not it.has("price") else 2.0
 		for s: float in [-1.0, 1.0]:
 			posts.put(it.x + s * (it.w - 0.12), 0.0, it.z + 0.03, 1.0, 1.0, 0.0, kind + (0.0 if s < 0.0 else 1.0), float(it.get("lit", 1.0)) * lerpf(0.45, 1.25, it.get("pick", 0.7)), it.bump * 0.5, clampf(1.0 - (it.z - 0.5) / 2.5, 0.0, 1.0) * (float(it.get("lit", 1.0)) if it.used else 1.0))
 	posts.finish()

@@ -9,6 +9,7 @@ const STAY := {"tank": 15.0, "heli": 13.0, "rocket": -3.0}
 const AIM_R := 3.9
 const LOCK := 2.25               # until then the mark follows, sideways the squad and lengthwise the nearest crowd ahead of it; after that it is on its way
 const FALL := 0.45
+const SALVO := 4                 # missiles in one purchase, one after the other
 var hold
 var game
 var crates: Array = []          # {x, z, hp, max, kind, node, sheets, label, flash}
@@ -140,7 +141,9 @@ func _open(c: Dictionary) -> void:
 func give(kind: String, side: float) -> void:
 	game.hud.banner(Words.say("arcade.%s" % kind), Color("#ffcf5c"), 0.7)
 	game.audio.play("weapon", 0.8, 2.0); opened += 1
-	if kind == "rocket": _launch({"x": side * 2.2, "z": game.squad.front - 2.0}); return
+	if kind == "rocket":
+		for k in SALVO: _launch({"x": side * 2.2, "z": game.squad.front - 2.0}, -2.9 * k)
+		return
 	var node := Node3D.new(); add_child(node)
 	var v := _body(kind, node, 0.84 if kind == "heli" else 1.0, 0.0, 1 if kind == "heli" else -1)
 	var f := {"kind": kind, "x": side * 2.2, "z": 1.5, "y": 0.0, "t": 0.0, "gun": 0.6, "big": 1.2, "node": node, "sheet": v[1], "kick": 0.0, "side": side}
@@ -148,7 +151,7 @@ func give(kind: String, side: float) -> void:
 	friends.push_back(f)
 
 ## up out of the picture, a mark on the road that follows the squad, and down on whoever stands there
-func _launch(c: Dictionary) -> void:
+func _launch(c: Dictionary, late := 0.0) -> void:
 	var node := Node3D.new(); add_child(node)
 	var v := _body("flying", node, 0.78, 1.0, 2)
 	var m := ShaderMaterial.new(); m.shader = Steel.shader("over"); m.render_priority = 3
@@ -156,8 +159,8 @@ func _launch(c: Dictionary) -> void:
 	var q := QuadMesh.new(); q.size = Vector2.ONE * AIM_R * 2.1; q.orientation = PlaneMesh.FACE_Y
 	var mark := MeshInstance3D.new(); mark.mesh = q; mark.material_override = m; mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mark)
 	mark.position = Vector3(game.squad.x, 0.05, _front(game.squad.x))
-	friends.push_back({"kind": "rocket", "x": c.x, "z": c.z, "t": 0.0, "node": node, "sheet": v[1], "mark": mark, "to": Vector3(game.squad.x, 0.4, _front(game.squad.x)), "said": false, "was": Vector3(c.x, 3.0, c.z)})
-	game.audio.play("throw", 0.55, 4.0)
+	friends.push_back({"kind": "rocket", "x": c.x, "z": c.z, "t": late, "node": node, "sheet": v[1], "mark": mark, "to": Vector3(game.squad.x, 0.4, _front(game.squad.x)), "said": false, "was": Vector3(c.x, 3.0, c.z)})
+	node.hide(); mark.hide()
 
 ## where the crowd in front of x begins in earnest
 func _front(x: float) -> float:
@@ -169,6 +172,12 @@ func _front(x: float) -> float:
 	return clampf(z[int(z.size() * 0.8)] - 2.0, -22.0, -8.5)
 
 func _rocket(f: Dictionary, _dt: float) -> void:
+	if f.t < 0.0: return
+	if f.t < 0.2 and hold.siege.state == "fight":        # it waits for a crowd that is worth it
+		var c := 0
+		for i in game.horde.n: if game.horde.pz[i] > -23.0: c += 1
+		if c < mini(26, hold.siege._queue.size() + game.horde.n): f.t = minf(f.t, 0.1); return
+	if not f.mark.visible and f.t < LOCK: f.mark.show(); game.audio.play("throw", 0.55, 4.0)
 	var m: ShaderMaterial = f.mark.material_override
 	var p: Vector3
 	if f.t < LOCK:
@@ -203,7 +212,7 @@ func _land(f: Dictionary) -> void:
 	var z: float = f.to.z
 	hold.bang(x, z, 4.0, 1.0, 0.62)
 	for k in 5: hold._booms.push_back([x + 2.1 * cos(k * 1.257 + 0.4), z + 1.9 * sin(k * 1.257 + 0.4), 1.2, 0.0, 0.05 + 0.05 * k, "rocket"])
-	hold.hurt(x, z, AIM_R, hold.siege.giant_hp() * 0.8, "rocket")
+	hold.hurt(x, z, AIM_R, hold.siege.hp() * 14.0, "rocket")
 	var h: Horde = game.horde
 	for i in h.n:                      # and whoever is left round about is blown back
 		var d := Vector2(h.px[i] - x, h.pz[i] - z).length()
@@ -236,6 +245,13 @@ func _thick(z0: float, z1: float, r: float) -> Vector3:
 		if c > top: top = c; o = Vector3(h.px[i], 0, h.pz[i])
 	return o
 
+## a gun like that is meant for the giants
+func _biggest(z0: float, z1: float) -> Vector3:
+	var h: Horde = game.horde
+	var o := Vector3(0, -1, 0)
+	for i in h.n: if h.size[i] > 1.5 and h.hp[i] > 0.0 and h.pz[i] > z0 and h.pz[i] < z1 and (o.y < 0.0 or h.pz[i] > o.z): o = Vector3(h.px[i], 0, h.pz[i])
+	return o
+
 func _tank(f: Dictionary, dt: float) -> void:
 	var stay: float = STAY.tank
 	f.kick = maxf(0.0, f.kick - dt * 5.0)
@@ -253,14 +269,15 @@ func _tank(f: Dictionary, dt: float) -> void:
 	f.gun -= dt
 	if f.gun <= 0.0 and f.t < stay + 1.0:
 		f.gun = 1.25
-		var at := _thick(-34.0, f.z - 5.0, 1.8)
+		var at := _biggest(-34.0, f.z - 5.0)
+		if at.y < 0.0: at = _thick(-34.0, f.z - 5.0, 1.8)
 		if not hold.siege.boss.is_empty() and hold.siege.boss.z > -26.0: at = Vector3(hold.siege.boss.x, 0.0, hold.siege.boss.z)
 		if at.y < 0.0: return
 		f.kick = 1.0
 		var from := Vector3(f.x, 3.1, f.z - 0.9)
 		game.fx.quad(from, 1.7, 0.22, 6, Color.WHITE); game.fx.quad(from, 2.6, 0.16, 3, Color("#ffb04a"))
 		for q in 4: game.fx.quad(from.lerp(at + Vector3(0, 0.8, 0), 0.25 + 0.2 * q), 0.5, 0.12, 0, Color("#ffd27a"))
-		hold.bang(at.x, at.z, 2.3, 0.6, 0.85); hold.hurt(at.x, at.z, 2.3, hold.siege.giant_hp() * 0.42, "tank")
+		hold.bang(at.x, at.z, 2.3, 0.6, 0.85); hold.hurt(at.x, at.z, 1.5, hold.siege.giant_hp() * 0.85, "tank")
 
 func _heli(f: Dictionary, dt: float) -> void:
 	var stay: float = STAY.heli
@@ -277,7 +294,7 @@ func _heli(f: Dictionary, dt: float) -> void:
 		f.gun = 0.085
 		for s in [-1.0, 1.0]:
 			if hold.volley.n >= Shots.CAP: break
-			hold.volley.shoot(f.x + s * 0.75, 2.4, f.z - 1.5, hold.rng.randf_range(-0.06, 0.06) - s * 0.03, -1.0, hold._hp() * 0.55, 1, 0, 0, 0.0, 30.0, 0.9); hold.volley.who[hold.volley.n - 1] = "heli"
+			hold.volley.shoot(f.x + s * 0.75, 2.4, f.z - 1.5, hold.rng.randf_range(-0.06, 0.06) - s * 0.03, -1.0, hold._hp() * 0.9, 1, 0, 0, 0.0, 30.0, 0.9); hold.volley.who[hold.volley.n - 1] = "heli"
 		game.fx.muzzle(f.x + 0.75 * (1.0 if hold.rng.randf() < 0.5 else -1.0), f.y - 0.5, f.z - 0.3, game.shot_color)
 		game.audio.play("shot_rapid", 0.8, -3.0)
 	if f.big <= 0.0:
@@ -286,5 +303,5 @@ func _heli(f: Dictionary, dt: float) -> void:
 			var at := _thick(-32.0, -8.0, 1.5)
 			if at.y < 0.0: continue
 			for q in 5: game.fx.quad(Vector3(f.x + s * 1.1, f.y - 0.4, f.z).lerp(at + Vector3(0, 0.6, 0), 0.12 + 0.19 * q), 0.55, 0.25 + 0.05 * q, 5, Color("#cfc8bd"))
-			hold._booms.push_back([at.x, at.z, 1.7, hold._hp() * 3.0, 0.25 + 0.1 * maxf(0.0, s), "heli"])
+			hold._booms.push_back([at.x, at.z, 1.7, hold._hp() * 4.0, 0.25 + 0.1 * maxf(0.0, s), "heli"])
 		game.audio.play("throw", 1.5, -1.0)

@@ -8,6 +8,7 @@ signal touched(i: int)
 const CAP := 260
 var dead: Array = []         # [x, z, size, phase, step, age, side]: thrown back and burning away
 var card: CrowdMesh
+var iron: CrowdMesh           # those in armour, in a picture of their own
 var fall: CrowdMesh          # his drawn fall, for the nearest dead; the rest are simply thrown back
 const FALLS := 22
 var falling := 0
@@ -36,12 +37,15 @@ var link := PackedInt32Array()
 var burn := PackedFloat32Array()       # seconds left on fire, and in frost
 var cold := PackedFloat32Array()
 var armour := PackedFloat32Array()     # what every plain bullet loses on this one's hide
+const BOUGHT := ["tank", "heli", "rocket"]          # what is paid for hardly dents iron: that takes better soldiers
 const BULLETS := ["gun", "pierce", "bounce", "split", "shatter"]
 var rush := 1.0                        # everyone's speed at once
+var hide := 1.0                         # how much of that armour still counts: better soldiers shoot through it
 var by := "gun"                       # who gets the credit for damage done now, for games that ask
 var dealt := {}
 var was_cold := false                  # about the last one that fell
 var was_lit := false
+var last_hard := false
 var bite := 2.6                        # how deep behind the front they still reach someone
 var tag := PackedInt32Array()          # members of a planned wave, and the two ends of their path across the road
 var from_x := PackedFloat32Array()
@@ -70,6 +74,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 		shapes = maxi(shapes, s + 1)
 	if world.has("monster_cards"):
 		card = Cards.make(game, self, world.monster_cards, CAP, -2)
+		if world.has("trial"): iron = Cards.make(game, self, world.trial.brute, 40, -2)
 		if world.has("monster_fall"): fall = Cards.make(game, self, world.monster_fall, FALLS, -3)
 		return
 	if world.has("monster_people"):       # with hide, muscle and a charge of their own (tools/crowdify.py)
@@ -110,13 +115,15 @@ func spawn_group(kind_name: String, count: int, rows: int, z := -46.0, half := 3
 func damage(i: int, amount: float) -> bool:
 	if hp[i] <= 0.0:
 		return false
-	if armour[i] > 0.0 and by in BULLETS: amount = maxf(amount * 0.2, amount - armour[i])
+	if armour[i] > 0.0:
+		if by in BULLETS: amount = maxf(amount * 0.15, amount - armour[i] * hide)
+		elif by in BOUGHT: amount *= 0.12
 	if game.arcade: dealt[by] = float(dealt.get(by, 0.0)) + minf(amount, hp[i])
 	hp[i] -= amount
 	hit[i] = 1.0
 	if hp[i] <= 0.0:
-		if card and dead.size() < 48: _fell(i)
-		was_cold = cold[i] > 0.0; was_lit = burn[i] > 0.0
+		if card and dead.size() < 48 and armour[i] <= 0.0: _fell(i)
+		last_hard = armour[i] > 0.0; was_cold = cold[i] > 0.0; was_lit = burn[i] > 0.0
 		died.emit(px[i], 0.5 * size[i], pz[i], kind[i], size[i])
 		return true
 	return false
@@ -186,7 +193,7 @@ func draw() -> void:
 	for m in far: m.begin()
 	var sh: CrowdMesh = game.ground
 	if card:
-		card.begin()
+		card.begin(); if iron: iron.begin()
 		var all := pz
 		var quick: Array = dead
 		if fall:
@@ -208,10 +215,15 @@ func draw() -> void:
 				card.put(d[0], 0.0, d[1], d[2], 1.0, 0.0, maxf(0.01, d[5]), 0.35, d[3], d[4])
 				card.dye(Color.WHITE)
 				continue
+			if armour[j] > 0.0 and iron:
+				iron.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, 0.0, hit[j] * 0.3, 0.1, 5.0 * (0.45 if cold[j] > 0.0 else 1.0))
+				iron.dye(Color(1.0, 0.7, 0.45) if burn[j] > 0.0 else (Color(0.6, 0.85, 1.0) if cold[j] > 0.0 else Color.WHITE))
+				if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.7, 1.0, 0.0, 0.0, 0.0, 0.0, 0.65)
+				continue
 			card.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, 0.0, hit[j], phase[j], _step[kind[j]] * (0.45 if cold[j] > 0.0 else 1.0))
 			card.dye(Color(1.0, 0.62, 0.30) if burn[j] > 0.0 else (Color(0.50, 0.80, 1.0) if cold[j] > 0.0 else Color.WHITE))
 			if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.35, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
-		card.finish()
+		card.finish(); if iron: iron.finish()
 		return
 	var light: bool = game.perf.step > 0
 	var near_to := LOD_Z if n < 60 and not light else (-5.0 if n < 90 and not light else -1.0)          # the bigger the crowd, the fewer get the finest shape

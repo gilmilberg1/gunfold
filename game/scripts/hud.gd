@@ -243,12 +243,15 @@ func banner(t: String, c: Color, hold := 0.7) -> void:
 	_tw.tween_property(note, "modulate:a", 0.0, 0.3)
 
 func follow(p: Vector2) -> void:
+	_feet = p
+	if game.arcade is Hold: tag.position = Vector2(14, 62); tag.pivot_offset = Vector2.ZERO; tag.scale = Vector2.ONE * 1.12; return
+	tag.scale = Vector2.ONE
 	tag.position = Vector2(clampf(p.x - 70, 16, 720 - 156), minf(p.y + 14, 1600 - 260))
 
 ## "6 MORE" jumps out of the squad when it grows
 func grow(n: int) -> void:
 	grown.text = Gates.say(n).replace("\n", " ")
-	var at := tag.position + Vector2(70 - 180, -300)
+	var at := (tag.position + Vector2(70 - 180, -300)) if not game.arcade is Hold else _feet + Vector2(-180, -420)
 	at.x = clampf(at.x, 0, 360)
 	grown.position = at + Vector2(0, 60); grown.pivot_offset = Vector2(180, 40); grown.scale = Vector2(0.3, 0.3)
 	grown.modulate = Color(Color(game.gates.look.good).lightened(0.45) if n > 0 else Color(game.gates.look.bad).lightened(0.25), 1.0)
@@ -323,7 +326,7 @@ func _button(parent: Control, t: String, y: float, then := Callable(), quiet := 
 
 ## the small games need less on the screen: their number, the best one, and what they bring themselves
 func for_arcade(on: bool) -> void:
-	coins.get_parent().visible = not on; power.visible = not on; tag.visible = not on
+	coins.get_parent().visible = not on; power.visible = not on; tag.visible = not on or game.arcade is Hold
 	if on: boss_box.hide()
 
 ## after a run of a small game: the number, the best number, how close it was, and straight back in
@@ -418,6 +421,7 @@ func _end_storm(won: bool, s: Dictionary) -> void:
 
 ## coins fly from the fallen to the counter, a few at a time
 var _flown := 0.0
+var _feet := Vector2(360, 1300)
 func coin_from(at: Vector3, worth: int) -> void:
 	if not ui.has("skin"): return
 	var now := Time.get_ticks_msec() * 0.001

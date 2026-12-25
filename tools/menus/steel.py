@@ -134,5 +134,15 @@ def toggle(on): k.box(224,1118,100,46,24,10,gun,22,3); k.box(232,1126,84,30,22,3
 def toggle_on(): toggle(True)
 @piece
 def toggle_off(): toggle(False)
+def wave(n,f):
+    k.box(20,300,336,132,18,20,gun,20,5); k.frame(28,308,320,116,5,22,7,f,16,2); slots([36],314,104,f); save(n,4,284,368,168)
+@piece
+def wave_steel(): wave('plate_wave',steel)
+@piece
+def wave_gold(): wave('plate_wave_gold',gold)
+@piece
+def held_head(): head('BRIDGE HELD',gold,th=58,w=580,x=70,y=122,hz=True); save('head_held',50,104,620,140)
+@piece
+def btn_next(): button(48,1156,624,186,'NEXT STAGE',70); save('btn_next',28,1136,664,236)
 if __name__=='__main__':
     for n in (list(P) if sys.argv[1]=='all' else sys.argv[1].split(',')): scene(); P[n]()

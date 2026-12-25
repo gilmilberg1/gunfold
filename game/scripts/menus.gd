@@ -106,17 +106,19 @@ func _build_end() -> void:
 		row.bar = NinePatchRect.new(); row.bar.texture = Steel.tex("fill_hot" if i == 0 else "fill"); row.bar.patch_margin_left = 9; row.bar.patch_margin_right = 9; row.bar.position = Vector2(263, y + 13); row.bar.size = Vector2(318, 22); row.bar.mouse_filter = Control.MOUSE_FILTER_IGNORE; fin.add_child(row.bar)
 		row.n = Steel.word(fin, "", 23, Rect2(586, y, 66, 50), Steel.CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		_w.rows.push_back(row)
-	Steel.press(fin, "btn_again", 28, 1136, game, func(): hud.play_pressed.emit(), 550)
+	_w.again = Steel.press(fin, "btn_again", 28, 1136, game, func(): hud.play_pressed.emit(), 550)
 	Steel.press(fin, "btn_menu", 32, 1354, game, func(): game.menu(), 550)
 	Steel.press(fin, "btn_fusions", 356, 1354, game, func(): fusions(true), 550)
 	_w.p1 = Steel.word(fin, "", 16, Rect2(40, 1504, 640, 24), Steel.GREY); _w.p2 = Steel.word(fin, "", 14, Rect2(40, 1530, 640, 22), Color("#8b9297")); _w.p3 = Steel.word(fin, "", 14, Rect2(40, 1554, 640, 22), Color("#8b9297"))
 
 func ending() -> void:
 	var a: Hold = game.arcade
-	Steel.write(_w.over_t, ""); _w.over.show()
-	Steel.write(_w.was, Words.say("arcade.new_best") if a.fresh else Words.say("arcade.best", "%.1f" % (a.best / 10.0)))
+	var held: bool = a.over == "held"
+	Steel.write(_w.over_t, ""); _w.over.show(); _w.over.texture = Steel.tex("head_held" if held else "head_overrun"); _w.again.texture_normal = Steel.tex("btn_next" if held else "btn_again")
+	Steel.write(_w.was, (Words.say("arcade.standing", game.squad.total()) if held else Words.say("arcade.fell", a.siege.wave)) if not a.fresh or held else Words.say("arcade.new_best"))
 	_w.was.add_theme_color_override("font_color", Steel.AMBER if a.fresh else Steel.CREAM)
 	var why := a.lesson()
+	_w.why.add_theme_color_override("font_color", Steel.AMBER if held else Steel.RED)
 	Steel.write(_w.why, String(why[0]).to_upper()); Steel.write(_w.try, why[1])
 	var s := a.shares()
 	var all: Array = a.kept.duplicate()
@@ -181,10 +183,10 @@ func resume() -> void:
 
 func _build_more() -> void:
 	Steel.lay(more, Steel.tex("sheet_more"), 40, 240)
-	var all := [["btn_blast", 0], ["btn_merge", 2], ["btn_trial", 3], ["btn_level_1", 4]]
-	for i in 4: Steel.press(more, all[i][0], 84, 404 + 136 * i, game, func(): game.pick(all[i][1]))
+	var all := [["btn_trial", 3], ["btn_level_1", 4]]
+	for i in 2: Steel.press(more, all[i][0], 84, 470 + 160 * i, game, func(): game.pick(all[i][1]))
 	Steel.press(more, "btn_back", 84, 1070, game, func(): title())
-	Steel.word(more, "EARLIER TRIES", 20, Rect2(200, 950, 320, 40), Steel.GREY); _w.runs = Steel.word(more, "", 18, Rect2(110, 990, 500, 40), Steel.GREY)
+	Steel.word(more, "EARLIER TRIES", 20, Rect2(200, 408, 320, 40), Steel.GREY)
 
 func _build_book() -> void:
 	Steel.lay(book, Steel.tex("sheet_fusions"), 40, 240)
