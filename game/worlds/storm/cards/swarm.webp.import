@@ -2,23 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdw15yaj1tlgm"
-path="res://.godot/imported/swarm.webp-f083f5a6c917dd6b6f2a0a9189135e60.ctex"
+uid="uid://m4gwml2xxel"
+path.bptc="res://.godot/imported/swarm.webp-f083f5a6c917dd6b6f2a0a9189135e60.bptc.ctex"
+path.astc="res://.godot/imported/swarm.webp-f083f5a6c917dd6b6f2a0a9189135e60.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://worlds/storm/cards/swarm.webp"
-dest_files=["res://.godot/imported/swarm.webp-f083f5a6c917dd6b6f2a0a9189135e60.ctex"]
+dest_files=["res://.godot/imported/swarm.webp-f083f5a6c917dd6b6f2a0a9189135e60.bptc.ctex", "res://.godot/imported/swarm.webp-f083f5a6c917dd6b6f2a0a9189135e60.astc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
-compress/lossy_quality=0.88
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

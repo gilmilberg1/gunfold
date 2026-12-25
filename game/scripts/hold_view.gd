@@ -1,105 +1,125 @@
 class_name HoldView
 extends RefCounted
-## What HOLD THE LINE shows over the scene: the three cards, the five places, the last word of a run, the fusions found so far.
+## What HOLD THE LINE shows over the scene: the five places at the side while it is played, and the screen with the three cards.
+## The card screen is built once, when the game is chosen; opening it only writes words and swaps pictures that are already there.
 
-const DIR := "res://worlds/storm/"
 var hold                       # the game itself (hold.gd)
 var offer: Array = []
-var _veil: Control
-var _slots: Array = []
-var _pics := {}
+var _places_: Array = []        # the five at the side: {pic, frame, pips}
+var _whole: Control             # the card screen
+var _page: Control
+var _cards: Array = []
+var _held: Array = []
+var _head: TextureRect
+var _born := 0
+var _shown_at := 0
+const ROWS := {1: [646.0], 2: [430.0, 830.0], 3: [262.0, 646.0, 1030.0]}
 
 func setup(h) -> void:
 	hold = h
 	for i in 5:
-		var p := Control.new(); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.ui.add_child(p); p.position = Vector2(14, 216 + 76 * i); p.size = Vector2(68, 68)
-		_slots.push_back(p)
+		var at := Vector2(12, 214 + 72 * i)
+		var pic_ := Steel.lay(h.ui, Steel.pic("fire"), at.x + 4, at.y + 4, 56, 56)
+		var frame := Steel.lay(h.ui, Steel.tex("mini_gun"), at.x, at.y); frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; frame.size = Vector2(64, 64)
+		var pips := []
+		for k in 3: var p := Steel.lay(h.ui, Steel.tex("pip_on"), at.x + 9 + k * 16, at.y + 48, 15, 7); pips.push_back(p)
+		_places_.push_back({"pic": pic_, "frame": frame, "pips": pips})
+	_whole = Control.new(); _whole.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _whole.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.ui.add_child(_whole)
+	var dim := ColorRect.new(); dim.color = Color(0.015, 0.018, 0.022, 0.78); dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); dim.mouse_filter = Control.MOUSE_FILTER_STOP; _whole.add_child(dim)
+	_page = Steel.page(_whole)
+	_head = Steel.lay(_page, Steel.tex("head_choose"), 90, 100)
+	for i in 3: _cards.push_back(_make(i))
+	Steel.lay(_page, Steel.tex("panel_held"), 12, 1396)
+	for i in 5: var p := Steel.lay(_page, Steel.pic("fire"), 203 + i * 96, 1439, 66, 66); _held.push_back(p)
+	_whole.hide()
 
-static func pic(id: String) -> Texture2D: return load(DIR + "cards/%s.webp" % id)
+## the three cards once behind the title
+func warm(on: bool) -> void:
+	_whole.visible = on
+	if not on: return
+	for i in 3: _fill(_cards[i], ["fire", "storm", "pact"][i]); _cards[i].all.position.y = ROWS[3][i] - 14.0
+
 static func say(u: String, k: int) -> String: return Words.say("arcade.up.%s.%d" % [u, k])
-static func _image(parent: Control, id: String, r: Rect2) -> TextureRect:
-	var t := TextureRect.new(); t.texture = pic(id); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(t); t.position = r.position; t.size = r.size
-	return t
-## a small picture in a thin metal edge
-static func badge(parent: Control, id: String, at: Vector2, px: float, edge := Color("#6d7880")) -> Panel:
-	var p := Panel.new(); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	var s := StyleBoxFlat.new(); s.bg_color = Color("#10151a"); s.set_corner_radius_all(int(px * 0.16)); s.corner_detail = 1; p.add_theme_stylebox_override("panel", s)
-	parent.add_child(p); p.position = at; p.size = Vector2(px, px)
-	if id != "": _image(p, id, Rect2(0, 0, px, px))
-	var e := Panel.new(); e.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var b := StyleBoxFlat.new(); b.draw_center = false; b.border_color = edge; b.set_border_width_all(maxi(2, int(px * 0.05))); b.set_corner_radius_all(int(px * 0.16)); b.corner_detail = 1; e.add_theme_stylebox_override("panel", b)
-	p.add_child(e); e.size = Vector2(px, px)
-	return p
-
-## text over several lines; it is given its words last, or their length would widen it
-static func _para(hud: Hud, parent: Control, t: String, px: int, r: Rect2) -> Label:
-	var l := hud._text(parent, "", px, r); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.text = t; l.size = r.size
-	return l
 
 func clear() -> void:
-	close(); _places()
+	_whole.hide(); _places()
 
 func _places() -> void:
 	for i in 5:
-		for c in _slots[i].get_children(): c.queue_free()
 		var id: String = hold.kept[i] if i < hold.kept.size() else ""
-		var fused: bool = hold.FUSE.has(id)
-		var p := badge(_slots[i], id, Vector2.ZERO, 68, Color("#ffb52e") if fused else Color("#7d8890"))
-		if id == "": p.modulate = Color(1, 1, 1, 0.38)
-		elif not fused: _pips(_slots[i], Vector2(9, 57), int(hold.up[id]), int(hold.UPS[id]), 8)
-
-func _pips(parent: Control, at: Vector2, n: int, of: int, px: float) -> void:
-	for k in of:
-		var r := ColorRect.new(); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.color = Color("#ffb52e") if k < n else Color(0, 0, 0, 0.55); r.position = at + Vector2(k * (px + 3), 0); r.size = Vector2(px, px * 0.75); parent.add_child(r)
+		var o: Dictionary = _places_[i]
+		o.pic.visible = id != ""; o.frame.modulate = Color.WHITE if id != "" else Color(1, 1, 1, 0.45)
+		o.frame.texture = Steel.tex("mini_gold" if hold.FUSE.has(id) else ("mini_steel" if id != "" else "mini_gun"))
+		if id != "": o.pic.texture = Steel.pic(id)
+		for k in 3: o.pips[k].visible = hold.UPS.has(id) and k < int(hold.up[id])
 
 # ---- choosing
 
-func choose(o: Array) -> void:
-	offer = o; hold.busy = true
-	var hud: Hud = hold.game.hud
-	hold.game.audio.play("ready", 1.0, 2.0)
-	_veil = ColorRect.new(); _veil.color = Color(0.02, 0.03, 0.04, 0.62); hold.ui.add_child(_veil)
-	_veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _veil.mouse_filter = Control.MOUSE_FILTER_STOP
-	var gold: bool = hold.FUSE.has(o[0])
-	hud._mid(_veil, Words.say("arcade.fusion_ready" if gold else "arcade.pick"), 58, 0.235, Color("#ffcf5c") if gold else Color("#ffdfa0"), hud.title)
-	var born := Time.get_ticks_msec()
-	for i in o.size(): _card(o[i], i, o.size(), born)
+func _make(i: int) -> Dictionary:
+	var c := Control.new(); c.size = Vector2(692, 376); c.pivot_offset = Vector2(346, 188); c.position = Vector2(14, 248); _page.add_child(c)
+	var o := {"all": c}
+	o.pic = Steel.lay(c, Steel.pic("fire"), 42, 40, 292, 292)
+	var b := TextureButton.new(); b.texture_normal = Steel.tex("card_steel"); c.add_child(b); o.plate = b
+	b.button_down.connect(func(): c.modulate = Color(0.75, 0.75, 0.75)); b.button_up.connect(func(): c.modulate = Color.WHITE)
+	b.pressed.connect(func(): if Time.get_ticks_msec() - _born > 380: hold.take(offer[i]))
+	o.name = Steel.word(c, "", 49, Rect2(358, 36, 286, 70), Steel.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+	o.what = Steel.word(c, "", 22, Rect2(358, 104, 290, 46), Color("#c2c8cb"), HORIZONTAL_ALIGNMENT_LEFT)
+	o.a = Steel.word(c, "", 36, Rect2(364, 168, 84, 74), Steel.GREY); o.arrow = Steel.lay(c, Steel.tex("arrow"), 448, 188); o.b = Steel.word(c, "", 42, Rect2(482, 168, 152, 74), Steel.AMBER)
+	o.pips = []
+	for k in 5: o.pips.push_back(Steel.lay(c, Steel.tex("pip_on"), 356 + k * 50, 258))
+	o.mate = Steel.lay(c, Steel.pic("fire"), 361, 289, 44, 44); o.mate_f = Steel.lay(c, Steel.tex("mini_gun"), 353, 281)
+	o.makes = Steel.word(c, "MAKES", 18, Rect2(416, 288, 68, 46), Steel.GREY); o.into = Steel.lay(c, Steel.pic("fire"), 495, 289, 44, 44); o.into_f = Steel.lay(c, Steel.tex("mini_gold"), 487, 281)
+	o.ribbon = Steel.lay(c, Steel.tex("ribbon"), 432, -14)
+	return o
 
-func _card(u: String, i: int, of: int, born: int) -> void:
-	var hud: Hud = hold.game.hud
+func choose(o: Array) -> void:
+	hold.game.perf.mark("cards")
+	offer = o; hold.busy = true
+	hold.game.audio.play("ready", 1.0, 2.0)
+	_head.texture = Steel.tex("head_fusion" if hold.FUSE.has(o[0]) else "head_choose")
+	for i in 3:
+		var c: Dictionary = _cards[i]
+		c.all.visible = i < o.size()
+		if i < o.size(): c.all.position.y = ROWS[o.size()][i] - 14.0; _fill(c, o[i])
+	for i in 5:
+		var id: String = hold.kept[i] if i < hold.kept.size() else ""
+		_held[i].visible = id != ""
+		if id != "": _held[i].texture = Steel.pic(id)
+	_born = Time.get_ticks_msec(); _whole.show(); _whole.modulate.a = 0.0
+	var tw := _whole.create_tween(); tw.tween_property(_whole, "modulate:a", 1.0, 0.10)
+	for i in o.size():
+		var c: Control = _cards[i].all
+		c.scale = Vector2(0.86, 0.86); c.modulate = Color.WHITE
+		var t := c.create_tween(); t.tween_interval(0.04 * i); t.tween_property(c, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _fill(c: Dictionary, u: String) -> void:
 	var fuse: bool = hold.FUSE.has(u)
 	var risk: bool = hold.RISKS.has(u)
-	var b := Button.new(); _veil.add_child(b)
-	for st in ["normal", "hover", "pressed", "focus"]:
-		var s := StyleBoxTexture.new(); s.texture = load(DIR + "ui/card%s.png" % ("_gold" if fuse else ("_red" if risk else ""))); s.modulate_color = Color(0.7, 0.7, 0.7) if st == "pressed" else Color.WHITE
-		b.add_theme_stylebox_override(st, s)
-	b.anchor_left = 0.5; b.anchor_right = 0.5; b.anchor_top = 0.29; b.anchor_bottom = 0.29
-	var mid := (i - (of - 1) * 0.5) * 233.0
-	b.offset_left = mid - 114; b.offset_right = mid + 114; b.offset_top = 0; b.offset_bottom = 438
-	_image(b, u, Rect2(26, 27, 176, 176))
-	var line := ColorRect.new(); line.mouse_filter = Control.MOUSE_FILTER_IGNORE; line.color = Color("#ffb52e") if fuse else (Color("#ff5a40") if risk else Color("#596670")); line.position = Vector2(26, 203); line.size = Vector2(176, 3); b.add_child(line)
-	var name_: Label = hud._text(b, say(u, 0), 31 if say(u, 0).length() < 9 else 25, Rect2(22, 208, 184, 44)); name_.add_theme_font_override("font", hud.title); name_.add_theme_color_override("font_color", Color("#ffd874") if fuse else (Color("#ff9a86") if risk else Color.WHITE))
-	var d := _para(hud, b, say(u, 1), 20, Rect2(26, 252, 176, 82)); d.vertical_alignment = VERTICAL_ALIGNMENT_TOP; d.add_theme_color_override("font_color", Color("#cdd6db"))
-	if not fuse and not risk:
-		var lvl: int = hold.up[u]
-		_pips(b, Vector2(114 - (hold.UPS[u] * 19 - 3) * 0.5, 336), lvl + 1, hold.UPS[u], 16)
-		var p: Array = hold.partner(u)
-		if p[0] != "" and not hold.has(p[1]):          # what it could become, and with whom
-			var on: bool = hold.held(p[0])
-			var a := badge(b, p[0], Vector2(28, 358), 48, Color("#ffb52e") if on else Color("#596670"))
-			var z := badge(b, p[1], Vector2(152, 358), 48, Color("#ffb52e") if on else Color("#596670"))
-			if not on: a.modulate = Color(0.6, 0.62, 0.65); z.modulate = Color(0.42, 0.44, 0.47)
-			var t: Label = hud._text(b, Words.say("arcade.makes"), 17, Rect2(76, 358, 76, 48)); t.add_theme_color_override("font_color", Color("#ffcf5c") if on else Color("#8b979e"))
-	elif fuse:
-		for k in 2: badge(b, hold.FUSE[u][k], Vector2(50 + 74 * k, 350), 56, Color("#ffb52e"))
-	b.pivot_offset = Vector2(114, 219); b.scale = Vector2(0.6, 0.6); b.modulate.a = 0.0
-	var tw := b.create_tween(); tw.tween_interval(0.05 * i); tw.tween_property(b, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tw.parallel().tween_property(b, "modulate:a", 1.0, 0.12)
-	b.pressed.connect(func():
-		if Time.get_ticks_msec() - born > 380: hold.take(u))
+	var p: Array = hold.partner(u)
+	var hot: bool = not fuse and not risk and p[0] != "" and not hold.has(p[1]) and hold.held(p[0])        # its other half is already here
+	var done: bool = hot and int(hold.up[u]) + 1 + int(hold.up[p[0]]) >= 3
+	c.plate.texture_normal = Steel.tex("card_red" if risk else ("card_gold" if fuse or done else "card_steel"))
+	c.pic.texture = Steel.pic(u)
+	Steel.write(c.name, say(u, 0)); c.name.add_theme_color_override("font_color", Steel.AMBER if fuse else (Steel.RED if risk else Steel.CREAM))
+	Steel.write(c.what, say(u, 1))
+	var v: Array = hold.change(u)
+	c.arrow.visible = v.size() == 2
+	if v.size() == 2: Steel.write(c.a, v[0]); c.b.set_meta("box", Rect2(482, 168, 152, 74)); Steel.write(c.b, v[1])
+	else: Steel.write(c.a, ""); c.b.set_meta("box", Rect2(370, 168, 256, 74)); Steel.write(c.b, v[0])
+	var of: int = hold.UPS.get(u, 0)
+	for k in 5: c.pips[k].visible = k < of; c.pips[k].texture = Steel.tex("pip_on" if k <= int(hold.up.get(u, 0)) else "pip_off")
+	c.ribbon.visible = done
+	var pair: bool = fuse or (not risk and p[0] != "" and not hold.has(p[1]))
+	for k in ["mate", "mate_f", "makes", "into", "into_f"]: c[k].visible = pair
+	if not pair: return
+	c.mate.texture = Steel.pic(hold.FUSE[u][0] if fuse else p[0]); c.into.texture = Steel.pic(hold.FUSE[u][1] if fuse else p[1])
+	Steel.write(c.makes, "AND" if fuse else "MAKES")
+	var dull := Color.WHITE if fuse or hot else Color(0.55, 0.57, 0.6)
+	for k in ["mate", "mate_f", "into", "into_f"]: c[k].modulate = dull
 
 func close() -> void:
-	if is_instance_valid(_veil): _veil.queue_free()
+	hold.game.perf.mark("close")
+	_whole.hide()
 	_places()
 
 # ---- after the run
@@ -111,26 +131,3 @@ func found(f: String) -> void:
 static func known() -> Array:
 	var c := ConfigFile.new(); c.load(Arcade.SAVE)
 	return Array(c.get_section_keys("found")) if c.has_section("found") else []
-
-func last_word(c: Control, y: float) -> void:
-	var hud: Hud = hold.game.hud
-	var why: Array = hold.lesson()
-	var box := hud._metal(c, Rect2(50, y, 620, 164), "#1c1413f2", "#c9543c")
-	var a := _para(hud, box, why[0], 27, Rect2(24, 14, 572, 60)); a.add_theme_color_override("font_color", Color("#ffb3a2"))
-	var b := _para(hud, box, why[1], 30, Rect2(24, 74, 572, 80)); b.add_theme_color_override("font_color", Color("#ffe3a6"))
-	# what this run was built of, and how much each part did
-	var s: Dictionary = hold.shares()
-	var all: Array = hold.kept.duplicate()
-	for v in ["tank", "heli", "rocket"]: if float(s.get(v, 0.0)) > 0.03: all.push_back(v)
-	var n := all.size()
-	if n == 0: return
-	var step := minf(118.0, 590.0 / n)
-	var set_ := hud._metal(c, Rect2(50, y + 182, 620, 172))
-	for i in n:
-		var u: String = all[i]
-		var x := 310.0 + (i - (n - 1) * 0.5) * step
-		var px := minf(94.0, step - 8.0)
-		badge(set_, u, Vector2(x - px * 0.5, 16 + (94.0 - px) * 0.5), px, Color("#ffb52e") if hold.FUSE.has(u) else Color("#7d8890"))
-		var part := roundi(100.0 * float(s.get(u, 0.0)))
-		hud._text(set_, "%d%%" % part if u != "frost" else "-", 28, Rect2(x - 58, 114, 116, 34)).add_theme_color_override("font_color", Color.WHITE if part >= 10 else Color("#97a3aa"))
-	hud._text(set_, Words.say("arcade.share"), 17, Rect2(0, 146, 620, 22)).add_theme_color_override("font_color", Color("#97a3aa"))

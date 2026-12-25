@@ -2,23 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1s1bpvje5sa1"
-path="res://.godot/imported/bolt.webp-28645b32fa347578320e35f3404a7afc.ctex"
+uid="uid://bkhihwnm1b6oh"
+path.bptc="res://.godot/imported/bolt.webp-28645b32fa347578320e35f3404a7afc.bptc.ctex"
+path.astc="res://.godot/imported/bolt.webp-28645b32fa347578320e35f3404a7afc.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://worlds/storm/cards/bolt.webp"
-dest_files=["res://.godot/imported/bolt.webp-28645b32fa347578320e35f3404a7afc.ctex"]
+dest_files=["res://.godot/imported/bolt.webp-28645b32fa347578320e35f3404a7afc.bptc.ctex", "res://.godot/imported/bolt.webp-28645b32fa347578320e35f3404a7afc.astc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
-compress/lossy_quality=0.88
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

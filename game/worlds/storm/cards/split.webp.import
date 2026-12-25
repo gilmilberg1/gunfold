@@ -2,23 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hvt6o3m5dht5"
-path="res://.godot/imported/split.webp-d01832fc01f2af5737623c93d18c9bee.ctex"
+uid="uid://bjkldnubwpcsy"
+path.bptc="res://.godot/imported/split.webp-d01832fc01f2af5737623c93d18c9bee.bptc.ctex"
+path.astc="res://.godot/imported/split.webp-d01832fc01f2af5737623c93d18c9bee.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://worlds/storm/cards/split.webp"
-dest_files=["res://.godot/imported/split.webp-d01832fc01f2af5737623c93d18c9bee.ctex"]
+dest_files=["res://.godot/imported/split.webp-d01832fc01f2af5737623c93d18c9bee.bptc.ctex", "res://.godot/imported/split.webp-d01832fc01f2af5737623c93d18c9bee.astc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
-compress/lossy_quality=0.88
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

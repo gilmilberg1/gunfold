@@ -2,23 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dok658560y32m"
-path="res://.godot/imported/shatter.webp-398ec2a752d3f1ba480ba6286fd4d042.ctex"
+uid="uid://tr1rrqp4dp2y"
+path.bptc="res://.godot/imported/shatter.webp-398ec2a752d3f1ba480ba6286fd4d042.bptc.ctex"
+path.astc="res://.godot/imported/shatter.webp-398ec2a752d3f1ba480ba6286fd4d042.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://worlds/storm/cards/shatter.webp"
-dest_files=["res://.godot/imported/shatter.webp-398ec2a752d3f1ba480ba6286fd4d042.ctex"]
+dest_files=["res://.godot/imported/shatter.webp-398ec2a752d3f1ba480ba6286fd4d042.bptc.ctex", "res://.godot/imported/shatter.webp-398ec2a752d3f1ba480ba6286fd4d042.astc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
-compress/lossy_quality=0.88
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

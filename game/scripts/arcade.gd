@@ -32,6 +32,11 @@ static func record(name: String) -> Dictionary:
 	c.load(SAVE)
 	return {"runs": int(c.get_value("runs", name, 0)), "best": int(c.get_value("best", name, 0))}
 
+static func saved(section: String, name: String) -> int:
+	var c := ConfigFile.new()
+	c.load(SAVE)
+	return int(c.get_value(section, name, 0))
+
 static func _keep(section: String, name: String, value: int) -> void:
 	var c := ConfigFile.new()
 	c.load(SAVE)
@@ -42,7 +47,7 @@ func setup(g, name: String) -> void:
 	game = g; id = name
 	for i in 16:
 		var l := Label3D.new()
-		l.font = load("res://fonts/SecularOne.ttf"); l.font_size = 96; l.outline_size = 26; l.pixel_size = 0.011
+		l.font = game.hud.title; l.font_size = 96; l.outline_size = 26; l.pixel_size = 0.011
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.shaded = false; l.no_depth_test = true; l.render_priority = 6; l.outline_render_priority = 5
 		l.outline_modulate = Color("#14181d"); l.visible = false
 		add_child(l)
@@ -62,9 +67,12 @@ func _exit_tree() -> void:
 	game.street.burning = game.world.baked.fires
 	if is_instance_valid(ui): ui.queue_free()
 
+## everything this game may show later is drawn once behind the title, so that nothing is made ready in the middle of a fight
+func warm(_on: bool) -> void: pass
+
 func begin() -> void:
 	score = 0; over = ""; fresh = false; busy = false; acted = false
-	if not Pilot.wanted(): _keep("runs", id, int(record(id).runs) + 1)
+	if not Pilot.wanted() and game.state == "play": _keep("runs", id, int(record(id).runs) + 1)
 	best = int(record(id).best)
 	if Pilot.wanted(): rng.seed = Pilot.seed_()
 	else: rng.randomize()
@@ -131,6 +139,7 @@ func ground(at: Vector2) -> Vector3:
 ## fire, dust, light and noise in proportion
 func bang(x: float, z: float, r: float, loud := 1.0, pitch := 1.0) -> void:
 	var fx: Fx = game.fx
+	game.perf.mark("blast")
 	fx.quad(Vector3(x, r * 0.45, z + 0.4), r * 1.35, 0.55, 6, Color.WHITE)
 	fx.quad(Vector3(x, 0.07, z), r * 1.15, 0.4, 2, Color("#ffd27a"))
 	fx.quad(Vector3(x, r * 0.3, z + 0.6), r * 1.7, 0.22, 3, Color("#ff9a3a"))

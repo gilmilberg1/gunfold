@@ -51,7 +51,7 @@ var arcade_gait := 0.25    # they stand and fight, with a little life in it
 var _punch := 0.0
 var _drag := false
 var _length := 1.0
-var _warm := 4
+var _warm := 10
 var clocked: Array[ShaderMaterial] = []     # everything whose shader follows the game's own time
 
 ## (One shared engine-wide value would be simpler, but some Android drivers refuse shaders that use those.)
@@ -62,7 +62,7 @@ func follow_time(m: ShaderMaterial) -> ShaderMaterial:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	level = _json(LEVELS[3])
+	level = _json(LEVELS[1])
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--level="): level = _json("res://levels/%s.json" % a.trim_prefix("--level="))
 	for a in OS.get_cmdline_user_args():
@@ -104,7 +104,8 @@ func _ready() -> void:
 	trial = Trial.new(); add_child(trial); trial.setup(self)
 	fx = Fx.new(); add_child(fx); fx.setup(self, _sheet("burst"))
 	audio = GameAudio.new(); add_child(audio)
-	perf = Perf.new(); add_child(perf)
+	perf = Perf.new(); perf.game = self; add_child(perf)
+	Steel.boot()
 	hud = Hud.new(); add_child(hud); hud.setup(self, world)
 	horde.died.connect(_on_died)
 	horde.touched.connect(_on_touched)
@@ -112,7 +113,7 @@ func _ready() -> void:
 	hud.play_pressed.connect(start)
 
 	hud.power_pressed.connect(zap)
-	hud.pause_pressed.connect(func(on): get_tree().paused = on)
+	hud.pause_pressed.connect(func(on): hud.menus.pause() if on else hud.menus.resume())
 	audio.start_music(world.music)
 	_length = level.length
 	_choose_game()
@@ -157,6 +158,7 @@ func _build_backdrop() -> void:
 
 ## the small game this level asks for, or none
 func _choose_game() -> void:
+	if arcade and arcade.id == level.get("game", ""): return      # already built
 	if arcade:
 		if shots != _plain: shots = _plain
 		arcade.queue_free(); arcade = null
@@ -180,8 +182,8 @@ func reset() -> void:
 ## back to the title screen
 func menu() -> void:
 	state = "title"
-	level = _json(LEVELS[3]); level.world = world.id; _length = level.length; _choose_game()
-	reset(); _title_scene()
+	level = _json(LEVELS[1]); level.world = world.id; _length = level.length; _choose_game()
+	reset()
 	hud.show_title()
 
 ## a level chosen on the title screen
@@ -193,11 +195,11 @@ func pick(i: int) -> void:
 	start()
 
 func start() -> void:
-	_warm = 0
-	reset()
+	if _warm > 0: _warm = 0; _cooled()
 	state = "play"
+	reset()
 	get_tree().paused = false
-	hud.close_cover()
+	hud.menus.close(); hud.close_cover()
 	audio.duck(-9.0)
 	perf.start_round()
 
@@ -223,6 +225,7 @@ func _process(real: float) -> void:
 	pace = move_toward(pace, float(level.pace) if walking else 0.0, dt * 9.0)
 	var moved := pace * dt
 	fx.ride(pace)
+	squad.hand = minf(real, 0.05) if not (arcade and arcade.busy) else 0.0       # the finger is never slowed down with the scene
 	if state == "play":
 		clock += dt
 		walked += moved
@@ -533,7 +536,10 @@ func _show_counts() -> void:
 	hud.coins.text = str(coins)
 	hud.power.charge = charge
 
+var _told_ := -1
 func _show_perf() -> void:
+	if perf.told == _told_: return              # twice a second: laying out words anew in every frame costs more than drawing them
+	_told_ = perf.told
 	hud.fps.text = "%d FPS · %.0f ms · %d · %d%%" % [roundi(perf.fps_now), perf.worst_now, horde.n, roundi(Perf.STEPS[perf.step] * 100)]
 
 ## Draws every effect once behind the title, so nothing has to be prepared mid-fight.
@@ -541,14 +547,19 @@ func _warm_up() -> void:
 	_warm -= 1
 	for k in 5: fx.quad(Vector3(0, 0.1, -30), 0.3, 0.1, k, Color.BLACK)
 	fx.burst(Vector3(0, 0.3, -30), 0.1, 0.0, 0.1)
-	if _warm == 3:
+	if _warm == 9:
+		if arcade: arcade.warm(true)
 		props.prize("times", 2, 10, -1.7, -30.0); props.prize("rapid", 1, 10, 1.7, -30.0); gates.gate(5, 5, 0.0, 1.5, -31.0); squad.arm("plasma"); boss.alive = true
 		var row := -30.0
 		for k in world.monsters: horde.spawn_group(k, 3, 1, row); row -= 1.0
 		shots.fire(0, 1, -10, 0, 1)
 	elif _warm == 0 and state == "title":
-		squad.arm(level.start_weapon); props.clear(); gates.clear(); boss.clear(); horde.clear(); shots.clear()
-		_title_scene()
+		_cooled(); reset()
+
+## the warm-up is over: what it put behind the title is taken away, and the painting on the title needs no scene behind it
+func _cooled() -> void:
+	if arcade: arcade.warm(false)
+	hud.menus.settle()
 
 ## The two sides facing each other behind the game's name.
 func _title_scene() -> void:

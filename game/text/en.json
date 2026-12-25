@@ -230,7 +230,7 @@
   "fusions": "FUSIONS FOUND: %d OF 6",
   "why": {
    "marked": "Marked ground took %d of your %d men",
-   "marked_try": "When red lights up, move first and shoot later",
+   "marked_try": "When the road lights up red, move first and shoot later",
    "gems": "%d gems rolled past you",
    "gems_try": "Go and catch them: that was %d more upgrades",
    "almost": "You were one card away from %s",
@@ -243,6 +243,11 @@
    "slow_try": "Try FROST or SQUAD: both buy time",
    "crowd": "The crowd outgrew your guns",
    "crowd_try": "%s did least: give its place to something else"
+  },
+  "names": {
+   "tank": "TANK",
+   "heli": "GUNSHIP",
+   "rocket": "MISSILE"
   }
  }
 }

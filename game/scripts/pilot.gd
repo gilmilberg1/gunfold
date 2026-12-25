@@ -50,12 +50,17 @@ func setup(g) -> void:
 	game.perf.auto_quality = false
 	if every <= 0.0: game.hud.fps.hide()       # numbers from a recording mean nothing
 	if "--title" in OS.get_cmdline_user_args(): return
-	game.start.call_deferred()
+	_begin.call_deferred()
 	(func(): game.audio._frame = 0; game.audio.log_it = "--sounds" in OS.get_cmdline_user_args()).call_deferred()
 	if "--lose" in OS.get_cmdline_user_args():     # the end screen of a small game
 		get_tree().create_timer(0.5).timeout.connect(func(): game.arcade.best = 520; game.arcade.score = 500; game.arcade.end("overrun"))
 	if "--end" in OS.get_cmdline_user_args():      # straight to an end screen
 		(func(): game.boss_down(Vector3(0, 1, -10)) if skill > 0.5 else game.crew_wiped()).call_deferred()
+
+## the run starts as it does for a player: once everything has been drawn a first time behind the title
+func _begin() -> void:
+	while game._warm > 0: await get_tree().process_frame
+	game.start()
 
 ## --bench=S: plays to second S, freezes, and times the drawing with each shader's things hidden in turn
 var bench := -1.0

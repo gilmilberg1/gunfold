@@ -2,23 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6xckdsynee0"
-path="res://.godot/imported/bounty.webp-db36b0a1b9e8f22d96ddcb666ea9daa0.ctex"
+uid="uid://4dqdq4twr46x"
+path.bptc="res://.godot/imported/bounty.webp-db36b0a1b9e8f22d96ddcb666ea9daa0.bptc.ctex"
+path.astc="res://.godot/imported/bounty.webp-db36b0a1b9e8f22d96ddcb666ea9daa0.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://worlds/storm/cards/bounty.webp"
-dest_files=["res://.godot/imported/bounty.webp-db36b0a1b9e8f22d96ddcb666ea9daa0.ctex"]
+dest_files=["res://.godot/imported/bounty.webp-db36b0a1b9e8f22d96ddcb666ea9daa0.bptc.ctex", "res://.godot/imported/bounty.webp-db36b0a1b9e8f22d96ddcb666ea9daa0.astc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
-compress/lossy_quality=0.88
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

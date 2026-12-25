@@ -2,23 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbfjlu3atrk8f"
-path="res://.godot/imported/frost.webp-563711b890e480d67796538a893bd6bd.ctex"
+uid="uid://cj2qqkuf448y8"
+path.bptc="res://.godot/imported/frost.webp-563711b890e480d67796538a893bd6bd.bptc.ctex"
+path.astc="res://.godot/imported/frost.webp-563711b890e480d67796538a893bd6bd.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://worlds/storm/cards/frost.webp"
-dest_files=["res://.godot/imported/frost.webp-563711b890e480d67796538a893bd6bd.ctex"]
+dest_files=["res://.godot/imported/frost.webp-563711b890e480d67796538a893bd6bd.bptc.ctex", "res://.godot/imported/frost.webp-563711b890e480d67796538a893bd6bd.astc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
-compress/lossy_quality=0.88
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -10,6 +10,7 @@ var game
 var ui: Dictionary
 var bold: Font
 var title: Font
+var menus: Menus             # the STEEL screens
 var root: Control
 var coins: Label
 var wave: Label
@@ -137,8 +138,8 @@ func setup(g, world: Dictionary) -> void:
 	game = g
 	ui = world.ui
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	bold = _weight("res://fonts/Rubik.ttf", 800)
-	title = load("res://fonts/SecularOne.ttf")
+	title = load("res://fonts/Anton.ttf") if ui.has("skin") else load("res://fonts/SecularOne.ttf")
+	bold = title if ui.has("skin") else _weight("res://fonts/Rubik.ttf", 800)
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -159,12 +160,13 @@ func setup(g, world: Dictionary) -> void:
 	bar = Bar.new() if skin == "" else Strip.new(); bar.position = Vector2(26, 46); bar.size = Vector2(252, 14); bar.color = Color(ui.line) if Color(ui.line).a > 0.0 else Color(ui.accent); p.add_child(bar)
 	if skin != "":
 		(bar as Strip).picture = load(skin % "fill"); bar.position = Vector2(39, 57); bar.size = Vector2(256, 15)
-		wave.position = Vector2(0, 24); wave.size = Vector2(335, 38)
+		wave.position = Vector2(0, 16); wave.size = Vector2(335, 38)
 	p = _panel(Rect2(-102, top, 74, 72), 1.0) if skin == "" else _plate(skin, "pause", Rect2(-106, top - 5, 90, 85), 1.0)
 	var pi := PauseIcon.new(); pi.ink = Color(ui.text); pi.size = Vector2(74, 72); pi.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(pi); pi.modulate.a = 1.0 if skin == "" else 0.0
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	p.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == 1:
+			if menus: pause_pressed.emit(true); return
 			pi.paused = not pi.paused; pi.queue_redraw(); pause_pressed.emit(pi.paused))
 	# boss
 	boss_box = Control.new(); boss_box.anchor_left = 0.5; boss_box.anchor_right = 0.5; boss_box.offset_left = -180; boss_box.offset_right = 180; boss_box.offset_top = top + 100; boss_box.offset_bottom = top + 160; boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(boss_box)
@@ -187,6 +189,7 @@ func setup(g, world: Dictionary) -> void:
 	note = _text(root, "", 74, Rect2(0, 0, 10, 10)); note.anchor_left = 0.5; note.anchor_right = 0.5; note.offset_left = -360; note.offset_right = 360; note.offset_top = 178; note.offset_bottom = 288; note.pivot_offset = Vector2(360, 55); note.add_theme_font_override("font", title); _outline(note, 18); note.modulate.a = 0.0; note.add_theme_color_override("font_color", Color.WHITE)
 	fps = _text(root, "", 18, Rect2(30, top + 78, 300, 26)); fps.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; fps.modulate = Color(1, 1, 1, 0.75); _outline(fps, 5)
 	root = screen
+	if ui.has("skin"): menus = Menus.new(); root.add_child(menus); menus.setup(game, self)
 
 func _panel(r: Rect2, ax: float, ay := 0.0) -> Panel:
 	var p := Panel.new()
@@ -335,16 +338,20 @@ func _end_arcade(s: Dictionary) -> void:
 	_mid(c, Words.say("arcade.new_best") if a.fresh else Words.say("arcade.best", a.shown(a.best)), 44, 0.355, Color("#ffcf5c") if a.fresh else Color("#ffdfa0"))
 	var near := a.near()
 	if near != "": _mid(c, near, 32, 0.41, Color("#dfe6ea"))
-	if a.has_method("last_word"): a.last_word(c); return
 	var story := a.rows()
 	var y: float = 0.46 * maxf(1280.0, root.size.y)
 	var box := _metal(c, Rect2(80, y, 560, 24 + 66 * story.size()))
 	for i in story.size():
 		var l := _text(box, Words.say(story[i][0]), 27, Rect2(30, 12 + 66 * i, 390, 66)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; l.add_theme_color_override("font_color", Color("#c3ccd1"))
 		var n := _text(box, story[i][1], 38, Rect2(400, 12 + 66 * i, 130, 66)); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_button(c, Words.say("run_again"), 0.70)
-	_button(c, Words.say("menu"), 0.795, func(): game.menu(), true)
+	_steel(c)
 	_perf_lines(c, s)
+
+func _steel(c: Control) -> void:
+	c.size = root.size
+	var p := Steel.page(c)
+	Steel.press(p, "btn_again", 28, 1030, game, func(): play_pressed.emit(), 550)
+	Steel.press(p, "btn_menu", 194, 1250, game, func(): game.menu(), 550)
 
 func _perf_lines(c: Control, s: Dictionary) -> void:
 	_mid(c, Words.say("perf_fps", [roundi(s.perf.avg), roundi(s.perf.low)]), 24, 0.885, Color("#d5dbde"))
@@ -352,25 +359,12 @@ func _perf_lines(c: Control, s: Dictionary) -> void:
 	_mid(c, Words.say("arcade.runs_all", Arcade.NAMES.map(func(n): return Arcade.record(n).runs)), 21, 0.935, Color("#aeb8be"))
 
 func show_title() -> void:
+	if menus: close_cover(); play_only.hide(); menus.title(); return
 	var c := _cover(Color(0.04, 0.02, 0.13, 0.0))
 	play_only.hide()
 	_mid(c, Words.say("title"), 124, 0.13, Color(ui.get("title", "#8ff2ff")), title)
-	if not ui.has("skin"):
-		_mid(c, Words.say("how"), 34, 0.2, Color.WHITE)
-		_button(c, Words.say("play"), 0.9)
-		return
-	var r := Arcade.record("hold")            # the game itself; what was tried before it waits underneath
-	var known := HoldView.known()
-	for i in 6:
-		var f: String = Hold.FUSE.keys()[i]
-		var b := HoldView.badge(c, f if known.has(f) else "", Vector2.ZERO, 84, Color("#ffb52e") if known.has(f) else Color("#59656d"))
-		b.anchor_left = 0.5; b.anchor_right = 0.5; b.anchor_top = 0.605; b.anchor_bottom = 0.605; b.offset_left = (i - 2.5) * 98 - 42; b.offset_right = b.offset_left + 84; b.offset_top = -42; b.offset_bottom = 42
-	_mid(c, Words.say("arcade.fusions", known.size()), 25, 0.652, Color("#ffdfa0"))
-	_button(c, Words.say("hold"), 0.725, func(): game.pick(1), false, 560)
-	var note_ := "" if r.runs == 0 else (Words.say("arcade.one_run") if r.runs == 1 else Words.say("arcade.runs", r.runs)) + ("  ·  " + Words.say("arcade.best", Arcade.written("hold", r.best)) if r.best > 0 else "")
-	if note_ != "": _mid(c, note_, 26, 0.783, Color("#ffdfa0"))
-	var small := [["blast", 0], ["merge", 2], ["trial", 3], ["level_1", 4]]
-	for i in 4: _button(c, Words.say(small[i][0]), 0.855 + 0.078 * (i / 2), func(): game.pick(small[i][1]), true, 270, -145 if i % 2 == 0 else 145)
+	_mid(c, Words.say("how"), 34, 0.2, Color.WHITE)
+	_button(c, Words.say("play"), 0.9)
 
 ## a plate of dark metal with its corners cut
 func _metal(parent: Control, r: Rect2, bg := "#15191df0", line := "#565d62", cut := 18, w := 3) -> Panel:
@@ -388,6 +382,7 @@ func _coin() -> Texture2D:
 	return load(String(ui.skin) % "coin_only")
 
 func show_end(won: bool, s: Dictionary) -> void:
+	if game.arcade is Hold: play_only.hide(); menus.ending(); return
 	if game.arcade: _end_arcade(s); return
 	if ui.has("skin"):
 		_end_storm(won, s)
@@ -418,8 +413,7 @@ func _end_storm(won: bool, s: Dictionary) -> void:
 		var l := _text(box, Words.say(story[i][0]), 30, Rect2(34, 20 + 92 * i, 330, 92)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; l.add_theme_color_override("font_color", Color("#c3ccd1"))
 		var n := _text(box, story[i][1], 54 if i == 0 else 42, Rect2(340, 20 + 92 * i, 226, 92)); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		if i == 0: n.add_theme_color_override("font_color", Color("#ffcf5c"))
-	_button(c, Words.say("run_again"), 0.70)
-	_button(c, Words.say("menu"), 0.795, func(): game.menu(), true)
+	_steel(c)
 	_perf_lines(c, s)
 
 ## coins fly from the fallen to the counter, a few at a time

@@ -1,0 +1,2 @@
+Anton, Rubik and Secular One are used under the SIL Open Font License 1.1 (https://openfontlicense.org).
+Anton: Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)

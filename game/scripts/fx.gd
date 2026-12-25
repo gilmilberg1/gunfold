@@ -11,6 +11,7 @@ var _q := 0
 var _b := 0
 var _sparked := 0
 var trauma := 0.0
+var shaky := int(Arcade.saved("set", "still")) == 0      # the player may switch the shaking off
 var mat: ShaderMaterial
 var _quad_end := PackedFloat32Array()
 var _burst_end := PackedFloat32Array()
@@ -19,7 +20,9 @@ const AWAY := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vecto
 func setup(g, sheet: Material) -> void:
 	game = g
 	mat = ShaderMaterial.new()
-	mat.shader = load("res://shaders/fx.gdshader")
+	var painted: bool = game.world.has("fx_sheet")
+	mat.shader = load("res://shaders/fx_sheet.gdshader" if painted else "res://shaders/fx.gdshader")
+	if painted: mat.set_shader_parameter("sheet", load(game.world.fx_sheet))
 	game.follow_time(mat)
 	mat.set_shader_parameter("solid", float(game.world.get("bright", 0.0)))
 	mat.set_shader_parameter("sharp", float(game.world.get("sharp", 0.0)))
@@ -70,6 +73,12 @@ func _drops() -> ArrayMesh:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
 
+## how many effects are in the air
+func busy() -> int:
+	var o := 0
+	for i in QUADS: if _quad_end[i] > 0.0: o += 1
+	return o
+
 func quad(p: Vector3, size: float, life: float, kind: int, color: Color) -> void:
 	if kind == 5 and game.perf.step > 0 and game.rng.randf() < 0.6: return          # a slow phone does without most of the dust
 	var i := _q
@@ -119,7 +128,7 @@ func splash(p: Vector3, size: float, tile: float, color: Color) -> void:
 	quad(p + Vector3(0, 0.1, 0.4), size * 1.0, 0.16, 0, color.lightened(0.35))
 
 func shake(amount: float) -> void:
-	trauma = minf(1.0, trauma + amount)
+	if shaky: trauma = minf(1.0, trauma + amount)
 
 func ride(pace: float) -> void:
 	mat.set_shader_parameter("road_speed", pace)

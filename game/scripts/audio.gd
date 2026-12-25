@@ -10,6 +10,7 @@ var music: AudioStreamPlayer
 var _next := 0
 var _when := {}
 var muted := false
+var on := true              # the player's own switch; kept on this device
 var log_it := false        # for making videos: which sound started in which frame
 var _now := 0.0
 var _frame := 0
@@ -28,6 +29,11 @@ func _ready() -> void:
 		voices.push_back(v)
 	music = AudioStreamPlayer.new()
 	add_child(music)
+	set_on(int(Arcade.saved("set", "mute")) == 0, false)
+
+func set_on(yes: bool, keep := true) -> void:
+	on = yes; AudioServer.set_bus_mute(0, not yes)
+	if keep: Arcade._keep("set", "mute", 0 if yes else 1)
 
 func play(name: String, pitch := 1.0, db := 0.0) -> void:
 	if muted: return
