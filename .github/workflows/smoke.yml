@@ -18,6 +18,7 @@ jobs:
         kind: [official-x86, small-arm64]     # the stock engine natively, and the engine we ship
     env:
       T: 4.8.stable
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -60,6 +61,13 @@ jobs:
           adb shell am start -W -n com.gunfold.game/com.godot.game.GodotAppLauncher
           for i in 1 2; do sleep 25; adb exec-out screencap -p > $D/$i.png; done
           adb logcat -d | grep -iE "godot|gunfold|AndroidRuntime|DEBUG  |gles|egl|opengl" | tail -400 > $D/log.txt; tail -60 out/emu.log > $D/emu.txt
+          if [ ${{ matrix.kind }} = small-arm64 ]; then          # and the published file itself: does it install over the version before it, and open?
+            for v in $(gh release list --limit 2 --json tagName -q 'reverse|.[].tagName'); do gh release download $v -p Gunfold.apk -O out/$v.apk; done
+            adb uninstall com.gunfold.game
+            for v in $(gh release list --limit 2 --json tagName -q 'reverse|.[].tagName'); do echo "$v: $(adb install -r out/$v.apk 2>&1 | tail -1)"; done | tee $D/published.txt
+            adb shell dumpsys package com.gunfold.game | grep -m1 versionName | tee -a $D/published.txt
+            adb shell am start -W -n com.gunfold.game/com.godot.game.GodotAppLauncher; sleep 40; adb exec-out screencap -p > $D/published.png
+          fi
       - name: Keep the result
         if: always()
         run: |
