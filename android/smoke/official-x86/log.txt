@@ -1,207 +1,204 @@
-12-24 23:38:19.805  1097  1783 D EGL_emulation: app_time_stats: avg=220.98ms min=1.10ms max=1593.58ms count=11
-12-24 23:38:19.907   522   805 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.gunfold.game, mAppProcessToken='null'}
-12-24 23:38:19.907   522   522 V GameManagerService_GamePackageConfiguration: No android.game_mode_config meta-data found for package com.gunfold.game
-12-24 23:38:19.925   522   522 V GameManagerService: Package configuration not found for com.gunfold.game
-12-24 23:38:20.036   840  1016 I Role    : com.google.android.googlesdksetup not qualified for android.app.role.HOME due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.intent.action.MAIN', mCategories='[android.intent.category.HOME]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='null', mQueryFlags=0, mMetaData=[]}
-12-24 23:38:20.036   840  1016 I RoleControllerServiceImpl: Removing package that no longer qualifies for the role, package: com.google.android.googlesdksetup, role: android.app.role.HOME
-12-24 23:38:20.202  1049  1049 D CarrierSvcBindHelper: onPackageAdded: com.gunfold.game
-12-24 23:38:20.245  1049  1327 D ImsResolver: maybeAddedImsService, packageName: com.gunfold.game
-12-24 23:38:20.496  1049  1049 I PhoneGlobals: Dismissing depersonal panelLOADED
-12-24 23:38:20.614  1049  1049 D CarrierSvcBindHelper: onPackageModified: com.gunfold.game
-12-24 23:38:20.621  1049  1327 D ImsResolver: maybeAddedImsService, packageName: com.gunfold.game
-12-24 23:38:20.692   840   840 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.gunfold.game, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
-12-24 23:38:20.730  2911  2911 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:20.758  2933  2933 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:20.813   835   909 D EGL_emulation: app_time_stats: avg=336.65ms min=7.45ms max=1792.53ms count=6
-12-24 23:38:21.963   835   909 D EGL_emulation: app_time_stats: avg=383.36ms min=161.78ms max=664.28ms count=3
-12-24 23:38:22.466  3119  3119 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:23.002   835   909 D EGL_emulation: app_time_stats: avg=346.35ms min=54.03ms max=927.77ms count=3
-12-24 23:38:24.088  3335  3335 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:24.186  1815  2614 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
-12-24 23:38:24.187  1815  2614 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
-12-24 23:38:24.189  1815  2614 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
-12-24 23:38:24.811  1815  3448 I BlockstoreStorage: Clearing Blockstore Data for package com.gunfold.game [CONTEXT service_id=258 ]
-12-24 23:38:24.821  3428  3428 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:25.538  1049  1049 D CarrierSvcBindHelper: onPackageModified: com.google.android.googlesdksetup
-12-24 23:38:25.581  1049  1327 D ImsResolver: maybeAddedImsService, packageName: com.google.android.googlesdksetup
-12-24 23:38:26.081   522   549 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.searchwidget.GoogleSearchWidgetProvider} won't be persisted.
-12-24 23:38:26.102  3651  3651 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:26.178  1815  2609 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' by 'Google (Google Inc. (Google))' [CONTEXT service_id=301 ]
-12-24 23:38:26.254  3672  3672 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:26.317  3678  3678 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:26.332  1546  1546 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.gunfold.game], userId:[0], reason:[package is added.].
-12-24 23:38:26.438  1097  1783 D EGL_emulation: app_time_stats: avg=3316.44ms min=100.36ms max=6532.51ms count=2
-12-24 23:38:26.618  1546  1546 I AiAiEcho: AppFetcherImpl onPackageChanged com.gunfold.game.
-12-24 23:38:26.636  1546  2791 I AiAiEcho: AppIndexer Package:[com.gunfold.game] UserProfile:[0] Enabled:[true].
-12-24 23:38:26.637  1546  2791 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.gunfold.game], userId:[0], reason:[package is updated.].
-12-24 23:38:26.946  3787  3787 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:27.099   835   909 D EGL_emulation: app_time_stats: avg=582.45ms min=6.71ms max=3109.46ms count=7
-12-24 23:38:27.343  3881  3881 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:27.400   522   611 D ActivityManager: freezing 1616 com.google.android.googlesdksetup
-12-24 23:38:27.786  3119  3182 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
-12-24 23:38:27.786  3119  3182 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
-12-24 23:38:27.788  3119  3182 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
-12-24 23:38:28.206   835   909 D EGL_emulation: app_time_stats: avg=1105.91ms min=1105.91ms max=1105.91ms count=1
-12-24 23:38:29.447  4081  4081 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:29.642  4116  4116 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:29.662  4093  4093 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:29.973   835   909 D EGL_emulation: app_time_stats: avg=170.32ms min=2.79ms max=1235.11ms count=10
-12-24 23:38:30.273  1097  1783 D EGL_emulation: app_time_stats: avg=307.10ms min=24.36ms max=3245.86ms count=12
-12-24 23:38:30.888  4081  4166 I BugleSearch: Queues icing index rebuild work item. [CONTEXT class_name="IcingSyncManagerListener" ]
-12-24 23:38:31.574  1097  1783 D EGL_emulation: app_time_stats: avg=650.38ms min=299.68ms max=1001.08ms count=2
-12-24 23:38:31.625   835   909 D EGL_emulation: app_time_stats: avg=1652.57ms min=1652.57ms max=1652.57ms count=1
-12-24 23:38:31.753  1546  1546 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.googlesdksetup.
-12-24 23:38:31.754  1546  2581 I AiAiEcho: AppIndexer Package:[com.google.android.googlesdksetup] UserProfile:[0] Enabled:[true].
-12-24 23:38:31.754  1546  2581 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.googlesdksetup], userId:[0], reason:[package is updated.].
-12-24 23:38:32.120  1815  2610 I GoogleSettingsUtils: Updated ID in checkin_id_token file [CONTEXT service_id=130 ]
-12-24 23:38:33.197   835   909 D EGL_emulation: app_time_stats: avg=1571.74ms min=1571.74ms max=1571.74ms count=1
-12-24 23:38:35.508  1097  1783 D EGL_emulation: app_time_stats: avg=983.51ms min=97.08ms max=3505.04ms count=4
-12-24 23:38:38.691  4402  4402 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:39.024   835   909 D EGL_emulation: app_time_stats: avg=5826.69ms min=5826.69ms max=5826.69ms count=1
-12-24 23:38:44.335  4081  4186 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
-12-24 23:38:44.354  4081  4185 W BugleAction: Null config in BugleSharedPrefs
-12-24 23:38:44.364  4081  4185 I BugleBackup: Registering preference change listener for "buglesub_1".
-12-24 23:38:44.499  1815  4510 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' by 'Google (Google Inc. (Google))' [CONTEXT service_id=301 ]
-12-24 23:38:44.522  4550  4550 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:44.670   835   880 V WindowManagerShell: Transition requested: android.os.BinderProxy@3f2f86b TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=56682 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@3e68fc8} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{5aa5861 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-24 23:38:44.680   522   925 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
-12-24 23:38:44.687   522   596 D CoreBackPreview: Window{1dcd97b u0 Splash Screen com.gunfold.game}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8ef3fd6, mPriority=0, mIsAnimationCallback=false}
-12-24 23:38:44.694   835   909 E OpenGLRenderer: Unable to match the desired swap behavior.
-12-24 23:38:44.701   522   551 I ActivityManager: Start proc 4603:com.gunfold.game/u0a192 for next-top-activity {com.gunfold.game/com.godot.game.GodotAppLauncher}
-12-24 23:38:44.749  1097  1783 D EGL_emulation: app_time_stats: avg=1537.74ms min=17.08ms max=8677.06ms count=6
-12-24 23:38:44.775  4603  4603 I om.gunfold.game: Using CollectorTypeCC GC.
-12-24 23:38:44.775  4603  4603 W om.gunfold.game: Unexpected CPU variant for x86: x86_64.
-12-24 23:38:44.775  4603  4603 W om.gunfold.game: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
-12-24 23:38:44.786  4081  4182 I Bugle   : BugleStartup: Registering SIM change receiver...
-12-24 23:38:44.786  4081  4182 I Bugle   : BugleStartup: Updating app config...
-12-24 23:38:44.786   522   540 V WindowManager: Sent Transition #6 createdAt=12-24 23:38:44.634 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=56682 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{c59b052 Task{1222b40 #8 type=standard A=10192:com.gunfold.game}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7553f23 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-24 23:38:44.786   522   540 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{c59b052 Task{1222b40 #8 type=standard A=10192:com.gunfold.game}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xe979bfa sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{9abc20 Task{801566a #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xf51fcbb sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
-12-24 23:38:44.852  4081  4182 I Bugle   : BugleStartup: Done with SIM change receiver & app config.
-12-24 23:38:44.852  4081  4182 I Bugle   : BugleStartup: Handling shared prefs upgrade & Load MMS Configuration...
-12-24 23:38:44.912  4603  4603 W ziparchive: Unable to open '/data/app/~~LyibDydNhafIv3rXMpKqjg==/com.gunfold.game-oNamW1XhxV-TPSP5e19zOQ==/base.dm': No such file or directory
-12-24 23:38:44.912  4603  4603 W ziparchive: Unable to open '/data/app/~~LyibDydNhafIv3rXMpKqjg==/com.gunfold.game-oNamW1XhxV-TPSP5e19zOQ==/base.dm': No such file or directory
-12-24 23:38:44.968   835   909 D EGL_emulation: app_time_stats: avg=2971.90ms min=148.08ms max=5795.72ms count=2
-12-24 23:38:45.190  4603  4603 D nativeloader: Configuring clns-6 for other apk /data/app/~~LyibDydNhafIv3rXMpKqjg==/com.gunfold.game-oNamW1XhxV-TPSP5e19zOQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~LyibDydNhafIv3rXMpKqjg==/com.gunfold.game-oNamW1XhxV-TPSP5e19zOQ==/lib/x86_64:/data/app/~~LyibDydNhafIv3rXMpKqjg==/com.gunfold.game-oNamW1XhxV-TPSP5e19zOQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.gunfold.game
-12-24 23:38:45.216  4603  4603 V GraphicsEnvironment: ANGLE GameManagerService for com.gunfold.game: false
-12-24 23:38:45.216  4603  4603 V GraphicsEnvironment: com.gunfold.game is not listed in per-application setting
-12-24 23:38:45.238  4081  4164 I Bugle   : BugleStartup: Initializing RCS availability...
-12-24 23:38:45.264  4603  4648 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
-12-24 23:38:45.265  4603  4648 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
-12-24 23:38:45.266  4603  4648 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
-12-24 23:38:45.311  4081  4164 I Bugle   : BugleStartup: Done with RCS availability.
-12-24 23:38:45.311  4081  4164 I Bugle   : BugleStartup: Done initializing with enabled individual init failures.
-12-24 23:38:45.319  4603  4603 D GodotActivity: Project command line parameters: [--, --auto, --rounds=9, --level=hold, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
-12-24 23:38:45.320  4603  4603 D GodotActivity: Launch intent Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } with parameters []
-12-24 23:38:45.330  4603  4603 V GodotActivity: Creating new Godot fragment instance.
-12-24 23:38:45.362  4603  4603 V Godot   : Initializing Godot plugin registry
-12-24 23:38:45.370  4603  4603 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
-12-24 23:38:45.371  4603  4603 V Godot   : InitEngine with params: [--, --auto, --rounds=9, --level=hold, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
-12-24 23:38:45.417  4603  4603 V Godot   : Godot native layer initialization completed: true
-12-24 23:38:45.417  4603  4603 V Godot   : Setting up native layer with params: [--, --auto, --rounds=9, --level=hold, --xr-mode, off, --fullscreen]
-12-24 23:38:45.499  4603  4603 V Godot   : Godot native layer setup completed
-12-24 23:38:45.501  4603  4603 V Godot   : OnInitRenderView: GodotFragment{557e269} (d1c828cb-4c1d-4115-8924-830cf6fff38c id=0x7f07002c)
-12-24 23:38:45.505  4603  4603 D Godot   : Render view should be transparent: false
-12-24 23:38:45.506  4603  4603 E godot   : WARNING: Property not found: 'xr/shaders/enabled'.
-12-24 23:38:45.506  4603  4603 E godot   :    at: get_setting_with_override (core/config/project_settings.cpp:439)
-12-24 23:38:45.506  4603  4603 D Godot   : renderingDevice: opengl3 (ProjectSettings)
-12-24 23:38:45.506  4603  4603 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
-12-24 23:38:45.522  4603  4603 V Godot   : OnStart: GodotFragment{557e269} (d1c828cb-4c1d-4115-8924-830cf6fff38c id=0x7f07002c)
-12-24 23:38:45.524  4603  4603 V Godot   : OnResume: GodotFragment{557e269} (d1c828cb-4c1d-4115-8924-830cf6fff38c id=0x7f07002c)
-12-24 23:38:45.527  4603  4603 W OpenGLRenderer: Unknown dataspace 0
-12-24 23:38:45.541   522  2271 D CoreBackPreview: Window{6b75662 u0 com.gunfold.game/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@147bc4f, mPriority=0, mIsAnimationCallback=false}
-12-24 23:38:45.559  4603  4646 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
-12-24 23:38:45.561  4603  4646 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-24 23:38:45.564  4081  4182 W BugleAction: Null config in BugleSharedPrefs
-12-24 23:38:45.630  4603  4660 W RegularContextFactory: creating OpenGL ES 3.0 context :
-12-24 23:38:45.633  4603  4646 E OpenGLRenderer: Unable to match the desired swap behavior.
-12-24 23:38:45.655  4603  4660 I godot   : Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
-12-24 23:38:45.729   522   540 W ziparchive: Unable to open '/data/app/~~LyibDydNhafIv3rXMpKqjg==/com.gunfold.game-oNamW1XhxV-TPSP5e19zOQ==/base.dm': No such file or directory
-12-24 23:38:45.733   522   540 I ActivityTaskManager: Displayed com.gunfold.game/com.godot.game.GodotAppLauncher for user 0: +1s100ms
-12-24 23:38:45.764   522   911 I ImeTracker: com.gunfold.game:f78c1ae6: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-12-24 23:38:45.764   522   911 I ImeTracker: com.gunfold.game:f78c1ae6: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-24 23:38:45.900  1462  1462 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.gunfold.game fieldId=0 fieldName=null extras=null}, false)
-12-24 23:38:46.104   835   909 D EGL_emulation: app_time_stats: avg=225.40ms min=1.42ms max=678.79ms count=5
-12-24 23:38:46.320   522  2003 D CoreBackPreview: Window{1dcd97b u0 Splash Screen com.gunfold.game EXITING}: Setting back callback null
-12-24 23:38:46.320   522  1878 W InputManager-JNI: Input channel object '1dcd97b Splash Screen com.gunfold.game (client)' was disposed without first being removed with the input manager!
-12-24 23:38:46.629  4603  4675 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
-12-24 23:38:46.630  4603  4675 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
-12-24 23:38:46.630  4603  4675 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.gunfold.game/com.godot.game.GodotAppLauncher]#0) as ready
-12-24 23:38:47.019  4603  4660 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
-12-24 23:38:47.021  4603  4660 D om.gunfold.game: PlayerBase::PlayerBase()
-12-24 23:38:47.022  4603  4660 D om.gunfold.game: TrackPlayerBase::TrackPlayerBase()
-12-24 23:38:47.043  4603  4660 I godot   : 
-12-24 23:38:47.219  4603  4646 D EGL_emulation: app_time_stats: avg=117.88ms min=1.84ms max=1060.95ms count=12
-12-24 23:38:47.438  4081  4188 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
-12-24 23:38:47.440  4081  4182 W BugleAction: Null config in BugleSharedPrefs
-12-24 23:38:47.634  4081  4769 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
-12-24 23:38:47.635  4081  4768 W BugleAction: Null config in BugleSharedPrefs
-12-24 23:38:47.789  4603  4660 V Godot   : OnGodotSetupCompleted
-12-24 23:38:47.965  4081  4163 W BugleAction: Null config in BugleSharedPrefs
-12-24 23:38:47.988  4081  4182 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
-12-24 23:38:47.993  4081  4781 W BugleAction: Null config in BugleSharedPrefs
-12-24 23:38:48.213   835   909 D EGL_emulation: app_time_stats: avg=527.20ms min=124.16ms max=1596.48ms count=4
-12-24 23:38:48.423  4603  4660 V Godot   : OnGodotMainLoopStarted
-12-24 23:38:48.425   522   540 I ActivityTaskManager: Fully drawn com.gunfold.game/com.godot.game.GodotAppLauncher: +3s795ms
-12-24 23:38:48.425   522   540 W ziparchive: Unable to open '/data/app/~~LyibDydNhafIv3rXMpKqjg==/com.gunfold.game-oNamW1XhxV-TPSP5e19zOQ==/base.dm': No such file or directory
-12-24 23:38:52.023  4856  4856 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:38:53.841  4603  4660 D EGL_emulation: app_time_stats: avg=3297.70ms min=21.59ms max=6573.82ms count=2
-12-24 23:38:54.974  4603  4660 D EGL_emulation: app_time_stats: avg=566.79ms min=353.22ms max=780.36ms count=2
-12-24 23:38:56.069  4603  4660 D EGL_emulation: app_time_stats: avg=364.72ms min=348.87ms max=390.46ms count=3
-12-24 23:38:57.337  4603  4660 D EGL_emulation: app_time_stats: avg=317.17ms min=312.09ms max=321.77ms count=4
-12-24 23:38:58.625  4603  4660 D EGL_emulation: app_time_stats: avg=321.94ms min=303.43ms max=337.90ms count=4
-12-24 23:38:59.760  4603  4660 D EGL_emulation: app_time_stats: avg=567.19ms min=492.75ms max=641.63ms count=2
-12-24 23:39:00.065   835   909 D EGL_emulation: app_time_stats: avg=11852.10ms min=11852.10ms max=11852.10ms count=1
-12-24 23:39:00.804  4603  4660 D EGL_emulation: app_time_stats: avg=348.07ms min=57.37ms max=639.26ms count=3
-12-24 23:39:01.150   835   909 D EGL_emulation: app_time_stats: avg=1084.97ms min=1084.97ms max=1084.97ms count=1
-12-24 23:39:02.121  4603  4660 D EGL_emulation: app_time_stats: avg=439.00ms min=103.47ms max=626.90ms count=3
-12-24 23:39:03.167  4603  4660 D EGL_emulation: app_time_stats: avg=348.58ms min=68.42ms max=642.72ms count=3
-12-24 23:39:04.508  4603  4660 D EGL_emulation: app_time_stats: avg=259.04ms min=32.89ms max=551.95ms count=4
-12-24 23:39:05.864  4603  4660 D EGL_emulation: app_time_stats: avg=338.85ms min=88.12ms max=570.60ms count=4
-12-24 23:39:06.498   835   909 D EGL_emulation: app_time_stats: avg=5347.88ms min=5347.88ms max=5347.88ms count=1
-12-24 23:39:06.879  4603  4660 D EGL_emulation: app_time_stats: avg=253.90ms min=48.94ms max=564.12ms count=4
-12-24 23:39:08.331  4603  4660 D EGL_emulation: app_time_stats: avg=308.98ms min=42.91ms max=582.90ms count=4
-12-24 23:39:09.120  4081  4782 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
-12-24 23:39:09.124  4081  4185 W BugleAction: Null config in BugleSharedPrefs
-12-24 23:39:09.125  4081  4185 I BugleBackup: Registering preference change listener for "buglesub_-1".
-12-24 23:39:09.648  4603  4660 D EGL_emulation: app_time_stats: avg=263.27ms min=49.71ms max=597.57ms count=5
-12-24 23:39:11.173  4603  4660 D EGL_emulation: app_time_stats: avg=381.28ms min=68.16ms max=571.19ms count=4
-12-24 23:39:11.726  4081  4189 W BugleAction: Null config in BugleSharedPrefs
-12-24 23:39:11.767  4081  4780 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
-12-24 23:39:11.770  4081  4188 W BugleAction: Null config in BugleSharedPrefs
-12-24 23:39:12.209  4603  4660 D EGL_emulation: app_time_stats: avg=190.44ms min=50.64ms max=325.69ms count=4
-12-24 23:39:13.364  4603  4660 D EGL_emulation: app_time_stats: avg=385.00ms min=357.55ms max=431.38ms count=3
-12-24 23:39:14.552  4603  4660 D EGL_emulation: app_time_stats: avg=297.11ms min=246.03ms max=337.29ms count=4
-12-24 23:39:15.726  4603  4660 D EGL_emulation: app_time_stats: avg=391.02ms min=273.00ms max=579.05ms count=3
-12-24 23:39:15.835  4081  4770 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
-12-24 23:39:16.168  4081  4780 W BugleAction: Null config in BugleSharedPrefs
-12-24 23:39:16.940  4603  4660 D EGL_emulation: app_time_stats: avg=303.63ms min=61.37ms max=548.51ms count=4
-12-24 23:39:18.207  4603  4660 D EGL_emulation: app_time_stats: avg=253.33ms min=67.18ms max=316.54ms count=5
-12-24 23:39:19.399  4603  4660 D EGL_emulation: app_time_stats: avg=298.03ms min=292.19ms max=301.56ms count=4
-12-24 23:39:20.597   835   909 D EGL_emulation: app_time_stats: avg=14098.76ms min=14098.76ms max=14098.76ms count=1
-12-24 23:39:20.894  4603  4660 D EGL_emulation: app_time_stats: avg=373.80ms min=289.37ms max=565.45ms count=4
-12-24 23:39:21.487  5177  5177 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:39:22.155  4603  4660 D EGL_emulation: app_time_stats: avg=252.16ms min=56.64ms max=558.62ms count=5
-12-24 23:39:22.565  5259  5259 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:39:23.399  4603  4660 D EGL_emulation: app_time_stats: avg=310.37ms min=70.25ms max=562.99ms count=4
-12-24 23:39:24.053  5259  5345 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
-12-24 23:39:24.054  5259  5345 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
-12-24 23:39:24.058  5259  5345 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
-12-24 23:39:24.536  4603  4660 D EGL_emulation: app_time_stats: avg=379.03ms min=289.80ms max=550.33ms count=3
-12-24 23:39:24.574  5402  5402 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-24 23:39:24.863  5259  5345 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' by 'Google (Google Inc. (Google))' [CONTEXT service_id=301 ]
-12-24 23:39:25.765  4603  4660 D EGL_emulation: app_time_stats: avg=305.89ms min=50.91ms max=598.40ms count=4
-12-24 23:39:27.269  4603  4660 D EGL_emulation: app_time_stats: avg=247.41ms min=44.01ms max=566.19ms count=5
-12-24 23:39:28.294  4603  4660 D EGL_emulation: app_time_stats: avg=341.69ms min=45.12ms max=611.44ms count=3
-12-24 23:39:29.364  4603  4660 D EGL_emulation: app_time_stats: avg=356.35ms min=89.58ms max=627.05ms count=3
-12-24 23:39:30.426  4603  4660 D EGL_emulation: app_time_stats: avg=353.88ms min=95.76ms max=611.76ms count=3
-12-24 23:39:31.907  4603  4660 D EGL_emulation: app_time_stats: avg=370.19ms min=113.39ms max=677.00ms count=4
-12-24 23:39:32.968  4603  4660 D EGL_emulation: app_time_stats: avg=190.62ms min=19.57ms max=365.69ms count=4
-12-24 23:39:33.997  4603  4660 D EGL_emulation: app_time_stats: avg=235.23ms min=39.40ms max=375.06ms count=3
-12-24 23:39:35.149  5259  5332 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' by 'Google (Google Inc. (Google))' [CONTEXT service_id=301 ]
-12-24 23:39:35.444  4603  4660 D EGL_emulation: app_time_stats: avg=361.70ms min=48.23ms max=579.29ms count=4
-12-24 23:39:36.741  4603  4660 D EGL_emulation: app_time_stats: avg=147.69ms min=22.73ms max=314.01ms count=5
-12-24 23:39:36.750   835   909 D EGL_emulation: app_time_stats: avg=16152.53ms min=16152.53ms max=16152.53ms count=1
-12-24 23:39:37.831   835   909 D EGL_emulation: app_time_stats: avg=1081.09ms min=1081.09ms max=1081.09ms count=1
-12-24 23:39:38.174  4603  4660 D EGL_emulation: app_time_stats: avg=476.94ms min=118.09ms max=691.36ms count=3
-12-24 23:39:39.321  4603  4660 D EGL_emulation: app_time_stats: avg=286.14ms min=95.66ms max=366.09ms count=4
-12-24 23:39:40.764  4603  4660 D EGL_emulation: app_time_stats: avg=360.82ms min=292.38ms max=521.49ms count=4
+12-25 01:10:56.538   521   521 V GameManagerService_GamePackageConfiguration: No android.game_mode_config meta-data found for package com.gunfold.game
+12-25 01:10:56.545   521   810 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.gunfold.game, mAppProcessToken='null'}
+12-25 01:10:56.577  1045  1045 D CarrierSvcBindHelper: onPackageAdded: com.gunfold.game
+12-25 01:10:56.585   521   521 V GameManagerService: Package configuration not found for com.gunfold.game
+12-25 01:10:56.688  1045  1335 D ImsResolver: maybeAddedImsService, packageName: com.gunfold.game
+12-25 01:10:57.003  2609  2609 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:10:57.276  1611  1659 I OpenGLRenderer: Davey! duration=800ms; Flags=0, FrameTimelineVsyncId=4064, IntendedVsync=32491301996, Vsync=32607968658, InputEventId=0, HandleInputStart=32621549746, AnimationStart=32621550547, PerformTraversalsStart=32621555454, DrawStart=33269754666, FrameDeadline=32507968662, FrameInterval=32616495460, FrameStartTime=16666666, SyncQueued=33270752630, SyncStart=33270769946, IssueDrawCommandsStart=33270851117, SwapBuffers=33276944938, FrameCompleted=33291473181, DequeueBufferDuration=3586, QueueBufferDuration=1305691, GpuCompleted=33291473181, SwapBuffersCompleted=33281354334, DisplayPresentTime=0, CommandSubmissionCompleted=33276944938, 
+12-25 01:10:57.611   837   908 D EGL_emulation: app_time_stats: avg=282.39ms min=8.37ms max=1602.30ms count=9
+12-25 01:10:57.908   842  1012 I Role    : com.google.android.googlesdksetup not qualified for android.app.role.HOME due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.intent.action.MAIN', mCategories='[android.intent.category.HOME]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='null', mQueryFlags=0, mMetaData=[]}
+12-25 01:10:57.908   842  1012 I RoleControllerServiceImpl: Removing package that no longer qualifies for the role, package: com.google.android.googlesdksetup, role: android.app.role.HOME
+12-25 01:10:57.914  1088  1678 D EGL_emulation: app_time_stats: avg=456.15ms min=53.06ms max=2631.33ms count=8
+12-25 01:10:57.959  2820  2820 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:10:57.981   842   842 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.gunfold.game, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-25 01:10:58.002  1045  1045 D CarrierSvcBindHelper: onPackageModified: com.gunfold.game
+12-25 01:10:58.016  1045  1045 W PhoneGlobals: Can't get phone with sub id = -1
+12-25 01:10:58.339  2934  2934 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:10:58.768   837   908 D EGL_emulation: app_time_stats: avg=1157.38ms min=1157.38ms max=1157.38ms count=1
+12-25 01:10:59.500  1045  1335 D ImsResolver: maybeAddedImsService, packageName: com.gunfold.game
+12-25 01:10:59.842   837   908 D EGL_emulation: app_time_stats: avg=131.43ms min=13.87ms max=341.69ms count=8
+12-25 01:11:00.001  3132  3132 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:00.213  1538  1538 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.gunfold.game], userId:[0], reason:[package is added.].
+12-25 01:11:00.383  1538  1538 I AiAiEcho: AppFetcherImpl onPackageChanged com.gunfold.game.
+12-25 01:11:00.384  1538  2422 I AiAiEcho: AppIndexer Package:[com.gunfold.game] UserProfile:[0] Enabled:[true].
+12-25 01:11:00.384  1538  2422 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.gunfold.game], userId:[0], reason:[package is updated.].
+12-25 01:11:00.744  1611  2424 D EGL_emulation: app_time_stats: avg=1551.98ms min=75.64ms max=3420.74ms count=3
+12-25 01:11:00.938  3194  3194 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:01.121  1088  1678 D EGL_emulation: app_time_stats: avg=1603.80ms min=238.60ms max=2969.00ms count=2
+12-25 01:11:01.341   837   908 D EGL_emulation: app_time_stats: avg=499.71ms min=219.00ms max=995.70ms count=3
+12-25 01:11:01.915  3302  3302 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:02.555   837   908 D EGL_emulation: app_time_stats: avg=1214.23ms min=1214.23ms max=1214.23ms count=1
+12-25 01:11:02.643   521   550 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.searchwidget.GoogleSearchWidgetProvider} won't be persisted.
+12-25 01:11:02.646   521   550 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.searchwidget.GoogleSearchWidgetProvider} won't be persisted.
+12-25 01:11:02.861  1045  1045 D CarrierSvcBindHelper: onPackageModified: com.google.android.googlesdksetup
+12-25 01:11:02.889  1045  1335 D ImsResolver: maybeAddedImsService, packageName: com.google.android.googlesdksetup
+12-25 01:11:03.524  1840  2685 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-25 01:11:03.524  1840  2685 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-25 01:11:03.525  1840  2685 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-25 01:11:03.647   837   908 D EGL_emulation: app_time_stats: avg=1091.17ms min=1091.17ms max=1091.17ms count=1
+12-25 01:11:03.831  3534  3534 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:03.965   521   550 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.searchwidget.GoogleSearchWidgetProvider} won't be persisted.
+12-25 01:11:03.993   521   550 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.searchwidget.GoogleSearchWidgetProvider} won't be persisted.
+12-25 01:11:04.045  1088  1678 D EGL_emulation: app_time_stats: avg=276.19ms min=16.33ms max=2084.27ms count=10
+12-25 01:11:04.293   521   611 D ActivityManager: freezing 1651 com.google.android.googlesdksetup
+12-25 01:11:04.402  3598  3598 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:04.460  3611  3611 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:04.995  1538  1538 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.googlesdksetup.
+12-25 01:11:04.999   837   908 D EGL_emulation: app_time_stats: avg=1352.43ms min=1352.43ms max=1352.43ms count=1
+12-25 01:11:05.000  1538  2687 I AiAiEcho: AppIndexer Package:[com.google.android.googlesdksetup] UserProfile:[0] Enabled:[true].
+12-25 01:11:05.001  1538  2687 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.googlesdksetup], userId:[0], reason:[package is updated.].
+12-25 01:11:05.098  1088  1678 D EGL_emulation: app_time_stats: avg=210.30ms min=65.77ms max=369.01ms count=5
+12-25 01:11:05.399  1840  3491 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' by 'Google (Google Inc. (Google))' [CONTEXT service_id=301 ]
+12-25 01:11:06.085   837   908 D EGL_emulation: app_time_stats: avg=213.52ms min=3.81ms max=637.60ms count=5
+12-25 01:11:06.470  1088  1678 D EGL_emulation: app_time_stats: avg=1371.99ms min=1371.99ms max=1371.99ms count=1
+12-25 01:11:06.591  3854  3854 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:07.418  3927  3927 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:07.424   837   908 D EGL_emulation: app_time_stats: avg=144.65ms min=2.85ms max=573.12ms count=9
+12-25 01:11:08.104  3302  3343 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-25 01:11:08.108  3302  3343 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-25 01:11:08.124  3302  3343 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-25 01:11:08.447  4003  4003 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:09.630   837   908 D EGL_emulation: app_time_stats: avg=1102.83ms min=156.23ms max=2049.43ms count=2
+12-25 01:11:10.126  4112  4112 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:10.210  4122  4122 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:10.229  4140  4140 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:11.216  1840  4270 I BlockstoreStorage: Clearing Blockstore Data for package com.gunfold.game [CONTEXT service_id=258 ]
+12-25 01:11:11.446  4122  4206 I BugleSearch: Queues icing index rebuild work item. [CONTEXT class_name="IcingSyncManagerListener" ]
+12-25 01:11:11.812   837   908 D EGL_emulation: app_time_stats: avg=2182.48ms min=2182.48ms max=2182.48ms count=1
+12-25 01:11:12.950  1840  2682 I GoogleSettingsUtils: Updated ID in checkin_id_token file [CONTEXT service_id=130 ]
+12-25 01:11:16.877  1088  1678 D EGL_emulation: app_time_stats: avg=5202.70ms min=126.18ms max=10279.22ms count=2
+12-25 01:11:19.478  1088  1678 D EGL_emulation: app_time_stats: avg=2601.24ms min=2601.24ms max=2601.24ms count=1
+12-25 01:11:21.376   521  1815 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-25 01:11:21.400   837   871 V WindowManagerShell: Transition requested: android.os.BinderProxy@fc6d192 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=57404 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@46de763} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{8dddf60 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-25 01:11:21.403   521   552 I ActivityManager: Start proc 4516:com.gunfold.game/u0a192 for next-top-activity {com.gunfold.game/com.godot.game.GodotAppLauncher}
+12-25 01:11:21.421  4516  4516 I om.gunfold.game: Using CollectorTypeCC GC.
+12-25 01:11:21.422  4516  4516 W om.gunfold.game: Unexpected CPU variant for x86: x86_64.
+12-25 01:11:21.422  4516  4516 W om.gunfold.game: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-25 01:11:21.427   521  1800 D CoreBackPreview: Window{3ca1afb u0 Splash Screen com.gunfold.game}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d488f56, mPriority=0, mIsAnimationCallback=false}
+12-25 01:11:21.516  4516  4516 W ziparchive: Unable to open '/data/app/~~T5SRsq7wUB1hH06XCzOSsQ==/com.gunfold.game-f9sbTVRlpkQSS12CTGd1yQ==/base.dm': No such file or directory
+12-25 01:11:21.516  4516  4516 W ziparchive: Unable to open '/data/app/~~T5SRsq7wUB1hH06XCzOSsQ==/com.gunfold.game-f9sbTVRlpkQSS12CTGd1yQ==/base.dm': No such file or directory
+12-25 01:11:21.525   837   908 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-25 01:11:21.530  1088  1678 D EGL_emulation: app_time_stats: avg=675.83ms min=15.24ms max=1868.73ms count=3
+12-25 01:11:21.564   521   540 V WindowManager: Sent Transition #6 createdAt=12-25 01:11:21.361 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=57404 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{a417a06 Task{26dfae7 #8 type=standard A=10192:com.gunfold.game}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7b2f8c7 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-25 01:11:21.564   521   540 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a417a06 Task{26dfae7 #8 type=standard A=10192:com.gunfold.game}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xc3f8648 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{feabef4 Task{e2fe919 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x3a35ae9 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-25 01:11:21.678  4516  4516 D nativeloader: Configuring clns-6 for other apk /data/app/~~T5SRsq7wUB1hH06XCzOSsQ==/com.gunfold.game-f9sbTVRlpkQSS12CTGd1yQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~T5SRsq7wUB1hH06XCzOSsQ==/com.gunfold.game-f9sbTVRlpkQSS12CTGd1yQ==/lib/x86_64:/data/app/~~T5SRsq7wUB1hH06XCzOSsQ==/com.gunfold.game-f9sbTVRlpkQSS12CTGd1yQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.gunfold.game
+12-25 01:11:21.689  4516  4516 V GraphicsEnvironment: ANGLE GameManagerService for com.gunfold.game: false
+12-25 01:11:21.690  4516  4516 V GraphicsEnvironment: com.gunfold.game is not listed in per-application setting
+12-25 01:11:21.722  4516  4539 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-25 01:11:21.726  4516  4539 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-25 01:11:21.727  4516  4539 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-25 01:11:21.742  4516  4516 D GodotActivity: Project command line parameters: [--, --auto, --rounds=9, --level=hold, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-25 01:11:21.742  4516  4516 D GodotActivity: Launch intent Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } with parameters []
+12-25 01:11:21.759  4516  4516 V GodotActivity: Creating new Godot fragment instance.
+12-25 01:11:21.812  4516  4516 V Godot   : Initializing Godot plugin registry
+12-25 01:11:21.841  4516  4516 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
+12-25 01:11:21.841  4516  4516 V Godot   : InitEngine with params: [--, --auto, --rounds=9, --level=hold, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-25 01:11:21.877  4516  4516 V Godot   : Godot native layer initialization completed: true
+12-25 01:11:21.877  4516  4516 V Godot   : Setting up native layer with params: [--, --auto, --rounds=9, --level=hold, --xr-mode, off, --fullscreen]
+12-25 01:11:21.923  4516  4516 V Godot   : Godot native layer setup completed
+12-25 01:11:21.923  4516  4516 V Godot   : OnInitRenderView: GodotFragment{fa94ded} (5d78f4c0-160f-4433-8aff-e010bf503d93 id=0x7f07002c)
+12-25 01:11:21.954  4516  4516 D Godot   : Render view should be transparent: false
+12-25 01:11:21.954   837   908 D EGL_emulation: app_time_stats: avg=10141.93ms min=10141.93ms max=10141.93ms count=1
+12-25 01:11:21.955  4516  4516 E godot   : WARNING: Property not found: 'xr/shaders/enabled'.
+12-25 01:11:21.955  4516  4516 E godot   :    at: get_setting_with_override (core/config/project_settings.cpp:439)
+12-25 01:11:21.955  4516  4516 D Godot   : renderingDevice: opengl3 (ProjectSettings)
+12-25 01:11:21.955  4516  4516 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
+12-25 01:11:21.996  4516  4516 V Godot   : OnStart: GodotFragment{fa94ded} (5d78f4c0-160f-4433-8aff-e010bf503d93 id=0x7f07002c)
+12-25 01:11:22.003  4516  4516 V Godot   : OnResume: GodotFragment{fa94ded} (5d78f4c0-160f-4433-8aff-e010bf503d93 id=0x7f07002c)
+12-25 01:11:22.007  4516  4516 W OpenGLRenderer: Unknown dataspace 0
+12-25 01:11:22.028   521  1805 D CoreBackPreview: Window{51ae08e u0 com.gunfold.game/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9e8779a, mPriority=0, mIsAnimationCallback=false}
+12-25 01:11:22.044  4516  4537 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-25 01:11:22.044  4516  4537 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-25 01:11:22.122  4516  4543 W RegularContextFactory: creating OpenGL ES 3.0 context :
+12-25 01:11:22.137  4516  4537 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-25 01:11:22.171  4516  4543 I godot   : Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-25 01:11:22.301   521   540 W ziparchive: Unable to open '/data/app/~~T5SRsq7wUB1hH06XCzOSsQ==/com.gunfold.game-f9sbTVRlpkQSS12CTGd1yQ==/base.dm': No such file or directory
+12-25 01:11:22.313   521   540 I ActivityTaskManager: Displayed com.gunfold.game/com.godot.game.GodotAppLauncher for user 0: +935ms
+12-25 01:11:22.487   521  1805 I ImeTracker: com.gunfold.game:8f91f312: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 01:11:22.487   521  1805 I ImeTracker: com.gunfold.game:8f91f312: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 01:11:22.503  1455  1455 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.gunfold.game fieldId=0 fieldName=null extras=null}, false)
+12-25 01:11:22.968   837   908 D EGL_emulation: app_time_stats: avg=108.92ms min=13.26ms max=288.73ms count=9
+12-25 01:11:22.972   521   534 W InputManager-JNI: Input channel object '3ca1afb Splash Screen com.gunfold.game (client)' was disposed without first being removed with the input manager!
+12-25 01:11:22.972   521  1808 D CoreBackPreview: Window{3ca1afb u0 Splash Screen com.gunfold.game EXITING}: Setting back callback null
+12-25 01:11:23.039  4516  4546 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
+12-25 01:11:23.039  4516  4546 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
+12-25 01:11:23.040  4516  4546 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.gunfold.game/com.godot.game.GodotAppLauncher]#0) as ready
+12-25 01:11:23.465  4516  4543 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-25 01:11:23.467  4516  4543 D om.gunfold.game: PlayerBase::PlayerBase()
+12-25 01:11:23.467  4516  4543 D om.gunfold.game: TrackPlayerBase::TrackPlayerBase()
+12-25 01:11:23.472  4516  4543 I godot   : 
+12-25 01:11:23.671  4516  4537 D EGL_emulation: app_time_stats: avg=120.16ms min=0.50ms max=905.80ms count=10
+12-25 01:11:23.884  4122  4228 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
+12-25 01:11:23.959  4122  4218 W BugleAction: Null config in BugleSharedPrefs
+12-25 01:11:23.985  4122  4218 I BugleBackup: Registering preference change listener for "buglesub_1".
+12-25 01:11:24.201  4580  4580 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:24.296  4516  4543 V Godot   : OnGodotSetupCompleted
+12-25 01:11:25.131   837   908 D EGL_emulation: app_time_stats: avg=2163.18ms min=2163.18ms max=2163.18ms count=1
+12-25 01:11:25.325  1840  4426 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' by 'Google (Google Inc. (Google))' [CONTEXT service_id=301 ]
+12-25 01:11:25.359  4122  4243 I Bugle   : BugleStartup: Registering SIM change receiver...
+12-25 01:11:25.359  4122  4243 I Bugle   : BugleStartup: Updating app config...
+12-25 01:11:25.367  4122  4243 I Bugle   : BugleStartup: Done with SIM change receiver & app config.
+12-25 01:11:25.367  4122  4243 I Bugle   : BugleStartup: Handling shared prefs upgrade & Load MMS Configuration...
+12-25 01:11:25.684  4516  4543 V Godot   : OnGodotMainLoopStarted
+12-25 01:11:25.686   521   540 I ActivityTaskManager: Fully drawn com.gunfold.game/com.godot.game.GodotAppLauncher: +4s328ms
+12-25 01:11:25.686   521   540 W ziparchive: Unable to open '/data/app/~~T5SRsq7wUB1hH06XCzOSsQ==/com.gunfold.game-f9sbTVRlpkQSS12CTGd1yQ==/base.dm': No such file or directory
+12-25 01:11:25.941  4122  4228 I Bugle   : BugleStartup: Initializing RCS availability...
+12-25 01:11:25.963  4122  4228 I Bugle   : BugleStartup: Done with RCS availability.
+12-25 01:11:25.963  4122  4228 I Bugle   : BugleStartup: Done initializing with enabled individual init failures.
+12-25 01:11:26.035  4122  4219 W BugleAction: Null config in BugleSharedPrefs
+12-25 01:11:26.199   837   908 D EGL_emulation: app_time_stats: avg=1067.38ms min=1067.38ms max=1067.38ms count=1
+12-25 01:11:26.873  4122  4219 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
+12-25 01:11:27.008  4122  4241 W BugleAction: Null config in BugleSharedPrefs
+12-25 01:11:27.037  4122  4228 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
+12-25 01:11:27.120  4122  4246 W BugleAction: Null config in BugleSharedPrefs
+12-25 01:11:27.573   837   908 D EGL_emulation: app_time_stats: avg=1269.18ms min=1269.18ms max=1269.18ms count=1
+12-25 01:11:29.185  4846  4846 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:30.605  4122  4228 W BugleAction: Null config in BugleSharedPrefs
+12-25 01:11:30.619  4122  4227 W BugleAction: Null config in BugleSharedPrefs
+12-25 01:11:31.770  4122  4227 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
+12-25 01:11:31.779  4122  4247 W BugleAction: Null config in BugleSharedPrefs
+12-25 01:11:33.560  4516  4543 E godot   : WARNING: Failed to load cached shader, recompiling.
+12-25 01:11:33.560  4516  4543 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:628)
+12-25 01:11:34.880  4516  4543 D EGL_emulation: app_time_stats: avg=5569.04ms min=30.17ms max=11107.92ms count=2
+12-25 01:11:38.411  4516  4543 D EGL_emulation: app_time_stats: avg=3531.23ms min=3531.23ms max=3531.23ms count=1
+12-25 01:11:39.596  4516  4543 D EGL_emulation: app_time_stats: avg=585.58ms min=233.24ms max=937.92ms count=2
+12-25 01:11:40.658  4516  4543 D EGL_emulation: app_time_stats: avg=353.75ms min=46.86ms max=525.19ms count=3
+12-25 01:11:41.664  4516  4543 D EGL_emulation: app_time_stats: avg=502.88ms min=496.75ms max=509.00ms count=2
+12-25 01:11:42.399   837   908 D EGL_emulation: app_time_stats: avg=14826.41ms min=14826.41ms max=14826.41ms count=1
+12-25 01:11:42.784  5132  5132 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:42.922  4516  4543 D EGL_emulation: app_time_stats: avg=629.19ms min=566.76ms max=691.62ms count=2
+12-25 01:11:43.114  5184  5184 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:43.923  4516  4543 D EGL_emulation: app_time_stats: avg=333.69ms min=133.71ms max=451.36ms count=3
+12-25 01:11:45.170  5275  5275 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-25 01:11:45.222  4516  4543 D EGL_emulation: app_time_stats: avg=316.74ms min=61.58ms max=452.70ms count=3
+12-25 01:11:46.111  5184  5228 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-25 01:11:46.124  5184  5228 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-25 01:11:46.137  5184  5228 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-25 01:11:46.587  4516  4543 D EGL_emulation: app_time_stats: avg=454.45ms min=433.23ms max=495.11ms count=3
+12-25 01:11:47.937  4516  4543 D EGL_emulation: app_time_stats: avg=450.03ms min=361.98ms max=556.05ms count=3
+12-25 01:11:49.298  4516  4543 D EGL_emulation: app_time_stats: avg=453.51ms min=409.32ms max=484.32ms count=3
+12-25 01:11:49.757  5184  5228 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' by 'Google (Google Inc. (Google))' [CONTEXT service_id=301 ]
+12-25 01:11:50.702  4516  4543 D EGL_emulation: app_time_stats: avg=466.25ms min=438.68ms max=483.85ms count=3
+12-25 01:11:52.010  4516  4543 D EGL_emulation: app_time_stats: avg=435.87ms min=412.91ms max=454.40ms count=3
+12-25 01:11:53.304  4516  4543 D EGL_emulation: app_time_stats: avg=299.22ms min=53.67ms max=459.65ms count=3
+12-25 01:11:54.588  4516  4543 D EGL_emulation: app_time_stats: avg=641.87ms min=453.85ms max=829.90ms count=2
+12-25 01:11:55.936  4516  4543 D EGL_emulation: app_time_stats: avg=337.08ms min=54.60ms max=456.28ms count=4
+12-25 01:11:57.221  4516  4543 D EGL_emulation: app_time_stats: avg=287.18ms min=36.60ms max=427.82ms count=3
+12-25 01:11:58.379  4516  4543 D EGL_emulation: app_time_stats: avg=579.03ms min=435.00ms max=723.05ms count=2
+12-25 01:11:58.856  5184  5451 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' by 'Google (Google Inc. (Google))' [CONTEXT service_id=301 ]
+12-25 01:12:00.105  4516  4543 D EGL_emulation: app_time_stats: avg=430.74ms min=62.23ms max=818.19ms count=4
+12-25 01:12:00.124   837   908 D EGL_emulation: app_time_stats: avg=17724.41ms min=17724.41ms max=17724.41ms count=1
+12-25 01:12:01.449  4516  4543 D EGL_emulation: app_time_stats: avg=335.84ms min=49.57ms max=445.85ms count=4
+12-25 01:12:02.779  4516  4543 D EGL_emulation: app_time_stats: avg=664.85ms min=459.44ms max=870.26ms count=2
+12-25 01:12:04.150  4516  4543 D EGL_emulation: app_time_stats: avg=342.70ms min=53.35ms max=462.07ms count=4
+12-25 01:12:05.382  4516  4543 D EGL_emulation: app_time_stats: avg=287.03ms min=63.74ms max=408.86ms count=3
+12-25 01:12:06.675  4516  4543 D EGL_emulation: app_time_stats: avg=646.68ms min=459.03ms max=834.33ms count=2
+12-25 01:12:07.768  4516  4543 D EGL_emulation: app_time_stats: avg=364.33ms min=70.83ms max=543.07ms count=3
+12-25 01:12:09.094  4516  4543 D EGL_emulation: app_time_stats: avg=441.78ms min=428.93ms max=448.29ms count=3
+12-25 01:12:10.107  4516  4543 D EGL_emulation: app_time_stats: avg=506.61ms min=472.30ms max=540.93ms count=2
+12-25 01:12:11.597  4516  4543 D EGL_emulation: app_time_stats: avg=496.23ms min=439.69ms max=550.73ms count=3
+12-25 01:12:12.622   837   908 D EGL_emulation: app_time_stats: avg=12497.81ms min=12497.81ms max=12497.81ms count=1
+12-25 01:12:12.699  4516  4543 D EGL_emulation: app_time_stats: avg=551.36ms min=530.64ms max=572.08ms count=2
+12-25 01:12:13.832  4516  4543 D EGL_emulation: app_time_stats: avg=566.07ms min=557.53ms max=574.60ms count=2
+12-25 01:12:15.452  4516  4543 D EGL_emulation: app_time_stats: avg=809.85ms min=605.50ms max=1014.20ms count=2
+12-25 01:12:16.837  4516  4543 D EGL_emulation: app_time_stats: avg=346.22ms min=63.07ms max=453.45ms count=4
