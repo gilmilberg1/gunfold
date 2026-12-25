@@ -9,6 +9,7 @@ const CAP := 260
 var dead: Array = []         # [x, z, size, phase, step, age, side]: thrown back and burning away
 var card: CrowdMesh
 var iron: CrowdMesh           # those in armour, in a picture of their own
+var great: CrowdMesh         # giants, where a country has a picture of theirs
 var fall: CrowdMesh          # his drawn fall, for the nearest dead; the rest are simply thrown back
 const FALLS := 22
 var falling := 0
@@ -50,6 +51,11 @@ var bite := 2.6                        # how deep behind the front they still re
 var tag := PackedInt32Array()          # members of a planned wave, and the two ends of their path across the road
 var from_x := PackedFloat32Array()
 var to_x := PackedFloat32Array()
+var stone := PackedFloat32Array()     # seconds a gargoyle still stands as stone, and how often it will turn into it again
+var nerve := PackedInt32Array()
+var _rock := false                     # whether anybody here does
+const STONE := 1.7
+const BREAKS := ["tank", "heli", "rocket", "drum", "boom", "laser"]          # what stone doesn't stop
 var kinds: Array = []
 var kind_id := {}
 var near: Array[CrowdMesh] = []
@@ -62,7 +68,7 @@ var _step := PackedFloat32Array()
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	px.resize(CAP); pz.resize(CAP); home.resize(CAP); hp.resize(CAP); hit.resize(CAP)
-	phase.resize(CAP); size.resize(CAP); speed.resize(CAP); kind.resize(CAP); link.resize(CAP); burn.resize(CAP); cold.resize(CAP); armour.resize(CAP); tag.resize(CAP); from_x.resize(CAP); to_x.resize(CAP)
+	phase.resize(CAP); size.resize(CAP); speed.resize(CAP); kind.resize(CAP); link.resize(CAP); burn.resize(CAP); cold.resize(CAP); armour.resize(CAP); stone.resize(CAP); nerve.resize(CAP); tag.resize(CAP); from_x.resize(CAP); to_x.resize(CAP)
 	head.resize(GW * GH)
 	for name in world.monsters:
 		kind_id[name] = kinds.size()
@@ -75,6 +81,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 	if world.has("monster_cards"):
 		card = Cards.make(game, self, world.monster_cards, CAP, -2)
 		if world.has("trial"): iron = Cards.make(game, self, world.trial.brute, 40, -2)
+		if world.has("giant_cards"): great = Cards.make(game, self, world.giant_cards, 40, -2)
 		if world.has("monster_fall"): fall = Cards.make(game, self, world.monster_fall, FALLS, -3)
 		return
 	if world.has("monster_people"):       # with hide, muscle and a charge of their own (tools/crowdify.py)
@@ -99,7 +106,7 @@ func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
 	var d: Dictionary = kinds[k]
 	var i := n
 	n += 1
-	px[i] = x; pz[i] = z; home[i] = x; tag[i] = 0; burn[i] = 0.0; cold[i] = 0.0; armour[i] = 0.0
+	px[i] = x; pz[i] = z; home[i] = x; tag[i] = 0; burn[i] = 0.0; cold[i] = 0.0; armour[i] = 0.0; stone[i] = 0.0; nerve[i] = 0
 	hp[i] = d.hp * hp_scale; hit[i] = 0.0
 	phase[i] = game.rng.randf(); size[i] = d.size * game.rng.randf_range(0.9, 1.12)
 	speed[i] = d.speed * game.rng.randf_range(0.9, 1.1); kind[i] = k
@@ -118,6 +125,10 @@ func damage(i: int, amount: float) -> bool:
 	if armour[i] > 0.0:
 		if by in BULLETS: amount = maxf(amount * 0.15, amount - armour[i] * hide)
 		elif by in BOUGHT: amount *= 0.12
+	if stone[i] > 0.0 and amount < 9000.0 and not by in BREAKS: hit[i] = 0.25; return false
+	if nerve[i] > 0 and amount < 9000.0 and not by in BREAKS:
+		nerve[i] -= 1; stone[i] = STONE * game.rng.randf_range(0.85, 1.15); _rock = true; amount = minf(amount, hp[i] * 0.45)
+		game.audio.play("clank", 1.35, -13.0)
 	if game.arcade: dealt[by] = float(dealt.get(by, 0.0)) + minf(amount, hp[i])
 	hp[i] -= amount
 	hit[i] = 1.0
@@ -157,13 +168,20 @@ func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: 
 		if hp[i] <= 0.0 or pz[i] > 4.5:
 			n -= 1
 			px[i] = px[n]; pz[i] = pz[n]; home[i] = home[n]; hp[i] = hp[n]; hit[i] = hit[n]
-			phase[i] = phase[n]; size[i] = size[n]; speed[i] = speed[n]; kind[i] = kind[n]; tag[i] = tag[n]; burn[i] = burn[n]; cold[i] = cold[n]; armour[i] = armour[n]; from_x[i] = from_x[n]; to_x[i] = to_x[n]
+			phase[i] = phase[n]; size[i] = size[n]; speed[i] = speed[n]; kind[i] = kind[n]; tag[i] = tag[n]; burn[i] = burn[n]; cold[i] = cold[n]; armour[i] = armour[n]; stone[i] = stone[n]; nerve[i] = nerve[n]; from_x[i] = from_x[n]; to_x[i] = to_x[n]
 			continue
 		i += 1
 	head.fill(-1)
 	var fade := dt * 7.0
 	for j in n:
 		var h := hit[j]
+		if stone[j] > 0.0:
+			stone[j] -= dt
+			var c0 := int((px[j] - X0) / CX) + GW * int(pz[j] - Z0)
+			if c0 >= 0 and c0 < GW * GH: link[j] = head[c0]; head[c0] = j
+			hit[j] = maxf(0.0, h - fade); pz[j] += moved
+			if pz[j] > crew_front and pz[j] < crew_front + bite and absf(px[j] - crew_x) < crew_half + 0.45: touched.emit(j)
+			continue
 		var z := pz[j] + (moved + speed[j] * dt * rush * (0.45 if cold[j] > 0.0 else 1.0)) * (1.0 - (0.72 if armour[j] <= 0.0 and size[j] < 1.5 else 0.2) * h)          # the heavy ones hardly slow down under fire
 		var x := px[j]
 		var want := home[j]
@@ -194,6 +212,7 @@ func draw() -> void:
 	var sh: CrowdMesh = game.ground
 	if card:
 		card.begin(); if iron: iron.begin()
+		if great: great.begin()
 		var all := pz
 		var quick: Array = dead
 		if fall:
@@ -216,14 +235,16 @@ func draw() -> void:
 				card.dye(Color.WHITE)
 				continue
 			if armour[j] > 0.0 and iron:
-				iron.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, 0.0, hit[j] * 0.3, 0.1, 5.0 * (0.45 if cold[j] > 0.0 else 1.0))
+				iron.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, 0.0, hit[j] * 0.3, 0.1, 0.0 if stone[j] > 0.0 else 5.0 * (0.45 if cold[j] > 0.0 else 1.0))
 				iron.dye(Color(1.0, 0.7, 0.45) if burn[j] > 0.0 else (Color(0.6, 0.85, 1.0) if cold[j] > 0.0 else Color.WHITE))
 				if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.7, 1.0, 0.0, 0.0, 0.0, 0.0, 0.65)
 				continue
-			card.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, 0.0, hit[j], phase[j], _step[kind[j]] * (0.45 if cold[j] > 0.0 else 1.0))
-			card.dye(Color(1.0, 0.62, 0.30) if burn[j] > 0.0 else (Color(0.50, 0.80, 1.0) if cold[j] > 0.0 else Color.WHITE))
+			var who: CrowdMesh = great if great and size[j] > 1.5 else card
+			who.put(px[j], 0.0, pz[j], size[j] * (1.22 if size[j] > 1.5 else 1.0), 1.0, 0.0, 0.0, hit[j], phase[j], 0.0 if stone[j] > 0.0 else _step[kind[j]] * (0.45 if cold[j] > 0.0 else 1.0))
+			who.dye(Color(1.0, 0.62, 0.30) if burn[j] > 0.0 else (Color(0.50, 0.80, 1.0) if cold[j] > 0.0 else Color.WHITE))
 			if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.35, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
 		card.finish(); if iron: iron.finish()
+		if great: great.finish()
 		return
 	var light: bool = game.perf.step > 0
 	var near_to := LOD_Z if n < 60 and not light else (-5.0 if n < 90 and not light else -1.0)          # the bigger the crowd, the fewer get the finest shape

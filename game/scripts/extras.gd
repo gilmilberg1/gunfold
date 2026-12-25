@@ -61,8 +61,8 @@ func buy(u: String, side: float) -> void:
 	if u == "sentry" and _guns.is_empty():
 		for s: float in [-1.0, 1.0]:
 			var m: ShaderMaterial = game.props._sheet(0.5, -1)
-			var p: MeshInstance3D = game.props._picture(["res://worlds/storm/prize/sentry.png", 2.0, 2.0, 0.36], m); add_child(p); p.position = Vector3(s * 3.0, 0.0, -4.6)
-			_guns.push_back({"node": p, "sheet": m, "gun": 0.3 + 0.1 * s, "kick": 0.0, "x": s * 3.0, "t": 0.0})
+			var p: MeshInstance3D = game.props._picture(["res://worlds/storm/prize/sentry.png", 1.62, 2.23, 0.45], m, Rect2(1.0 / 3.0, 0, 1.0 / 3.0, 1)); add_child(p); p.position = Vector3(s * 2.8, 0.0, -4.6)
+			_guns.push_back({"node": p, "sheet": m, "gun": 0.3 + 0.1 * s, "kick": 0.0, "x": s * 2.8, "t": 0.0, "way": 0})
 	for g in _guns: if u == "sentry": g.t = 0.0
 	_t[u] = 1.0
 
@@ -248,9 +248,12 @@ func _step_guns(dt: float) -> void:
 			if hold.siege.boss.is_empty() or hold.siege.boss.z < -26.0: continue
 			to = Vector2(hold.siege.boss.x, hold.siege.boss.z)
 		g.gun = 0.19; g.kick = 1.0
-		g.sheet.set_shader_parameter("spin", clampf(-(to.x - g.x) * 0.035, -0.22, 0.22))
-		if hold.volley.n < Shots.CAP: hold.volley.shoot(g.x * 0.97, 1.1, -5.4, to.x - g.x, to.y + 5.4, hold.siege.hp() * (0.22 + 0.2 * own.sentry), 1, 0, 0, 0.0, 26.0, 1.0); hold.volley.who[hold.volley.n - 1] = "sentry"
-		game.fx.muzzle(g.x * 0.97, 1.45, -5.6, game.shot_color); game.audio.play("shot_rapid", 1.15, -9.0)
+		var lean: float = (to.x - g.x) / maxf(1.0, -4.6 - to.y)                                        # painted looking left, ahead and right; it stays with one until the next clearly fits better
+		if absf(lean - 0.42 * g.way) > 0.30:
+			g.way = clampi(roundi(lean / 0.42), -1, 1); g.sheet.set_shader_parameter("part", Vector4((g.way + 1) / 3.0, 0.0, 1.0 / 3.0, 1.0))
+		g.sheet.set_shader_parameter("spin", clampf(-(lean - 0.42 * g.way) * 0.12, -0.06, 0.06))
+		if hold.volley.n < Shots.CAP: hold.volley.shoot(g.x + 0.62 * g.way, 1.75, -5.4, to.x - g.x - 0.62 * g.way, to.y + 5.4, hold.siege.hp() * (0.22 + 0.2 * own.sentry), 1, 0, 0, 0.0, 26.0, 1.0); hold.volley.who[hold.volley.n - 1] = "sentry"
+		game.fx.muzzle(g.x + 0.05 + 0.66 * g.way, 2.0, -4.9, game.shot_color); game.audio.play("shot_rapid", 1.15, -9.0)
 
 func _step_shield(dt: float) -> void:
 	if own.shield <= 0 or charges <= 0 and _shown <= 0.0: _shield.hide(); return

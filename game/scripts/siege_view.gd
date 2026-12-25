@@ -23,20 +23,28 @@ func setup(s) -> void:
 	Steel.word(_boss, Words.say(game.world.words + ".boss"), 34, Rect2(160, 150, 400, 50), Color("#ff9a4a"))
 	var under := ColorRect.new(); under.color = Color(0.03, 0.035, 0.04, 0.85); under.position = Vector2(118, 204); under.size = Vector2(484, 26); under.mouse_filter = Control.MOUSE_FILTER_IGNORE; _boss.add_child(under)
 	_fill = NinePatchRect.new(); _fill.texture = Steel.tex("fill"); _fill.patch_margin_left = 9; _fill.patch_margin_right = 9; _fill.position = Vector2(121, 206); _fill.size = Vector2(478, 22); _fill.modulate = Color(1.0, 0.42, 0.3); _fill.mouse_filter = Control.MOUSE_FILTER_IGNORE; _boss.add_child(_fill)
+	for w in ["iron", "giant", "boss"]: _foe(w)
 	clear()
 
 func _plate(at: Vector2) -> Dictionary:
 	var c := Control.new(); c.size = Vector2(368, 168); c.position = at; c.pivot_offset = Vector2(184, 84); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; _page.add_child(c)
 	var o := {"all": c}
 	o.back = Steel.lay(c, Steel.tex("plate_wave"), 0, 0)
-	o.pic = Steel.lay(c, Steel.pic("foe_swarm"), 38, 36, 92, 92); o.pic.clip_contents = true
+	o.pic = Steel.lay(c, _foe("swarm"), 38, 36, 92, 92); o.pic.clip_contents = true
 	o.n = Steel.word(c, "", 50, Rect2(148, 26, 186, 64), Steel.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 	o.name = Steel.word(c, "", 25, Rect2(148, 88, 186, 40), Steel.AMBER, HORIZONTAL_ALIGNMENT_LEFT)
 	return o
 
+## the country's own picture of its creatures, or the common one
+func _foe(what: String) -> Texture2D:
+	var own := "res://worlds/%s/cards/foe_%s.webp" % [game.world.id, what]
+	if not _faces.has(what): _faces[what] = load(own) if ResourceLoader.exists(own) else Steel.pic("foe_" + what)
+	return _faces[what]
+var _faces := {}
+
 func _show(o: Dictionary, p: Dictionary) -> void:
-	o.pic.texture = Steel.pic("foe_" + p.what)
-	Steel.write(o.n, str(p.n) if p.what != "boss" else Words.say("arcade.foe.last")); Steel.write(o.name, Words.say("arcade.foe." + p.what))
+	o.pic.texture = _foe(p.what)
+	Steel.write(o.n, str(p.n) if p.what != "boss" else Words.say("arcade.foe.last")); Steel.write(o.name, Words.say(game.world.words + ".foe." + p.what))
 	o.back.texture = Steel.tex("plate_wave"); o.all.show(); o.all.modulate = Color.WHITE
 
 func clear() -> void:

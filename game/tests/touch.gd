@@ -6,18 +6,26 @@ var bad := 0
 
 func _initialize() -> void:
 	root.size = Vector2i(720, 1600)
-	game = load("res://main.tscn").instantiate(); root.add_child(game)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Arcade.SAVE))
+	game = load("res://main.tscn").instantiate(); root.add_child(game); set_deferred("current_scene", game)
 	RenderingServer.render_loop_enabled = false          # only the game matters here, not its picture
 	run.call_deferred()
 
 func run() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(Arcade.SAVE))
 	await _wait(1.0)
 	var m: Menus = game.hud.menus
 	_check("the title draws no bridge behind its painting", root.disable_3d)
 	await _tap(Vector2(250, 1450)); await _wait(0.6); _check("no shop before stage 10", m.main.is_visible_in_tree())
 	await _tap(Vector2(520, 1436)); await _wait(0.2); _check("sound off", not game.audio.on); await _tap(Vector2(520, 1436)); await _wait(0.2); _check("sound on", game.audio.on)
-	await _tap(PLAY); _check("PLAY opens stage 1", game.arcade != null and game.arcade.id == "hold" and game.arcade.siege.stage == 1)
+	await _tap(PLAY); await _wait(0.9); _check("PLAY opens the planet", m.world.is_visible_in_tree() and m.globe.land.id == "britain")
+	var lon: float = m.globe._lon; _touch(Vector2(300, 700), true); for i in 8: _drag(Vector2(300 + 20 * i, 700)); await _wait(0.02)
+	_touch(Vector2(440, 700), false); await _wait(0.1); _check("it turns with the finger", m.globe._lon < lon - 0.02); await _wait(1.0)
+	await _tap(Vector2(140, 1240)); _check("a stage further on stays closed", m.globe.stage == 1)
+	await _tap(Vector2(490, 1532)); await _wait(1.4); _check("GLOBE shows the whole planet", m.globe._near < 0.1 and not m.globe._w.fight.visible)
+	await _tap(_pin("europe")); await _wait(2.4); _check("a tap on Europe comes near again", m.globe._near > 0.9 and m.globe._w.fight.visible)
+	await _tap(_pin("france")); await _wait(1.5); _check("France is closed until Britain is held", m.globe.land.id == "france" and not m.globe._w.fight.visible)
+	await _tap(_pin("britain")); await _wait(1.5)
+	await _tap(FIGHT); _check("FIGHT opens stage 1", game.arcade != null and game.arcade.id == "hold" and game.arcade.siege.stage == 1)
 	await _wait(0.4)
 	var x: float = game.squad.want_x
 	_touch(Vector2(300, 1300), true); for i in 8: _drag(Vector2(300 + 12 * i, 1300)); await _wait(0.02)
@@ -38,7 +46,7 @@ func run() -> void:
 	game.arcade.coins = 70; game.arcade.won(Vector3(0, 1, -10)); await _wait(4.0); _check("Ironhorn's fall ends the run as a win", game.state == "won")
 	_check("coins and the stage are kept", Stages.coins() == 120 and Stages.reached() == 2)
 	await _tap(PLAY); await _wait(0.4); _check("NEXT STAGE is stage 2", game.state == "play" and game.arcade.siege.stage == 2)
-	game.menu(); await _wait(0.8); Arcade._keep("stage", "hold", 3); await _tap(PLAY); await _until(func(): return game.arcade.busy)
+	game.menu(); await _wait(0.8); Countries.put(3); await _tap(PLAY); await _wait(1.0); await _tap(FIGHT); await _until(func(): return game.arcade.busy)
 	_check("stage 3 begins with its new card, alone", game.arcade.view.offer == ["fan"]); await _wait(0.9); await _tap(Vector2(360, 818)); _check("it is taken", game.arcade.up.fan == 1 and not game.arcade.busy)
 	g = game.arcade.siege; await _until(func(): return g.state == "fight" and g.t > 2.2); game.arcade._have = 999.0; game.arcade._since = 9.0; await _until(func(): return game.arcade.busy)
 	_check("the full bar stops the fight for a choice", game.arcade.view.offer.size() == 2 and game.arcade.view.offer.has("fan") and game.arcade.view.offer.has("men")); await _wait(0.9); await _tap(Vector2(360, 600)); _check("one is taken", game.arcade.picks == 2)
@@ -52,14 +60,23 @@ func run() -> void:
 	await _wait(0.9); await _tap(PLAY); _check("RUN AGAIN after a lost run, and it is counted", game.state == "play" and game.arcade.kept.is_empty() and Arcade.record("hold").runs == before + 1)
 	game.menu(); await _wait(0.8); var had := Stages.coins()
 	await _tap(Vector2(620, 1436)); await _wait(0.7); await _tap(Vector2(360, 547)); await _wait(0.7); _check("any stage can be tried", m.tour.is_visible_in_tree())
-	await _tap(Vector2(500, 1016)); await _wait(0.7); _check("stage 10 opens the shop, with play money", m.shop.is_visible_in_tree() and Stages.coins() == 3000)
+	await _tap(Vector2(586, 646)); await _wait(0.7); _check("stage 10 opens the shop, with play money", m.shop.is_visible_in_tree() and Stages.coins() == 3000)
 	await _tap(Vector2(290, 830)); await _wait(0.2); await _tap(Vector2(360, 1228)); await _wait(0.2); _check("the saw is bought", Stages.owned() == ["saw"] and Stages.coins() == 2500)
 	await _tap(Vector2(505, 1420)); await _wait(0.5); _check("and stage 10 played with it", game.arcade.siege.stage == 10 and game.arcade.open_.has("saw"))
 	game.arcade.coins = 50; game.arcade.end("overrun"); await _wait(1.9); game.menu(); await _wait(0.8); _check("nothing of that visit is kept", Stages.coins() == had and Stages.reached() == 3 and Stages.now() == 3 and Stages.owned().is_empty())
-	Arcade._keep("stage", "hold", 10); Arcade._keep("coins", "hold", 600); game.menu(); await _wait(0.8); await _tap(Vector2(250, 1450)); await _wait(0.7); _check("the real shop opens at stage 10", m.shop.is_visible_in_tree())
+	Countries.put(10); Arcade._keep("coins", "hold", 600); game.menu(); await _wait(0.8); await _tap(Vector2(250, 1450)); await _wait(0.7); _check("the real shop opens at stage 10", m.shop.is_visible_in_tree())
 	await _tap(Vector2(160, 340)); await _wait(0.2); await _tap(Vector2(360, 1228)); await _wait(0.2); _check("a card is bought for good", Stages.owned() == ["fire"] and Stages.coins() == 350)
 	await _tap(Vector2(505, 1420)); await _wait(0.7); _check("the fusion book opens", m.book.is_visible_in_tree()); await _tap(Vector2(360, 1186)); await _wait(0.7); _check("and closes", m.shop.is_visible_in_tree())
 	await _tap(Vector2(200, 1420)); await _wait(0.7); _check("back to the menu", m.main.is_visible_in_tree())
+	await _tap(PLAY); await _wait(1.0); await _tap(Vector2(140, 1177)); _check("an earlier stage can be chosen", m.globe.stage == 1); await _tap(FIGHT); await _wait(0.4)
+	_check("and is played once more", game.arcade.siege.stage == 1); await _until(func(): return game.arcade.siege.state == "fight"); game.arcade.won(Vector3(0, 1, -10)); await _wait(4.0)
+	_check("winning it takes nothing away and goes on to the second", Countries.held("britain") == 9 and Stages.now() == 2); game.menu(); await _wait(0.8); _check("the menu stands where the fight goes on", Stages.now() == 10)
+	await _tap(PLAY); await _wait(1.0); await _tap(FIGHT); await _wait(0.4); _check("stage 10", game.arcade.siege.stage == 10 and game.world.id == "london")
+	await _until(func(): return game.arcade.siege.state == "fight"); game.arcade.won(Vector3(0, 1, -10)); await _wait(4.0); _check("Britain is held, the way to France is open", Countries.held("britain") == 10 and Countries.here() == "france")
+	await _tap(PLAY); await _wait(3.0); game = current_scene; m = game.hud.menus; _check("NEXT STAGE travels to Paris", game.world.id == "paris" and game.state == "play" and game.arcade.siege.stage == 11 and game.arcade.open_.has("fire"))
+	game.menu(); await _wait(0.8); await _tap(PLAY); await _wait(1.6); await _tap(_pin("britain")); await _wait(1.0); await _tap(FIGHT); await _wait(3.0); game = current_scene; m = game.hud.menus; _check("and back to London, for a stage already held", game.world.id == "london" and game.state == "play" and game.arcade.siege.stage == 10)
+	var c := ConfigFile.new(); c.load(Arcade.SAVE); c.erase_section("land"); c.set_value("stage", "hold", 7); c.save(Arcade.SAVE); Countries.chosen = 0; _check("progress of an earlier version is kept", Stages.reached() == 7 and Countries.held("britain") == 6 and Stages.owned() == ["fire"])
+	game.menu(); await _wait(0.8)
 	await _other(0); _check("the test level still opens", game.arcade == null and game.trial.on and game.state == "play")
 	game.menu(); await _wait(0.8); await _other(1); _check("level one still opens", game.arcade == null and not game.trial.on and game.state == "play")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Arcade.SAVE))
@@ -67,6 +84,10 @@ func run() -> void:
 	quit(bad)
 
 const PLAY := Vector2(360, 1250)
+const FIGHT := Vector2(360, 1362)
+func _pin(id: String) -> Vector2:
+	for p in game.hud.menus.globe._pins: if p.id == id: return p.all.position
+	return Vector2.ZERO
 func _stand(at: float) -> void: game.squad.x = at; game.squad.want_x = at
 func _skip() -> void: game.arcade.siege._queue.clear(); game.horde.n = 0; game.arcade._balls.clear(); game.arcade.siege._barrel = 999.0
 ## one of the earlier tries, behind MORE

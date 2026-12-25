@@ -17,20 +17,26 @@ static var _purse := 0            # and what is spent there is play money
 static var _trying: Array = []
 
 static func _at(list: Array, n: int) -> float: return float(list[clampi(n, 1, list.size()) - 1])
-static func waves(n: int) -> int: return int(_at(WAVES, n))
-static func crowd(n: int) -> float: return _at(CROWD, n)
-static func boss(n: int) -> float: return _at(BOSS, n)
-static func hard(n: int) -> float: return _at(HARD, n) * pow(1.09, maxi(0, n - HARD.size()))
+## a country may bring numbers of its own; the first one uses those above, and later ones their last
+static func _of(key: String, list: Array, n: int) -> float:
+	var l := Countries.of(n)
+	return _at(l[key], Countries.local(n)) if l.has(key) and l[key] is Array else _at(list, n)
+static func waves(n: int) -> int: return int(_of("waves", WAVES, n))
+static func crowd(n: int) -> float: return _at(CROWD, n) * (float(Countries.of(n).get("crowd", 1.0)) if quirk(n) != "" else 1.0)
+static func boss(n: int) -> float: return _of("boss", BOSS, n)
+static func hard(n: int) -> float: return _of("hard", HARD, n)
+## what the creatures of this country do that no others do, from the third stage of the campaign on
+static func quirk(n: int) -> String: return str(Countries.of(n).get("trait", "")) if n >= 3 else ""
 
 static func _arg(name: String) -> String:
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--%s=" % name): return a.split("=")[1]
 	return ""
-static func reached() -> int: return maxi(1, Arcade.saved("stage", "hold"))
+static func reached() -> int: return Countries.stage()
 static func now() -> int:
 	if Pilot.wanted(): return int(_arg("stage")) if _arg("stage") != "" else 1
-	return visit if visit > 0 else reached()
-static func jump(n: int) -> void: visit = n; _purse = 3000; _trying.clear()
-static func home() -> void: visit = 0
+	return visit if visit > 0 else (Countries.chosen if Countries.chosen > 0 else reached())
+static func jump(n: int) -> void: visit = n; Countries.chosen = 0; _purse = 3000; _trying.clear()
+static func home() -> void: visit = 0; Countries.chosen = 0
 
 static func shop() -> bool: return now() >= SHOP_AT
 static func owned() -> Array:

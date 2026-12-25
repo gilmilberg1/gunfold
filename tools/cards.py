@@ -182,7 +182,7 @@ def laser():
     w=.012+.055*np.clip(p.y-.2,0,1); on=np.clip((p.y-.22)/.05,0,1); d=np.abs(p.x-.5)/w; p.add(np.exp(-(d/3.2)**2)*on*.9,(.08,.65,1.1)); q=np.exp(-d**2)*on; p.a=p.a*(1-q[...,None])+q[...,None]*np.array([.88,.98,1.])
     p.glow(.5,.24,.16,(.5,.9,1.1),1.5); p.put(crop(A(80),0,.62),.5,.92,.40,shade=.8,rim=(0,8,(.3,1.,1.5))); p.embers(40,77,(.4,.85,1.),r=.007); return p
 def sentry():
-    p=Pic(at=(.6,.3)); p.put(D(171),.86,.36,.44,shade=.45,rim=warm); m=load(P_+'sentry.png'); m=m.crop(m.getbbox()); p.put(m,.46,.62,.88,shade=1.25,rim=warm)
+    p=Pic(at=(.6,.3)); p.put(D(171),.86,.36,.44,shade=.45,rim=warm); m=load(P_+'sentry.png').crop((512,0,768,352)); m=m.crop(m.getbbox()); p.put(m,.40,.60,.98,shade=1.25,rim=warm)
     p.embers(24,78,box=(.3,0,1,.5)); return p
 def shield():
     p=Pic((.2,.5,1.),(.5,.5),.42,True); p.put(crop(A(84),0,.80),.24,.82,.56,shade=.6,tint=(.8,.95,1.25)); p.put(crop(A(90),0,.80),.76,.82,.56,shade=.6,tint=(.8,.95,1.25)); p.put(crop(A(80),0,.80),.5,.80,.66,shade=1.,tint=(.9,1.,1.15))

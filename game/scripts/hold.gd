@@ -69,9 +69,9 @@ func setup(g, name: String) -> void:
 	volley.on_shot = _on_shot
 	volley.on_jump = _on_jump
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true; m.disable_fog = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_gem_mesh = CrowdMesh.make(self, _crystal(), m, 90); _coin_mesh = CrowdMesh.make(self, _coin(), m, 90)
+	_gem_mesh = CrowdMesh.make(self, _crystal(), m, 90); _coin_mesh = CrowdMesh.make(self, QuadMesh.new(), _coin_look(), 90)
 	_brute_card = Cards.make(game, self, game.world.boss.cards, 3, -2)
-	_boss_card = Cards.make(game, self, game.world.trial.brute, 1, -1)
+	_boss_card = Cards.make(game, self, game.world.get("boss_cards", game.world.trial.brute), 1, -1)
 	view = HoldView.new(); view.setup(self)
 	allies = HoldAllies.new(); add_child(allies); allies.setup(self)
 	extras = Extras.new(); add_child(extras); extras.setup(self)
@@ -86,6 +86,12 @@ func warm(on: bool) -> void:
 		for k in 2: volley.shoot(k, 1.3, -6.0, 0.0, -1.0, 1.0, 1, 0, 0, 0.0, 1.0, 1.0)
 		for p in _pops: p.l.text = "0123456789"; p.l.position = Vector3(0, 1, -30); p.l.show()
 
+func _coin_look() -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/coin.gdshader"); m.set_shader_parameter("picture", load("res://worlds/storm/prize/coin.png"))
+	m.set_shader_parameter("fog_color", Color(game.world.fog_color))
+	for k in ["fog_max", "fog_from", "fog_reach"]: m.set_shader_parameter(k, float(game.world.get(k, 60.0)))
+	return m
+
 func _crystal() -> ArrayMesh:
 	var v := PackedVector3Array(); var c := PackedColorArray()
 	var ring := [Vector3(0.62, 0, 0), Vector3(0, 0, 0.62), Vector3(-0.62, 0, 0), Vector3(0, 0, -0.62)]
@@ -98,23 +104,6 @@ func _crystal() -> ArrayMesh:
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	return m
 
-## a thick gold coin standing on its edge
-func _coin() -> ArrayMesh:
-	var v := PackedVector3Array(); var c := PackedColorArray()
-	var add := func(p: Array, col: Color): for q in p: v.push_back(q); c.push_back(col)
-	for k in 14:
-		var a := k * TAU / 14.0; var b := (k + 1) * TAU / 14.0
-		var p := Vector3(cos(a), sin(a), 0) * 0.95; var q := Vector3(cos(b), sin(b), 0) * 0.95
-		var lit := 0.72 + 0.28 * sin(a + 0.8)
-		for z: float in [-0.14, 0.14]:
-			var o := Vector3(0, 0, z)
-			add.call([p + o, q + o, p * 0.74 + o, q + o, q * 0.74 + o, p * 0.74 + o], Color("#ffd95e") * lit)
-			add.call([p * 0.74 + o, q * 0.74 + o, Vector3(0, 0, z * 0.7)], Color("#e89a1c").lerp(Color("#ffc23a"), lit))
-		add.call([p + Vector3(0, 0, -0.14), q + Vector3(0, 0, -0.14), p + Vector3(0, 0, 0.14), q + Vector3(0, 0, -0.14), q + Vector3(0, 0, 0.14), p + Vector3(0, 0, 0.14)], Color("#a8620c"))
-	var arr := []; arr.resize(Mesh.ARRAY_MAX); arr[Mesh.ARRAY_VERTEX] = v; arr[Mesh.ARRAY_COLOR] = c
-	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return m
-
 func begin() -> void:
 	for d in _drums: d.node.queue_free()
 	for b in _brutes: b.zone.queue_free(); game.clocked.erase(b.zone.material_override)
@@ -122,7 +111,7 @@ func begin() -> void:
 	_filled = 0; picks = 0; rage = 1.0; fury = 1.0; rich = 1; seen = 0; caught = 0; _have = 0.0; _debt = 0.0; _big = 0.0; _bolt = 0.0; _roll = 0.0; _rain = 0.0; _charge = 0.0; _spit = 0.0; _shards = 0
 	for u in UPS: up[u] = 0
 	super()
-	open_ = Stages.cards(); gift = Stages.gift(); coins = 0; view.clear(); allies.clear(); extras.clear()
+	quirk = Stages.quirk(Stages.now()); open_ = Stages.cards(); gift = Stages.gift(); coins = 0; view.clear(); allies.clear(); extras.clear()
 	volley.clear()
 	_base = game.squad.weapon.duplicate(); _base.rate = 3.4; _base.damage = 0.56; _base.turn = 0.10
 	_refit()
@@ -328,7 +317,24 @@ func killed(x: float, z: float, size: float) -> void:
 	elif size > 1.5:
 		bang(x, z, 2.4, 0.7); hurt(x, z, 2.4, _damage() * 10.0, "boom")
 		_drop(x, z, 1, 8)
-	else: _drop(x, z, int(_thin + rng.randf()), 1)
+	elif size > 0.68: _drop(x, z, int(_thin + rng.randf()), 1)
+	elif rng.randf() < 0.3: _drop(x, z, int(_thin + rng.randf()), 1)
+	if quirk == "shatter" and size > 0.92 and siege.wave > (3 if siege.stage == 3 else 2): _break_up(x, z, size, h.last_hard)
+
+## a creature of ice breaks into smaller ones, which are quick and frail; a giant into several of common size, and those once more
+func _break_up(x: float, z: float, size: float, hard: bool) -> void:
+	var h: Horde = game.horde
+	var big := size > 1.5
+	game.fx.quad(Vector3(x, 0.7, z + 0.3), 1.5 * size, 0.2, 3, Color("#bfe6ff"))
+	for k in 2:
+		if h.n >= Horde.CAP - 4 or z > -4.0: return
+		var i := h.n
+		h.spawn("small", clampf(x + (k - 0.5) * 0.9, -3.2, 3.2), z - 0.5 - rng.randf() * 0.4)
+		h.home[i] = clampf(x + (k - 0.5) * 1.8, -3.0, 3.0); h.phase[i] = rng.randf()
+		h.hp[i] = siege.hp() * (0.6 if big else 0.22)
+		if not big: h.size[i] = 0.62 * rng.randf_range(0.92, 1.1); h.speed[i] *= 1.25 if not hard else 1.0
+
+var quirk := ""                 # what the creatures of this country do
 
 # ---- gems
 
@@ -506,7 +512,7 @@ func won(p: Vector3) -> void:
 	Stages.earn(coins)
 	if not Pilot.wanted():
 		if fresh and Stages.visit == 0: _keep("best", id, score)
-		if Stages.visit == 0: _keep("stage", id, maxi(siege.stage + 1, saved("stage", id)))
+		if Stages.visit == 0: Countries.won(siege.stage)
 	game.win()
 
 # ---- choosing
@@ -602,7 +608,8 @@ func draw() -> void:
 	for g in _gems:
 		var a: float = game.time * 3.0 + g[3]
 		var size: float = 0.26 + 0.05 * minf(4.0, g[2] - 1)
-		(_coin_mesh if g[4] else _gem_mesh).put(g[0], 0.5 + 0.08 * sin(a * 1.7), g[1], size, cos(a), sin(a), 0.0, 0.0, 0.0, 0.0)
+		if g[4]: _coin_mesh.put(g[0], 0.5 + 0.08 * sin(a * 1.7), g[1], size, 1.0, 0.0, a * 0.27, 0.0, 0.0, 0.0)
+		else: _gem_mesh.put(g[0], 0.5 + 0.08 * sin(a * 1.7), g[1], size, cos(a), sin(a), 0.0, 0.0, 0.0, 0.0)
 		game.ground.put(g[0], 0.03, g[1], size * 1.6, 1.0, 0.0, 1.0, 0.0, 0.0, 0.5)
 	_gem_mesh.finish(); _coin_mesh.finish()
 	_brute_card.begin()
@@ -613,7 +620,7 @@ func draw() -> void:
 	_boss_card.begin()
 	if not siege.boss.is_empty():
 		var b: Dictionary = siege.boss
-		_boss_card.put(b.x, 0.0, b.z, 2.75, 1.0, 0.0, 0.0, b.hit * 0.4, 0.2, 5.0 if b.angry else 3.6)
+		_boss_card.put(b.x, 0.0, b.z, 3.2 if game.world.has("creatures") else 2.75, 1.0, 0.0, 0.0, b.hit * 0.4, 0.2, 5.0 if b.angry else 3.6)
 		game.ground.put(b.x, 0.03, b.z + 0.3, 4.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.75)
 	_boss_card.finish()
 
@@ -637,19 +644,23 @@ func shares() -> Dictionary:
 		if has(f): d[f] = float(d.get(f, 0.0)) + float(d.get(FUSE[f][0], 0.0)) + float(d.get(FUSE[f][1], 0.0)); d.erase(FUSE[f][0]); d.erase(FUSE[f][1])
 	return d
 
+func _boss_name() -> String: return Words.say(game.world.words + ".boss").capitalize()
+
 ## what the next stage brings
 func _next() -> String:
 	var n: int = siege.stage + 1
 	if Stages.FIRST.has(n): return Words.say("arcade.why.won_card", HoldView.say(Stages.FIRST[n], 0))
-	return Words.say("arcade.why.won_shop") if n == Stages.SHOP_AT else Words.say("arcade.why.won_try", n)
+	if n == Stages.SHOP_AT: return Words.say("arcade.why.won_shop")
+	if n > Countries.last(): return Words.say("arcade.why.won_all")
+	return Words.say("arcade.why.won_land", Countries.of(n).name) if Countries.local(n) == 1 else Words.say("arcade.why.won_try", n)
 
 ## [what happened, what to try]: the one thing that would have helped most
 func lesson() -> Array:
-	if over == "held": return [Words.say("arcade.why.won", siege.stage), _next()]
+	if over == "held": return [Words.say("arcade.why.won", [_boss_name(), siege.stage]), _next()]
 	var last: Dictionary = {}
 	for e in siege.log_: if e.has("buy"): last = e
 	if not last.is_empty() and last.wave == siege.wave and siege.plan.what == "swarm" and last.men - last.price < 10: return [Words.say("arcade.why.poor", last.men - last.price), Words.say("arcade.why.poor_try")]
-	if siege.wave > siege.last and game.squad.rank == 1: return [Words.say("arcade.why.boss"), Words.say("arcade.why.boss_try")]
+	if siege.wave > siege.last and game.squad.rank == 1: return [Words.say("arcade.why.boss", _boss_name()), Words.say("arcade.why.boss_try")]
 	var all := 0
 	for k in lost: all += lost[k]
 	var marked := int(lost.get("brute", 0)) + int(lost.get("ball", 0))

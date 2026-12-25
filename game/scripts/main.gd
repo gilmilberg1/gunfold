@@ -62,9 +62,10 @@ func follow_time(m: ShaderMaterial) -> ShaderMaterial:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	level = _json(LEVELS[1])
+	level = _json(LEVELS[1]); level.world = Countries.of(Stages.now()).world
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--level="): level = _json("res://levels/%s.json" % a.trim_prefix("--level="))
+	if level.get("game", "") == "hold": level.world = Countries.of(Stages.now()).world
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--mark="): mark = float(a.trim_prefix("--mark="))
 		if a.begins_with("--stop="): stop_at = float(a.trim_prefix("--stop="))
@@ -72,6 +73,7 @@ func _ready() -> void:
 		if a.begins_with("--rank="): level.start_rank = int(a.trim_prefix("--rank="))
 		if a.begins_with("--crew="): level.start_crew = int(a.trim_prefix("--crew="))
 	world = _json("res://worlds/%s/world.json" % level.world)
+	Creatures.fill(world)
 	if world.has("camera"):
 		var c: Dictionary = world.camera
 		cam_down = c.down; cam_one = Vector3(0, c.one[0], c.one[1]); cam_many = Vector3(0, c.many[0], c.many[1])
@@ -119,6 +121,11 @@ func _ready() -> void:
 	_choose_game()
 	reset()
 	hud.show_title()
+	if Countries.travels:
+		Countries.travels = false; hud.menus.leave(Countries.of(Stages.now()))
+		while _warm > 0: await get_tree().process_frame
+		for k in 2: await get_tree().process_frame
+		start()
 	if Pilot.wanted():
 		pilot = Pilot.new(); add_child(pilot); pilot.setup(self)
 
@@ -195,6 +202,10 @@ func pick(i: int) -> void:
 	start()
 
 func start() -> void:
+	if level.get("game", "") == "hold" and not Pilot.wanted() and world.id != Countries.of(Stages.now()).world:
+		Countries.travels = true; get_tree().paused = false; hud.menus.leave(Countries.of(Stages.now()))
+		for k in 3: await get_tree().process_frame
+		get_tree().reload_current_scene(); return
 	if _warm > 0: _warm = 0; _cooled()
 	state = "play"
 	reset()

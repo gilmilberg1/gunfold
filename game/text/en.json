@@ -83,7 +83,13 @@
   "rank2": "TROOPERS",
   "rank3": "COMMANDOS",
   "brute": "IRONHIDE",
-  "weak": "WEAK SPOT!"
+  "weak": "WEAK SPOT!",
+  "foe": {
+   "swarm": "SWARM",
+   "iron": "IRONHIDES",
+   "giant": "GIANTS",
+   "boss": "IRONHORN"
+  }
  },
  "gate_more": "ADD\n%d",
  "gate_less": "LOSE\n%d",
@@ -285,14 +291,16 @@
    "crowd_try": "%s did least: give its place to something else",
    "poor": "You had %d men left when the swarm came",
    "poor_try": "Count the wave first: a swarm calls for many men",
-   "boss": "Ironhorn's armour ate your bullets",
+   "boss": "%s's armour ate your bullets",
    "boss_try": "Raise your men in rank before the last wave",
-   "won": "Ironhorn is down. Stage %d is yours",
-   "won_try": "Stage %d: the same bridge, tougher demons",
+   "won": "%s is down. Stage %d is yours",
+   "won_try": "Stage %d: the same bridge, tougher creatures",
    "won_card": "The next stage brings a power-up: %s",
    "won_shop": "The shop opens in the next stage",
    "rank_try": "Walk through a soldier gate: stronger men hit harder",
-   "men_try": "The harder side brings more men: dare it earlier"
+   "men_try": "The harder side brings more men: dare it earlier",
+   "won_land": "The way is open to %s",
+   "won_all": "Every open country is yours. More are coming"
   },
   "names": {
    "tank": "TANK",
@@ -321,7 +329,7 @@
   "wave_done": "WAVE %d OF %d HELD",
   "standing": "%d MEN STANDING",
   "fell": "FELL IN WAVE %d OF %d",
-  "fell_boss": "FELL TO IRONHORN",
+  "fell_boss": "FELL TO %s",
   "wave": "WAVE %d OF %d",
   "paid": "PAID %d",
   "blocked": "BLOCKED",
@@ -330,5 +338,27 @@
   "double": "DOUBLED!",
   "shoot": "SHOOT IT OPEN",
   "stage": "STAGE %d"
+ },
+ "london": {
+  "name": "London",
+  "boss": "GLACIER",
+  "brute": "ICEHIDE",
+  "foe": {
+   "swarm": "SWARM",
+   "iron": "ICEHIDES",
+   "giant": "GIANTS",
+   "boss": "GLACIER"
+  }
+ },
+ "paris": {
+  "name": "Paris",
+  "boss": "NOCTURNE",
+  "brute": "IRONWING",
+  "foe": {
+   "swarm": "GARGOYLES",
+   "iron": "IRONWINGS",
+   "giant": "GIANTS",
+   "boss": "NOCTURNE"
+  }
  }
 }

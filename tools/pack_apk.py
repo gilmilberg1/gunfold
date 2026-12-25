@@ -5,6 +5,19 @@ godot,out,vname,vcode,ks,pf=sys.argv[1:7]; root=os.path.dirname(os.path.dirname(
 tmp=tempfile.mkdtemp(); pck=f'{tmp}/game.zip'
 r=subprocess.run([godot,'--headless','--path',f'{root}/game','--export-pack','Android',pck],capture_output=True,text=True)
 if not os.path.exists(pck): sys.exit(r.stdout[-3000:]+r.stderr[-3000:])
+def renamed(b,at,to):
+    """another text in the manifest's table of strings, however long it is"""
+    size=struct.unpack_from('<I',b,12)[0]; n,styles,flags,start,_=struct.unpack_from('<IIIII',b,16); off=struct.unpack_from(f'<{n}I',b,36); assert styles==0
+    end=lambda i: off[i+1] if i+1<n else size-start
+    order=sorted(range(n),key=lambda i:off[i]); nxt={i:(off[order[j+1]] if j+1<n else size-start) for j,i in enumerate(order)}
+    body=bytearray(); new=[0]*n
+    for i in order:
+        new[i]=len(body)
+        if i==at: e=to.encode('utf8' if flags&256 else 'utf-16le'); body+=(bytes([len(to),len(e)])+e+b'\0') if flags&256 else struct.pack('<H',len(to))+e+b'\0\0'
+        else: body+=b[8+start+off[i]:8+start+nxt[i]]
+    while len(body)%4: body+=b'\0'
+    head=bytearray(b[8:8+start]); struct.pack_into('<I',head,4,start+len(body)); struct.pack_into(f'<{n}I',head,28,*new)
+    o=bytearray(b[:8])+head+body+b[8+size:]; struct.pack_into('<I',o,4,len(o)); return o
 def manifest(b):
     """bump the version inside Android's binary manifest: the code is a number, the name a string of the same length"""
     b=bytearray(b); n=struct.unpack_from('<I',b,16)[0]; flags,start=struct.unpack_from('<II',b,24); off=struct.unpack_from(f'<{n}I',b,36); names=[]; base=8+start
@@ -21,7 +34,7 @@ def manifest(b):
                 q=p+16+a0+i*asz; name=struct.unpack_from('<I',b,q+4)[0]
                 if name==idx.get('versionCode'): struct.pack_into('<I',b,q+16,int(vcode))
                 if name==idx.get('versionName'):
-                    s,sp,k=names[struct.unpack_from('<I',b,q+16)[0]]; assert len(s)==len(vname),(s,vname); e=vname.encode('utf8' if k=='u8' else 'utf-16le'); b[sp:sp+len(e)]=e
+                    b=renamed(b,struct.unpack_from('<I',b,q+16)[0],vname); break          # everything after it has moved
             break
         p+=size
     return bytes(b)

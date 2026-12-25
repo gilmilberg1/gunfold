@@ -95,20 +95,29 @@ func _real(world: Dictionary) -> void:
 	var bays := CrowdMesh.make(self, GMesh.load_mesh(b.bay), m, 14)
 	bays.custom_aabb = AABB(Vector3(-8, -2, -130), Vector3(16, 14, 160))
 	bays.begin()
-	for i in 12: bays.put(0, 0, 20.0 - i * side_every, 1.0, 1.0, 0.0, 0, 0, 0, 0)
+	var near := 3 if b.has("bay_far") else 12          # a bay with much small work on it is only drawn close by; further off a plainer one takes over
+	for i in near: bays.put(0, 0, 20.0 - i * side_every, 1.0, 1.0, 0.0, 0, 0, 0, 0)
 	bays.finish()
 	riding.push_back([bays, 10.0])
+	if near < 12:
+		bays = CrowdMesh.make(self, GMesh.load_mesh(b.bay_far), m, 14)
+		bays.custom_aabb = AABB(Vector3(-8, -2, -130), Vector3(16, 14, 160))
+		bays.begin()
+		for i in range(near, 12): bays.put(0, 0, 20.0 - i * side_every, 1.0, 1.0, 0.0, 0, 0, 0, 0)
+		bays.finish()
+		riding.push_back([bays, 10.0])
 	if b.has("tail"):            # deep in the haze one stretched piece stands in for all the rest
 		var t := MeshInstance3D.new(); t.mesh = bays.multimesh.mesh; t.material_override = m; t.position.z = -104.0 - 130.0; t.scale = Vector3(1, 1, 26); add_child(t)
 	for part in b.get("spans", []):
 		var pm: ShaderMaterial = m.duplicate()
 		pm.set_shader_parameter("atlas", load(part.picture))
-		var c := CrowdMesh.make(self, GMesh.load_mesh(part.mesh), pm, 8)
-		c.custom_aabb = AABB(Vector3(-12, -4, -400), Vector3(24, 40, 480))
-		c.begin()
-		for i in int(part.count): c.put(0, 0, float(part.get("shift", 0.0)) + 60.0 - i * 60.0, 1.0, 1.0, 0.0, 0, 0, 0, 0)
-		c.finish()
-		riding.push_back([c, 60.0])
+		for far in ([false, true] if part.has("far") else [false]):
+			var c := CrowdMesh.make(self, GMesh.load_mesh(part.far if far else part.mesh), pm, 8)
+			c.custom_aabb = AABB(Vector3(-12, -4, -400), Vector3(24, 40, 480))
+			c.begin()
+			for i in range(2 if far else 0, 2 if part.has("far") and not far else int(part.count)): c.put(0, 0, float(part.get("shift", 0.0)) + 60.0 - i * 60.0, 1.0, 1.0, 0.0, 0, 0, 0, 0)
+			c.finish()
+			riding.push_back([c, 60.0])
 	if b.has("fires"):
 		burning = b.fires
 		var fm := ShaderMaterial.new(); fm.shader = load("res://shaders/flame.gdshader"); fm.render_priority = -1
@@ -127,6 +136,7 @@ func _real(world: Dictionary) -> void:
 	sea.set_shader_parameter("waves", load(b.waves))
 	for k in ["deep", "sky_low", "sky_high", "horizon"]: sea.set_shader_parameter(k, Color(b[k]))
 	sea.set_shader_parameter("rough", b.rough)
+	if b.has("floes"): sea.set_shader_parameter("floes", load(b.floes)); sea.set_shader_parameter("floe_size", float(b.get("floe_size", 100.0)))
 	if b.has("sun"):
 		sea.set_shader_parameter("sun_dir", Vector3(b.sun[0], b.sun[1], b.sun[2])); sea.set_shader_parameter("sun_color", Color(b.sun_color)); sea.set_shader_parameter("sun_wide", b.sun_wide); sea.set_shader_parameter("sun_much", b.sun_much)
 		_dissolve(sea, world)      # the sea fades into whatever the far picture shows just above the waterline

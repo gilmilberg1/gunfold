@@ -189,5 +189,36 @@ def cell_on(): k.frame(100,300,136,136,9,34,13,gold,15,3); save('cell_on',84,284
 def btn_buy(): button(100,620,520,140,'BUY',58); save('btn_buy',80,600,560,190)
 @piece
 def btn_take(): button(100,620,520,140,'PLAY',58); save('btn_take',80,600,560,190)
+def padlock(x,y,r,z):
+    k.shape([[(x-r*.62,y-r*.05),(x+r*.62,y-r*.05),(x+r*.62,y+r*.72),(x-r*.62,y+r*.72)]],z,r*.3,steel,r*.08); k.shape([k.disc(x,y-r*.12,r*.52),k.disc(x,y-r*.12,r*.32)],z-1,r*.2,steel,r*.05); k.shape([k.disc(x,y+r*.33,r*.14)],z+r*.3,1,dark,.2)
+def pin(n,rim,lock=False,lamp=False):
+    x,y=140,340; k.shape([k.disc(x,y,46)],20,20,gun,5); k.shape([k.disc(x,y,41),k.disc(x,y,31)],24,12,rim,2.5); k.shape([k.disc(x,y,31)],20,6,dark,1)
+    if lamp: k.shape([k.disc(x,y,30),k.disc(x,y,27)],27,3,ambs,.8)
+    if lock: padlock(x,y,24,26)
+    save(n,80,280,120,130)
+@piece
+def pin_open(): pin('pin_open',gold,lamp=True)
+@piece
+def pin_shut(): pin('pin_shut',steel,True)
+@piece
+def panel_land():
+    k.box(30,1000,660,452,18,22,gun,34,6); k.frame(44,1014,632,424,7,26,10,steel,27,3); k.box(60,1030,600,392,20,4,dark,20,2)
+    for sx in(32,668): k.box(sx,1180,20,110,30,12,haz,4,2)
+    k.box(84,1130,552,4,23,3,ambs,1,.5); save('panel_land',14,984,692,490)
+@piece
+def btn_fight(): button(100,620,520,140,'FIGHT',62); save('btn_fight',80,600,560,190)
+def num(n,rim,face): k.frame(100,300,96,62,6,24,9,rim,12,2.5); k.box(107,307,82,48,20,4,face,8,1.5); save(n,90,290,116,84)
+@piece
+def num_on(): num('num_on',gold,orange)
+@piece
+def num_done(): num('num_done',steel,gun)
+@piece
+def num_shut(): num('num_shut',gun,dark)
+@piece
+def tag(): k.box(100,300,240,50,22,10,gun,12,3); k.box(106,306,228,38,31,2,dark,8,1); save('tag',88,290,264,74)
+@piece
+def btn_globe(): button(100,620,236,96,'GLOBE',34,False); save('btn_globe',84,604,268,138)
+@piece
+def btn_menu_s(): button(100,620,236,96,'MENU',34,False); save('btn_menu_s',84,604,268,138)
 if __name__=='__main__':
     for n in (list(P) if sys.argv[1]=='all' else sys.argv[1].split(',')): scene(); P[n]()

@@ -8,7 +8,7 @@ uniform vec3 fog_color : source_color = vec3(0.8);
 uniform float fog_max = 0.8;
 uniform float fog_from = 22.0;
 uniform float fog_reach = 75.0;
-uniform sampler2D light : source_color, filter_linear_mipmap_anisotropic, repeat_enable;   // sun and shadows over one whole span, 60 m
+uniform sampler2D light : source_color, filter_linear_mipmap, repeat_enable;   // sun and shadows over one whole span, 60 m
 uniform vec3 gain = vec3(0.0);     // above zero: the road picture holds no light of its own
 varying vec2 uv;
 varying float hz;

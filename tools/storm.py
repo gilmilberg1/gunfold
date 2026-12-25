@@ -5,7 +5,7 @@ from kit import *
 import numpy as np
 from PIL import Image
 reset(); kit_fog=None
-OUT,WHAT=sys.argv[1],sys.argv[2]; os.makedirs(OUT,exist_ok=True); SPP=int(os.environ.get('SPP','32')); SIZE=int(os.environ.get('SIZE','1024')); BAY=10.; SPAN=60.; EXPO=1.0
+OUT,WHAT=sys.argv[1],sys.argv[2]; os.makedirs(OUT,exist_ok=True); SPP=int(os.environ.get('SPP','32')); SIZE=int(os.environ.get('SIZE','1024')); BAY=10.; SPAN=60.; EXPO=1.0; ICE=os.environ.get('WORLD')=='ice'
 CAMD=Vector((0,-math.cos(math.radians(22)),math.sin(math.radians(22))))
 def light():
     # low, warm, from the left and ahead; the rest of the sky is cold cloud
@@ -14,8 +14,18 @@ def light():
     w=bpy.data.worlds.new('w'); bpy.context.scene.world=w; w.use_nodes=True; N=w.node_tree.nodes; L=w.node_tree.links; bg=N['Background']; tc=N.new('ShaderNodeTexCoord'); s=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'],s.inputs[0])
     r=N.new('ShaderNodeMapRange'); r.inputs[1].default_value=-1; r.inputs[2].default_value=1; L.new(s.outputs[0],r.inputs[0]); c=N.new('ShaderNodeValToRGB'); L.new(r.outputs[0],c.inputs[0]); q=c.color_ramp.elements; q[0].color=(.95,.62,.40,1); q[1].color=(.30,.42,.55,1); q[1].position=.75; m=c.color_ramp.elements.new(.4); m.color=(.52,.52,.55,1)
     L.new(c.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=1.15
+_light=light
+def light():
+    _light()
+    if not ICE: return
+    o=bpy.data.objects['sun']; o.data.energy=4.2; o.data.color=(1,.84,.68); w=bpy.context.scene.world.node_tree.nodes
+    for n in w:
+        if n.type=='VALTORGB':
+            for e,c in zip(n.color_ramp.elements,((.95,.90,.86),(.55,.72,.95),(.42,.60,.88),(.40,.58,.86))): e.color=(*c,1)
+        if n.type=='BACKGROUND': n.inputs[1].default_value=1.35
 def worn(name,cols,rough=.6,metal=0,rust=0,edge=.6,ecol='#9a9d9c',streak=0,bump=.5,scale=1.0,grime=.6):
     """colour that changes from patch to patch, rust and runs of dirt, bright worn edges"""
+    if ICE: rust*=.3
     m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; N=nt.nodes; L=nt.links; p=N['Principled BSDF']; g=N.new('ShaderNodeNewGeometry')
     def nz(sc,det=6,ro=.6,st=(1,1,1),off=0):
         t=N.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=sc*scale; t.inputs['Detail'].default_value=det; t.inputs['Roughness'].default_value=ro; mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=st; mp.inputs['Location'].default_value=(off,off*2.3,off*.7); L.new(g.outputs['Position'],mp.inputs[0]); L.new(mp.outputs[0],t.inputs['Vector']); return t.outputs[0]
@@ -35,11 +45,36 @@ def worn(name,cols,rough=.6,metal=0,rust=0,edge=.6,ecol='#9a9d9c',streak=0,bump=
     if rust: rr=mt('MULTIPLY',rg(nz(1.9,8,.72,(1,1,.55),5),.52,.62),rust); c=mx(c,mx('#6b3417','#8c4a20',rg(nz(14,4),.4,.6)),rr)
     if edge:
         bv=N.new('ShaderNodeBevel'); bv.samples=6; bv.inputs['Radius'].default_value=.02; d=N.new('ShaderNodeVectorMath'); d.operation='DOT_PRODUCT'; L.new(bv.outputs[0],d.inputs[0]); L.new(g.outputs['Normal'],d.inputs[1]); c=mx(c,ecol,mt('MULTIPLY',rg(d.outputs['Value'],.985,.86),mt('MULTIPLY',rg(nz(7,5,.7,off=2),.36,.56),edge)))
+    if ICE:             # snow lies on whatever faces up, frost clings to the rest
+        c=mx(c,'#8fa3b5',mt('MULTIPLY',rg(nz(3.1,7,.7,off=21),.44,.62),.42)); q=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'],q.inputs[0]); up_=mt('ADD',q.outputs[2],mt('MULTIPLY',nz(2.3,5,.6,off=31),.55)); c=mx(c,'#e6edf5',rg(up_,.72,.98))
     L.new(c,p.inputs['Base Color']); p.inputs['Roughness'].default_value=rough; p.inputs['Metallic'].default_value=metal; b=N.new('ShaderNodeBump'); b.inputs['Strength'].default_value=bump; b.inputs['Distance'].default_value=.015; L.new(nz(20,6,.7),b.inputs['Height']); L.new(b.outputs[0],p.inputs['Normal']); return m
+snow_m=worn('snow_m',('#e9eff6','#d3deea'),.9,edge=0,grime=0,bump=.35)
 steel=worn('steel',('#4a4e4f','#3b3e40'),.5,.35,rust=.55,edge=.7,ecol='#a3a29c',streak=.55); steel2=worn('steel2',('#3d4143','#303335'),.55,.35,rust=.45,streak=.5); conc=worn('conc',('#8b867c','#726d64'),.9,edge=.5,ecol='#b5afa3',streak=.75,bump=.9,grime=.75); cable=worn('cable',('#2b2d2e','#222425'),.6,.3,edge=0); bag=worn('bag',('#9a8259','#7d6845'),.95,edge=0,bump=1.,scale=2.2,grime=.5); rub=worn('rub',('#6d685f','#4b4741'),.95,edge=.3,bump=1.); rebar=worn('rebar',('#5b3520','#43281a'),.7,rust=.6,edge=0)
 gate_=worn('gate_',('#3c4247','#2f3439'),.45,.4,edge=.8,ecol='#b7bcbd',grime=.3,bump=.25); slot=worn('slot',('#0b0d10','#0b0d10'),.5,edge=0,grime=0)
 def flat_(n,c):
     m=bpy.data.materials.new(n); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(*C(c),1); b.inputs['Roughness'].default_value=1; b.inputs['Specular IOR Level'].default_value=0; return m
+if ICE:
+    ice_m=bpy.data.materials.new('ice'); ice_m.use_nodes=True; _b=ice_m.node_tree.nodes['Principled BSDF']; _b.inputs['Base Color'].default_value=(.62,.80,.93,1); _b.inputs['Roughness'].default_value=.18; _b.inputs['Emission Color'].default_value=(.45,.68,.9,1); _b.inputs['Emission Strength'].default_value=.10
+def icicles(p,rn,ends,hi,long=.55):
+    """rows of ice hanging along a line from ends[0] to ends[1]"""
+    if not ICE: return
+    a,b=Vector(ends[0]),Vector(ends[1]); n=int((b-a).length/.17)
+    for i in range(n):
+        q=rn.random(); l=long*(.18+.82*q*q)*(1.25-abs((i/7.)%2-1)*.8); r_=.022+.05*l; c=a.lerp(b,(i+rn.random()*.8)/n); p.cyl(r_,.002,l,(c.x+rn.uniform(-.03,.03),c.y,c.z-l/2+.02),ice_m,rot=(180,0,0),bev=0,seg=8 if hi else 4)
+def bank(p,sx,hi):
+    """snow blown against the barrier: a low, uneven bank along the whole span, that repeats after it"""
+    f=lambda y,k: (math.sin(y*2*math.pi*5/SPAN+k)+.7*math.sin(y*2*math.pi*13/SPAN+2.1*k)+.45*math.sin(y*2*math.pi*31/SPAN+3.7*k))/2.15
+    b=bmesh.new(); n=400 if hi else 100; m=8 if hi else 3; R=[]
+    for j in range(n+1):
+        y=SPAN*j/n; w=max(.02,.24+.36*f(y,1.+sx)); h=max(.01,.13+.20*f(y,1.6+sx)); row=[]
+        for i in range(m+1):
+            t=i/m; g=(1-t)**1.6*(1+(.10*math.sin(y*7+t*5)*t*(1-t)*4 if hi else 0)); row.append(b.verts.new((sx*(3.46-w*t),y,h*g-.004)))
+        R.append(row)
+    for j in range(n):
+        for i in range(m): b.faces.new((R[j][i],R[j][i+1],R[j+1][i+1],R[j+1][i]))
+    bmesh.ops.recalc_face_normals(b,faces=b.faces[:])
+    if sum(q.normal.z for q in b.faces)<0: bmesh.ops.reverse_faces(b,faces=b.faces[:])
+    p._add(b,snow_m,Matrix.Identity(4),smooth=True)
 def rot_box(p,a,b,w,t,m,bev=0):
     """a flat bar from a to b (points in y,z), at x"""
     x=a[0]; dy,dz=b[1]-a[1],b[2]-a[2]; ln=math.hypot(dy,dz); p.box((w,ln,t),(x,(a[1]+b[1])/2,(a[2]+b[2])/2),m,rot=(math.degrees(math.atan2(dz,dy)),0,0),bev=bev,seg=1)
@@ -79,6 +114,7 @@ def bay(y0,hi,sides=(-1,1)):
             if hi:
                 for a_ in np.linspace(-w/2+.09,w/2-.09,5 if full else 3):
                     for b_ in(-.22,0,.22): rivets(p,[(X-sx*.2,yy+a_,z+(.12 if k%2==0 else -.12)+b_)],'-x' if sx>0 else 'x',steel,.032)
+        rn_=random.Random(int(5+sx)); icicles(p,rn_,((X-sx*.33,y0+.1,2.80),(X-sx*.33,y0+BAY-.1,2.80)),hi); icicles(p,rn_,((X-sx*.30,y0+.1,-.10),(X-sx*.30,y0+BAY-.1,-.10)),hi,.3)
         for k in range(4): p.box((.1,.1,.34),(sx*3.72,y0+1.25+2.5*k,1.1),steel2,bev=v,seg=1)
         p.cyl(.05,.05,BAY,(sx*3.72,y0+5,1.26),steel2,rot=(90,0,0),bev=0,seg=10 if hi else 5)
     return p
@@ -101,6 +137,8 @@ def span(hi):
         a,b=(xs[i],arch(xs[i])),(xs[i+1],arch(xs[i+1])); ln=math.hypot(b[0]-a[0],b[1]-a[1])+.2; p.box((ln,.6,.36),((a[0]+b[0])/2,0,(a[1]+b[1])/2),steel,rot=(0,-math.degrees(math.atan2(b[1]-a[1],b[0]-a[0])),0),bev=0)
         if hi: rivets(p,[((a[0]*(1-t)+b[0]*t),-.31,(a[1]*(1-t)+b[1]*t)+o) for t in(.25,.75) for o in(-.11,.11)],'y',steel,.03)
     if hi: rivets(p,[(x,-.31,TOP-.1+o) for x in np.linspace(-W+.1,W-.1,36) for o in(-.2,.2)],'y',steel,.03)
+    icicles(p,random.Random(8),((-W,-.32,TOP-.38),(W,-.32,TOP-.38)),hi,.95)
+    for i in range(n): icicles(p,random.Random(20+i),((xs[i],-.2,arch(xs[i])-.16),(xs[i+1],-.2,arch(xs[i+1])-.16)),hi,1.0)
     m=8; xs=np.linspace(-W,W,m+1)
     for i in range(m):
         z0=arch(xs[i] if i>=m/2 else xs[i]) ; a,b=(xs[i],arch(xs[i])+.1),(xs[i+1],TOP-.35); c,d=(xs[i],TOP-.35),(xs[i+1],arch(xs[i+1])+.1); first=(a,b) if i%2==0 else (c,d)
@@ -129,6 +167,7 @@ def props(hi):
     for x,y,a,t in((3.12,16,14,8),(-3.12,27,-17,-6),(-3.05,46,8,78)):
         jersey(p,0,-1.1,2.2,conc,hi,Matrix.Translation((x,y,.02 if abs(t)<30 else .26))@Matrix.Rotation(math.radians(a),4,'Z')@Matrix.Rotation(math.radians(t),4,'Y'))
         for i in range(3): p.cyl(.02,.02,.5,(x+rn.uniform(-.2,.2),y+1.2,.4+.2*i),rebar,rot=(80+rn.uniform(-20,20),rn.uniform(-30,30),0),bev=0,seg=5)
+    if ICE: bank(p,-1,hi); bank(p,1,hi)
     for i in range(46):
         sx=rn.choice((-1,1)); x=sx*rn.uniform(2.6,3.38); s_=rn.uniform(.05,.2); p.box((s_*1.4,s_,s_*.7),(x,rn.uniform(0,60),s_*.3),rn.choice((rub,rub,conc,rebar)),rot=(rn.uniform(-25,25),rn.uniform(-25,25),rn.uniform(0,180)),bev=s_*.12 if hi else 0,seg=1)
     for x,y,a in((-3.0,12,30),(3.0,24,-70),(-2.6,37,100)): p.box((.9,.55,.03),(x,y,.07),steel2,rot=(6,-7,a),bev=0)

@@ -62,7 +62,7 @@ func _tough() -> float: return pow(k("hard") if k("hard") > 0.0 else Stages.hard
 const GIANT := 80.0
 const IRON := 6.0
 const SWARM := 1.7                # those of a real swarm are tougher than the ones that come along with others
-func giant_hp() -> float: return hp() * GIANT
+func giant_hp() -> float: return hp() * GIANT * (0.68 if wave <= 3 else 0.9)          # the first ones come before there is an army to meet them
 
 ## numbers the simulation may try out: --tune=name:value,name:value
 static var _t := {"more": 2.8, "rew0": 6.0, "rew": 2.8, "easy0": 4.0, "easy": 1.8, "hp": 1.35, "car": 1.0, "tier": 1.0, "boss": 0.9, "barrel": 6.0, "like": 7.0, "hard": 0.0, "bar": 1.0}
@@ -80,7 +80,7 @@ static func amount(what: String, w: int, hard: bool) -> int:
 	match what:
 		"swarm": return roundi((36.0 + 17.0 * w) * (k("more") if hard else 1.0))
 		"iron": return roundi((2.4 + 1.3 * w) * (k("more") if hard else 1.0))
-	return roundi((0.8 + 0.5 * w) * (k("more") if hard else 1.0))
+	return roundi((0.8 + 0.5 * w) * (k("more") if hard else 1.0) * (0.72 if w <= 3 else 1.0))
 static func reward(w: int, hard: bool) -> int: return roundi(k("rew0") + k("rew") * w) if hard else roundi(k("easy0") + k("easy") * w)
 
 func _draw_sides() -> void:
@@ -204,7 +204,7 @@ func _fight() -> void:
 	_queue.sort_custom(func(a, b): return a[0] < b[0])
 	if plan.what != "swarm": game.audio.play("roar", 1.1, -3.0)
 
-func _thick() -> float: return SWARM if plan.get("what", "") == "swarm" and wave > 2 else 1.0
+func _thick() -> float: return (SWARM * (0.72 if hold.quirk == "shatter" else 1.0)) if plan.get("what", "") == "swarm" and wave > 2 else 1.0
 
 func _bring(kind: String) -> void:
 	var h: Horde = game.horde
@@ -214,6 +214,7 @@ func _bring(kind: String) -> void:
 	var i := h.n
 	h.spawn(kind, x, z)
 	h.hp[i] = {"small": hp() * _thick(), "fast": hp() * 0.7 * _thick(), "iron": hp() * IRON, "big": giant_hp()}[kind]
+	if hold.quirk == "stone" and wave > 1: h.nerve[i] = {"iron": 1, "big": 2}.get(kind, 1 if hold.rng.randf() < 0.45 else 0)
 	if kind == "iron": h.armour[i] = 0.5 * _tough(); h.home[i] = lerpf(x, game.squad.x, 0.4)
 
 ## a barrel, one a wave: help for a while, or, once in a run, as many men again. It takes a good part of the squad's fire.

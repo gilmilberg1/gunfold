@@ -11,6 +11,8 @@ var more: Control
 var book: Control
 var shop: Control
 var tour: Control
+var world: Control              # the planet, on which the next fight is chosen
+var globe: Globe
 var _back: TextureRect
 var _dim: ColorRect
 var _w := {}                      # the labels and pictures that change
@@ -22,8 +24,9 @@ func setup(g, h: Hud) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_back = TextureRect.new(); _back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; _back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _back.mouse_filter = Control.MOUSE_FILTER_STOP; add_child(_back)
 	_dim = ColorRect.new(); _dim.color = Color(0.015, 0.018, 0.022, 0.74); _dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _dim.mouse_filter = Control.MOUSE_FILTER_STOP; add_child(_dim)
-	for k in ["main", "fin", "stop", "more", "book", "shop", "tour"]: set(k, _page())
+	for k in ["main", "fin", "stop", "more", "book", "shop", "tour", "world"]: set(k, _page())
 	_build_main(); _build_end(); _build_stop(); _build_more(); _build_book(); _build_shop(); _build_tour()
+	globe = Globe.new(); globe.setup(self, world)
 	close()
 
 func _page() -> Control:
@@ -32,13 +35,14 @@ func _page() -> Control:
 	return p
 
 func close() -> void:
-	for p in [main, fin, stop, more, book, shop, tour]: p.get_meta("whole").hide()
+	for p in [main, fin, stop, more, book, shop, tour, world]: p.get_meta("whole").hide()
+	if _w.has("way_page"): _w.way_page.get_meta("whole").hide()
 	_back.hide(); _dim.hide(); hide()
 	game.get_viewport().disable_3d = false
 
 ## picture: an opaque painting behind the page, so the bridge itself need not be drawn; else the scene shows through, darker
 func _show(p: Control, picture := "") -> void:
-	for q in [main, fin, stop, more, book, shop, tour]: q.get_meta("whole").visible = q == p
+	for q in [main, fin, stop, more, book, shop, tour, world]: q.get_meta("whole").visible = q == p
 	show(); _born = Time.get_ticks_msec()
 	_back.visible = picture != ""; _dim.visible = picture == ""
 	if picture != "": _back.texture = Steel.tex(picture)
@@ -59,7 +63,7 @@ func _build_main() -> void:
 	_w.stage = Steel.word(_w.best, "", 36, Rect2(58, 0, 170, 122), Steel.AMBER, HORIZONTAL_ALIGNMENT_LEFT)
 	Steel.lay(_w.best, Steel.tex("coin_small"), 318, 39, 44, 44)
 	_w.coins = Steel.word(_w.best, "", 34, Rect2(212, 0, 98, 122), Steel.CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
-	var b := Steel.press(main, "btn_play", 28, 1130, game, func(): game.pick(1))
+	var b := Steel.press(main, "btn_play", 28, 1130, game, func(): _show(world, "back"); globe.open())
 	_w.play = b
 	_w.road = Steel.lay(main, Steel.tex("panel_road"), 30, 1360)
 	_w.road_t = Steel.word(_w.road, "", 21, Rect2(38, 26, 370, 34), Steel.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
@@ -77,8 +81,15 @@ func _build_main() -> void:
 		var o := Button.new(); o.flat = true; o.position = Vector2(470 + 100 * k, 1378); o.size = Vector2(100, 146); o.focus_mode = Control.FOCUS_NONE; main.add_child(o)
 		o.pressed.connect((func(): sound(not game.audio.on)) if k == 0 else (func(): if Time.get_ticks_msec() - _born > 350: game.audio.play("tap"); _show(more, "back")))
 
+## on the way to another country: its name, while its bridge is loaded
+func leave(l: Dictionary) -> void:
+	if not _w.has("way"):
+		var p := _page(); _w.way_page = p; _w.way = Steel.word(p, "", 92, Rect2(40, 700, 640, 130), Steel.CREAM); _w.way_at = Steel.word(p, "", 40, Rect2(40, 830, 640, 60), Steel.AMBER)
+	Steel.write(_w.way, l.name); Steel.write(_w.way_at, l.place)
+	_show(_w.way_page, "back"); _w.way_page.get_meta("whole").modulate.a = 1.0; _w.way_page.get_meta("whole").show()
+
 func title() -> void:
-	Stages.home()
+	if not Countries.travels: Stages.home()
 	var n := Stages.now()
 	Steel.write(_w.stage, Words.say("arcade.stage", n)); Steel.write(_w.coins, str(Stages.coins()))
 	_w.road.visible = not Stages.shop(); _w.store.visible = Stages.shop()
@@ -133,7 +144,7 @@ func ending() -> void:
 	var held: bool = a.over == "held"
 	Steel.write(_w.over_t, ""); _w.over.show(); _w.over.texture = Steel.tex("head_held" if held else "head_overrun"); _w.again.texture_normal = Steel.tex("btn_next" if held else "btn_again")
 	Steel.write(_w.which, Words.say("arcade.stage", a.siege.stage))
-	Steel.write(_w.was, Words.say("arcade.standing", game.squad.total()) if held else (Words.say("arcade.fell", [a.siege.wave, a.siege.last]) if a.siege.wave <= a.siege.last else Words.say("arcade.fell_boss")))
+	Steel.write(_w.was, Words.say("arcade.standing", game.squad.total()) if held else (Words.say("arcade.fell", [a.siege.wave, a.siege.last]) if a.siege.wave <= a.siege.last else Words.say("arcade.fell_boss", Words.say(game.world.words + ".boss"))))
 	_w.was.add_theme_color_override("font_color", Steel.CREAM)
 	Steel.write(_w.gain, "%d COINS" % a.coins)
 	Steel.write(_w.sum, ("SHOP  %d" if Stages.shop() else "TOTAL  %d") % Stages.coins())
@@ -240,13 +251,19 @@ func fusions() -> void:
 func _build_tour() -> void:
 	Steel.lay(tour, Steel.tex("sheet_stages"), 40, 240)
 	Steel.word(tour, "ONLY A LOOK: NOTHING HERE IS SAVED", 20, Rect2(130, 396, 460, 34), Steel.GREY)
-	for i in 10:
-		var x := 84.0 + 284.0 * (i % 2); var y := 432.0 + 128.0 * (i / 2)
-		Steel.press(tour, "btn_num", x, y, game, func():
-			Stages.jump(i + 1)
-			if i + 1 >= Stages.SHOP_AT: store("tour")
-			else: game.pick(1))
-		Steel.word(tour, str(i + 1), 40, Rect2(x + 16, y + 16, 236, 112))
+	var lands := Countries.open()
+	for l in lands.size():
+		var top := 440.0 + (640.0 / maxi(2, lands.size())) * l
+		Steel.word(tour, lands[l].name, 30, Rect2(110, top, 500, 44), Steel.AMBER)
+		for i in Countries.STAGES:
+			var n: int = l * Countries.STAGES + i + 1
+			var x := 78.0 + 114.0 * (i % 5); var y := top + 46.0 + 112.0 * (i / 5)
+			var b := Steel.press(tour, "btn_num", x, y, game, func():
+				Stages.jump(n)
+				if n >= Stages.SHOP_AT: store("tour")
+				else: game.pick(1))
+			b.scale = Vector2(0.42, 0.68)
+			Steel.word(tour, str(n), 34, Rect2(x + 4, y + 8, 104, 88))
 	Steel.press(tour, "btn_back", 84, 1112, game, func(): title())
 
 func tours() -> void: _show(tour, "back")

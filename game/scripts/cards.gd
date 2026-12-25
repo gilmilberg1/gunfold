@@ -4,16 +4,19 @@ class_name Cards
 static func make(game, parent: Node, info: Dictionary, most: int, order: int) -> CrowdMesh:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/card.gdshader")
+	if info.has("once") and info.has("brittle"):          # only the drawn falls pay for breaking into loose pieces
+		var s := Shader.new(); s.code = m.shader.code.replace("//BREAK", "#define BREAK"); m.shader = s
 	m.set_shader_parameter("sheet", load(info.sheet))
 	m.set_shader_parameter("grid", Vector2(info.grid[0], info.grid[1]))
 	m.set_shader_parameter("count", float(info.count))
 	m.set_shader_parameter("extent", Vector2(info.extent[0], info.extent[1]))
-	for key in ["foot", "beast", "cadence", "lift", "once"]:
+	for key in ["foot", "beast", "cadence", "lift", "once", "brittle", "both", "first", "last", "rate"]:
 		if info.has(key): m.set_shader_parameter(key, float(info[key]))
 	if info.has("grade"): m.set_shader_parameter("grade", Vector3(info.grade[0], info.grade[1], info.grade[2]))
 	for key in ["warm", "cool"]:
 		if info.has(key): m.set_shader_parameter(key, Vector3(info[key][0], info[key][1], info[key][2]))
 	if info.has("core_at"): m.set_shader_parameter("core_at", Vector2(info.core_at[0], info.core_at[1]))
+	if info.has("edge_glow"): m.set_shader_parameter("edge_glow", Color(info.edge_glow))
 	if info.has("rim"): m.set_shader_parameter("rim", Color(info.rim))
 	m.set_shader_parameter("fog_color", Color(game.world.fog_color))
 	m.set_shader_parameter("fog_max", game.world.fog_max)
