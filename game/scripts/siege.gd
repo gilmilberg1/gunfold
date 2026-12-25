@@ -48,7 +48,9 @@ func _lab_begin() -> void:
 	game.squad.x = 0.0; if plan.what == "boss": _boss_comes()
 	else: _fight()
 
-func _go(s: String) -> void: state = s; t = 0.0
+func _go(s: String) -> void:
+	state = s; t = 0.0
+	if "--talk" in OS.get_cmdline_user_args(): print("SIEGE %.1f %s wave %d %s men %d rank %d" % [game.clock, s, wave, plan, game.squad.total(), game.squad.rank])
 
 func hp() -> float: return HP[clampi(wave, 1, LAST)] * k("hp") * pow(1.28, stage - 1)
 const GIANT := 80.0
@@ -86,7 +88,7 @@ func _draw_sides() -> void:
 func price(what: String) -> int:
 	match what:
 		"rank2": return roundi(8.0 * k("tier"))
-		"rank3": return roundi(24.0 * k("tier"))
+		"rank3": return roundi(16.0 * k("tier"))
 		"tank": return roundi((2 + wave) * k("car"))
 		"heli": return roundi((2 + wave) * k("car"))
 	return roundi((1 + wave) * k("car"))
@@ -94,7 +96,7 @@ func price(what: String) -> int:
 func _draw_wares() -> void:
 	var o: Array = []
 	var r: int = game.squad.rank
-	if (r == 1 and wave > 2) or (r == 2 and wave > 4): o.push_back("rank%d" % (r + 1))
+	if (r == 1 and wave > 2) or (r == 2 and wave > 3): o.push_back("rank%d" % (r + 1))
 	var rest := ["tank", "rocket", "heli"]
 	if wave == 2: rest.erase("tank")            # against the first swarm: the cheap things that help against one
 	while o.size() < 2: o.push_back(rest.pop_at(hold.rng.randi_range(0, rest.size() - 1)))
@@ -165,7 +167,7 @@ func _buy(w: Dictionary) -> bool:
 	log_.push_back({"wave": wave, "buy": w.what, "price": w.price, "men": s.total(), "for": plan.what})
 	bought += 1
 	hold.spent += int(w.price)
-	game.gate_passed(-int(w.price), s.x)
+	game.gate_passed(-int(w.price), s.x, 0.0, true)
 	if w.what.begins_with("rank"): game._promoted(int(w.what.right(1))); hold._refit()
 	else: hold.allies.give(w.what, signf(s.x))
 	return true

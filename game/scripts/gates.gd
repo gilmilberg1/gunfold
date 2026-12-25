@@ -156,7 +156,7 @@ func _stand_posts() -> void:
 	posts.begin()
 	for i in range(items.size() - 1, -1, -1):
 		var it := items[i]
-		var kind := 0.0 if it.n >= 0 and not it.has("price") else 2.0
+		var kind := 4.0 if it.has("price") else (0.0 if it.n >= 0 else 2.0)
 		for s: float in [-1.0, 1.0]:
 			posts.put(it.x + s * (it.w - 0.12), 0.0, it.z + 0.03, 1.0, 1.0, 0.0, kind + (0.0 if s < 0.0 else 1.0), float(it.get("lit", 1.0)) * lerpf(0.45, 1.25, it.get("pick", 0.7)), it.bump * 0.5, clampf(1.0 - (it.z - 0.5) / 2.5, 0.0, 1.0) * (float(it.get("lit", 1.0)) if it.used else 1.0))
 	posts.finish()

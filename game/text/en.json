@@ -262,11 +262,12 @@
    "boss": "IRONHORN",
    "last": "BOSS"
   },
-  "price": "PAY %d",
+  "price": "PAY %d MEN",
   "poor": "NOT ENOUGH MEN",
   "wave_done": "WAVE %d OF %d HELD",
   "standing": "%d MEN STANDING",
   "fell": "FELL IN WAVE %d OF 6",
-  "wave": "WAVE %d OF %d"
+  "wave": "WAVE %d OF %d",
+  "paid": "PAID %d"
  }
 }

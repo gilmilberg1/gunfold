@@ -102,5 +102,5 @@ func dress(it: Dictionary, w: Dictionary) -> void:
 		if w.what == "rocket": m.set_shader_parameter("spin", 0.2)
 		it.node.add_child(p)
 	var l: Label3D = it.label
-	l.text = Words.say("arcade.price", int(w.price)); l.pixel_size = 0.0052; l.outline_modulate = Color("#3a1c02"); it["price"] = true
+	l.text = Words.say("arcade.price", int(w.price)); l.pixel_size = 0.0043; l.outline_modulate = Color("#3a1c02"); it["price"] = true
 	it["low"] = 0.55

@@ -414,9 +414,9 @@ func _promoted(r: int) -> void:
 	fx.shake(0.55)
 
 ## walked through a screen
-func gate_passed(k: int, x: float, from := 0.0) -> void:
+func gate_passed(k: int, x: float, from := 0.0, paid := false) -> void:
 	if state != "play": return
-	var c := Color(gates.look.good) if k > 0 else Color(gates.look.bad)
+	var c := Color(gates.look.good) if k > 0 else (Color("#ffb02e") if paid else Color(gates.look.bad))
 	fx.quad(Vector3(x, 0.06, squad.front + 0.6), 5.5, 0.45, 2, c)
 	if k > 0:
 		squad.add(k, from)
@@ -427,10 +427,10 @@ func gate_passed(k: int, x: float, from := 0.0) -> void:
 	elif k < 0:
 		var was := squad.n
 		var gone := squad.shrink(-k)
-		if gone > 0: hud.grow(-gone)
+		if gone > 0: hud.grow(-gone, paid)
 		for i in range(squad.n, mini(was, squad.n + 12)): fx.quad(Vector3(squad.ux[i], 0.7, squad.uz[i]), 1.3, 0.4, 5, Color("#d9cfbd"))
-		audio.play("crew_down")
-		fx.shake(0.3)
+		audio.play("double" if paid else "crew_down", 0.8 if paid else 1.0)
+		if not paid: fx.shake(0.3)
 	Input.vibrate_handheld(40)
 	_show_counts()
 

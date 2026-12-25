@@ -23,5 +23,6 @@ func _run() -> void:
 	game.hud.menus.resume(); await _wait(0.3)
 	h.up.fire = 2; h.up.fan = 1; h.kept.assign(["inferno", "heavy", "pierce", "fan"])
 	h.view.choose(["storm", "men", "frost"]); await _wait(1.2); await _snap("cards2"); h.view._whole.hide(); h.busy = false
-	game.horde.dealt = {"gun": 60.0, "tank": 40.0, "boom": 50.0, "fire": 30.0, "pierce": 14.0}; h.lost = {"ball": 4}; game.clock = 31.5; h.score = 315; h.end("overrun"); await _wait(2.4); await _snap("end")
+	game.horde.dealt = {"gun": 60.0, "tank": 40.0, "boom": 50.0, "fire": 30.0, "pierce": 14.0}; h.lost = {"ball": 4}; game.clock = 31.5; h.score = 315; h.siege.wave = 4; h.siege.plan = {"what": "iron", "n": 18, "hard": true}; h.end("overrun"); await _wait(2.4); await _snap("end")
+	game.pick(1); await _wait(1.5); h = game.arcade; h.siege.wave = 7; game.squad.add(29); game.clock = 204.0; h.won(Vector3(0, 1, -10)); await _wait(4.5); await _snap("won")
 	quit()

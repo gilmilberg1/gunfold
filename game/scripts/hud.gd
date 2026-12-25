@@ -233,7 +233,7 @@ func _outline(l: Label, w: int) -> void:
 
 func banner(t: String, c: Color, hold := 0.7) -> void:
 	note.text = t
-	note.offset_top = 178 + (75 if boss_box.visible else 0); note.offset_bottom = note.offset_top + 110
+	note.offset_top = (178 + (75 if boss_box.visible else 0)) if not game.arcade is Hold else 392; note.offset_bottom = note.offset_top + 110
 	note.modulate = Color(c.lightened(0.35), 1.0)
 	note.scale = Vector2(0.4, 0.4)
 	if _tw: _tw.kill()
@@ -249,12 +249,12 @@ func follow(p: Vector2) -> void:
 	tag.position = Vector2(clampf(p.x - 70, 16, 720 - 156), minf(p.y + 14, 1600 - 260))
 
 ## "6 MORE" jumps out of the squad when it grows
-func grow(n: int) -> void:
-	grown.text = Gates.say(n).replace("\n", " ")
+func grow(n: int, paid := false) -> void:
+	grown.text = Gates.say(n).replace("\n", " ") if not paid else Words.say("arcade.paid", -n)
 	var at := (tag.position + Vector2(70 - 180, -300)) if not game.arcade is Hold else _feet + Vector2(-180, -420)
 	at.x = clampf(at.x, 0, 360)
 	grown.position = at + Vector2(0, 60); grown.pivot_offset = Vector2(180, 40); grown.scale = Vector2(0.3, 0.3)
-	grown.modulate = Color(Color(game.gates.look.good).lightened(0.45) if n > 0 else Color(game.gates.look.bad).lightened(0.25), 1.0)
+	grown.modulate = Color(Color(game.gates.look.good).lightened(0.45) if n > 0 else (Color("#ffcf5c") if paid else Color(game.gates.look.bad).lightened(0.25)), 1.0)
 	if _gw: _gw.kill()
 	_gw = create_tween()
 	_gw.set_parallel()

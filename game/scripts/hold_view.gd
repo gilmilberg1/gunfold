@@ -18,7 +18,7 @@ const ROWS := {1: [646.0], 2: [430.0, 830.0], 3: [262.0, 646.0, 1030.0]}
 func setup(h) -> void:
 	hold = h
 	for i in 5:
-		var at := Vector2(12, 214 + 72 * i)
+		var at := Vector2(12, 398 + 72 * i)
 		var pic_ := Steel.lay(h.ui, Steel.pic("fire"), at.x + 4, at.y + 4, 56, 56)
 		var frame := Steel.lay(h.ui, Steel.tex("mini_gun"), at.x, at.y); frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; frame.size = Vector2(64, 64)
 		var pips := []
