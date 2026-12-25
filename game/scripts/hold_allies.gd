@@ -86,6 +86,27 @@ func _roll_in() -> void:
 		crates.push_back({"x": side * 1.75 * (1.0 if i == 0 else -1.0), "z": -46.0, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": [m, v[1]], "rotor": v[2] if v.size() > 2 else null, "label": l, "flash": 0.0, "sound": 0.0})
 	game.audio.play("crate_open", 0.8, -4.0)
 
+## one barrel, on the side where the squad does not stand
+func roll(kind: String, effort: float) -> void:
+	game.perf.mark("barrel"); met.push_back(kind)
+	var side: float = -1.0 if game.squad.x > 0.0 else 1.0
+	var node := Node3D.new(); add_child(node)
+	var m: ShaderMaterial = game.props._sheet(0.9, -2)
+	var b: MeshInstance3D = game.props._picture(game.world.prize.pictures.barrel, m); b.scale = Vector3.ONE * 1.25; node.add_child(b)
+	var top := Node3D.new(); node.add_child(top); top.position = Vector3(0, 1.95, 0)
+	var sheets := [m]; var rotor = null
+	if kind == "double":
+		for s: float in [-0.45, 0.45, 0.0]:
+			var p: MeshInstance3D = game.props._filmed(game.squad.rank); p.scale = Vector3.ONE * (1.0 if s == 0.0 else 0.84); p.position = Vector3(s, 0.55, 0.05 if s == 0.0 else 0.0); top.add_child(p)
+	else:
+		var v := _body(kind, top, {"tank": 0.68, "heli": 0.72, "rocket": 0.80}[kind], 1.3, -1); sheets.push_back(v[1])
+		if kind == "rocket": v[1].set_shader_parameter("spin", 0.13 * side)
+		if v.size() > 2: rotor = v[2]
+	var l := _badge(""); node.add_child(l)
+	var hp: float = _strength() * effort
+	crates.push_back({"x": side * 1.75, "z": -46.0, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": sheets, "rotor": rotor, "label": l, "flash": 0.0, "sound": 0.0})
+	game.audio.play("crate_open", 0.8, -4.0)
+
 ## what the rifles deal in a second when every shot lands
 func _strength() -> float:
 	var s: Squad = game.squad
@@ -102,7 +123,7 @@ func shot(x: float, a: float, b: float, damage: float) -> bool:
 func step(dt: float) -> void:
 	for i in range(crates.size() - 1, -1, -1):
 		var c: Dictionary = crates[i]
-		c.z += dt * (9.0 if c.z < -27.0 else 2.9)
+		c.z += dt * (9.0 if c.z < -27.0 or hold.siege.state != "fight" else 2.5)
 		c.flash = maxf(0.0, c.flash - dt * 8.0)
 		c.node.position = Vector3(c.x + 0.05 * c.flash * sin(game.time * 90.0), 0.0, c.z)
 		for m in c.sheets: m.set_shader_parameter("flash", c.flash * 0.35)
@@ -128,7 +149,9 @@ func _open(c: Dictionary) -> void:
 	game._halt = 0.03; game._punch = 0.8
 	game.hud.banner(Words.say("arcade.%s" % c.kind), Color("#ffcf5c"), 0.7)
 	game.audio.play("weapon", 0.8, 2.0)
-	if c.kind == "rocket": _launch(c); return
+	if c.kind == "double":
+		var more: int = game.squad.total(); game.gate_passed(more, game.squad.x, signf(c.x)); return
+	if c.kind == "rocket": _launch(c); _launch(c, -2.4); return
 	for f in friends:                    # the same one again: it stays longer
 		if f.kind == c.kind and f.t < float(STAY[f.kind]): f.t = minf(f.t, 1.0); return
 	var node := Node3D.new(); add_child(node)

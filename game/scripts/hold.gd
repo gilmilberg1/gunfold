@@ -5,7 +5,7 @@ extends Arcade
 ## and be somewhere else when marked ground is struck. Gems buy choices; a run has room for only five upgrades, and
 ## certain pairs melt into one fusion, which also frees their second place. The end screen says what the run was short of.
 
-const UPS := {"pierce": 3, "bounce": 3, "split": 2, "fire": 3, "frost": 2, "boom": 3, "bolt": 3, "fan": 2, "men": 5, "fast": 3, "heavy": 3, "drum": 3}      # how often each can be taken
+const UPS := {"pierce": 3, "bounce": 3, "split": 2, "fire": 3, "frost": 2, "boom": 3, "bolt": 3, "fan": 2, "men": 5, "fast": 3, "heavy": 3, "drum": 3, "slug": 3, "haunt": 3, "acid": 3, "mine": 3, "saw": 3, "wall": 2, "wind": 2}      # how often each can be taken
 const FUSE := {"inferno": ["fire", "boom"], "shatter": ["frost", "heavy"], "storm": ["bounce", "bolt"], "swarm": ["split", "fan"], "rail": ["pierce", "fast"], "barrage": ["men", "drum"]}
 const RISKS := ["pact", "frenzy", "bounty"]
 const ROOM := 5
@@ -53,6 +53,8 @@ var _boss_card: CrowdMesh
 var view: HoldView
 var allies: HoldAllies
 var siege: Siege
+var extras: Extras
+var fresh_card := ""            # a card that has just been opened up: the next pick offers it
 var spent := 0                  # men paid for things, not lost
 
 func setup(g, name: String) -> void:
@@ -68,10 +70,12 @@ func setup(g, name: String) -> void:
 	_boss_card = Cards.make(game, self, game.world.trial.brute, 1, -1)
 	view = HoldView.new(); view.setup(self)
 	allies = HoldAllies.new(); add_child(allies); allies.setup(self)
+	extras = Extras.new(); add_child(extras); extras.setup(self)
 	siege = Siege.new(); add_child(siege); siege.setup(self)
 
 func warm(on: bool) -> void:
-	allies.warm(on); view.warm(on)
+	for u in UPS: if not up.has(u): up[u] = 0
+	allies.warm(on); view.warm(on); extras.warm(on)
 	if on:
 		_bring_brute(); _brutes[0].z = -16.0; _brutes[0].zone.position = Vector3(1.5, 0.05, -9.5); _brutes[0].zone.show()
 		_gems.push_back([0.0, -8.0, 1, 0.0])
@@ -94,10 +98,10 @@ func begin() -> void:
 	for d in _drums: d.node.queue_free()
 	for b in _brutes: b.zone.queue_free(); game.clocked.erase(b.zone.material_override)
 	_drums.clear(); _booms.clear(); _gems.clear(); _brutes.clear(); _balls.clear(); up.clear(); kept.clear(); lost.clear(); _told.clear(); risked.clear(); _since = 0.0; _safe = 0.0
-	picks = 0; rage = 1.0; fury = 1.0; rich = 1; seen = 0; caught = 0; _have = 0.0; _debt = 0.0; _big = 0.0; _bolt = 0.0; _roll = 0.0; _rain = 0.0; _charge = 0.0; _spit = 0.0; _shards = 0
+	_filled = 0; picks = 0; rage = 1.0; fury = 1.0; rich = 1; seen = 0; caught = 0; _have = 0.0; _debt = 0.0; _big = 0.0; _bolt = 0.0; _roll = 0.0; _rain = 0.0; _charge = 0.0; _spit = 0.0; _shards = 0
 	for u in UPS: up[u] = 0
 	super()
-	view.clear(); allies.clear()
+	fresh_card = ""; view.clear(); allies.clear(); extras.clear()
 	volley.clear()
 	_base = game.squad.weapon.duplicate(); _base.rate = 3.4; _base.damage = 0.56; _base.turn = 0.10
 	_refit()
@@ -141,7 +145,7 @@ func _dress(w: Dictionary) -> void:
 var _thin := 1.0
 func _hp() -> float: return siege.hp()
 func _damage() -> float: return float(game.squad.me.damage) * float(game.squad.weapon.damage)
-func need() -> float: return 22.0 + 14.0 * picks
+func need() -> float: return 16.0 + 7.0 * _filled
 
 func _send(z: float, kind := "small", tough := 1.0) -> void:
 	game.horde.spawn(kind, rng.randf_range(-3.0, 3.0), z, _hp() * tough / float(game.horde.kinds[game.horde.kind_id[kind]].hp))
@@ -163,8 +167,9 @@ func step(dt: float) -> void:
 	h.rush = 2.1 * rage
 	_thin = 1.0
 	siege.step(dt)
-	_step_gems(dt); _step_brutes(dt); _step_balls(dt); allies.step(dt)
+	_step_gems(dt); _step_brutes(dt); _step_balls(dt); allies.step(dt); extras.step(dt)
 	if over != "": return
+	if _have >= need() and siege.quiet() and _since > 3.0: _have -= need(); _filled += 1; _ask(); return
 	_since += dt
 	_tick += dt
 	if _tick > 0.25: _tick -= 0.25; _shards = 0; _smoulder()
@@ -289,6 +294,7 @@ func _on_shot(x: float, z0: float, z1: float, damage: float) -> bool:
 
 func killed(x: float, z: float, size: float) -> void:
 	var h: Horde = game.horde
+	extras.fell(x, z)
 	if up.boom > 0 and _booms.size() < 8: _booms.push_back([x, z, _blast(up.boom) * 0.5 * (1.3 if has("inferno") else 1.0), _damage() * (1.2 + 0.9 * up.boom) * (1.6 if has("inferno") else 1.0), 0.07, "boom"])
 	if has("shatter") and h.was_cold and _shards < 5:
 		_shards += 1
@@ -333,6 +339,7 @@ var _safe := 0.0
 func _struck(why: String, hit: Array, most: int) -> void:
 	if hit.is_empty() or game.clock < _safe: return
 	_safe = game.clock + 0.9
+	if extras.takes(Vector3(game.squad.ux[hit[0]], 0.0, game.squad.uz[hit[0]])): return
 	hit.sort(); hit.reverse()
 	for u in hit.slice(0, mini(most, maxi(1, game.squad.n / 2))): _take_from_line(why, u)
 
@@ -434,11 +441,13 @@ func _exit_tree() -> void:
 
 # ---- the waves
 
-## a card, if enough gems were caught; only between waves, so that a fight is never cut in two
+## a wave held brings a choice; so does the bar, whenever the gems have filled it, also in the middle of a fight
 func after_wave() -> void:
 	for g in _gems: _have += g[2] * rich; caught += g[2]
 	_gems.clear()
-	if _have >= need() and over == "": _have = minf(_have - need(), 0.5 * need()); view.choose(_offers())
+	if over == "": _ask()
+var _filled := 0
+func _ask() -> void: _since = 0.0; view.choose(_offers())
 
 func _more_men() -> int: return maxi(3, roundi(game.squad.total() * 0.25))
 
@@ -467,7 +476,7 @@ func held(u: String) -> bool: return up.get(u, 0) > 0
 ## what taking u changes, as the card shows it: [now, then], or one word
 func change(u: String) -> Array:
 	var n: int = up.get(u, 0)
-	var rate := float(_base.rate)
+	var rate := float(_base.get("rate", 3.4))
 	match u:
 		"pierce": return ["%d" % (1 + n), "%d DEEP" % (2 + n)]
 		"bounce": return ["%d" % n, "%d LEAPS" % (n + 1)] if n > 0 else ["0", "1 LEAP"]
@@ -481,6 +490,13 @@ func change(u: String) -> Array:
 		"fast": return ["%.1f" % (rate * pow(FAST, n)), "%.1f/SEC" % (rate * pow(FAST, n + 1))]
 		"heavy": return ["x%.1f" % pow(HEAVY, n), "x%.1f" % pow(HEAVY, n + 1)]
 		"drum": return ["%d" % n, "%d DRUMS" % (n + 1)] if n > 0 else ["0", "1 DRUM"]
+		"slug": return ["%d" % n, "%.1f SHELLS/S" % (1.0 / (1.35 - 0.3 * (n + 1)))] if n == 0 else ["%.1f" % (1.0 / (1.35 - 0.3 * n)), "%.1f/SEC" % (1.0 / (1.35 - 0.3 * (n + 1)))]
+		"haunt": return ["%d%%" % (18 + 12 * n if n > 0 else 0), "%d%% RISE" % (30 + 12 * n)]
+		"acid": return ["%d%%" % (10 + 8 * n if n > 0 else 0), "%d%% MELT" % (18 + 8 * n)]
+		"mine": return ["%.1f" % (2.6 - 0.6 * n if n > 0 else 0.0), "ONE IN %.1f S" % (2.0 - 0.6 * n)]
+		"saw": return ["%d" % n, "ONE IN %.1f S" % (3.6 - 1.0 * n)]
+		"wall": return ["%d" % n, "%.1f SEC" % (3.1 + 0.5 * n)]
+		"wind": return ["%d" % n, "ONE IN %.1f S" % (8.4 - 2.6 * n)]
 		"pact": return ["x%.1f" % fury, "x%.1f" % (fury * 1.5)]
 		"frenzy": return ["x%d" % rich, "x%d GEMS" % (rich + 1)]
 		"bounty": return ["2 GIANTS"]
@@ -491,9 +507,11 @@ func ripe(f: String) -> bool: return not has(f) and held(FUSE[f][0]) and held(FU
 func _offers() -> Array:
 	var o: Array = []
 	for f in FUSE: if o.is_empty() and ripe(f): o.push_back(f)
+	if fresh_card != "" and not held(fresh_card) and kept.size() < ROOM: o.push_back(fresh_card)
+	fresh_card = ""
 	var pool: Array = []
 	for u in UPS:
-		if up[u] >= UPS[u] or not (held(u) or kept.size() < ROOM): continue
+		if up[u] >= UPS[u] or not (held(u) or kept.size() < ROOM) or not Extras.open(u): continue
 		var other: String = partner(u)[0]
 		for k in (3 if held(u) or held(other) else 2): pool.push_back(u)         # a run leans towards what it has begun
 	var risky := picks >= 3 and rng.randf() < 0.33
@@ -621,7 +639,7 @@ func rows() -> Array: return [["arcade.kills", str(game.kills)], ["arcade.picked
 func story() -> Dictionary:
 	var s := shares()
 	for k in s: s[k] = snappedf(s[k], 0.01)
-	return {"kept": kept, "lost": lost, "seen": seen, "caught": caught, "shares": s, "why": lesson()[0], "picks": picks, "spent": spent, "wave": siege.wave, "bought": siege.bought, "log": siege.log_, "rank": game.squad.rank, "men": game.squad.total()}
+	return {"kept": kept, "lost": lost, "seen": seen, "caught": caught, "shares": s, "why": lesson()[0], "picks": picks, "spent": spent, "wave": siege.wave, "bought": siege.bought, "opened": allies.opened, "passed": allies.passed, "log": siege.log_, "rank": game.squad.rank, "men": game.squad.total()}
 
 # ---- the test pilot. --pick= random | fuse | wide | a,b,c (what it wants, in this order)
 var _think := 0.0
@@ -655,7 +673,7 @@ func auto(dt: float) -> void:
 					if absf(b.lane - x) < s.half + 0.9: v -= 260.0 * minf(1.0, k * k)
 				elif absf(b.x - x) < 1.0: v += 2.0
 			v += k * allies.worth(x)
-			for a in allies.crates: if a.z > -29.0 and absf(a.x - x) < s.half + 0.5: v += (3.2 if k >= 0.9 else 1.2) * (1.0 + 1.2 * (1.0 - a.hp / a.max))
+			for a in allies.crates: if a.z > -29.0 and absf(a.x - x) < 0.5 + s.half * 0.4: v += _greed(a, h) * (1.0 + 1.2 * (1.0 - a.hp / a.max))
 			for b in _balls:
 				if fmod(absf(b.to.x) * 37.7, 1.0) > k: continue         # a weak hand misses some of them altogether
 				if b.t > 0.35 / k and absf(b.to.x - x) < s.half + 0.85: v -= 200.0 * minf(1.0, k * k)
@@ -663,6 +681,15 @@ func auto(dt: float) -> void:
 	var w := siege.wish()
 	if w < 90.0: _goal = w
 	s.want_x = move_toward(s.want_x, _goal, dt * 8.0 * maxf(k, 0.5))
+
+## --barrel=always | never | smart: how much a barrel is worth to the pilot
+func _greed(a: Dictionary, h: Horde) -> float:
+	var how := siege._word("barrel", "smart")
+	if how == "always": return 40.0
+	if how == "never": return 0.0
+	var close := 0
+	for i in h.n: if h.pz[i] > -9.0: close += (4 if h.size[i] > 1.5 else 1)
+	return clampf(9.0 - 1.1 * close, 0.0, 9.0) * (1.6 if a.kind == "double" else 1.0)
 
 func _pick(o: Array) -> String:
 	if _wish.is_empty():

@@ -207,6 +207,46 @@
    "bounty": [
     "BOUNTY",
     "Two giants come now, full of gems"
+   ],
+   "slug": [
+    "CANNON",
+    "A shell that bowls through the whole line"
+   ],
+   "haunt": [
+    "HAUNT",
+    "The fallen send a ghost at the next one"
+   ],
+   "acid": [
+    "ACID",
+    "The fallen melt into burning pools"
+   ],
+   "mine": [
+    "MINES",
+    "Mines appear on the road ahead"
+   ],
+   "saw": [
+    "SAW",
+    "A blade that bounces off the rails"
+   ],
+   "wall": [
+    "FIREWALL",
+    "A line of fire across the bridge"
+   ],
+   "wind": [
+    "SECOND WIND",
+    "The fallen men get up again"
+   ],
+   "laser": [
+    "LASER",
+    "A beam through everything ahead"
+   ],
+   "sentry": [
+    "SENTRIES",
+    "Two guns on the rails, firing by themselves"
+   ],
+   "shield": [
+    "SHIELD",
+    "Takes the next hits for the squad"
    ]
   },
   "kills": "DEMONS DOWN",
@@ -253,7 +293,16 @@
   "names": {
    "tank": "TANK",
    "heli": "GUNSHIP",
-   "rocket": "MISSILE"
+   "rocket": "MISSILE",
+   "laser": "LASER",
+   "sentry": "SENTRIES",
+   "shield": "SHIELD",
+   "slug": "CANNON",
+   "haunt": "HAUNT",
+   "acid": "ACID",
+   "mine": "MINES",
+   "saw": "SAW",
+   "wall": "FIREWALL"
   },
   "foe": {
    "swarm": "SWARM",
@@ -268,6 +317,11 @@
   "standing": "%d MEN STANDING",
   "fell": "FELL IN WAVE %d OF 6",
   "wave": "WAVE %d OF %d",
-  "paid": "PAID %d"
+  "paid": "PAID %d",
+  "blocked": "BLOCKED",
+  "up_again": "BACK UP",
+  "opened": "NEW CARD: %s",
+  "double": "DOUBLED!",
+  "shoot": "SHOOT IT OPEN"
  }
 }

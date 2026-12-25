@@ -115,6 +115,24 @@ def heli():
         p.cyl(.05,.05,3.3,(i*.86,.5,.62),gd,rot=(90,0,0),bev=.02,seg=14); [p.cyl(.04,.04,.95,(i*.70,y,1.02),gd,rot=(0,i*-20,0),bev=.01,seg=12) for y in(-.25,1.35)]; p.box((.10,.05,.07),(i*2.06,.2,1.90),red if i<0 else hot,bev=.01,seg=1)
     p.cyl(.15,.12,.55,(0,.45,3.02),gd,bev=.03,seg=20); p.cyl(.27,.27,.16,(0,.45,3.28),gm,bev=.04,seg=26); p.cyl(.05,.05,1.1,(0,3.1,1.0),gd,rot=(-90,0,0),bev=.01,seg=14); p.box((.05,.4,.05),(0,-1.2,2.75),red,bev=.01,seg=1)
     return p
+def sentry():
+    """a gun that works by itself, seen from behind and above, as the player sees it on the railing"""
+    p=P()
+    for a in(90,212,328): r=math.radians(a); p.box((.80,.10,.07),(.36*math.cos(r),.36*math.sin(r),.10),gd,rot=(0,14,a),bev=.02,seg=2); p.box((.22,.2,.05),(.74*math.cos(r),.74*math.sin(r),.03),bk,rot=(0,0,a),bev=.015,seg=1)
+    p.cyl(.17,.22,.34,(0,0,.30),gm,bev=.02,seg=28); p.cyl(.27,.27,.09,(0,0,.50),gd,bev=.02,seg=32)
+    p.box((.56,.62,.40),(0,-.04,.78),ol,bev=.05,seg=3); p.box((.46,.10,.30),(0,-.37,.78),gd,bev=.03,seg=2); p.box((.30,.03,.10),(0,-.43,.84),hot,bev=0,seg=1)
+    for s_ in(-1,1):
+        p.box((.09,.46,.30),(s_*.33,-.02,.78),gm,bev=.03,seg=2); p.cyl(.075,.075,.34,(s_*.20,.40,.80),gd,rot=(90,0,0),bev=.01,seg=20); p.cyl(.042,.042,.86,(s_*.20,.90,.80),gm,rot=(90,0,0),bev=.006,seg=16); p.cyl(.07,.07,.16,(s_*.20,1.32,.80),gd,rot=(90,0,0),bev=.01,seg=16)
+        for k in range(4): p.tor(.056,.012,(s_*.20,.66+.09*k,.80),gm,rot=(90,0,0),n=18,k=6)
+    p.box((.30,.34,.32),(.52,-.06,.72),ye,bev=.03,seg=2); p.box((.31,.08,.33),(.52,-.06,.72),bk,bev=.01,seg=1)
+    for k in range(6): t=k/5; p.cyl(.02,.02,.16,(.38-.02*k,.16+.03*k,.92+.03*math.sin(t*3)),br,rot=(90,0,20),bev=0,seg=8)
+    p.box((.20,.22,.14),(0,.02,1.04),gm,bev=.03,seg=2); p.box((.12,.02,.07),(0,-.10,1.05),red,bev=0,seg=1); return p
+def mine():
+    p=P(); p.cyl(.50,.56,.13,(0,0,.08),bk,bev=.03,seg=48); p.cyl(.42,.46,.09,(0,0,.18),ol,bev=.03,seg=48); p.tor(.44,.022,(0,0,.15),gd,n=48,k=8)
+    for k in range(7): a=math.radians(k*360/7+12); p.cyl(.035,.045,.07,(.33*math.cos(a),.33*math.sin(a),.24),gm,bev=.008,seg=14)
+    p.cyl(.17,.20,.10,(0,0,.27),gd,bev=.02,seg=30); p.sph((.12,.12,.09),(0,0,.32),red,seg=24)
+    for k in range(5): a=math.radians(k*72+40); p.box((.16,.09,.05),(.58*math.cos(a),.58*math.sin(a),.05),gd,rot=(0,0,k*72+40),bev=.012,seg=1)
+    return p
 def bullet():
     p=P(); p.cyl(.30,.30,1.05,(0,0,.55),brs,bev=.02,seg=56); p.cyl(.33,.33,.10,(0,0,.04),brs,bev=.02,seg=56); p.tor(.295,.022,(0,0,.14),bk,n=56,k=10); p.cyl(.30,.225,.20,(0,0,1.17),brs,bev=.02,seg=56)
     p.sph((.215,.215,.80),(0,0,1.28),cop,seg=56); p.tor(.215,.012,(0,0,1.34),gd,n=50,k=8); return p
@@ -139,7 +157,7 @@ def rocket():
     p.cyl(.26,.30,.26,(-1.60,0,0),gd,rot=X90_,bev=.03,seg=40); p.cyl(.20,.20,.05,(-1.75,0,0),hot,rot=X90_,bev=0,seg=30); p.box((1.5,.06,.05),(.1,-.29,.06),gd,bev=.01,seg=1)
     for i in(-1,1): p.box((1.05,.05,.30),(-1.72,0,i*.42),rd,rot=(0,i*38,0),bev=.03,seg=2); p.box((.5,.04,.16),(.55,0,i*.33),gd,rot=(0,i*30,0),bev=.02,seg=1)
     return p
-S={'truck':(truck,3.0,4.6,320,490,1.95,24,0,0),'wall':(wall,7.4,2.6,740,260,.95,20,0,0),'barrel':(barrel,1.86,2.12,308,352,.73,22,0,0),'rapid':(rapid,2.36,.98,560,232,.0,14,(0,0,16),.25),'scatter':(scatter,2.1,.87,560,232,-.02,14,(0,0,16),.14),'plasma':(plasma,2.1,.87,560,232,0,14,(0,0,16),.23),'pyre':(pyre,2.4,1.2,320,160,.42,20,0,0),'tank':(tank,4.0,6.4,400,640,2.25,30,0,0),'heli':(heli,4.6,4.6,460,460,2.0,20,0,0),'bullet':(bullet,2.6,2.6,520,520,.9,12,(0,42,20),.45),'shell':(shell,3.6,3.6,520,520,1.25,12,(0,28,20),.55),'rocket':(rocket,4.8,1.9,576,228,0,8,0,.12),'ice':(ice,3.0,3.0,480,480,.75,14,0,0)}
+S={'sentry':(sentry,2.3,2.3,384,384,.92,32,(0,0,0),.12),'mine':(mine,1.4,1.0,280,200,.14,34,0,0),'truck':(truck,3.0,4.6,320,490,1.95,24,0,0),'wall':(wall,7.4,2.6,740,260,.95,20,0,0),'barrel':(barrel,1.86,2.12,308,352,.73,22,0,0),'rapid':(rapid,2.36,.98,560,232,.0,14,(0,0,16),.25),'scatter':(scatter,2.1,.87,560,232,-.02,14,(0,0,16),.14),'plasma':(plasma,2.1,.87,560,232,0,14,(0,0,16),.23),'pyre':(pyre,2.4,1.2,320,160,.42,20,0,0),'tank':(tank,4.0,6.4,400,640,2.25,30,0,0),'heli':(heli,4.6,4.6,460,460,2.0,20,0,0),'bullet':(bullet,2.6,2.6,520,520,.9,12,(0,42,20),.45),'shell':(shell,3.6,3.6,520,520,1.25,12,(0,28,20),.55),'rocket':(rocket,4.8,1.9,576,228,0,8,0,.12),'ice':(ice,3.0,3.0,480,480,.75,14,0,0)}
 f,w,h,pw,ph,cz,pitch,rot,sx=S[W_]; o=f().obj('it'); 
 if rot: o.rotation_euler=[math.radians(q) for q in rot]
 if W_=='pyre': l=bpy.data.lights.new('f','POINT'); l.energy=160; l.color=(1,.45,.12); l.shadow_soft_size=.3; lo_=bpy.data.objects.new('f',l); lo_.location=(0,-.3,1.1); bpy.context.scene.collection.objects.link(lo_)

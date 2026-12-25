@@ -17,7 +17,7 @@ static func boot() -> void:
 	for d in [DIR, PICS, "res://worlds/storm/prize/", "res://worlds/storm/ui/"]:
 		for f in ResourceLoader.list_directory(d):
 			if f.get_extension() in ["png", "webp"]: _kept[d + f] = load(d + f)
-	for s in ["sprite", "rotor", "zone", "card", "shot", "fx_sheet", "flame"]: _kept[s] = load("res://shaders/%s.gdshader" % s)
+	for s in ["sprite", "rotor", "zone", "card", "shot", "fx_sheet", "flame", "energy", "beam", "blade"]: _kept[s] = load("res://shaders/%s.gdshader" % s)
 
 	var over := Shader.new(); over.code = (_kept.zone as Shader).code.replace("depth_draw_never;", "depth_draw_never, depth_test_disabled;"); _kept["over"] = over      # a mark drawn over the crowd
 

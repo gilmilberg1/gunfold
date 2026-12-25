@@ -94,6 +94,10 @@ func dress(it: Dictionary, w: Dictionary) -> void:
 		var r := int(w.what.right(1))
 		for s in [-0.42, 0.42, 0.0]:
 			p = game.props._filmed(r); p.scale = Vector3.ONE * (1.02 if s == 0.0 else 0.84); p.position = Vector3(s, 1.86 if s == 0.0 else 1.98, 0.1 + (0.05 if s == 0.0 else 0.0)); it.node.add_child(p)
+	elif Extras.PAID.has(w.what):
+		var q := QuadMesh.new(); q.size = Vector2(1.5, 1.5)
+		var c := StandardMaterial3D.new(); c.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; c.albedo_texture = Steel.pic(w.what); c.disable_fog = true; c.render_priority = 2; c.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; c.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA; c.distance_fade_min_distance = 62.0; c.distance_fade_max_distance = 50.0
+		p = MeshInstance3D.new(); p.mesh = q; p.material_override = c; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; p.position = Vector3(0, 1.62, 0.12); p.rotation_degrees.x = -18.0; it.node.add_child(p)
 	else:
 		var info: Array = HoldAllies.WHAT[w.what]
 		var big: float = {"tank": 0.56, "heli": 0.60, "rocket": 0.62}[w.what]
