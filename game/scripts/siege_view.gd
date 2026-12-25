@@ -100,6 +100,12 @@ func dress(it: Dictionary, w: Dictionary) -> void:
 		var m: ShaderMaterial = game.props._sheet(1.2, 2)
 		p = game.props._picture([info[0], info[1], info[2]], m); p.scale = Vector3.ONE * big; p.position = Vector3(0, 2.05, 0.1)
 		if w.what == "rocket": m.set_shader_parameter("spin", 0.2)
+		if w.what == "heli":              # banked, and under its turning rotor, as it flies
+			m.set_shader_parameter("spin", 0.3)
+			var r := ShaderMaterial.new(); r.shader = load("res://shaders/rotor.gdshader"); r.render_priority = 3
+			var q := QuadMesh.new(); q.size = Vector2(2.5, 2.5); q.orientation = PlaneMesh.FACE_Y
+			var d := MeshInstance3D.new(); d.mesh = q; d.material_override = r; d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			d.position = Vector3(-0.12, 2.75, 0.2); d.rotation_degrees.x = 24.0; it.node.add_child(d)
 		it.node.add_child(p)
 	var l: Label3D = it.label
 	l.text = Words.say("arcade.price", int(w.price)); l.pixel_size = 0.0043; l.outline_modulate = Color("#3a1c02"); it["price"] = true
