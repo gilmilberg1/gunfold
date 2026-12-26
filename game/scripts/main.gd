@@ -162,6 +162,25 @@ func _build_backdrop() -> void:
 	m.material_override = backdrop
 	m.position = Vector3(0, 0, -far)
 	cam.add_child(m)
+	if world.has("skybeam"): _skybeam(m, q.size)
+
+## a ship's beam that strikes a landmark in the far picture: it flickers, and sparks and pieces fly. Places are in the picture's own pixels
+func _skybeam(on: Node3D, size: Vector2) -> void:
+	var b: Dictionary = world.skybeam; var pic: Texture2D = load(world.backdrop); var part := float(world.get("backdrop_part", 1.0)); var unit := size.x / pic.get_width()
+	var at := func(p: Array) -> Vector2: return Vector2((p[0] / pic.get_width() - 0.5) * size.x, (0.5 - p[1] / pic.get_height() * part) * size.y)
+	var hit: Vector2 = at.call(b.hit); var eye: Vector2 = at.call(b.eye); var way := (eye - hit).normalized(); var side := Vector2(-way.y, way.x) * 26.0 * unit
+	var v := PackedVector3Array(); var uv := PackedVector2Array(); var what := PackedVector2Array(); var idx := PackedInt32Array()
+	var quad := func(c: Array, kind: float, seed_: float) -> void:
+		var i := v.size(); for k in 4: v.push_back(Vector3(c[k].x, c[k].y, 6.0)); uv.push_back([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)][k]); what.push_back(Vector2(kind, seed_))
+		idx.append_array([i, i + 1, i + 2, i, i + 2, i + 3])
+	quad.call([hit - side, eye - side, eye + side, hit + side], 0.0, 0.0)
+	for g in [[hit, 74.0], [eye, 50.0]]: var r: float = g[1] * unit; quad.call([g[0] + Vector2(-r, r), g[0] + Vector2(r, r), g[0] + Vector2(r, -r), g[0] + Vector2(-r, -r)], 1.0, 0.0 if g[1] > 60.0 else 0.4)
+	for k in 22: quad.call([hit, hit, hit, hit], 2.0 if k % 2 == 0 else 3.0, float(k) * 0.6180339 + 0.013)
+	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_TEX_UV2] = what; a[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); m.custom_aabb = AABB(Vector3(-size.x, -size.y, -10), Vector3(size.x * 2.0, size.y * 2.0, 40))
+	var s := ShaderMaterial.new(); s.shader = load("res://shaders/skybeam.gdshader"); s.render_priority = -8; s.set_shader_parameter("unit", unit)
+	for key in ["color", "hot", "chunk"]: s.set_shader_parameter(key, Color(b[key]))
+	follow_time(s); var i := MeshInstance3D.new(); i.mesh = m; i.material_override = s; on.add_child(i)
 
 ## the small game this level asks for, or none
 func _choose_game() -> void:

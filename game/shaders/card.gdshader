@@ -29,6 +29,9 @@ uniform float fog_reach = 75.0;
 uniform vec2 core_at = vec2(-1.0);          // the armoured one's burning heart: where on the figure
 uniform float core = 1.0;                   // and how hot: low behind his guard, high when it can be hurt
 uniform float sway = 0.0;                   // one that walks on many legs: its body leans from side to side over its feet, and sinks at every step
+uniform float hover = 0.0;                  // it floats this high, rising and sinking slowly
+uniform vec3 set_low = vec3(0.60, 0.63, 0.68);   // the colour of one that stands locked, stone or steel: dark and bright
+uniform vec3 set_high = vec3(1.0, 1.0, 1.02);
 uniform float born = 0.0;                   // beyond this distance figures shrink to nothing, so that nobody pops up
 uniform vec3 warm = vec3(1.0);              // light from the left of the picture
 uniform vec3 cool = vec3(1.0);              // shade on its right
@@ -67,6 +70,7 @@ void vertex() {
 	p.x += mix(INSTANCE_CUSTOM.z * 0.10, 0.0, beast) * max(p.y, 0.0);
 	p.y -= hit * 0.05 * p.y;
 	if (sway > 0.0) { float w = 6.2832 * (game_time * speed * max(gait, 0.001) + seed); p.x += sin(w) * sway * p.y; p.y *= 1.0 - 0.35 * sway * cos(w * 2.0); }
+	if (hover > 0.0) p.y += (hover + 0.10 * sin(game_time * 1.9 + seed)) * s;
 	o.z += mix(hit * 0.07, -hit * 0.22, beast);
 	float d = length(to), near = 0.55;             // a little closer to the eye, so that feet don't sink in the road
 	VERTEX = o + to / d * near + (right * p.x + up * p.y) * (d - near) / d;
@@ -113,8 +117,8 @@ void fragment() {
 	}
 	vec3 c = clamp((t.rgb * grade - 0.22) * lift + 0.22, 0.0, 1.0) * k.z * mix(0.66, 1.07, smoothstep(0.08, 0.78, high));      // darker towards the feet, so one stands out from the next
 	if (rock > 0.5) {
-		float v = dot(c, vec3(0.34, 0.5, 0.16));
-		c = mix(vec3(0.60, 0.63, 0.68), vec3(1.0, 1.0, 1.02), smoothstep(0.05, 0.62, v)) * (0.42 + 1.05 * v);
+		float v = dot(c, vec3(0.46, 0.26, 0.28));          // its own green light goes out
+		c = mix(set_low, set_high, smoothstep(0.05, 0.62, v)) * (0.42 + 1.05 * v);
 	}
 	c *= tint;
 	c *= mix(warm, cool, smoothstep(0.25, 0.75, across));

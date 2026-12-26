@@ -40,18 +40,22 @@ if who=='london':
     col=([8,20,30],[40,120,150]); pick=lambda n: n if os.path.exists(f'{O}/{n}.png') else 'run'
     face('swarm','run',(2,3,1),*col); face('iron',pick('armour'),(1,),*col); face('giant',pick('giant'),(0,),*col); face('boss',pick('boss'),(1,),*col,zoom=.92)
 if who=='paris':
-    w['fog_color']='#b7a68c'; w['fog_max']=.86; GOLD=dict(warm=[1.10,1.02,.88],cool=[.84,.88,.92]); run(f'{T}/city_sky.py',f'{F}/paris.jpg',f'{O}/sky.webp','.085','.12','634','lamps')
+    w['fog_color']='#b7a68c'; w['fog_max']=.86; GOLD=dict(warm=[1.10,1.02,.88],cool=[.84,.88,.92]); run(f'{T}/ship_paris.py','clean',f'{F}/paris_alien.jpg','/tmp/paris_clean.png'); run(f'{T}/city_sky.py','/tmp/paris_clean.png',f'{O}/sky.webp','.045','.10','634','lamps'); run(f'{T}/ship_paris.py','ship',f'{F}/paris_alien.jpg',f'{O}/sky.webp','.045'); w['skybeam']=dict(hit=[366,433],eye=[900,391],color='#4dff7a',hot='#e6ffe9',chunk='#4a3a2c')
     for n in('bay','span'):                    # the same iron, painted the green of the bridges over the Seine
         a=np.asarray(Image.open(f'{G}/storm/{n}.webp').convert('RGB')).astype(np.float32)/255; v=a.mean(-1,keepdims=True); sat=(a.max(-1,keepdims=True)-a.min(-1,keepdims=True)); steel=np.clip(1-sat/np.maximum(v,.04)*1.3,0,1)*np.clip(1.25-v*1.7,0,1); steel=N.gaussian_filter(steel[...,0],1.2)[...,None]
         a=a*(1-steel*.85)+np.clip(v*np.array([.86,1.10,.90])*1.12+.012,0,1)*steel*.85; Image.fromarray((a.clip(0,1)*255+.5).astype('uint8')).save(f'{O}/{n}.webp',quality=92)
     for c in w['crew']['cards']: c.update(GOLD,rim='#c79a55')
     for m in w['monsters'].values(): m.update(color='#9a9a8c',stain='#a8a294')
     k.update(palette=['#8f9084','#a7a89b','#74766c','#b9b9ac','#66685f','#9b9c90'],bay_picture=at+'bay.webp',deep='#2f3a30',sky_low='#c2ab86',sky_high='#6c6a5c',horizon='#c8b590',sun_color='#ffd99a',sun_much=1.2,rough=1.5,gain=[1.72,1.60,1.44]); k['spans'][0]['picture']=at+'span.webp'
-    w['prize_grade']=[.95,.88,.76]; w['creatures']=dict(light=dict(rim='#d0a45c',grade=[1.02,1.06,.94],lift=1.15,edge_glow='#efe6cf',**GOLD),run=dict(brittle=1),fall={},armour=dict(brittle=1),boss=dict(brittle=1))
-    json.dump(w,open(f'{O}/world.json','w'),indent=1); P='9,7,10,m5'
-    sheet('gargoyle_run','run',P); sheet('gargoyle_fall','fall','0,1,2,3,8,9,10,11','fall'); sheet('gargoyle_armour','armour',P,'tall=320'); sheet('gargoyle_boss','boss',P,'tall=384','core=green'); col=([26,24,18],[130,112,72])
-    face('swarm','run',(0,2,1),*col,box=.7); face('iron','armour',(1,),*col,box=.7); face('giant','run',(3,),*col,box=.7,zoom=.95); face('boss','boss',(1,),*col,box=.7,zoom=.95)
-if who=='rome':            # night, a mountain that burns, lava for a river; the red demons live here. Pictures that aren't there yet are stood in for
+    w['prize_grade']=[.95,.88,.76]; METAL=dict(brittle=0,edge_glow='#7dff9a')
+    w['creatures']=dict(light=dict(rim='#d0a45c',grade=[1.04,1.02,.98],lift=1.2,set_low=[.17,.15,.12],set_high=[1.0,.86,.60],**GOLD,**METAL),run={},fall={},armour=dict(grade=[1.15,1.15,1.15]),giant=dict(sway=.03),boss=dict(sway=.03,hover=.55,under=[.1,3.6]))
+    for n in('run','fall','giant','armour','boss'):
+        for x in('.png','.png.import'):
+            if os.path.exists(f'{O}/{n}{x}'): os.remove(f'{O}/{n}{x}')
+    json.dump(w,open(f'{O}/world.json','w'),indent=1); col=([20,20,14],[70,110,60])
+    sheet('metal_run','run','1,0,8,m9,6,7','tall=288','head','bronze'); sheet('metal_fall','fall','1,2,3,6,7,9,10,11','fall','bronze'); sheet('metal_armour','armour','1,0,8,10,9,2','tall=320','head','bronze','stride'); sheet('metal_giant','giant','0,10,1,3,11,5','tall=320','head','bronze'); sheet('metal_boss','boss','1,0,3,4,m4,m3','tall=384','head','bronze')
+    face('swarm','run',(2,3,1),*col); face('iron','armour',(0,),*col); face('giant','giant',(2,),*col); face('boss','boss',(3,),*col,zoom=.92)
+if who=='rome':            # night, a mountain that burns, lava for a river; the lava insects live here. Pictures that aren't there yet are stood in for
     have=lambda n: os.path.exists(f'{F}/{n}.jpg'); storm=json.load(open(f'{G}/storm/world.json')); LIT=dict(warm=[1.16,.96,.80],cool=[.80,.76,.90],rim='#ff7a2c')
     w['fog_color']='#5b2f28'; w['fog_max']=.86; w['lava']=at+'lava.png'; run(f'{T}/lava.py',f'{O}/lava.png')
     for n in('bay','span','props'): shutil.copy(f'{B}/{n}.webp',f'{O}/{n}.webp')
@@ -63,13 +67,11 @@ if who=='rome':            # night, a mountain that burns, lava for a river; the
     for c in w['crew']['cards']: c.update(LIT,grade=[.94,.92,.95])
     for m in w['monsters'].values(): m.update(color='#d0452a',stain='#5a2a20')
     k.update(palette=['#6b4a40','#584a48','#7a4030','#4c4442','#8a4a28','#5a4e4a'],deck=at+'road.webp',bay_picture=at+'bay.webp',light=at+'light.webp',horizon='#7a3826',gain=[1.5,1.42,1.4]); k['spans'][0]['picture']=at+'span.webp'; k['spans'][1].update(picture=at+'props.webp',mesh=at+'mesh/props.gmesh'); shutil.copy(f'{B}/props.gmesh',f'{O}/mesh/props.gmesh')
-    w['prize_grade']=[.92,.78,.70]; keep=lambda d,**o: {**{q:v for q,v in d.items() if q not in('sheet','beast','once')},**LIT,**o}
-    w['creatures']=dict(light=dict(edge_glow='#ff8c24',lift=1.15,**LIT),run=keep(storm['monster_cards']),fall=keep(storm['monster_fall']),armour=keep(storm['trial']['brute']),giant=dict(grade=[1.0,.93,.9]),boss=dict(grade=[1.0,.93,.9]))
-    json.dump(w,open(f'{O}/world.json','w'),indent=1); P='5,9,8,6,7,3'
-    for a,b in(('filmed/demon','run'),('filmed/fall','fall'),('storm/armoured','armour')): shutil.copy(f'{G}/{a}.png',f'{O}/{b}.png')
-    if have('demon_giant'): sheet('demon_giant','giant',P,'tall=320')
-    if have('demon_boss'): sheet('demon_boss','boss',P,'tall=384')          # add core=orange if the light in his chest is drawn as a spark
-    for n in('swarm','iron','giant','boss'): shutil.copy(f'{G}/storm/cards/foe_{n}.webp',f'{O}/cards/foe_{n}.webp')
-    col=([30,10,8],[150,60,24])
-    if have('demon_giant'): face('giant','giant',(0,),*col)
-    if have('demon_boss'): face('boss','boss',(1,),*col,zoom=.92)
+    w['prize_grade']=[.92,.78,.70]
+    w['creatures']=dict(light=dict(edge_glow='#ff8c24',lift=1.5,grade=[1.14,1.0,.92],warm=[1.10,1.0,.92],cool=[.92,.90,.94],rim='#a8441a'),run={},fall={},armour=dict(grade=[1.36,1.28,1.10]),giant=dict(sway=.04),boss=dict(sway=.05,under=[-.7,5.6]))
+    for n in('run','fall','giant','armour','boss'):
+        for x in('.png','.png.import'):
+            if os.path.exists(f'{O}/{n}{x}'): os.remove(f'{O}/{n}{x}')
+    json.dump(w,open(f'{O}/world.json','w'),indent=1); col=([26,10,6],[120,50,20]); P='0,1,6,7,3,4'
+    sheet('lava_bug_run','run',P,'tall=224','bug','head','warm','size=.85'); sheet('lava_bug_fall','fall','1,5,6,7,8,9,10,11','tall=224','fall','warm','size=.85'); sheet('lava_bug_armour','armour',P,'tall=256','bug','head','warm'); sheet('lava_giant','giant','7,6,10,3,2,0','tall=320','head','warm'); sheet('lava_boss','boss','8,5,6,10,0,11','tall=384','emperor','head','solid','warm')
+    face('swarm','run',(2,3,1),*col,box=.95); face('iron','armour',(0,),*col,box=.95); face('giant','giant',(2,),*col,box=.95); face('boss','boss',(3,),*col,zoom=.92)
