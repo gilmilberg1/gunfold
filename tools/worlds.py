@@ -76,3 +76,5 @@ if who=='rome':            # night, a mountain that burns, lava for a river; the
     json.dump(w,open(f'{O}/world.json','w'),indent=1); col=([26,10,6],[120,50,20]); P='0,1,6,7,3,4'
     sheet('lava_bug_run','run',P,'tall=224','bug','head','warm','size=.85'); sheet('lava_bug_fall','fall','1,5,6,7,8,9,10,11','tall=224','fall','warm','size=.85'); sheet('lava_bug_armour','armour',P,'tall=256','bug','head','warm'); sheet('lava_giant','giant','7,6,10,3,2,0','tall=320','head','warm'); sheet('lava_boss','boss','8,5,6,10,0,11','tall=384','emperor','head','solid','warm')
     face('swarm','run',(2,3,1),*col,box=.95); face('iron','armour',(0,),*col,box=.95); face('giant','giant',(2,),*col,box=.95); face('boss','boss',(3,),*col,zoom=.92)
+
+import subprocess; subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'still.py'),sys.argv[1]],check=True)          # the bridge in one piece, as the squad sees it

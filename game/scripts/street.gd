@@ -92,32 +92,8 @@ func _real(world: Dictionary) -> void:
 		q.set_shader_parameter("fog_color", Color(world.fog_color)); q.set_shader_parameter("fog_max", world.fog_max); q.set_shader_parameter("fog_reach", float(world.get("fog_reach", 75.0))); q.set_shader_parameter("fog_from", float(world.get("fog_from", 22.0)))
 	if b.has("sun"): _dissolve(m, world)
 	side_every = 10.0
-	var bays := CrowdMesh.make(self, GMesh.load_mesh(b.bay), m, 14)
-	bays.custom_aabb = AABB(Vector3(-8, -2, -130), Vector3(16, 14, 160))
-	bays.begin()
-	var near: Array = [1, 2] if b.has("bay_far") else range(12)          # a bay with much small work on it is only drawn close by; further off, and behind the eye, a plainer one takes over
-	for i in near: bays.put(0, 0, 20.0 - i * side_every, 1.0, 1.0, 0.0, 0, 0, 0, 0)
-	bays.finish()
-	riding.push_back([bays, 10.0])
-	if near.size() < 12:
-		bays = CrowdMesh.make(self, GMesh.load_mesh(b.bay_far), m, 14)
-		bays.custom_aabb = AABB(Vector3(-8, -2, -130), Vector3(16, 14, 160))
-		bays.begin()
-		for i in range(12): if not near.has(i): bays.put(0, 0, 20.0 - i * side_every, 1.0, 1.0, 0.0, 0, 0, 0, 0)
-		bays.finish()
-		riding.push_back([bays, 10.0])
-	if b.has("tail"):            # deep in the haze one stretched piece stands in for all the rest
-		var t := MeshInstance3D.new(); t.mesh = bays.multimesh.mesh; t.material_override = m; t.position.z = -104.0 - 130.0; t.scale = Vector3(1, 1, 26); add_child(t)
-	for part in b.get("spans", []):
-		var pm: ShaderMaterial = m.duplicate()
-		pm.set_shader_parameter("atlas", load(part.picture))
-		for far in ([false, true] if part.has("far") else [false]):
-			var c := CrowdMesh.make(self, GMesh.load_mesh(part.far if far else part.mesh), pm, 8)
-			c.custom_aabb = AABB(Vector3(-12, -4, -400), Vector3(24, 40, 480))
-			c.begin()
-			for i in range(2 if far else 0, 2 if part.has("far") and not far else int(part.count)): c.put(0, 0, float(part.get("shift", 0.0)) + 60.0 - i * 60.0, 1.0, 1.0, 0.0, 0, 0, 0, 0)
-			c.finish()
-			riding.push_back([c, 60.0])
+	if b.has("still") and game.level.get("game", "") == "hold": _stands(b, m)
+	else: _rolls(b, m)
 	if b.has("fires"):
 		burning = b.fires
 		var fm := ShaderMaterial.new(); fm.shader = load("res://shaders/flame.gdshader"); fm.render_priority = -1
@@ -146,6 +122,41 @@ func _real(world: Dictionary) -> void:
 		_dissolve(sea, world)      # the sea fades into whatever the far picture shows just above the waterline
 	game.follow_time(sea)
 	_plane(Vector2(2400, 1300), float(b.get("sea_level", -30.0)), sea)
+
+## the whole bridge in one piece for every picture, without what can't be seen from where the squad stands (tools/still.py)
+func _stands(b: Dictionary, m: ShaderMaterial) -> void:
+	for i in b.still.size():
+		var o := MeshInstance3D.new(); o.mesh = GMesh.load_flat(b.still[i]); o.material_override = m; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(o)
+		if i > 0: o.material_override = m.duplicate(); o.material_override.set_shader_parameter("atlas", load(b.spans[i - 1].picture))
+
+## and in pieces that come round again, for a road that moves
+func _rolls(b: Dictionary, m: ShaderMaterial) -> void:
+	var bays := CrowdMesh.make(self, GMesh.load_mesh(b.bay), m, 14)
+	bays.custom_aabb = AABB(Vector3(-8, -2, -130), Vector3(16, 14, 160))
+	bays.begin()
+	var near: Array = [1, 2] if b.has("bay_far") else range(12)          # a bay with much small work on it is only drawn close by; further off, and behind the eye, a plainer one takes over
+	for i in near: bays.put(0, 0, 20.0 - i * side_every, 1.0, 1.0, 0.0, 0, 0, 0, 0)
+	bays.finish()
+	riding.push_back([bays, 10.0])
+	if near.size() < 12:
+		bays = CrowdMesh.make(self, GMesh.load_mesh(b.bay_far), m, 14)
+		bays.custom_aabb = AABB(Vector3(-8, -2, -130), Vector3(16, 14, 160))
+		bays.begin()
+		for i in range(12): if not near.has(i): bays.put(0, 0, 20.0 - i * side_every, 1.0, 1.0, 0.0, 0, 0, 0, 0)
+		bays.finish()
+		riding.push_back([bays, 10.0])
+	if b.has("tail"):            # deep in the haze one stretched piece stands in for all the rest
+		var t := MeshInstance3D.new(); t.mesh = bays.multimesh.mesh; t.material_override = m; t.position.z = -104.0 - 130.0; t.scale = Vector3(1, 1, 26); add_child(t)
+	for part in b.get("spans", []):
+		var pm: ShaderMaterial = m.duplicate()
+		pm.set_shader_parameter("atlas", load(part.picture))
+		for far in ([false, true] if part.has("far") else [false]):
+			var c := CrowdMesh.make(self, GMesh.load_mesh(part.far if far else part.mesh), pm, 8)
+			c.custom_aabb = AABB(Vector3(-12, -4, -400), Vector3(24, 40, 480))
+			c.begin()
+			for i in range(2 if far else 0, 2 if part.has("far") and not far else int(part.count)): c.put(0, 0, float(part.get("shift", 0.0)) + 60.0 - i * 60.0, 1.0, 1.0, 0.0, 0, 0, 0, 0)
+			c.finish()
+			riding.push_back([c, 60.0])
 
 func step(moved: float) -> void:
 	scroll += moved

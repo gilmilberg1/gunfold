@@ -630,7 +630,12 @@
      19
     ]
    ]
-  }
+  },
+  "still": [
+   "res://worlds/london/mesh/still_bay.gmesh",
+   "res://worlds/london/mesh/still_span.gmesh",
+   "res://worlds/london/mesh/still_props.gmesh"
+  ]
  },
  "screens": {
   "good": "#1c8dff",

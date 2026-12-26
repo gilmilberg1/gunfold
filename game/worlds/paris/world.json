@@ -597,7 +597,12 @@
    1.6,
    1.44
   ],
-  "pyre": "res://worlds/storm/prize/pyre.png"
+  "pyre": "res://worlds/storm/prize/pyre.png",
+  "still": [
+   "res://worlds/storm/mesh/still_bay.gmesh",
+   "res://worlds/storm/mesh/still_span.gmesh",
+   "res://worlds/storm/mesh/still_props.gmesh"
+  ]
  },
  "screens": {
   "good": "#1c8dff",

@@ -45,6 +45,7 @@ varying vec3 tint;
 varying float rock;       // a beast that stands still as stone
 varying vec2 wound;      // how badly it is hurt, and a number of its own
 varying float gone;       // a beast that was hit for the last time: 0..1
+vec2 toss(vec2 c) { vec3 p = fract(vec3(c.xyx) * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yzx + 33.33); return fract((p.xx + p.yz) * p.zy); }      // two random numbers for a cell, without a sine
 float lump(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.9, 78.2)), dot(i + vec2(1.0, 0.0), vec2(12.9, 78.2)), dot(i + vec2(0.0, 1.0), vec2(12.9, 78.2)), dot(i + vec2(1.0), vec2(12.9, 78.2)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
@@ -93,7 +94,7 @@ void fragment() {
 		float open = gone * 0.9;
 		for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
 			vec2 c = floor(g) + vec2(float(x), float(y));
-			vec2 r = fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5);
+			vec2 r = toss(c);
 			vec2 way = (c + 0.5 - vec2(2.5, 3.2)) * 0.28 + (r - 0.5) * 0.9;
 			vec2 p = c + 0.2 + 0.6 * r + way * open - vec2(0.0, (0.9 - 1.6 * gone) * open);
 			float d = length(g - p);
@@ -131,7 +132,7 @@ void fragment() {
 		float best = 9.0, next = 9.0;
 		for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
 			vec2 i = floor(g) + vec2(float(x), float(y));
-			float d = length(g - i - 0.1 - 0.8 * fract(sin(vec2(dot(i, vec2(127.1, 311.7)), dot(i, vec2(269.5, 183.3)))) * 43758.5));
+			float d = length(g - i - 0.1 - 0.8 * toss(i));
 			if (d < best) { next = best; best = d; } else if (d < next) next = d;
 		}
 		float open = smoothstep(0.80 - 0.50 * wound.x, 0.62 - 0.50 * wound.x, lump(UV * 4.0 + wound.y));
