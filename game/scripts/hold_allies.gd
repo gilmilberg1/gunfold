@@ -5,9 +5,9 @@ extends Node3D
 
 const WHAT := {"tank": ["res://worlds/storm/prize/tank.png", 2.9, 3.39, 0.46], "heli": ["res://worlds/storm/prize/heli.png", 3.4, 2.48, 0.5],
 	"rocket": ["res://worlds/storm/prize/missile_top.png", 0.72, 3.62, 0.47], "flying": ["res://worlds/storm/prize/missile.png", 1.0, 4.79, 0.0]}
-const STAY := {"tank": 15.0, "heli": 13.0, "rocket": -3.0}
+const STAY := {"tank": 8.0, "heli": 7.0, "rocket": -3.0}
 const AIM_R := 3.9
-const LOCK := 2.25               # until then the mark follows, sideways the squad and lengthwise the nearest crowd ahead of it; after that it is on its way
+const LOCK := 1.35               # until then the mark follows, sideways the squad and lengthwise the nearest crowd ahead of it; after that it is on its way
 const FALL := 0.45
 const SALVO := 4                 # missiles in one purchase, one after the other
 var hold
@@ -20,6 +20,9 @@ var passed := 0
 var _next := 8.0
 var _last := ""
 var met: Array = []
+var stock := 0                   # missiles that stand stock and wait for somebody worth it
+var _from := 2.2
+var _gap := 0.0
 
 func setup(h) -> void:
 	hold = h; game = h.game
@@ -44,7 +47,7 @@ func _badge(t: String) -> Label3D:
 func clear() -> void:
 	for c in crates: c.node.queue_free()
 	for f in friends: _gone(f)
-	crates.clear(); friends.clear(); opened = 0; passed = 0; _next = 7.0; _last = ""; met.clear()
+	crates.clear(); friends.clear(); opened = 0; passed = 0; _next = 7.0; _last = ""; met.clear(); stock = 0; _gap = 0.0
 
 func _gone(f: Dictionary) -> void:
 	if f.has("rotor"): game.clocked.erase(f.rotor)
@@ -83,7 +86,7 @@ func _roll_in() -> void:
 		if kind == "rocket": v[1].set_shader_parameter("spin", 0.13 * side)      # it leans, so that it never stands like a post
 		var l := _badge(""); node.add_child(l)
 		var hp: float = _strength() * (2.0 + 0.012 * game.clock)
-		crates.push_back({"x": side * 1.75 * (1.0 if i == 0 else -1.0), "z": -46.0, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": [m, v[1]], "rotor": v[2] if v.size() > 2 else null, "label": l, "flash": 0.0, "sound": 0.0})
+		crates.push_back({"x": side * 1.75 * (1.0 if i == 0 else -1.0), "z": -46.0, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": [m, v[1]], "rotor": v[2] if v.size() > 2 else null, "label": l, "flash": 0.0, "heat": 0.0, "sound": 0.0})
 	game.audio.play("crate_open", 0.8, -4.0)
 
 ## one barrel, on the side where the squad does not stand
@@ -104,7 +107,7 @@ func roll(kind: String, effort: float) -> void:
 		if v.size() > 2: rotor = v[2]
 	var l := _badge(""); node.add_child(l)
 	var hp: float = _strength() * effort
-	crates.push_back({"x": side * 1.75, "z": -46.0, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": sheets, "rotor": rotor, "label": l, "flash": 0.0, "sound": 0.0})
+	crates.push_back({"x": side * 1.75, "z": -46.0, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": sheets, "rotor": rotor, "label": l, "flash": 0.0, "heat": 0.0, "sound": 0.0})
 	game.audio.play("crate_open", 0.8, -4.0)
 
 ## what the rifles deal in a second when every shot lands
@@ -120,13 +123,18 @@ func shot(x: float, a: float, b: float, damage: float) -> bool:
 			return true
 	return false
 
+func _reach() -> float: return clampf(game.squad.front - hold.volley.far + 1.2, -27.0, -13.0)
+
 func step(dt: float) -> void:
+	_salvo(dt)
+	var nobody: bool = game.horde.n == 0 and hold.siege.boss.is_empty()
 	for i in range(crates.size() - 1, -1, -1):
 		var c: Dictionary = crates[i]
-		c.z += dt * (9.0 if c.z < -27.0 or hold.siege.state != "fight" else 2.5)
+		c.z += dt * (19.0 if c.z < _reach() else (9.0 if hold.siege.state != "fight" else 2.1))          # quickly to where the rifles just reach it, then slowly on
 		c.flash = maxf(0.0, c.flash - dt * 8.0)
 		c.node.position = Vector3(c.x + 0.05 * c.flash * sin(game.time * 90.0), 0.0, c.z)
-		for m in c.sheets: m.set_shader_parameter("flash", c.flash * 0.35)
+		c.heat = maxf(0.0, c.heat - dt * 0.55)
+		for m in c.sheets: m.set_shader_parameter("flash", c.flash * 0.35); m.set_shader_parameter("heat", c.heat)
 		c.label.text = str(ceili(100.0 * maxf(0.0, c.hp) / c.max)) if c.z > -34.0 else ""
 		game.ground.put(c.x, 0.02, c.z + 0.1, 2.9, 1.0, 0.0, 1.0, 0.0, 0.0, 0.65)
 		if c.hp <= 0.0: _open(c)
@@ -137,7 +145,7 @@ func step(dt: float) -> void:
 			c.node.queue_free(); crates.remove_at(i)
 	for i in range(friends.size() - 1, -1, -1):
 		var f: Dictionary = friends[i]
-		f.t += dt
+		if not (nobody and f.kind != "rocket" and f.t > 1.5 and f.t < float(STAY[f.kind]) - 1.0): f.t += dt          # between two waves the clock of a helper stands still
 		if f.kind == "tank": _tank(f, dt)
 		elif f.kind == "rocket": _rocket(f, dt)
 		else: _heli(f, dt)
@@ -152,7 +160,7 @@ func _open(c: Dictionary) -> void:
 	game.audio.play("weapon", 0.8, 2.0)
 	if c.kind == "double":
 		var more: int = game.squad.total(); game.gate_passed(more, game.squad.x, signf(c.x)); return
-	if c.kind == "rocket": _launch(c); _launch(c, -2.4); return
+	if c.kind == "rocket": stock += 2; _from = c.x; return
 	for f in friends:                    # the same one again: it stays longer
 		if f.kind == c.kind and f.t < float(STAY[f.kind]): f.t = minf(f.t, 1.0); return
 	var node := Node3D.new(); add_child(node)
@@ -166,7 +174,7 @@ func give(kind: String, side: float) -> void:
 	game.hud.banner(Words.say("arcade.%s" % kind), Color("#ffcf5c"), 0.7)
 	game.audio.play("weapon", 0.8, 2.0); opened += 1
 	if kind == "rocket":
-		for k in SALVO: _launch({"x": side * 2.2, "z": game.squad.front - 2.0}, -2.9 * k)
+		stock += SALVO; _from = side * 2.2
 		return
 	var node := Node3D.new(); add_child(node)
 	var v := _body(kind, node, 0.84 if kind == "heli" else 1.0, 0.0, 1 if kind == "heli" else -1)
@@ -174,8 +182,37 @@ func give(kind: String, side: float) -> void:
 	if v.size() > 2: f["rotor"] = v[2]
 	friends.push_back(f)
 
+const NEAR := -6.0
+const DEEP := -24.0
+## is there somebody on the road for whom a missile is not too good?
+func _worth() -> bool:
+	var h: Horde = game.horde
+	if not hold.siege.boss.is_empty(): return hold.siege.boss.z > DEEP
+	var few := 0; var strong := 0
+	for i in h.n:
+		if h.pz[i] < DEEP or h.pz[i] > NEAR or h.hp[i] <= 0.0: continue
+		if h.size[i] > 1.5: return true
+		if h.armour[i] > 0.0: strong += 1
+		few += 1
+	return few >= 14 or strong >= 3
+
+## who would be under it
+func _under(p: Vector3) -> int:
+	var h: Horde = game.horde
+	var o := 0
+	if not hold.siege.boss.is_empty() and Vector2(hold.siege.boss.x - p.x, hold.siege.boss.z - p.z).length() < AIM_R + 1.0: o += 20
+	for i in h.n: if h.hp[i] > 0.0 and Vector2(h.px[i] - p.x, h.pz[i] - p.z).length() < AIM_R: o += 8 if h.size[i] > 1.5 else (3 if h.armour[i] > 0.0 else 1)
+	return o
+
+## they go up one after the other, and only while it is worth it; the rest wait, also into the next wave
+func _salvo(dt: float) -> void:
+	_gap = maxf(0.0, _gap - dt)
+	if stock <= 0 or _gap > 0.0 or hold.over != "" or not hold.siege.state in ["fight", "boss"] or not _worth(): return
+	stock -= 1; _gap = 1.9
+	_launch({"x": _from, "z": game.squad.front - 1.0})
+
 ## up out of the picture, a mark on the road that follows the squad, and down on whoever stands there
-func _launch(c: Dictionary, late := 0.0) -> void:
+func _launch(c: Dictionary) -> void:
 	var node := Node3D.new(); add_child(node)
 	var v := _body("flying", node, 0.78, 1.0, 2)
 	var m := ShaderMaterial.new(); m.shader = Steel.shader("over"); m.render_priority = 3
@@ -183,7 +220,7 @@ func _launch(c: Dictionary, late := 0.0) -> void:
 	var q := QuadMesh.new(); q.size = Vector2.ONE * AIM_R * 2.1; q.orientation = PlaneMesh.FACE_Y
 	var mark := MeshInstance3D.new(); mark.mesh = q; mark.material_override = m; mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mark)
 	mark.position = Vector3(game.squad.x, 0.05, _front(game.squad.x))
-	friends.push_back({"kind": "rocket", "x": c.x, "z": c.z, "t": late, "node": node, "sheet": v[1], "mark": mark, "to": Vector3(game.squad.x, 0.4, _front(game.squad.x)), "said": false, "was": Vector3(c.x, 3.0, c.z)})
+	friends.push_back({"kind": "rocket", "x": c.x, "z": c.z, "t": 0.0, "node": node, "sheet": v[1], "mark": mark, "to": Vector3(game.squad.x, 0.4, _front(game.squad.x)), "said": false, "was": Vector3(c.x, 3.0, c.z)})
 	node.hide(); mark.hide()
 
 ## where the crowd in front of x begins in earnest
@@ -191,16 +228,18 @@ func _front(x: float) -> float:
 	var h: Horde = game.horde
 	var z := PackedFloat32Array()
 	for i in h.n: if absf(h.px[i] - x) < AIM_R * 0.7 and h.pz[i] < -4.0: z.push_back(h.pz[i])
-	if z.size() < 4: return -13.0
+	var b: Dictionary = hold.siege.boss
+	if not b.is_empty(): return clampf(b.z, -22.0, -7.0)
+	var g := _biggest(DEEP, NEAR)
+	if g.y >= 0.0: return clampf(g.z - 0.5, -22.0, -7.5)
+	if z.is_empty():
+		for i in h.n: if h.pz[i] < -4.0: z.push_back(h.pz[i])
+	if z.is_empty(): return -13.0
 	z.sort()
+	if z.size() < 4: return clampf(z[z.size() - 1] - 0.5, -22.0, -7.5)
 	return clampf(z[int(z.size() * 0.8)] - 2.0, -22.0, -8.5)
 
 func _rocket(f: Dictionary, _dt: float) -> void:
-	if f.t < 0.0: return
-	if f.t < 0.2 and hold.siege.state == "fight":        # it waits for a crowd that is worth it
-		var c := 0
-		for i in game.horde.n: if game.horde.pz[i] > -23.0: c += 1
-		if c < mini(26, hold.siege._queue.size() + game.horde.n): f.t = minf(f.t, 0.1); return
 	if not f.mark.visible and f.t < LOCK: f.mark.show(); game.audio.play("throw", 0.55, 4.0)
 	var m: ShaderMaterial = f.mark.material_override
 	var p: Vector3
@@ -210,6 +249,9 @@ func _rocket(f: Dictionary, _dt: float) -> void:
 		f.to.x = lerpf(f.to.x, clampf(game.squad.x, -2.4, 2.4), 1.0 - exp(-_dt * 14.0)); f.to.z = lerpf(f.to.z, _front(f.to.x), 1.0 - exp(-_dt * 4.0))
 		m.set_shader_parameter("seen", clampf((f.t - 0.35) * 4.0, 0.0, 1.0)); m.set_shader_parameter("heat", 0.0)
 	else:
+		if not f.said and _under(f.to) < 3:          # they have fallen meanwhile: it turns to the next, or comes back and waits
+			if _worth(): f.to.z = _front(f.to.x); f.t = LOCK - 0.35
+			else: stock += 1; f.t = 99.0; f.node.hide(); f.mark.hide(); return
 		if not f.said: f.said = true; game.audio.play("throw", 1.0, 5.0)
 		var u: float = clampf((f.t - LOCK) / FALL, 0.0, 1.0)
 		var side: float = -1.0 if f.to.x > 0.0 else 1.0
@@ -234,10 +276,15 @@ func _land(f: Dictionary) -> void:
 	game.perf.mark("missile")
 	var x: float = f.to.x
 	var z: float = f.to.z
+	if "--talk" in OS.get_cmdline_user_args(): print("LAND %.1f on %d of %d %s" % [game.clock, _under(f.to), game.horde.n, hold.siege.state])
 	hold.bang(x, z, 4.0, 1.0, 0.62)
 	for k in 5: hold._booms.push_back([x + 2.1 * cos(k * 1.257 + 0.4), z + 1.9 * sin(k * 1.257 + 0.4), 1.2, 0.0, 0.05 + 0.05 * k, "rocket"])
 	hold.hurt(x, z, AIM_R, hold.siege.hp() * 14.0, "rocket")
 	var h: Horde = game.horde
+	h.by = "rocket"
+	for i in h.n: if h.size[i] > 1.5 and h.hp[i] > 0.0 and Vector2(h.px[i] - x, h.pz[i] - z).length() < AIM_R: h.damage(i, hold.siege.giant_hp() * 0.3)
+	if not hold.siege.boss.is_empty() and absf(hold.siege.boss.z - z) < AIM_R + 1.0: hold.siege.hurt_boss(hold.siege.boss.max * 0.05, false)
+	h.by = "gun"
 	for i in h.n:                      # and whoever is left round about is blown back
 		var d := Vector2(h.px[i] - x, h.pz[i] - z).length()
 		if d < 11.0 and h.hp[i] > 0.0: h.pz[i] = maxf(h.pz[i] - 7.0 * (1.0 - d / 11.0) / maxf(1.0, h.size[i] * 0.6), -50.0)

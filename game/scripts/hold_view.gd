@@ -15,6 +15,13 @@ var _born := 0
 var _shown_at := 0
 const ROWS := {1: [646.0], 2: [430.0, 830.0], 3: [262.0, 646.0, 1030.0]}
 
+var _pack: TextureRect
+var _pack_n: Label
+## missiles standing ready, beating faster when somebody worth them is near
+func packed(n: int, t: float) -> void:
+	if (n > 0) != _pack.visible: _pack.visible = n > 0
+	if n > 0: _pack_n.text = str(n); _pack.scale = Vector2.ONE * (1.0 + 0.06 * sin(t * 6.0))
+
 func setup(h) -> void:
 	hold = h
 	for i in 5:
@@ -24,6 +31,9 @@ func setup(h) -> void:
 		var pips := []
 		for k in 3: var p := Steel.lay(h.ui, Steel.tex("pip_on"), at.x + 9 + k * 16, at.y + 48, 15, 7); pips.push_back(p)
 		_places_.push_back({"pic": pic_, "frame": frame, "pips": pips})
+	_pack = Steel.lay(h.ui, Steel.pic("rocket"), 0, 0, 76, 76); _pack.anchor_left = 1.0; _pack.anchor_right = 1.0; _pack.offset_left = -92; _pack.offset_right = -16; _pack.offset_top = 402; _pack.offset_bottom = 478; _pack.pivot_offset = Vector2(38, 38)          # missiles that wait
+	var rim := Steel.lay(_pack, Steel.tex("mini_gold"), -5, -5); rim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; rim.size = Vector2(86, 86)
+	_pack_n = Steel.word(_pack, "", 40, Rect2(-6, 44, 88, 52), Steel.CREAM); _pack.hide()
 	_whole = Control.new(); _whole.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _whole.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.ui.add_child(_whole)
 	var dim := ColorRect.new(); dim.color = Color(0.015, 0.018, 0.022, 0.78); dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); dim.mouse_filter = Control.MOUSE_FILTER_STOP; _whole.add_child(dim)
 	_page = Steel.page(_whole)

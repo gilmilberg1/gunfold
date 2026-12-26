@@ -331,6 +331,7 @@ func react(b: Dictionary, tall: float, x: float) -> void:
 	game.fx.struck(p, tall * 0.62); game.fx.chip(p, tall * 0.36)
 
 func recover(b: Dictionary, dt: float) -> void:
+	b["sear"] = maxf(0.0, float(b.get("sear", 0.0)) - dt * 0.9)
 	b.kick = move_toward(b.kick, 0.0, dt * 3.6); b.daze = maxf(0.0, b.daze - dt)
 
 func killed(x: float, z: float, size: float) -> void:
@@ -622,7 +623,7 @@ func take(u: String) -> void:
 		game.audio.play("roar", 1.1)
 	else:
 		up[u] += 1
-		if u == "men": game.squad.add(_more_men())
+		if u == "men": game.squad.add(_more_men()); game._show_counts()
 		var f: String = partner(u)[1]
 		if not kept.has(u) and not has(f): kept.push_back(u)
 	_refit()
@@ -635,6 +636,7 @@ func take(u: String) -> void:
 	game.hud.banner(Words.say("arcade.up.%s.0" % u) + "!", Color("#ffcf5c") if not RISKS.has(u) else Color("#ff8a72"), 0.35 if not FUSE.has(u) else 0.8)
 
 func draw() -> void:
+	view.packed(allies.stock, game.time)
 	game.hud.bar.value = clampf(_have / need(), 0.0, 1.0) if not open_.is_empty() else (clampf((siege.wave - 1.0) / siege.last, 0.0, 1.0) if siege.wave > 0 else 0.0)      # no cards yet: how far the stage has come
 	_gem_mesh.begin(); _coin_mesh.begin()
 	for g in _gems:
@@ -646,13 +648,13 @@ func draw() -> void:
 	_gem_mesh.finish(); _coin_mesh.finish()
 	_brute_card.begin()
 	for b in _brutes:
-		_brute_card.put(b.x, 0.0, b.z, 1.9, 1.0, 0.0, 0.0, b.kick, 0.2, {"charge": 11.0, "mark": 1.5}.get(b.state, 6.0)); _brute_card.maim(0.5 * b.torn)
+		_brute_card.put(b.x, 0.0, b.z, 1.9, 1.0, 0.0, 0.0, b.kick, 0.2, {"charge": 11.0, "mark": 1.5}.get(b.state, 6.0)); _brute_card.maim(0.5 * b.torn); _brute_card.dye(Horde.glowing(b.get("sear", 0.0)))
 		game.ground.put(b.x, 0.03, b.z, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.7)
 	_brute_card.finish()
 	_boss_card.begin()
 	if not siege.boss.is_empty():
 		var b: Dictionary = siege.boss
-		_boss_card.put(b.x, 0.0, b.z, 3.2 if game.world.has("creatures") else 2.75, 1.0, 0.0, 0.0, b.kick, 0.2, 1.4 if b.daze > 0.0 else (5.0 if b.angry else 3.6)); _boss_card.maim(0.5 * b.torn)
+		_boss_card.put(b.x, 0.0, b.z, 3.2 if game.world.has("creatures") else 2.75, 1.0, 0.0, 0.0, b.kick, 0.2, 1.4 if b.daze > 0.0 else (5.0 if b.angry else 3.6)); _boss_card.maim(0.5 * b.torn); _boss_card.dye(Horde.glowing(b.get("sear", 0.0)))
 		var under: Array = game.world.get("boss_cards", {}).get("under", [0.3, 4.4])          # its shadow: how far before it, how large
 		game.ground.put(b.x, 0.03, b.z + under[0], under[1], 1.0, 0.0, 0.0, 0.0, 0.0, 0.75)
 	_boss_card.finish()

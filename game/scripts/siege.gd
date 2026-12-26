@@ -67,7 +67,7 @@ const SWARM := 1.7                # those of a real swarm are tougher than the o
 func giant_hp() -> float: return hp() * GIANT * (0.6 if wave <= 3 else (0.78 if wave == 4 else 0.9))          # the first ones come before there is an army to meet them
 
 ## numbers the simulation may try out: --tune=name:value,name:value
-static var _t := {"more": 2.8, "rew0": 6.0, "rew": 2.8, "easy0": 4.0, "easy": 1.8, "hp": 1.65, "car": 0.7, "tier2": 0.5, "tier3": 0.55, "boss": 0.9, "barrel": 6.0, "like": 7.0, "hard": 0.0, "bar": 1.0, "small2": 0.7, "small3": 0.5, "few": 1.0, "join2": 0.7, "join3": 0.5}
+static var _t := {"more": 2.8, "rew0": 6.0, "rew": 2.8, "easy0": 4.0, "easy": 1.8, "hp": 2.2, "car": 0.7, "tier2": 0.5, "tier3": 0.55, "boss": 0.9, "barrel": 5.0, "like": 7.0, "hard": 0.0, "bar": 1.0, "small2": 0.7, "small3": 0.5, "few": 1.0, "join2": 0.7, "join3": 0.5}
 static var _read := false
 static func k(name: String) -> float:
 	if not _read:
@@ -202,7 +202,7 @@ func _buy(w: Dictionary) -> bool:
 	return true
 
 func _fight() -> void:
-	view.fight(); _go("fight"); _queue.clear(); _spit = 0.0; _charge = 0.0; _barrel = 2.6 + hold.rng.randf() * 1.5; hold.extras.new_wave()
+	view.fight(); _go("fight"); _queue.clear(); _spit = 0.0; _charge = 0.0; _barrel = 0.1 + hold.rng.randf() * 0.4; hold.extras.new_wave()
 	var n: int = plan.n
 	var span := 1.0
 	var new_: bool = plan.what != "swarm" and not met.has(plan.what)          # the first of a kind walks in alone, so that it is seen
@@ -218,6 +218,7 @@ func _fight() -> void:
 		"giant":
 			for i in n: _queue.push_back([i * 2.4, "big"])
 			for i in 6 + 2 * wave: _queue.push_back([after + hold.rng.randf_range(0.0, 6.0), "small"])
+	if wave > 1: for q in _queue: q[0] += 1.0          # a breath in which the barrel is the only thing to shoot at
 	_queue.sort_custom(func(a, b): return a[0] < b[0])
 	if plan.what != "swarm": game.audio.play("roar", 1.1, -3.0)
 	if new_: game.hud.banner(Words.say(game.world.words + ".foe." + plan.what), Color("#ff9a4a"), 0.9)

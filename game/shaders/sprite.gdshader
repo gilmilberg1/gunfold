@@ -5,6 +5,7 @@ uniform sampler2D picture : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 part = vec4(0.0, 0.0, 1.0, 1.0);     // the piece of the picture to show: from, size
 uniform float spin = 0.0;                          // turned in the picture's own plane
 uniform float flash = 0.0;
+uniform float heat = 0.0;                          // glowing where a beam has burnt it
 uniform vec3 fog_color : source_color = vec3(0.8);
 uniform float fog_max = 0.8;
 uniform float fog_from = 26.0;
@@ -27,5 +28,6 @@ void fragment() {
 	vec4 t = texture(picture, UV);
 	if (t.a < 0.04) discard;
 	ALBEDO = mix(mix(t.rgb, vec3(1.0, 0.95, 0.8), flash * 0.55), fog_color, hz);
+	if (heat > 0.0) { vec2 h = (UV - part.xy) / part.zw - vec2(0.5, 0.56); float g = smoothstep(0.42, 0.0, length(h * vec2(1.0, 0.8))) * heat; ALBEDO = mix(ALBEDO, vec3(1.0, 0.30, 0.05) * (0.7 + dot(t.rgb, vec3(0.5))), min(1.0, g * 1.2)) + vec3(1.0, 0.65, 0.3) * g * g * 0.6; }
 	ALPHA = t.a;
 }

@@ -17,6 +17,7 @@ var _slow := 0.0
 var _fires: Array = []           # {z, t, puff}
 var _guns: Array = []            # the two sentries: {node, sheet, gun, kick, x}
 var _beam: MeshInstance3D
+var _hot: CrowdMesh               # where it burns
 var _shield: MeshInstance3D
 var _t := {}
 var charges := 0
@@ -27,6 +28,7 @@ var _best_men := 0
 func setup(h) -> void:
 	hold = h; game = h.game
 	_beam = _flat(Vector2(1.5, LONG), "beam", 4); _beam.hide()
+	var hm := ShaderMaterial.new(); hm.shader = load("res://shaders/hot.gdshader"); hm.render_priority = 5; game.follow_time(hm); _hot = CrowdMesh.make(self, QuadMesh.new(), hm, 14)
 	_shield = MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(1, 1); _shield.mesh = q
 	var m := ShaderMaterial.new(); m.shader = Steel.shader("energy"); m.render_priority = 3; game.follow_time(m); m.set_shader_parameter("tint", Color("#2f9dff")); m.set_shader_parameter("lean", 0.34); m.set_shader_parameter("pick", 0.0)
 	_shield.material_override = m; _shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_shield); _shield.hide()
@@ -48,6 +50,9 @@ func clear() -> void:
 
 func warm(on: bool) -> void:
 	_beam.visible = on; _shield.visible = on
+	_hot.begin()
+	if on: _hot.put(0, 1, -9, 0.6, 1, 0, 0, 1, 0, 0)
+	_hot.finish()
 	if on:
 		_beam.position = Vector3(0, 0.5, -16); _shield.position = Vector3(0, 1, -4)
 		_lay_mine(Vector3(1, 0, -9)); _throw_saw(); buy("sentry", 1.0)
@@ -207,11 +212,16 @@ func _step_fires(dt: float) -> void:
 ## a fallen man gets up again, as long as there are fewer than when the wave began
 func _back() -> void:
 	if game.squad.total() >= _best_men or hold.over != "": return
-	game.squad.add(1); game.fx.quad(Vector3(game.squad.x, 0.9, game.squad.front + 1.2), 2.4, 0.5, 3, Color("#8fd0ff")); game.audio.play("weapon", 1.3, -3.0)
+	game.squad.add(1); game._show_counts(); game.fx.quad(Vector3(game.squad.x, 0.9, game.squad.front + 1.2), 2.4, 0.5, 3, Color("#8fd0ff")); game.audio.play("weapon", 1.3, -3.0)
 	hold.pop(Vector3(game.squad.x, 2.4, game.squad.front), Words.say("arcade.up_again"), 0.7, Color("#bfe4ff"), 0.7)
 
 func _step_laser(dt: float, busy: bool) -> void:
-	if own.laser <= 0: return
+	_hot.begin()
+	if own.laser > 0: _burn(dt, busy)
+	_hot.finish()
+
+## it goes through everybody, and through whatever else stands on the road
+func _burn(dt: float, busy: bool) -> void:
 	if _on <= 0.0:
 		_beam.hide()
 		if busy and _every("laser", dt, 4.4 - 0.9 * own.laser): _on = 0.75 + 0.25 * own.laser; game.audio.play("zap", 0.55, 3.0); game.fx.shake(0.12)
@@ -225,10 +235,22 @@ func _step_laser(dt: float, busy: bool) -> void:
 	h.by = "laser"
 	for j in h.n:
 		if absf(h.px[j] - x) < 0.62 + 0.12 * own.laser and h.pz[j] < z0 and h.pz[j] > z0 - LONG and h.hp[j] > 0.0:
-			h.damage(j, hold.siege.hp() * 11.0 * own.laser * dt)
-			if hold.rng.randf() < 0.05: game.fx.quad(Vector3(h.px[j], 1.0, h.pz[j] + 0.4), 1.3, 0.2, 3, Color("#7fe0ff"))
+			h.damage(j, hold.siege.hp() * 11.0 * own.laser * dt); h.sear[j] = 1.0
+			var big: bool = h.size[j] > 1.5 or h.armour[j] > 0.0
+			if big or _hot.used < 7: _hot.put(lerpf(x, h.px[j], 0.35), 1.0 if not big else 1.15, h.pz[j] + 0.5 * h.size[j], 1.0 if big else 0.62, 1, 0, j * 0.37, 1.0 if big else 0.7, 0, 0)
+	for b in hold._brutes:
+		if absf(b.x - x) < 1.1 and b.z < z0 and b.z > z0 - LONG and b.hp > 0.0: b.hp -= hold.siege.hp() * 11.0 * own.laser * dt; hold.react(b, 1.7, x); b["sear"] = 1.0; _hot.put(lerpf(x, b.x, 0.3), 1.2, b.z + 0.9, 1.15, 1, 0, 0.4, 1.0, 0, 0)
+	var boss: Dictionary = hold.siege.boss
+	if not boss.is_empty() and absf(boss.x - x) < 1.5:
+		boss["sear"] = 0.7; _hot.put(lerpf(x, boss.x, 0.3), 1.5, boss.z + 1.3, 1.5, 1, 0, 0.7, 1.0, 0, 0); hold.siege.hurt_boss(hold.siege.hp() * 9.0 * own.laser * dt, false, x)
 	h.by = "gun"
-	if not hold.siege.boss.is_empty() and absf(hold.siege.boss.x - x) < 1.5: hold.siege.hurt_boss(hold.siege.hp() * 9.0 * own.laser * dt, false)
+	for c in hold.allies.crates:          # a good part of a barrel in one burst
+		if absf(c.x - x) < 1.05 and c.z < z0 and c.z > z0 - LONG and c.hp > 0.0:
+			c.hp -= c.max * 0.36 * own.laser * dt; c.heat = 1.0; c.flash = maxf(c.flash, 0.5)
+			_hot.put(lerpf(x, c.x, 0.4), 1.85, c.z + 1.0, 1.35, 1, 0, 0.2, 1.0, 0, 0)
+			if hold.rng.randf() < 0.45: game.fx.quad(Vector3(c.x + hold.rng.randf_range(-0.7, 0.7), hold.rng.randf_range(0.7, 1.7), c.z + 1.0), 0.8, 0.2, 0, Color("#ffb04a"))
+			if game.time > c.sound: c.sound = game.time + 0.12; game.audio.play("clank", 1.5, -7.0)
+	for d in hold._drums: if absf(d.x - x) < 0.8 and d.z < z0 and d.z > z0 - LONG: d.hp = 0.0
 	game.fx.quad(Vector3(x, 1.0, z0), 1.1, 0.06, 3, Color("#8fe8ff"))
 
 func _step_guns(dt: float) -> void:

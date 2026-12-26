@@ -59,6 +59,7 @@ var kick := PackedFloat32Array()      # how far a hit that did not kill has thro
 var rest := PackedFloat32Array()      # when the next one may show: under steady fire it jolts again and again, and never stands still
 var full := PackedFloat32Array()      # its strength before the first hit
 var torn := PackedInt32Array()        # 0 whole, 1 below two thirds, 2 below one third
+var sear := PackedFloat32Array()      # how brightly it still glows where the beam burnt it
 var daze := PackedFloat32Array()      # seconds a giant still reels after that
 var _rock := false                     # whether anybody here does
 const STONE := 1.7
@@ -75,7 +76,7 @@ var _step := PackedFloat32Array()
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	px.resize(CAP); pz.resize(CAP); home.resize(CAP); hp.resize(CAP); hit.resize(CAP)
-	phase.resize(CAP); size.resize(CAP); speed.resize(CAP); kind.resize(CAP); link.resize(CAP); burn.resize(CAP); cold.resize(CAP); armour.resize(CAP); kick.resize(CAP); rest.resize(CAP); full.resize(CAP); torn.resize(CAP); daze.resize(CAP); stone.resize(CAP); nerve.resize(CAP); tag.resize(CAP); from_x.resize(CAP); to_x.resize(CAP)
+	phase.resize(CAP); size.resize(CAP); speed.resize(CAP); kind.resize(CAP); link.resize(CAP); burn.resize(CAP); cold.resize(CAP); armour.resize(CAP); kick.resize(CAP); rest.resize(CAP); full.resize(CAP); torn.resize(CAP); daze.resize(CAP); sear.resize(CAP); stone.resize(CAP); nerve.resize(CAP); tag.resize(CAP); from_x.resize(CAP); to_x.resize(CAP)
 	head.resize(GW * GH)
 	for name in world.monsters:
 		kind_id[name] = kinds.size()
@@ -113,7 +114,7 @@ func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
 	var d: Dictionary = kinds[k]
 	var i := n
 	n += 1
-	px[i] = x; pz[i] = z; home[i] = x; tag[i] = 0; burn[i] = 0.0; cold[i] = 0.0; armour[i] = 0.0; stone[i] = 0.0; nerve[i] = 0; kick[i] = 0.0; rest[i] = 0.0; full[i] = 0.0; torn[i] = 0; daze[i] = 0.0
+	px[i] = x; pz[i] = z; home[i] = x; tag[i] = 0; burn[i] = 0.0; cold[i] = 0.0; armour[i] = 0.0; stone[i] = 0.0; nerve[i] = 0; kick[i] = 0.0; rest[i] = 0.0; full[i] = 0.0; torn[i] = 0; daze[i] = 0.0; sear[i] = 0.0
 	hp[i] = d.hp * hp_scale; hit[i] = 0.0
 	phase[i] = game.rng.randf(); size[i] = d.size * game.rng.randf_range(0.9, 1.12)
 	speed[i] = d.speed * game.rng.randf_range(0.9, 1.1); kind[i] = k
@@ -148,6 +149,8 @@ func damage(i: int, amount: float) -> bool:
 		return true
 	_react(i)
 	return false
+
+static func glowing(k: float) -> Color: return Color(1.0 + 0.9 * k, 1.0 - 0.15 * k, 1.0 - 0.55 * k)
 
 const STEADY := ["fire", "acid", "frost"]          # what eats away at them without a blow
 ## it was hit and still stands: it jolts, splinters fly, and the big ones crack and reel as they weaken
@@ -198,7 +201,7 @@ func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: 
 		if hp[i] <= 0.0 or pz[i] > 4.5:
 			n -= 1
 			px[i] = px[n]; pz[i] = pz[n]; home[i] = home[n]; hp[i] = hp[n]; hit[i] = hit[n]
-			phase[i] = phase[n]; size[i] = size[n]; speed[i] = speed[n]; kind[i] = kind[n]; tag[i] = tag[n]; burn[i] = burn[n]; cold[i] = cold[n]; armour[i] = armour[n]; stone[i] = stone[n]; nerve[i] = nerve[n]; kick[i] = kick[n]; rest[i] = rest[n]; full[i] = full[n]; torn[i] = torn[n]; daze[i] = daze[n]; from_x[i] = from_x[n]; to_x[i] = to_x[n]
+			phase[i] = phase[n]; size[i] = size[n]; speed[i] = speed[n]; kind[i] = kind[n]; tag[i] = tag[n]; burn[i] = burn[n]; cold[i] = cold[n]; armour[i] = armour[n]; stone[i] = stone[n]; nerve[i] = nerve[n]; kick[i] = kick[n]; rest[i] = rest[n]; full[i] = full[n]; torn[i] = torn[n]; daze[i] = daze[n]; sear[i] = sear[n]; from_x[i] = from_x[n]; to_x[i] = to_x[n]
 			continue
 		i += 1
 	head.fill(-1)
@@ -214,6 +217,7 @@ func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: 
 			if pz[j] > crew_front and pz[j] < crew_front + bite and absf(px[j] - crew_x) < crew_half + 0.45: touched.emit(j)
 			continue
 		var z := pz[j] + (moved + speed[j] * dt * rush * (0.45 if cold[j] > 0.0 else 1.0)) * (1.0 - (0.72 if armour[j] <= 0.0 and size[j] < 1.5 else 0.2) * h)          # the heavy ones hardly slow down under fire
+		if sear[j] > 0.0: sear[j] = maxf(0.0, sear[j] - dt * 0.9)
 		if daze[j] > 0.0: daze[j] -= dt; z = pz[j] + moved - dt * 1.3
 		var x := px[j]
 		var want := home[j]
@@ -269,13 +273,13 @@ func draw() -> void:
 			if armour[j] > 0.0 and iron:
 				iron.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, 0.0, kick[j], 0.1, 0.0 if stone[j] > 0.0 else 5.0 * (0.45 if cold[j] > 0.0 else 1.0))
 				iron.maim(0.45 * torn[j])
-				iron.dye(Color(1.0, 0.7, 0.45) if burn[j] > 0.0 else (Color(0.6, 0.85, 1.0) if cold[j] > 0.0 else Color.WHITE))
+				iron.dye(glowing(sear[j]) if sear[j] > 0.0 else Color(1.0, 0.7, 0.45) if burn[j] > 0.0 else (Color(0.6, 0.85, 1.0) if cold[j] > 0.0 else Color.WHITE))
 				if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.7, 1.0, 0.0, 0.0, 0.0, 0.0, 0.65)
 				continue
 			var who: CrowdMesh = great if great and size[j] > 1.5 else card
 			who.put(px[j], 0.0, pz[j], size[j] * (1.22 if size[j] > 1.5 else 1.0), 1.0, 0.0, 0.0, kick[j], phase[j], 0.0 if stone[j] > 0.0 else _step[kind[j]] * (0.45 if cold[j] > 0.0 or daze[j] > 0.0 else 1.0))
 			if torn[j] > 0: who.maim(0.5 * torn[j])
-			who.dye(Color(1.0, 0.62, 0.30) if burn[j] > 0.0 else (Color(0.50, 0.80, 1.0) if cold[j] > 0.0 else Color.WHITE))
+			who.dye(glowing(sear[j]) if sear[j] > 0.0 else Color(1.0, 0.62, 0.30) if burn[j] > 0.0 else (Color(0.50, 0.80, 1.0) if cold[j] > 0.0 else Color.WHITE))
 			if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.35, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
 		card.finish(); if iron: iron.finish()
 		if great: great.finish()
