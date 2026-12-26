@@ -132,11 +132,11 @@
   "up": {
    "pierce": [
     "PIERCE",
-    "Bullets pass through one more demon"
+    "Bullets pass through one more alien"
    ],
    "bounce": [
     "RICOCHET",
-    "Bullets leap on to the next demon"
+    "Bullets leap on to the next alien"
    ],
    "split": [
     "SPLINTERS",
@@ -144,15 +144,15 @@
    ],
    "fire": [
     "FIRE",
-    "Demons burn and pass it on"
+    "Aliens burn and pass it on"
    ],
    "frost": [
     "FROST",
-    "Hits freeze demons to half speed"
+    "Hits freeze aliens to half speed"
    ],
    "boom": [
     "DEATH BLAST",
-    "Demons explode when they die"
+    "Aliens explode when they die"
    ],
    "bolt": [
     "THUNDER",
@@ -172,7 +172,7 @@
    ],
    "heavy": [
     "HEAVY",
-    "Hits harder, pushes demons back"
+    "Hits harder, pushes aliens back"
    ],
    "drum": [
     "FUEL",
@@ -192,7 +192,7 @@
    ],
    "swarm": [
     "SWARM",
-    "Splinters hunt the nearest demon"
+    "Splinters hunt the nearest alien"
    ],
    "rail": [
     "RAILGUN",
@@ -208,7 +208,7 @@
    ],
    "frenzy": [
     "FRENZY",
-    "Demons run faster. Gems count more"
+    "Aliens run faster. Gems count more"
    ],
    "bounty": [
     "BOUNTY",
@@ -255,7 +255,7 @@
     "Takes the next hits for the squad"
    ]
   },
-  "kills": "DEMONS DOWN",
+  "kills": "ALIENS DOWN",
   "picked": "UPGRADES",
   "held": "%s short of your best",
   "lvl": "LEVEL %d",

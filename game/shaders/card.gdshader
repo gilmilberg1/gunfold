@@ -119,7 +119,7 @@ void fragment() {
 	c *= tint;
 	c *= mix(warm, cool, smoothstep(0.25, 0.75, across));
 	if (rim.r > 0.0) c += rim * clamp(t.a - texture(sheet, q - vec2(0.028, -0.006) / grid).a, 0.0, 1.0) * smoothstep(0.1, 0.5, high) * 0.6;
-	ALBEDO = mix(mix(c, vec3(1.0, 0.86, 0.55), clamp(k.x, 0.0, 1.0) * 0.38), fog_color, k.y);
+	ALBEDO = mix(mix(c, mix(vec3(1.0, 0.86, 0.55), vec3(0.72, 0.96, 1.0), brittle), clamp(k.x, 0.0, 1.0) * 0.38), fog_color, k.y);
 	if (core_at.x > 0.0) {
 		float on = smoothstep(0.075, 0.035, length(UV - core_at)) * smoothstep(0.25, 0.5, t.r - t.b * 0.6);
 		ALBEDO *= mix(1.0, core, on);

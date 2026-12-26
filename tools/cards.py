@@ -4,7 +4,16 @@ from PIL import Image,ImageDraw,ImageFilter
 from scipy import ndimage as N
 OUT=sys.argv[1]; os.makedirs(OUT,exist_ok=True); S=512
 sky=Image.open('../game/worlds/storm/sky.webp').convert('RGB')
+FROM='/mnt/project-files/gunfold-build/unreleased/from-gil/'
+def alien(i):          # gil's crystal aliens, where the demon used to stand: one pose out of a sheet, off its magenta
+    sheet,k={170:('run',8),171:('run',4),172:('run',9),174:('run',8),176:('run',5),178:('run',10),180:('run',4),182:('run',6),184:('run',9),186:('giant',10)}[i]; f=f'/tmp/art/alien_{sheet}{k}.png'
+    if not os.path.exists(f):
+        im=Image.open(FROM+f'alien_ice_{sheet}.jpg').convert('RGB'); w,h=im.width/4,im.height/3; im=im.crop((int(k%4*w),int(k//4*h),int(k%4*w+w),int(k//4*h+h))); a=np.asarray(im.resize((im.width*3,im.height*3),Image.LANCZOS),np.float32)/255
+        al=np.clip(1-(np.minimum(a[...,0],a[...,2])-a[...,1]-.14)/.5,0,1); c=(a-(1-al[...,None])*np.array([.99,.02,.98]))/np.maximum(al[...,None],.1); ex=np.clip(np.minimum(c[...,0],c[...,2])-c[...,1]-.015,0,1); c[...,0]-=ex; c[...,2]-=ex; al=np.clip((al-.4)/.5,0,1)
+        g=c.mean(-1,keepdims=True); c=np.clip((c-.45)*1.15+.45,0,1); im=Image.fromarray((np.clip(np.dstack([c,al]),0,1)*255).astype('uint8')); im.crop(im.getchannel('A').point(lambda v:255*(v>60)).getbbox()).save(f)
+    return Image.open(f)
 def cut(k,i):
+    if k=='b': return alien(i)
     f=f'/tmp/art/cut_{k}{i}.png'
     if not os.path.exists(f):
         sys.path.insert(0,'/tmp/vid'); sys.path.insert(0,'filmed'); import cut as Q
@@ -129,7 +138,7 @@ def barrage():
 def pact():
     p=Pic((1.,.08,.05),(.5,.45),.30); p.put(crop(A(80),0,.72),.5,.66,.92,shade=.75,tint=(1.25,.45,.42),rim=(-7,3,(1.6,.2,.1))); p.put(crop(A(84),0,.8),.12,.76,.56,shade=.16); p.embers(46,17,(1,.18,.08),r=.008); p.glow(.5,.95,.4,(.8,.05,.03),.5); return p
 def frenzy():
-    p=Pic((1.,.12,.05),(.5,.35),.32); p.put(crop(D(178),0,.55),.14,.70,.62,shade=.5,rim=(5,2,(1.2,.2,.1))); p.put(crop(D(171),0,.55),.88,.70,.62,shade=.5,rim=(-5,2,(1.2,.2,.1))); p.put(crop(D(174),0,.50),.5,.62,.98,shade=1.1,rim=(-6,4,(1.4,.3,.1))); p.glow(.462,.40,.03,(1.5,1.,.3),1.2); p.glow(.545,.40,.03,(1.5,1.,.3),1.2); p.embers(30,18,(1,.25,.08)); return p
+    p=Pic((1.,.12,.05),(.5,.35),.32); p.put(crop(D(178),0,.55),.14,.70,.62,shade=.5,rim=(5,2,(1.2,.2,.1))); p.put(crop(D(171),0,.55),.88,.70,.62,shade=.5,rim=(-5,2,(1.2,.2,.1))); p.put(crop(D(174),0,.50),.5,.62,.98,shade=1.05,tint=(1.5,.50,.45),rim=(-6,4,(1.4,.3,.1))); p.embers(30,18,(1,.25,.08)); return p
 def bounty():
     p=Pic((1.,.35,.08),(.5,.3),.35); p.put(D(186),.5,.72,1.25,shade=.85,rim=warm); p.put(crop(A(80),0,.8),.14,.90,.34,shade=.5,rim=warm); p.put(crop(A(86),0,.8),.86,.90,.34,shade=.5,rim=warm); p.embers(26,19); return p
 def tank_():

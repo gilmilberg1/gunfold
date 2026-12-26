@@ -1,7 +1,7 @@
 """One of gil's creature sheets (4 x 3 poses on magenta) made into a sheet for the game.
-creature_sheet.py SRC OUT.png POSES [tall=256] [core=blue|green|orange] [json=FILE:key] [fall] [crab] [head]
+creature_sheet.py SRC OUT.png POSES [tall=256] [core=blue|green|orange] [json=FILE:key] [fall] [crab] [stomp] [head]
 head: the figure is held by the middle of its head, for one whose arms or shields would mislead.
-crab: drawn on many legs of which only the foremost moves: the outer legs are made to step too, by turns.
+crab: drawn on many legs of which only the foremost moves: the outer legs are made to step too, by turns. stomp: a heavy one on two legs, whose feet are lifted higher and whose arms swing.
 POSES: the poses in their order, e.g. 5,9,8,6,7,3; an m turns one over (m5). For a run they are half a stride: the game shows the other half turned over.
 Writes under "creatures" in FILE how the sheet is laid out. The feet stand at the same height in every cell."""
 import sys,json,numpy as np
@@ -15,17 +15,18 @@ c[...,0]=np.minimum(c[...,0],np.maximum(c[...,1]*1.22+.02,0)); blue=c[...,2]>c[.
 ins=(N.minimum_filter(al,5)>.96).astype(np.float32); w=N.gaussian_filter(ins,3)+1e-5; f=np.stack([N.gaussian_filter(c[...,i]*ins,3)/w for i in range(3)],-1); c=np.where(ins[...,None]>.5,c,f)
 W,H=im.width*K/4,im.height*K/3; l,n=N.label(N.binary_dilation(al>.5,iterations=3)); com=N.center_of_mass(al,l,range(1,n+1)); own=np.zeros(n+1,int)-1
 for i,(y,x) in enumerate(com): own[i+1]=int(y//H)*4+int(x//W)
-def crab(k,step):          # bends the outer legs of pose k; half a step is drawn, the other half is the same turned over
+LIMBS=[((62,170),(12,254),13,17,0,0),((84,182),(52,284),15,19,1,0)] if 'crab' in opt else [((100,186),(98,262),26,15,0,0),((58,150),(43,240),30,0,0,-10)]          # where a limb begins and ends, how thick, how high it is lifted, whose turn, how far it swings
+def crab(k,step,over=0):          # bends the limbs of pose k; half a step is drawn, the other half is the same turned over
     ph=np.pi*step/len(poses.split(',')); x0,y0=int(k%4*W),int(k//4*H); z=np.s_[y0:y0+int(H),x0:x0+int(W)]; yy,xx=np.mgrid[0:int(H),0:int(W)].astype(np.float32); u,v=xx/W*288,yy/H*288; dx,dy=np.zeros_like(u),np.zeros_like(u)
-    for hip,toe,wide,up,turn in((62,170),(12,254),13,17,0),((84,182),(52,284),15,19,1):
+    for hip,toe,wide,up,turn,swing in LIMBS:
         for left in(1,0):
             h_,t_=[np.array(q if left else (287-q[0],q[1]),float) for q in(hip,toe)]; d=t_-h_; L=np.hypot(*d); s_=((u-h_[0])*d[0]+(v-h_[1])*d[1])/L/L; e=np.abs((u-h_[0])*d[1]-(v-h_[1])*d[0])/L
-            g=np.clip(s_,0,1.15)**1.4*np.clip((wide+15-e)/15,0,1); w=ph+np.pi*((turn+(not left))%2); dy+=g*up*max(0,np.sin(w)); dx+=g*(7*np.cos(w))*(1 if left else -1)
+            g=np.clip(s_,0,1.15)**1.4*np.clip((wide+15-e)/15,0,1); w=ph+np.pi*((turn+(not left)+over)%2); dy+=g*(up*max(0,np.sin(w))+swing*np.cos(w)); dx+=g*(7*np.cos(w))*(1 if left else -1)*('crab' in opt)
     q=[(v+dy)/288*H,(u+dx)/288*W]
     for i in range(3): c[...,i][z]=N.map_coordinates(c[...,i][z],q,order=1,mode='nearest')
     al[z]=N.map_coordinates(al[z],q,order=1,mode='nearest')
-if 'crab' in opt:
-    for j,p in enumerate(poses.split(',')): crab(int(p.strip('m')),j)
+if 'crab' in opt or 'stomp' in opt:
+    for j,p in enumerate(poses.split(',')): crab(int(p.strip('m')),j,'m' in p)
     l,n=N.label(N.binary_dilation(al>.5,iterations=3)); com=N.center_of_mass(al,l,range(1,n+1)); own=np.zeros(n+1,int)-1
     much=N.sum(al,l,range(1,n+1))
     for i,(y,x) in enumerate(com): own[i+1]=int(y//H)*4+int(x//W) if much[i]>400*K*K else -1
@@ -40,9 +41,9 @@ for p in poses.split(','):
         cy,cx=np.unravel_index(np.argmax(e),e.shape); yy,xx=np.mgrid[cy-40*K:cy+40*K,cx-40*K:cx+40*K]; d=np.hypot(yy-cy,xx-cx)/K; col=np.array({'blue':[.25,.80,1.],'green':[.30,1.,.42],'orange':[1.,.62,.16]}[opt['core']]); z=np.s_[cy-40*K:cy+40*K,cx-40*K:cx+40*K]
         base=np.stack([N.median_filter(c[z][::3,::3,i],19) for i in range(3)],-1); base=np.asarray(Image.fromarray((np.clip(base,0,1)*255).astype('uint8')).resize((80*K,80*K),Image.BICUBIC)).astype(np.float32)/255
         k1=np.clip((21-d)/5,0,1)[...,None]; u=c[z]*(1-k1)+base*k1*.8; u=np.clip(u+col*np.exp(-(d/10)**2)[...,None]*.95+.75*np.exp(-(d/4.2)**2)[...,None],0,1); c[z]=u
-    P.append((q,mid,y0,y1,xs.min(),xs.max(),ys.min(),p[0]=='m'))
-left=max(max(q[1]-q[4],q[5]-q[1]) for q in P)/K+3; up=max(q[3]-q[6] for q in P)/K+3; low=.07*up/.93; CW,CH=2*left,up+low; th=TALL; tw=int(round(th*CW/CH/4))*4; cols=(len(P)+1)//2 if len(P)>3 else len(P); rows=-(-len(P)//cols); S=np.zeros((th*rows,tw*cols,4),np.float32)
-for j,(q,mid,y0,y1,x0,x1,yt,turn) in enumerate(P):
+    P.append((q,mid,y0,y1,xs.min(),xs.max(),ys.min(),p[0]=='m',ys.max()+1))
+left=max(max(q[1]-q[4],q[5]-q[1]) for q in P)/K+3; up=max(q[3]-q[6] for q in P)/K+3; low=max([.07*up/.93]+[(q[8]-q[3])/K+3 for q in P if FALL]); CW,CH=2*left,up+low; th=TALL; tw=int(round(th*CW/CH/4))*4; cols=(len(P)+1)//2 if len(P)>3 else len(P); rows=-(-len(P)//cols); S=np.zeros((th*rows,tw*cols,4),np.float32)
+for j,(q,mid,y0,y1,x0,x1,yt,turn,yb_) in enumerate(P):
     T=int(y1-up*K); L=int(mid-CW*K/2); hh,ww=int(CH*K),int(CW*K); o=np.zeros((hh,ww,4),np.float32); a0,a1=max(T,0),min(T+hh,q.shape[0]); b0,b1=max(L,0),min(L+ww,q.shape[1]); s=q[a0:a1,b0:b1,None]; o[a0-T:a1-T,b0-L:b1-L]=np.concatenate([c[a0:a1,b0:b1]*s,s],-1)
     if turn: o=o[:,::-1]
     o=np.stack([np.asarray(Image.fromarray(np.ascontiguousarray(o[...,i])).resize((tw,th),Image.LANCZOS)) for i in range(4)],-1); S[j//cols*th:(j//cols+1)*th,j%cols*tw:(j%cols+1)*tw]=o; print(p,'cut' if o[:2].max()>.3 or o[:,:1].max()>.3 else 'whole',end=' ')

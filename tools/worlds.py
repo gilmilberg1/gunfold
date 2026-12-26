@@ -26,7 +26,7 @@ if who=='london':
     for s,n in zip(k['spans'],('span','props')): s.update(mesh=at+f'mesh/{n}.gmesh',picture=at+f'{n}.webp',**({'far':at+'mesh/span_far.gmesh'} if n=='span' else {}))
     k['afloat']=dict(picture=at+'crystals.png',cells=2,at=[[1,-92,-420,26],[0,96,-440,28],[0,-55,-250,20],[1,52,-232,19]])          # crystals standing in the river: which, x, z, how tall
     w['prize_grade']=[.90,.93,.98]; w['creatures']=dict(light=dict(rim='#2f7f9c',grade=[.84,.83,.83],lift=1.35,edge_glow='#a9f0ff',brittle=1,warm=[1.08,1.04,.98],cool=[.80,.88,1.0]),run={},giant=dict(grade=[.72,.76,.86]),armour=dict(grade=[.52,.55,.62]),boss=dict(grade=[.60,.60,.74]),fall={})
-    have=lambda n: os.path.exists(f'{F}/{n}.jpg'); mine=dict(boss=dict(grade=[1,1,1],lift=1.1,sway=.05,under=[-.9,6.2]),armour=dict(grade=[1,1,1],lift=1.15),giant=dict(grade=[1,1,1],lift=1.15))
+    have=lambda n: os.path.exists(f'{F}/{n}.jpg'); mine=dict(boss=dict(grade=[1,1,1],lift=1.1,sway=.05,under=[-.9,6.2]),armour=dict(grade=[1,1,1],lift=1.15),giant=dict(grade=[1,1,1],lift=1.12,sway=.035))
     for n,l in mine.items():
         if have('alien_ice_'+n): w['creatures'][n].update(l)
     json.dump(w,open(f'{O}/world.json','w'),indent=1)
@@ -34,8 +34,8 @@ if who=='london':
         for x in('.png','.png.import'):
             if os.path.exists(f'{O}/{n}{x}'): os.remove(f'{O}/{n}{x}')
     sheet('alien_ice_run','run','8,4,9,5,10,6','tall=288'); P=os.environ.get('POSES','8,4,9,5,10,6')          # the others as they come
-    if have('alien_ice_fall'): sheet('alien_ice_fall','fall','0,1,2,3,8,9,10,11','fall')
-    for n,*o in(('giant',P,'tall=320'),('armour','m2,0,4,3,10,9','tall=320','head'),('boss','11,3,4,10,6,0','tall=384','crab','head')):
+    if have('alien_ice_fall'): sheet('alien_ice_fall','fall','1,2,3,6,8,9,10,11','fall')
+    for n,*o in(('giant','10,3,11,9,0,m1','tall=320','stomp','head'),('armour','m2,0,4,3,10,9','tall=320','head'),('boss','11,3,4,10,6,0','tall=384','crab','head')):
         if have('alien_ice_'+n): sheet('alien_ice_'+n,n,*o)
     col=([8,20,30],[40,120,150]); pick=lambda n: n if os.path.exists(f'{O}/{n}.png') else 'run'
     face('swarm','run',(2,3,1),*col); face('iron',pick('armour'),(1,),*col); face('giant',pick('giant'),(0,),*col); face('boss',pick('boss'),(1,),*col,zoom=.92)
