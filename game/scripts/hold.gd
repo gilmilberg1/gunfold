@@ -56,6 +56,7 @@ var _coin_mesh: CrowdMesh
 var _brute_card: CrowdMesh
 var _boss_card: CrowdMesh
 var view: HoldView
+var gauge: HoldGauge
 var allies: HoldAllies
 var siege: Siege
 var extras: Extras
@@ -77,6 +78,7 @@ func setup(g, name: String) -> void:
 	_brute_card = Cards.make(game, self, game.world.boss.cards, 3, -2)
 	_boss_card = Cards.make(game, self, game.world.get("boss_cards", game.world.trial.brute), 1, -1)
 	view = HoldView.new(); view.setup(self)
+	gauge = HoldGauge.new(); ui.add_child(gauge); ui.move_child(gauge, 0); gauge.setup(self)
 	allies = HoldAllies.new(); add_child(allies); allies.setup(self)
 	extras = Extras.new(); add_child(extras); extras.setup(self)
 	if game.world.has("lava"): cinders = Cinders.new(); add_child(cinders); cinders.setup(self)
@@ -636,7 +638,7 @@ func take(u: String) -> void:
 	game.hud.banner(Words.say("arcade.up.%s.0" % u) + "!", Color("#ffcf5c") if not RISKS.has(u) else Color("#ff8a72"), 0.35 if not FUSE.has(u) else 0.8)
 
 func draw() -> void:
-	view.packed(allies.stock, game.time)
+	view.packed(allies.stock, game.time); gauge.step()
 	game.hud.bar.value = clampf(_have / need(), 0.0, 1.0) if not open_.is_empty() else (clampf((siege.wave - 1.0) / siege.last, 0.0, 1.0) if siege.wave > 0 else 0.0)      # no cards yet: how far the stage has come
 	_gem_mesh.begin(); _coin_mesh.begin()
 	for g in _gems:

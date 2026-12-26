@@ -40,7 +40,7 @@ func run() -> void:
 	_check("the right side brings its men and its wave", game.squad.total() == more and g.plan == g.sides[1])
 	_stand(-1.5 * g.wares[0].side); await _until(func(): return g.state == "fight"); _check("a gate can be walked round", g.bought == 0 and game.squad.total() == more)
 	_skip(); await _until(func(): return g.state == "fork"); game.squad.add(20); await _until(func(): return g.state == "market"); more = game.squad.total()
-	_stand(2.6 * g.wares[0].side); await _until(func(): return g.state == "fight"); _check("standing at its railing buys, and is paid in men", g.bought == 1 and game.squad.total() == more - int(g.wares[0].price))
+	_stand(2.6 * g.wares[0].side); await _until(func(): return g.state == "fight"); print("  market ", g.bought, " ", more, " ", game.squad.total(), " ", g.wares, " ", game.squad.x); _check("standing at its railing buys, and is paid in men", g.bought == 1 and game.squad.total() == more - int(g.wares[0].price))
 	game.arcade.allies.roll("rocket", 1.0); for c in game.arcade.allies.crates: c.z = -12.0; c.hp = 0.1; _stand(c.x)
 	await _until(func(): return game.arcade.allies.opened > 0); _check("a barrel is shot open", game.arcade.allies.opened > 0)
 	game.arcade.coins = 70; game.arcade.won(Vector3(0, 1, -10)); await _wait(4.0); _check("Ironhorn's fall ends the run as a win", game.state == "won")

@@ -324,6 +324,11 @@
    "boss": "IRONHORN",
    "last": "BOSS"
   },
+  "does": {
+   "laser": "CUTS ALL",
+   "sentry": "2 AUTO GUNS",
+   "shield": "BLOCKS %d HITS"
+  },
   "price": "PAY %d MEN",
   "poor": "NOT ENOUGH MEN",
   "wave_done": "WAVE %d OF %d HELD",

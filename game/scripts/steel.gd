@@ -9,18 +9,20 @@ const CREAM := Color("#efe7d6")
 const AMBER := Color("#ffc34a")
 const GREY := Color("#a3a9ad")
 const RED := Color("#ff6a52")
+const OFFER := "res://worlds/storm/offer/"
 static var _kept := {}
 static var font: Font
 
 static func boot() -> void:
 	font = load("res://fonts/Anton.ttf")
-	for d in [DIR, PICS, "res://worlds/storm/prize/", "res://worlds/storm/ui/"]:
+	for d in [DIR, PICS, "res://worlds/storm/prize/", OFFER, "res://worlds/storm/ui/"]:
 		for f in ResourceLoader.list_directory(d):
 			if f.get_extension() in ["png", "webp"]: _kept[d + f] = load(d + f)
 	for s in ["sprite", "rotor", "zone", "card", "shot", "fx_sheet", "flame", "energy", "beam", "blade"]: _kept[s] = load("res://shaders/%s.gdshader" % s)
 
 	var over := Shader.new(); over.code = (_kept.zone as Shader).code.replace("depth_draw_never;", "depth_draw_never, depth_test_disabled;"); _kept["over"] = over      # a mark drawn over the crowd
 
+static func offer(name: String) -> Texture2D: return _kept[OFFER + name + ".png"]
 static func shader(name: String) -> Shader: return _kept[name]
 static func tex(name: String) -> Texture2D: return _kept[DIR + name + ".png"] if _kept.has(DIR + name + ".png") else _kept[DIR + name + ".webp"]
 static func pic(id: String) -> Texture2D: return _kept[PICS + id + ".webp"]

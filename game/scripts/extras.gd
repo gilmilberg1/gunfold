@@ -215,6 +215,10 @@ func _back() -> void:
 	game.squad.add(1); game._show_counts(); game.fx.quad(Vector3(game.squad.x, 0.9, game.squad.front + 1.2), 2.4, 0.5, 3, Color("#8fd0ff")); game.audio.play("weapon", 1.3, -3.0)
 	hold.pop(Vector3(game.squad.x, 2.4, game.squad.front), Words.say("arcade.up_again"), 0.7, Color("#bfe4ff"), 0.7)
 
+## seconds a beam burns, and seconds until the next
+func burns() -> float: return 0.75 + 0.25 * own.laser
+func pause() -> float: return 4.4 - 0.9 * own.laser
+
 func _step_laser(dt: float, busy: bool) -> void:
 	_hot.begin()
 	if own.laser > 0: _burn(dt, busy)
@@ -224,7 +228,7 @@ func _step_laser(dt: float, busy: bool) -> void:
 func _burn(dt: float, busy: bool) -> void:
 	if _on <= 0.0:
 		_beam.hide()
-		if busy and _every("laser", dt, 4.4 - 0.9 * own.laser): _on = 0.75 + 0.25 * own.laser; game.audio.play("zap", 0.55, 3.0); game.fx.shake(0.12)
+		if busy and _every("laser", dt, pause()): _on = burns(); game.audio.play("zap", 0.55, 3.0); game.fx.shake(0.12)
 		return
 	_on -= dt
 	var x: float = game.squad.x

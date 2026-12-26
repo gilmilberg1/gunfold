@@ -140,8 +140,12 @@ func step(dt: float, moved: float) -> void:
 		for g in items:
 			if not g.used and g.z > it.z + 1.0 and g.z < it.z + (22.0 if not it.has("siege") else 4.0): open = false
 		it.veil = move_toward(it.veil, 1.0 if open else 0.0, dt * 6.0)
-		var clear_: float = it.veil * clampf((it.z + 38.0) / 6.0, 0.0, 1.0)
+		var clear_: float = it.veil * clampf((it.z + (38.0 if not it.has("head") else 62.0)) / 6.0, 0.0, 1.0)
 		it.label.modulate.a = clear_; it.label.outline_modulate.a = clear_
+		if it.has("head"):               # an offer: legible from far away
+			var far_ := clampf((9.2 - it.z) / 23.0, 1.0, 2.5)
+			it.head.scale = Vector3.ONE * far_; it.label.scale *= minf(far_, 1.7); it.head.visible = clear_ > 0.05 and not it.used
+			for l in it.words: l.modulate.a = clear_; l.outline_modulate.a = clear_
 		if not it.used and it.z > game.squad.front + 0.4:
 			_pass(it)
 		if it.z > 6.0:
