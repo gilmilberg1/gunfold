@@ -43,6 +43,7 @@ const BULLETS := ["gun", "pierce", "bounce", "split", "shatter"]
 var rush := 1.0                        # everyone's speed at once
 var hide := 1.0                         # how much of that armour still counts: better soldiers shoot through it
 var big := 1.0                          # how much more a bullet does to a giant
+var small := 1.0                        # and to one of a swarm
 var by := "gun"                       # who gets the credit for damage done now, for games that ask
 var dealt := {}
 var was_cold := false                  # about the last one that fell
@@ -128,7 +129,7 @@ func spawn_group(kind_name: String, count: int, rows: int, z := -46.0, half := 3
 func damage(i: int, amount: float) -> bool:
 	if hp[i] <= 0.0:
 		return false
-	if size[i] > 1.5 and by in BULLETS: amount *= big
+	if by in BULLETS and armour[i] <= 0.0: amount *= big if size[i] > 1.5 else small
 	if armour[i] > 0.0:
 		if by in BULLETS: amount = maxf(amount * 0.15, amount - armour[i] * hide)
 		elif by in BOUGHT: amount *= 0.12

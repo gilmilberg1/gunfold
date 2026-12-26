@@ -64,10 +64,10 @@ func _tough() -> float: return pow(k("hard") if k("hard") > 0.0 else Stages.hard
 const GIANT := 80.0
 const IRON := 6.0
 const SWARM := 1.7                # those of a real swarm are tougher than the ones that come along with others
-func giant_hp() -> float: return hp() * GIANT * (0.68 if wave <= 3 else (0.78 if wave == 4 else 0.9))          # the first ones come before there is an army to meet them
+func giant_hp() -> float: return hp() * GIANT * (0.6 if wave <= 3 else (0.78 if wave == 4 else 0.9))          # the first ones come before there is an army to meet them
 
 ## numbers the simulation may try out: --tune=name:value,name:value
-static var _t := {"more": 2.8, "rew0": 6.0, "rew": 2.8, "easy0": 4.0, "easy": 1.8, "hp": 1.5, "car": 0.7, "tier2": 0.5, "tier3": 0.55, "boss": 0.9, "barrel": 6.0, "like": 7.0, "hard": 0.0, "bar": 1.0}
+static var _t := {"more": 2.8, "rew0": 6.0, "rew": 2.8, "easy0": 4.0, "easy": 1.8, "hp": 1.65, "car": 0.7, "tier2": 0.5, "tier3": 0.55, "boss": 0.9, "barrel": 6.0, "like": 7.0, "hard": 0.0, "bar": 1.0, "small2": 0.7, "small3": 0.5, "few": 1.0, "join2": 0.7, "join3": 0.5}
 static var _read := false
 static func k(name: String) -> float:
 	if not _read:
@@ -93,10 +93,14 @@ func _draw_sides() -> void:
 	if wave == 2: a = "swarm"; b = "swarm"                 # the first fork asks only one thing: more of them for more men?
 	elif owed.size() == 2 and stage > 2: a = owed[0]; b = owed[1]
 	elif not owed.is_empty(): a = owed[0]; b = owed[0]
+	elif wave == last: a = "swarm"; b = "swarm"            # and at the end the flood: a handful of the best is not enough for it
 	if hold.rng.randf() < 0.5: var c := a; a = b; b = c
 	var left_hard: bool = hold.rng.randf() < 0.5
 	sides = [{"what": a, "hard": left_hard}, {"what": b, "hard": not left_hard}]
-	for s in sides: s["n"] = maxi(1, roundi(amount(s.what, wave, s.hard) * Stages.crowd(stage) * _few(s.what))); s["men"] = reward(wave, s.hard)
+	for s in sides: s["n"] = maxi(1, roundi(amount(s.what, wave, s.hard) * Stages.crowd(stage) * _few(s.what))); s["men"] = roundi(reward(wave, s.hard) * [1.0, mild(k("join2")), mild(k("join3"))][game.squad.rank - 1])          # good soldiers are hard to find
+
+## what an elite gives up is felt only half in the first two stages, where the trade is being learnt
+static func mild(v: float) -> float: return (1.0 + v) * 0.5 if Stages.now() < 3 else v
 
 ## the first stages only introduce them
 func _few(what: String) -> float: return 1.0 if stage > 2 or what == "swarm" else 0.7
@@ -104,8 +108,8 @@ func _few(what: String) -> float: return 1.0 if stage > 2 or what == "swarm" els
 func price(what: String) -> int:
 	if Extras.PAID.has(what): return roundi((Extras.COST[what] + 1.2 * (wave - 2) - (2 if stage < 3 else 0)) * k("car"))
 	match what:
-		"rank2": return maxi(4, roundi((game.squad.total() + _soon) * k("tier2")))          # quantity for quality: a good part of the squad goes
-		"rank3": return maxi(8, roundi((game.squad.total() + _soon) * k("tier3")))
+		"rank2": return maxi(4, roundi((game.squad.total() + _soon) * k("tier2") * (0.8 if stage < 3 else 1.0)))          # quantity for quality: a good part of the squad goes
+		"rank3": return maxi(8, roundi((game.squad.total() + _soon) * k("tier3") * (0.8 if stage < 3 else 1.0)))
 		"tank": return roundi((2 + wave) * k("car"))
 		"heli": return roundi((2 + wave) * k("car"))
 	return roundi((1 + wave) * k("car"))
@@ -342,7 +346,7 @@ func _secs(what: String, n: int, men: float, r: int) -> float:
 	var hard: float = 0.56 * float(Hold.RANKS[r - 1][2]) * pow(1.75, hold.up.heavy)
 	var shots: float = maxf(1.0, men) * 3.4 * float(Hold.RANKS[r - 1][1]) * 0.7 * pow(1.45, hold.up.fast)
 	match what:
-		"swarm": return n * ceilf(hp() * SWARM / hard) / shots / 1.7
+		"swarm": return n * ceilf(hp() * SWARM / (hard * Hold.against_small(r))) / shots / 1.7
 		"iron": return n * hp() * IRON / maxf(hard * 0.15, hard - 0.5 * float(Hold.PIERCE[r - 1])) / shots
 		"giant": return n * giant_hp() / (hard * float(Hold.AGAINST_BIG[r - 1])) / shots
 	return hp() * 520.0 * Stages.boss(stage) / maxf(hard * 0.2, hard * float(Hold.AGAINST_BIG[r - 1]) - 0.2 * float(Hold.PIERCE[r - 1])) / shots * 0.45
@@ -355,11 +359,13 @@ func _use(w: Dictionary, men: int) -> float:
 	var r: int = game.squad.rank
 	var now := maxf(0.0, _secs(plan.what, plan.n, men, r) - 10.0) * 2.5
 	var left := men - int(w.price)
+	var thin := maxf(0.0, 10.0 - left) * k("few")          # too few to stand in the way of a wave
+	now -= thin
 	if w.what.begins_with("rank"):
 		return now - maxf(0.0, _secs(plan.what, plan.n, left, r + 1) - 10.0) * 2.5 - int(w.price) + (12.0 if r == 1 else 20.0)          # a rank stays, and Ironhorn is known to come
 	if Extras.PAID.has(w.what):          # it stays for the rest of the run, and some waves need it more than others
 		var lasts: float = clampf((8.0 - wave) / 5.0, 0.35, 1.0)
 		var fits: float = {"laser": {"swarm": 2.0, "iron": 9.0, "giant": 6.0, "boss": 4.0}, "sentry": {"swarm": 6.0, "iron": 0.0, "giant": 3.0, "boss": 4.0}, "shield": {"swarm": 1.0, "iron": 3.0, "giant": 3.0, "boss": 6.0}}[w.what][plan.what]
-		return k("like") * lasts + fits - int(w.price)
+		return k("like") * lasts + fits - int(w.price) - thin
 	var ease_: float = {"tank": {"swarm": 0.85, "iron": 0.75, "giant": 0.3, "boss": 0.7}, "rocket": {"swarm": 0.5, "iron": 0.95, "giant": 0.9, "boss": 0.95}, "heli": {"swarm": 0.45, "iron": 0.85, "giant": 0.85, "boss": 0.9}}[w.what][plan.what]
 	return now - maxf(0.0, _secs(plan.what, plan.n, left, r) * ease_ - 10.0) * 2.5 - int(w.price)

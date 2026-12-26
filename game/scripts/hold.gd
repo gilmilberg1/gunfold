@@ -13,6 +13,8 @@ const RANKS := [[1, 1.0, 1.0, 48, 16.0, 38.0], [2, 1.55, 1.25, 46, 23.0, 46.0], 
 var _born: Array = []
 const PIERCE := [1.0, 0.35, 0.0]       # what each rank leaves of an ironhide's armour
 const AGAINST_BIG := [1.0, 1.3, 1.6]    # better soldiers bring rounds that count for more against giants and the boss
+## and for less against a crowd of runners: many small bullets would do more there
+static func against_small(r: int) -> float: return [1.0, Siege.mild(Siege.k("small2")), Siege.mild(Siege.k("small3"))][r - 1]
 const PART := [1.0, 0.62, 0.5, 0.44]      # what each part of a split shot still carries
 const FAST := 1.45              # RAPID: the rate of fire, each time
 const HEAVY := 1.75             # HEAVY: the damage, each time
@@ -129,7 +131,7 @@ func has(f: String) -> bool: return kept.has(f)
 ## the squad's gun as this run has made it
 func _refit() -> void:
 	game.horde.hide = PIERCE[game.squad.rank - 1]
-	game.horde.big = AGAINST_BIG[game.squad.rank - 1]
+	game.horde.big = AGAINST_BIG[game.squad.rank - 1]; game.horde.small = against_small(game.squad.rank)
 	volley.far = RANKS[game.squad.rank - 1][4]; volley.pace = RANKS[game.squad.rank - 1][5]
 	var w := _base.duplicate()
 	w.rate = float(_base.rate) * pow(FAST, up.fast)
