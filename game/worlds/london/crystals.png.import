@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2hx76qfqc7le"
-path.bptc="res://.godot/imported/fall.png-41de4a1c0083a57b8352b2f400994631.bptc.ctex"
-path.astc="res://.godot/imported/fall.png-41de4a1c0083a57b8352b2f400994631.astc.ctex"
+uid="uid://866y54mmnq0j"
+path.bptc="res://.godot/imported/crystals.png-5a33cdc158ac383fbba65621d71b10cc.bptc.ctex"
+path.astc="res://.godot/imported/crystals.png-5a33cdc158ac383fbba65621d71b10cc.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://worlds/london/fall.png"
-dest_files=["res://.godot/imported/fall.png-41de4a1c0083a57b8352b2f400994631.bptc.ctex", "res://.godot/imported/fall.png-41de4a1c0083a57b8352b2f400994631.astc.ctex"]
+source_file="res://worlds/london/crystals.png"
+dest_files=["res://.godot/imported/crystals.png-5a33cdc158ac383fbba65621d71b10cc.bptc.ctex", "res://.godot/imported/crystals.png-5a33cdc158ac383fbba65621d71b10cc.astc.ctex"]
 
 [params]
 

@@ -19,15 +19,26 @@ if who=='london':
     for a,b in(('road.webp','road.webp'),('floes.png','floes.png')): shutil.copy(f'{A}/{a}',f'{O}/{b}')
     for n in('bay','span','props'): shutil.copy(f'{B}/{n}.webp',f'{O}/{n}.webp'); shutil.copy(f'{B}/{n}.gmesh',f'{O}/mesh/{n}.gmesh')
     for n in('bay','span'): subprocess.run([sys.executable,f'{T}/far_bay.py',f'{O}/mesh/{n}.gmesh',f'{O}/mesh/{n}_far.gmesh'],check=True)
-    shutil.copy(f'{B}/light.webp',f'{O}/light.webp'); run(f'{T}/city_sky.py',f'{F}/london_winter.jpg',f'{O}/sky.webp','.085','.125','598')
+    shutil.copy(f'{B}/light.webp',f'{O}/light.webp'); run(f'{T}/city_sky.py',f'{F}/london_winter.jpg',f'{O}/sky.webp','.085','.125','598'); run(f'{T}/ship_london.py',f'{F}/london_alien.jpg',f'{O}/sky.webp',f'{O}/crystals.png')
     for c in w['crew']['cards']: c.update(COLD,rim='#9dbbd6',grade=[.95,.99,1.04])
     for m in w['monsters'].values(): m.update(color='#7fb0d8',stain='#c9d8e4')
     k.update(palette=['#a9c4da','#d5e4ef','#8fb0cc','#e9f2f8','#7d9cb8','#bcd2e2'],deck=at+'road.webp',bay=at+'mesh/bay.gmesh',bay_far=at+'mesh/bay_far.gmesh',bay_picture=at+'bay.webp',light=at+'light.webp',deep='#1c3a48',sky_low='#b9c0c2',sky_high='#56707f',horizon='#b4c0c6',sun_color='#ffe2ba',sun_much=.8,rough=.7,floes=at+'floes.png',gain=[1.32,1.36,1.44])
     for s,n in zip(k['spans'],('span','props')): s.update(mesh=at+f'mesh/{n}.gmesh',picture=at+f'{n}.webp',**({'far':at+'mesh/span_far.gmesh'} if n=='span' else {}))
-    w['prize_grade']=[.90,.93,.98]; w['creatures']=dict(light=dict(rim='#7fb6e6',grade=[.80,.87,.96],lift=1.18,edge_glow='#a9cde6',**COLD),run=dict(brittle=1),giant=dict(brittle=1),armour=dict(brittle=1,grade=[1.12,1.15,1.2]),boss=dict(brittle=1),fall={})
-    json.dump(w,open(f'{O}/world.json','w'),indent=1); P='5,9,8,6,7,3'
-    sheet('ice_b','run',P); sheet('ice_fall','fall','0,1,2,3,8,9,10,11','fall'); sheet('ice_giant','giant',P,'tall=320'); sheet('ice_armour','armour',P,'tall=320'); sheet('ice_boss','boss',P,'tall=384','core=blue'); col=([10,18,30],[60,110,150])
-    face('swarm','run',(2,3,1),*col); face('iron','armour',(1,),*col); face('giant','giant',(0,),*col); face('boss','boss',(1,),*col,zoom=.92)
+    k['afloat']=dict(picture=at+'crystals.png',cells=2,at=[[1,-92,-420,26],[0,96,-440,28],[0,-55,-250,20],[1,52,-232,19]])          # crystals standing in the river: which, x, z, how tall
+    w['prize_grade']=[.90,.93,.98]; w['creatures']=dict(light=dict(rim='#2f7f9c',grade=[.84,.83,.83],lift=1.35,edge_glow='#a9f0ff',brittle=1,warm=[1.08,1.04,.98],cool=[.80,.88,1.0]),run={},giant=dict(grade=[.72,.76,.86]),armour=dict(grade=[.52,.55,.62]),boss=dict(grade=[.60,.60,.74]),fall={})
+    have=lambda n: os.path.exists(f'{F}/{n}.jpg'); mine=dict(boss=dict(grade=[1,1,1],lift=1.1,sway=.05,under=[-.9,6.2]),armour=dict(grade=[1,1,1],lift=1.15),giant=dict(grade=[1,1,1],lift=1.15))
+    for n,l in mine.items():
+        if have('alien_ice_'+n): w['creatures'][n].update(l)
+    json.dump(w,open(f'{O}/world.json','w'),indent=1)
+    for n in('run','fall','giant','armour','boss'):
+        for x in('.png','.png.import'):
+            if os.path.exists(f'{O}/{n}{x}'): os.remove(f'{O}/{n}{x}')
+    sheet('alien_ice_run','run','8,4,9,5,10,6','tall=288'); P=os.environ.get('POSES','8,4,9,5,10,6')          # the others as they come
+    if have('alien_ice_fall'): sheet('alien_ice_fall','fall','0,1,2,3,8,9,10,11','fall')
+    for n,*o in(('giant',P,'tall=320'),('armour','m2,0,4,3,10,9','tall=320','head'),('boss','11,3,4,10,6,0','tall=384','crab','head')):
+        if have('alien_ice_'+n): sheet('alien_ice_'+n,n,*o)
+    col=([8,20,30],[40,120,150]); pick=lambda n: n if os.path.exists(f'{O}/{n}.png') else 'run'
+    face('swarm','run',(2,3,1),*col); face('iron',pick('armour'),(1,),*col); face('giant',pick('giant'),(0,),*col); face('boss',pick('boss'),(1,),*col,zoom=.92)
 if who=='paris':
     w['fog_color']='#b7a68c'; w['fog_max']=.86; GOLD=dict(warm=[1.10,1.02,.88],cool=[.84,.88,.92]); run(f'{T}/city_sky.py',f'{F}/paris.jpg',f'{O}/sky.webp','.085','.12','634','lamps')
     for n in('bay','span'):                    # the same iron, painted the green of the bridges over the Seine
@@ -45,7 +56,7 @@ if who=='rome':            # night, a mountain that burns, lava for a river; the
     w['fog_color']='#5b2f28'; w['fog_max']=.86; w['lava']=at+'lava.png'; run(f'{T}/lava.py',f'{O}/lava.png')
     for n in('bay','span','props'): shutil.copy(f'{B}/{n}.webp',f'{O}/{n}.webp')
     shutil.copy(f'{B}/light.webp',f'{O}/light.webp')
-    if have('italy'): run(f'{T}/city_sky.py',f'{F}/italy.jpg',f'{O}/sky.webp','.085','.12',os.environ.get('QUAY','620'))
+    if have('italy_alien'): run(f'{T}/ship_italy.py','clean',f'{F}/italy_alien.jpg','/tmp/italy_clean.png'); run(f'{T}/city_sky.py','/tmp/italy_clean.png',f'{O}/sky.webp','.02','.06','545','haze'); run(f'{T}/ship_italy.py','ship',f'{F}/italy_alien.jpg',f'{O}/sky.webp')
     else: a=np.asarray(Image.open(f'{G}/storm/sky.webp').convert('RGB')).astype(np.float32)/255; v=a.mean(-1,keepdims=True); a=(a*.45+v*.55)*np.array([.95,.42,.36]); Image.fromarray((a.clip(0,1)*255).astype('uint8')).save(f'{O}/sky.webp',quality=92)
     if have('burnt_road'): run(f'{T}/burnt_road.py',f'{F}/burnt_road.jpg',f'{O}/road.webp')
     else: a=np.asarray(Image.open(f'{G}/storm/road.webp').convert('RGB')).astype(np.float32)/255; a=a.mean(-1,keepdims=True)*.35+a*.65; Image.fromarray(((a*np.array([.80,.72,.70])).clip(0,1)*255).astype('uint8')).save(f'{O}/road.webp',quality=92)

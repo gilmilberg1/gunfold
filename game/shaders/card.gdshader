@@ -28,6 +28,7 @@ uniform float fog_from = 24.0;
 uniform float fog_reach = 75.0;
 uniform vec2 core_at = vec2(-1.0);          // the armoured one's burning heart: where on the figure
 uniform float core = 1.0;                   // and how hot: low behind his guard, high when it can be hurt
+uniform float sway = 0.0;                   // one that walks on many legs: its body leans from side to side over its feet, and sinks at every step
 uniform float born = 0.0;                   // beyond this distance figures shrink to nothing, so that nobody pops up
 uniform vec3 warm = vec3(1.0);              // light from the left of the picture
 uniform vec3 cool = vec3(1.0);              // shade on its right
@@ -65,6 +66,7 @@ void vertex() {
 	}
 	p.x += mix(INSTANCE_CUSTOM.z * 0.10, 0.0, beast) * max(p.y, 0.0);
 	p.y -= hit * 0.05 * p.y;
+	if (sway > 0.0) { float w = 6.2832 * (game_time * speed * max(gait, 0.001) + seed); p.x += sin(w) * sway * p.y; p.y *= 1.0 - 0.35 * sway * cos(w * 2.0); }
 	o.z += mix(hit * 0.07, -hit * 0.22, beast);
 	float d = length(to), near = 0.55;             // a little closer to the eye, so that feet don't sink in the road
 	VERTEX = o + to / d * near + (right * p.x + up * p.y) * (d - near) / d;

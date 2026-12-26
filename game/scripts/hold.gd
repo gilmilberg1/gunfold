@@ -627,7 +627,8 @@ func draw() -> void:
 	if not siege.boss.is_empty():
 		var b: Dictionary = siege.boss
 		_boss_card.put(b.x, 0.0, b.z, 3.2 if game.world.has("creatures") else 2.75, 1.0, 0.0, 0.0, b.hit * 0.4, 0.2, 5.0 if b.angry else 3.6)
-		game.ground.put(b.x, 0.03, b.z + 0.3, 4.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.75)
+		var under: Array = game.world.get("boss_cards", {}).get("under", [0.3, 4.4])          # its shadow: how far before it, how large
+		game.ground.put(b.x, 0.03, b.z + under[0], under[1], 1.0, 0.0, 0.0, 0.0, 0.0, 0.75)
 	_boss_card.finish()
 
 # ---- what the run was made of, and what it was short of

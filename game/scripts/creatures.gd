@@ -9,7 +9,7 @@ static func fill(w: Dictionary) -> void:
 	var run := _one(w, c, "run")
 	w["monster_cards"] = run
 	var fall := _one(w, c, "fall")
-	if fall.is_empty(): w.erase("monster_fall")
+	if fall.is_empty(): w.erase("monster_fall"); run["loose"] = 1          # no drawn fall yet: they break where they stand
 	else: fall["once"] = 1; w["monster_fall"] = fall
 	var giant := _one(w, c, "giant")
 	if not giant.is_empty(): w["giant_cards"] = giant

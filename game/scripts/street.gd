@@ -131,6 +131,7 @@ func _real(world: Dictionary) -> void:
 			hm.set_shader_parameter("fog_color", Color(world.fog_color))
 			var hq := QuadMesh.new(); hq.size = Vector2(1.5, 0.75); hq.center_offset = Vector3(0, 0.26, 0)
 			heaps = CrowdMesh.make(self, hq, hm, 12)
+	if b.has("afloat"): _afloat(b.afloat, world)
 	sea = ShaderMaterial.new()
 	if world.has("lava"):
 		sea.shader = load("res://shaders/lava.gdshader"); sea.set_shader_parameter("lava", load(world.lava)); sea.set_shader_parameter("horizon", Color(b.horizon)); _dissolve(sea, world)
@@ -173,6 +174,18 @@ func step(moved: float) -> void:
 			fires.put(f[0], 0.02, p[0], f[2], 1.0, 0.0, f[3], 0.0, 1.0, 0.0)
 		fires.finish()
 		if heaps: heaps.finish()
+
+## big things that stand in the river: all of them one mesh, since they never move
+func _afloat(a: Dictionary, world: Dictionary) -> void:
+	var v := PackedVector3Array(); var uv := PackedVector2Array(); var idx := PackedInt32Array(); var level := float(world.baked.get("sea_level", -30.0)); var n := float(a.cells)
+	for t in a.at:
+		var w: float = t[3] * float(a.get("wide", 1.0)); var i := v.size()
+		for c in [[-0.5, 1.0, 0.0, 0.0], [0.5, 1.0, 1.0, 0.0], [0.5, 0.0, 1.0, 1.0], [-0.5, 0.0, 0.0, 1.0]]: v.push_back(Vector3(t[1] + c[0] * w, level + c[1] * t[3], t[2] - c[1] * t[3] * 0.25)); uv.push_back(Vector2((t[0] + c[2]) / n, c[3]))
+		idx.append_array([i, i + 1, i + 2, i, i + 2, i + 3])
+	var r := []; r.resize(Mesh.ARRAY_MAX); r[Mesh.ARRAY_VERTEX] = v; r[Mesh.ARRAY_TEX_UV] = uv; r[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, r)
+	var s := ShaderMaterial.new(); s.shader = load("res://shaders/afloat.gdshader"); s.set_shader_parameter("picture", load(a.picture)); s.render_priority = -6; _dissolve(s, world); game.follow_time(s)
+	var i := MeshInstance3D.new(); i.mesh = m; i.material_override = s; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(i)
 
 ## tells a material where the far picture stands on the screen, so that distant things can melt into it
 func _dissolve(m: ShaderMaterial, world: Dictionary) -> void:

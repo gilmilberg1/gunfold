@@ -1,6 +1,6 @@
 """The sky and the ruined skyline behind the bridge, out of one of gil's city pictures: his bridge is taken out, and the landmarks are moved
-inwards so that a narrow phone sees them beside ours. city_sky.py PICTURE.jpg OUT.webp LEFT RIGHT QUAY [lamps]
-LEFT, RIGHT: how far the two sides move in, as parts of the width; QUAY: where the water begins, in a picture 1125 wide"""
+inwards so that a narrow phone sees them beside ours. city_sky.py PICTURE.jpg OUT.webp LEFT RIGHT QUAY [lamps] [haze]
+LEFT, RIGHT: how far the two sides move in, as parts of the width; QUAY: where the water begins, in a picture 1125 wide; haze: only haze where his bridge hid the city"""
 import sys,numpy as np
 from PIL import Image,ImageDraw
 from scipy import ndimage as N
@@ -25,7 +25,7 @@ soft=np.stack([N.gaussian_filter(F[...,i],(5,16)) for i in range(3)],-1); wm=N.g
 cl=sum(N.zoom(rg.normal(size=(int(H/a)+2,int(W/(a*2.6))+2)),(H/(int(H/a)+2),W/(int(W/(a*2.6))+2)),order=3)[:H,:W]*k for a,k in((60,1.),(28,.6),(13,.35),(6,.2))); y=np.arange(H)[:,None]/hz; F=F*(1-wm)+(soft*(1+cl[...,None]*.08*np.clip(1.15-y,0,1)[...,None]))*wm
 # where his bridge hid the city, more of the same city stands in the haze: the left end of it, turned over and over
 ww=int(166*s); xs=np.arange(W); tri=lambda v: ww-1-np.abs((v%(2*ww-2))-(ww-1)); c0=int(330*s); city=A[c0:quay,tri(xs+int(40*s))]; mid=np.abs(xs/W-.5); hazy=np.interp(mid,[0,.12,.30,.5],[.90,.86,.42,.30])[None,:,None]
-up=np.interp(np.arange(c0,quay)/s,[330,470,596],[0,1,1])[:,None,None]; q_=wm[c0:quay]*up; F[c0:quay]=F[c0:quay]*(1-q_)+(city*(1-hazy)+F[c0:quay]*hazy)*q_
+up=np.interp(np.arange(c0,quay)/s,[330,470,596],[0,1,1])[:,None,None]; q_=wm[c0:quay]*up*('haze' not in sys.argv); F[c0:quay]=F[c0:quay]*(1-q_)+(city*(1-hazy)+F[c0:quay]*hazy)*q_
 # the water under the bridge: what shows at the two sides, mirrored inwards
 ww=int(118*s); xs=np.arange(W); tri=lambda v: ww-1-np.abs((v%(2*ww-2))-(ww-1)); h0,h1=quay,int(655*s); LL=A[h0:h1,ww-1-tri(xs)]; RR=A[h0:h1,W-ww+tri(W-1-xs)]; t=np.clip((xs/W-.3)/.4,0,1)[None,:,None]; t=t*t*(3-2*t); sea=LL*(1-t)+RR*t
 low=lambda q:np.stack([N.gaussian_filter(q[...,i],(6,60)) for i in range(3)],-1); keep=np.clip(N.gaussian_filter(m[h0:h1].astype(np.float32),4),0,1)[...,None]*np.clip(np.arange(h1-h0)/10.,0,1)[:,None,None]; mix=low(F[h0:h1])*.3+low(sea)*.7+(sea-low(sea)); F[h0:h1]=F[h0:h1]*(1-keep)+mix*keep; n=H-h1; F[h1:]=F[h1-1-(np.arange(n)%(h1-h0))]

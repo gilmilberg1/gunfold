@@ -1,5 +1,7 @@
 """One of gil's creature sheets (4 x 3 poses on magenta) made into a sheet for the game.
-creature_sheet.py SRC OUT.png POSES [tall=256] [core=blue|green|orange] [json=FILE:key] [fall]
+creature_sheet.py SRC OUT.png POSES [tall=256] [core=blue|green|orange] [json=FILE:key] [fall] [crab] [head]
+head: the figure is held by the middle of its head, for one whose arms or shields would mislead.
+crab: drawn on many legs of which only the foremost moves: the outer legs are made to step too, by turns.
 POSES: the poses in their order, e.g. 5,9,8,6,7,3; an m turns one over (m5). For a run they are half a stride: the game shows the other half turned over.
 Writes under "creatures" in FILE how the sheet is laid out. The feet stand at the same height in every cell."""
 import sys,json,numpy as np
@@ -13,10 +15,25 @@ c[...,0]=np.minimum(c[...,0],np.maximum(c[...,1]*1.22+.02,0)); blue=c[...,2]>c[.
 ins=(N.minimum_filter(al,5)>.96).astype(np.float32); w=N.gaussian_filter(ins,3)+1e-5; f=np.stack([N.gaussian_filter(c[...,i]*ins,3)/w for i in range(3)],-1); c=np.where(ins[...,None]>.5,c,f)
 W,H=im.width*K/4,im.height*K/3; l,n=N.label(N.binary_dilation(al>.5,iterations=3)); com=N.center_of_mass(al,l,range(1,n+1)); own=np.zeros(n+1,int)-1
 for i,(y,x) in enumerate(com): own[i+1]=int(y//H)*4+int(x//W)
+def crab(k,step):          # bends the outer legs of pose k; half a step is drawn, the other half is the same turned over
+    ph=np.pi*step/len(poses.split(',')); x0,y0=int(k%4*W),int(k//4*H); z=np.s_[y0:y0+int(H),x0:x0+int(W)]; yy,xx=np.mgrid[0:int(H),0:int(W)].astype(np.float32); u,v=xx/W*288,yy/H*288; dx,dy=np.zeros_like(u),np.zeros_like(u)
+    for hip,toe,wide,up,turn in((62,170),(12,254),13,17,0),((84,182),(52,284),15,19,1):
+        for left in(1,0):
+            h_,t_=[np.array(q if left else (287-q[0],q[1]),float) for q in(hip,toe)]; d=t_-h_; L=np.hypot(*d); s_=((u-h_[0])*d[0]+(v-h_[1])*d[1])/L/L; e=np.abs((u-h_[0])*d[1]-(v-h_[1])*d[0])/L
+            g=np.clip(s_,0,1.15)**1.4*np.clip((wide+15-e)/15,0,1); w=ph+np.pi*((turn+(not left))%2); dy+=g*up*max(0,np.sin(w)); dx+=g*(7*np.cos(w))*(1 if left else -1)
+    q=[(v+dy)/288*H,(u+dx)/288*W]
+    for i in range(3): c[...,i][z]=N.map_coordinates(c[...,i][z],q,order=1,mode='nearest')
+    al[z]=N.map_coordinates(al[z],q,order=1,mode='nearest')
+if 'crab' in opt:
+    for j,p in enumerate(poses.split(',')): crab(int(p.strip('m')),j)
+    l,n=N.label(N.binary_dilation(al>.5,iterations=3)); com=N.center_of_mass(al,l,range(1,n+1)); own=np.zeros(n+1,int)-1
+    much=N.sum(al,l,range(1,n+1))
+    for i,(y,x) in enumerate(com): own[i+1]=int(y//H)*4+int(x//W) if much[i]>400*K*K else -1
 P=[]
 for p in poses.split(','):
     k=int(p.strip('m')); q=(own[l]==k)*al; q[l==0]=0; ys,xs=np.where(q>.4); big=N.label(q>.5)[0]; body=big==np.argmax(np.bincount(big[big>0])); yb=np.where(body.any(1))[0]; y0,y1=yb[0],yb[-1]+1
     if FALL: mid=(k%4+.5)*W
+    elif 'head' in opt: s=np.where(body[y0:y0+int(.11*(y1-y0))])[1]; mid=(s.min()+s.max())/2
     else: t=np.where(body[y0+int(.36*(y1-y0)):y0+int(.46*(y1-y0))].any(0))[0]; s=body[y0+int(.40*(y1-y0))]; seg=np.split(np.where(s)[0],np.where(np.diff(np.where(s)[0])>2)[0]+1); s=max(seg,key=len); mid=(s[0]+s[-1])/2
     if opt.get('core'):          # the light in the chest was drawn as a four-pointed spark: made round
         s={'blue':c[...,2]-c[...,0],'green':c[...,1]-np.maximum(c[...,0],c[...,2]),'orange':np.minimum(c[...,0],c[...,1]*1.5)-c[...,2]*1.6}[opt['core']]; v=c.sum(-1)/3; e=N.gaussian_filter((np.clip(s,0,1)*(v>.55)*(q>.5)).astype(np.float32),4*K/3); e[:y0+int(.24*(y1-y0))]=0; e[y0+int(.55*(y1-y0)):]=0
