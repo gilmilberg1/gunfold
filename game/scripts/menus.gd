@@ -215,11 +215,9 @@ func resume() -> void:
 
 func _build_more() -> void:
 	Steel.lay(more, Steel.tex("sheet_more"), 40, 240)
-	Steel.press(more, "btn_stages", 84, 470, game, func(): tours())
-	var all := [["btn_trial", 3], ["btn_level_1", 4]]
-	for i in 2: Steel.press(more, all[i][0], 84, 700 + 150 * i, game, func(): game.pick(all[i][1]))
+	Steel.press(more, "btn_stages", 84, 640, game, func(): tours())
 	Steel.press(more, "btn_back", 84, 1070, game, func(): title())
-	Steel.word(more, "FOR TESTING", 20, Rect2(200, 416, 320, 40), Steel.GREY); Steel.word(more, "EARLIER TRIES", 20, Rect2(200, 648, 320, 40), Steel.GREY)
+	Steel.word(more, "FOR TESTING", 20, Rect2(200, 580, 320, 40), Steel.GREY)
 
 func _build_book() -> void:
 	Steel.lay(book, Steel.tex("sheet_fusions"), 40, 240)

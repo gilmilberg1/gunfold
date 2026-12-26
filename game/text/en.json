@@ -352,23 +352,23 @@
  },
  "paris": {
   "name": "Paris",
-  "boss": "NOCTURNE",
-  "brute": "IRONWING",
+  "boss": "MERIDIAN",
+  "brute": "WARDEN",
   "foe": {
-   "swarm": "GARGOYLES",
-   "iron": "IRONWINGS",
+   "swarm": "SWARM",
+   "iron": "WARDENS",
    "giant": "GIANTS",
-   "boss": "NOCTURNE"
+   "boss": "MERIDIAN"
   }
  },
  "rome": {
   "name": "Rome",
   "boss": "CALDERA",
-  "brute": "IRONHIDE",
+  "brute": "SHELLBACK",
   "foe": {
    "swarm": "SWARM",
-   "iron": "IRONHIDES",
-   "giant": "GIANTS",
+   "iron": "SHELLBACKS",
+   "giant": "VOLCANOES",
    "boss": "CALDERA"
   }
  }

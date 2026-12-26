@@ -68,7 +68,7 @@ if who=='rome':            # night, a mountain that burns, lava for a river; the
     for m in w['monsters'].values(): m.update(color='#d0452a',stain='#5a2a20')
     k.update(palette=['#6b4a40','#584a48','#7a4030','#4c4442','#8a4a28','#5a4e4a'],deck=at+'road.webp',bay_picture=at+'bay.webp',light=at+'light.webp',horizon='#7a3826',gain=[1.5,1.42,1.4]); k['spans'][0]['picture']=at+'span.webp'; k['spans'][1].update(picture=at+'props.webp',mesh=at+'mesh/props.gmesh'); shutil.copy(f'{B}/props.gmesh',f'{O}/mesh/props.gmesh')
     w['prize_grade']=[.92,.78,.70]
-    w['creatures']=dict(light=dict(edge_glow='#ff8c24',lift=1.5,grade=[1.14,1.0,.92],warm=[1.10,1.0,.92],cool=[.92,.90,.94],rim='#a8441a'),run={},fall={},armour=dict(grade=[1.36,1.28,1.10]),giant=dict(sway=.04),boss=dict(sway=.05,under=[-.7,5.6]))
+    w['creatures']=dict(light=dict(edge_glow='#ff8c24',lift=1.5,grade=[1.12,.99,.84],warm=[1.10,1.0,.92],cool=[.92,.90,.94],rim='#a8441a'),run={},fall={},armour=dict(grade=[1.36,1.28,1.10]),giant=dict(sway=.04),boss=dict(sway=.05,under=[-.7,5.6]))
     for n in('run','fall','giant','armour','boss'):
         for x in('.png','.png.import'):
             if os.path.exists(f'{O}/{n}{x}'): os.remove(f'{O}/{n}{x}')
