@@ -17,6 +17,7 @@ static func make(game, parent: Node, info: Dictionary, most: int, order: int) ->
 		if info.has(key): m.set_shader_parameter(key, Vector3(info[key][0], info[key][1], info[key][2]))
 	if info.has("core_at"): m.set_shader_parameter("core_at", Vector2(info.core_at[0], info.core_at[1]))
 	if info.has("edge_glow"): m.set_shader_parameter("edge_glow", Color(info.edge_glow))
+	m.set_shader_parameter("wound_glow", Color(game.world.get("chips", {}).get("glow", "#ff8c24")))
 	if info.has("rim"): m.set_shader_parameter("rim", Color(info.rim))
 	m.set_shader_parameter("fog_color", Color(game.world.fog_color))
 	m.set_shader_parameter("fog_max", game.world.fog_max)

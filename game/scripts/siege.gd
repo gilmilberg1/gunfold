@@ -19,8 +19,10 @@ var t := 0.0                      # seconds in this state
 var plan := {}                    # the wave that was chosen: {what, n, hard}
 var sides: Array = []             # the two waves on offer
 var wares: Array = []             # the things for sale, the nearer first: {what, price, side}
+var _soon := 0                    # men that are sure to join before the gates are reached
 var _gate := 0                    # which of them comes next
 var _barrel := 99.0               # when a barrel rolls in
+var met: Array = []               # the kinds this run has already seen
 var doubled := false
 var log_: Array = []              # every decision, for the simulation
 var _queue: Array = []            # who is still to come: [seconds, kind]
@@ -36,7 +38,7 @@ func setup(h) -> void:
 	view = SiegeView.new(); view.setup(self)
 
 func begin() -> void:
-	doubled = false; _gate = 0; _barrel = 99.0
+	doubled = false; met.clear(); _gate = 0; _barrel = 99.0
 	wave = 0; plan = {}; sides = []; wares = []; log_.clear(); _queue.clear(); _screens.clear(); bought = 0; boss = {}
 	stage = Stages.now(); last = Stages.waves(stage)
 	view.clear(); _go("calm")
@@ -62,10 +64,10 @@ func _tough() -> float: return pow(k("hard") if k("hard") > 0.0 else Stages.hard
 const GIANT := 80.0
 const IRON := 6.0
 const SWARM := 1.7                # those of a real swarm are tougher than the ones that come along with others
-func giant_hp() -> float: return hp() * GIANT * (0.68 if wave <= 3 else 0.9)          # the first ones come before there is an army to meet them
+func giant_hp() -> float: return hp() * GIANT * (0.68 if wave <= 3 else (0.78 if wave == 4 else 0.9))          # the first ones come before there is an army to meet them
 
 ## numbers the simulation may try out: --tune=name:value,name:value
-static var _t := {"more": 2.8, "rew0": 6.0, "rew": 2.8, "easy0": 4.0, "easy": 1.8, "hp": 1.35, "car": 1.0, "tier": 1.0, "boss": 0.9, "barrel": 6.0, "like": 7.0, "hard": 0.0, "bar": 1.0}
+static var _t := {"more": 2.8, "rew0": 6.0, "rew": 2.8, "easy0": 4.0, "easy": 1.8, "hp": 1.5, "car": 0.7, "tier2": 0.5, "tier3": 0.55, "boss": 0.9, "barrel": 6.0, "like": 7.0, "hard": 0.0, "bar": 1.0}
 static var _read := false
 static func k(name: String) -> float:
 	if not _read:
@@ -84,19 +86,26 @@ static func amount(what: String, w: int, hard: bool) -> int:
 static func reward(w: int, hard: bool) -> int: return roundi(k("rew0") + k("rew") * w) if hard else roundi(k("easy0") + k("easy") * w)
 
 func _draw_sides() -> void:
-	var most := clampi(stage - 1, 0, 2)                    # ironhides from stage 2 on, giants from stage 3
-	var a: String = KINDS[hold.rng.randi_range(0, most)]
-	var b: String = KINDS[hold.rng.randi_range(0, most)]
-	if wave == 2: a = "swarm"; b = "swarm"                 # the first fork asks only one thing: more demons for more men?
+	# every run meets the whole family before the boss, whichever side the squad picks: first the swarm, then those in armour and a giant
+	var a: String = KINDS[hold.rng.randi_range(0, 2)]
+	var b: String = KINDS[(KINDS.find(a) + hold.rng.randi_range(1, 2)) % 3]
+	var owed: Array = ["iron", "giant"].filter(func(q): return not met.has(q))
+	if wave == 2: a = "swarm"; b = "swarm"                 # the first fork asks only one thing: more of them for more men?
+	elif owed.size() == 2 and stage > 2: a = owed[0]; b = owed[1]
+	elif not owed.is_empty(): a = owed[0]; b = owed[0]
+	if hold.rng.randf() < 0.5: var c := a; a = b; b = c
 	var left_hard: bool = hold.rng.randf() < 0.5
 	sides = [{"what": a, "hard": left_hard}, {"what": b, "hard": not left_hard}]
-	for s in sides: s["n"] = maxi(1, roundi(amount(s.what, wave, s.hard) * Stages.crowd(stage))); s["men"] = reward(wave, s.hard)
+	for s in sides: s["n"] = maxi(1, roundi(amount(s.what, wave, s.hard) * Stages.crowd(stage) * _few(s.what))); s["men"] = reward(wave, s.hard)
+
+## the first stages only introduce them
+func _few(what: String) -> float: return 1.0 if stage > 2 or what == "swarm" else 0.7
 
 func price(what: String) -> int:
 	if Extras.PAID.has(what): return roundi((Extras.COST[what] + 1.2 * (wave - 2) - (2 if stage < 3 else 0)) * k("car"))
 	match what:
-		"rank2": return roundi((8.0 if stage > 2 else 5.0) * k("tier"))
-		"rank3": return roundi(16.0 * k("tier"))
+		"rank2": return maxi(4, roundi((game.squad.total() + _soon) * k("tier2")))          # quantity for quality: a good part of the squad goes
+		"rank3": return maxi(8, roundi((game.squad.total() + _soon) * k("tier3")))
 		"tank": return roundi((2 + wave) * k("car"))
 		"heli": return roundi((2 + wave) * k("car"))
 	return roundi((1 + wave) * k("car"))
@@ -128,7 +137,7 @@ func step(dt: float) -> void:
 				wave += 1
 				if wave == 1: plan = {"what": "swarm", "n": 20, "hard": false}; view.next(plan); _fight()
 				elif wave > last: plan = {"what": "boss", "n": 1, "hard": true}; view.next(plan); _market(-52.0); _go("market")
-				else: _draw_sides(); _market(-70.0); _fork(); _go("fork")
+				else: _draw_sides(); _soon = mini(sides[0].men, sides[1].men); _market(-70.0); _soon = 0; _fork(); _go("fork")
 		"market":
 			if wares.is_empty() and t > 1.2: _fight() if plan.what != "boss" else _boss_comes()       # nothing is for sale at this stage
 		"fight":
@@ -166,6 +175,7 @@ func passed(it: Dictionary) -> bool:
 		log_.push_back({"wave": wave, "fork": plan.what, "hard": plan.hard, "over": sides[1 - it.k].what, "men": game.squad.total()})
 		view.next(plan)
 		game.gate_passed(int(plan.men), it.x, 1.0 if it.k == 1 else -1.0)
+		for m in _screens: if m.siege == "market" and m.ware.what.begins_with("rank"): m.ware.price = price(m.ware.what); view.tell_price(m, m.ware)          # it follows the size of the squad
 		_go("market")
 		return true
 	var mine: bool = signf(x) == signf(it.x) and absf(x) > 1.05
@@ -191,18 +201,22 @@ func _fight() -> void:
 	view.fight(); _go("fight"); _queue.clear(); _spit = 0.0; _charge = 0.0; _barrel = 2.6 + hold.rng.randf() * 1.5; hold.extras.new_wave()
 	var n: int = plan.n
 	var span := 1.0
+	var new_: bool = plan.what != "swarm" and not met.has(plan.what)          # the first of a kind walks in alone, so that it is seen
+	var after := 3.0 if new_ else 0.0
+	if not met.has(plan.what): met.push_back(plan.what)
 	match plan.what:
 		"swarm":
 			span = 3.0 + n * 0.03
 			for i in n: _queue.push_back([span * i / n, "small" if hold.rng.randf() > 0.12 or wave < 3 else "fast"])
 		"iron":
 			for i in n: _queue.push_back([i * 1.15, "iron"])
-			for i in 6 + 2 * wave: _queue.push_back([hold.rng.randf_range(0.0, 6.0), "small"])
+			for i in 6 + 2 * wave: _queue.push_back([after + hold.rng.randf_range(0.0, 6.0), "small"])
 		"giant":
 			for i in n: _queue.push_back([i * 2.4, "big"])
-			for i in 6 + 2 * wave: _queue.push_back([hold.rng.randf_range(0.0, 6.0), "small"])
+			for i in 6 + 2 * wave: _queue.push_back([after + hold.rng.randf_range(0.0, 6.0), "small"])
 	_queue.sort_custom(func(a, b): return a[0] < b[0])
 	if plan.what != "swarm": game.audio.play("roar", 1.1, -3.0)
+	if new_: game.hud.banner(Words.say(game.world.words + ".foe." + plan.what), Color("#ff9a4a"), 0.9)
 
 func _thick() -> float: return (SWARM * (0.72 if hold.quirk == "shatter" else 1.0)) if plan.get("what", "") == "swarm" and wave > 2 else 1.0
 
@@ -243,15 +257,16 @@ func _trouble(dt: float) -> void:
 func _boss_comes() -> void:
 	_go("boss")
 	var full: float = hp() * 520.0 * k("boss") * Stages.boss(stage)
-	boss = {"x": 0.0, "z": -46.0, "hp": full, "max": full, "hit": 0.0, "angry": false, "throw": 0.0, "call": 2.0, "stomp": 0.0, "sound": 0.0}
+	boss = {"x": 0.0, "z": -46.0, "hp": full, "max": full, "hit": 0.0, "angry": false, "throw": 0.0, "call": 2.0, "stomp": 0.0, "sound": 0.0, "kick": 0.0, "rest": 0.0, "torn": 0, "daze": 0.0}
 	game.audio.play("roar", 0.75, 3.0); game.fx.shake(0.6); view.boss(true)
 	game.hud.banner(Words.say(game.world.words + ".boss"), Color("#ff8a3a"), 1.1)
 
 func _step_boss(dt: float) -> void:
 	if boss.is_empty(): return
 	var s: Squad = game.squad
-	boss.hit = maxf(0.0, boss.hit - dt * 5.0)
-	if boss.z < -17.0: boss.z += dt * 7.0
+	hold.recover(boss, dt)
+	if boss.daze > 0.0: boss.z -= dt * 1.2          # it reels, and does nothing else for a moment
+	elif boss.z < -17.0: boss.z += dt * 7.0
 	else:
 		boss.z = minf(s.front - 1.4, boss.z + dt * (0.62 if boss.angry else 0.42))
 		boss.x = move_toward(boss.x, clampf(s.x * 0.6 + sin(t * 0.7), -1.7, 1.7), dt * 1.1)
@@ -268,15 +283,15 @@ func _step_boss(dt: float) -> void:
 		var p := Vector3(boss.x, 1.8, boss.z); boss = {}
 		view.boss(false); hold.won(p)
 
-func hurt_boss(d: float, plain := true) -> void:
+func hurt_boss(d: float, plain := true, x := 99.0) -> void:
 	if boss.is_empty(): return
-	if plain: d = maxf(d * 0.2, d - 0.2 * game.horde.hide * _tough())
-	boss.hp -= d; boss.hit = minf(1.0, boss.hit + 0.12)
+	if plain: d *= game.horde.big; d = maxf(d * 0.2, d - 0.2 * game.horde.hide * _tough())
+	boss.hp -= d; hold.react(boss, 2.6, x if x < 50.0 else boss.x)
 	game.horde.dealt[game.horde.by] = float(game.horde.dealt.get(game.horde.by, 0.0)) + d
 
 func shot(x: float, a: float, b: float, damage: float) -> bool:
 	if boss.is_empty() or absf(x - boss.x) > 1.35 or a > boss.z + 1.0 or b < boss.z - 1.0: return false
-	hurt_boss(damage)
+	hurt_boss(damage, true, x)
 	if game.time > boss.sound: boss.sound = game.time + 0.1; game.audio.play("clank", 0.8, -8.0)
 	return true
 
@@ -329,8 +344,8 @@ func _secs(what: String, n: int, men: float, r: int) -> float:
 	match what:
 		"swarm": return n * ceilf(hp() * SWARM / hard) / shots / 1.7
 		"iron": return n * hp() * IRON / maxf(hard * 0.15, hard - 0.5 * float(Hold.PIERCE[r - 1])) / shots
-		"giant": return n * giant_hp() / hard / shots
-	return hp() * 520.0 * Stages.boss(stage) / maxf(hard * 0.2, hard - 0.2 * float(Hold.PIERCE[r - 1])) / shots * 0.45
+		"giant": return n * giant_hp() / (hard * float(Hold.AGAINST_BIG[r - 1])) / shots
+	return hp() * 520.0 * Stages.boss(stage) / maxf(hard * 0.2, hard * float(Hold.AGAINST_BIG[r - 1]) - 0.2 * float(Hold.PIERCE[r - 1])) / shots * 0.45
 
 func _suits(o: Dictionary) -> float:
 	return int(o.men) - maxf(0.0, _secs(o.what, o.n, game.squad.total() + int(o.men), game.squad.rank) - 10.0) * 2.5

@@ -4,9 +4,16 @@ extends Node3D
 
 const QUADS := 150
 const BURSTS := 46
+const CHIPS := 34
 var game
 var quads: MultiMesh
 var bursts: MultiMesh
+var chips: MultiMesh             # splinters off those who are hit and still stand
+var _c := 0
+var _chipped := 0.0
+var _chip_end := PackedFloat32Array()
+var _hide := Color.WHITE
+var _hot := Color.WHITE
 var _q := 0
 var _b := 0
 var _sparked := 0
@@ -30,6 +37,9 @@ func setup(g, sheet: Material) -> void:
 	var quad := QuadMesh.new()
 	quads = _make(quad, mat, QUADS)
 	bursts = _make(_drops(), sheet, BURSTS)
+	var c := ShaderMaterial.new(); c.shader = load("res://shaders/chip.gdshader"); game.follow_time(c)
+	chips = _make(_splinters(), c, CHIPS); _chip_end.resize(CHIPS)
+	var of: Dictionary = game.world.get("chips", {}); _hide = Color(of.get("hide", "#8a8f98")); _hot = Color(of.get("glow", "#ffb060"))
 	_quad_end.resize(QUADS); _burst_end.resize(BURSTS)
 
 func _make(mesh: Mesh, mat: Material, count: int) -> MultiMesh:
@@ -73,6 +83,37 @@ func _drops() -> ArrayMesh:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
 
+func _splinters() -> ArrayMesh:
+	var rng := RandomNumberGenerator.new(); rng.seed = 11
+	var v := PackedVector3Array(); var d := PackedVector3Array(); var u := PackedVector2Array(); var u2 := PackedVector2Array()
+	for k in 9:
+		var a := k * 2.4
+		var way := Vector3(cos(a), rng.randf_range(0.1, 1.3), sin(a)).normalized()
+		var s := rng.randf_range(0.09, 0.22)
+		var p := [Vector3(-0.5, -0.6, 0), Vector3(0.55, -0.35, 0.1), Vector3(rng.randf_range(-0.2, 0.3), 1.1, 0), Vector3(0, -0.1, 0.55)]
+		for f in [[0, 1, 2, 0.9], [0, 2, 3, 0.5], [1, 3, 2, 0.25]]:
+			for q in 3: v.push_back(p[f[q]] * s); d.push_back(way); u.push_back(Vector2(k / 9.0, 0)); u2.push_back(Vector2(float(k % 2), f[3]))
+	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = d; a[Mesh.ARRAY_TEX_UV] = u; a[Mesh.ARRAY_TEX_UV2] = u2
+	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
+
+## a hit on somebody who survives it: a flash where it struck, and splinters of the hide
+func chip(p: Vector3, size: float, much := false) -> void:
+	if not much:
+		if game.time < _chipped: return
+		_chipped = game.time + 0.035
+	for q in (3 if much else 1):
+		var i := _c
+		_c = (_c + 1) % CHIPS
+		var at := p + (Vector3(game.rng.randf_range(-0.5, 0.5), game.rng.randf_range(-0.4, 0.5), 0) * size if much else Vector3.ZERO)
+		var s: float = size * (1.35 if much else 1.0)
+		chips.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(s, s, s)), at))
+		chips.set_instance_color(i, _hide if q != 1 else _hot)
+		chips.set_instance_custom_data(i, Color(fmod(game.time, 8.0) / 8.0, 0.75 if much else 0.5, game.rng.randf(), 1.0))
+		_chip_end[i] = game.time + (0.75 if much else 0.5)
+
+func struck(p: Vector3, size: float) -> void: quad(p, size, 0.15, 0, _hot.lerp(Color.WHITE, 0.45))
+
 ## how many effects are in the air
 func busy() -> int:
 	var o := 0
@@ -104,6 +145,8 @@ func new_frame() -> void:
 		if _quad_end[i] > 0.0 and now > _quad_end[i]:
 			_quad_end[i] = 0.0
 			quads.set_instance_transform(i, AWAY)
+	for i in CHIPS:
+		if _chip_end[i] > 0.0 and now > _chip_end[i]: _chip_end[i] = 0.0; chips.set_instance_transform(i, AWAY)
 	for i in BURSTS:
 		if _burst_end[i] > 0.0 and now > _burst_end[i]:
 			_burst_end[i] = 0.0

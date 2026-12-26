@@ -94,6 +94,26 @@ func boss(on: bool) -> void:
 func boss_hp(k: float) -> void: _fill.size.x = maxf(18.0, 478.0 * clampf(k, 0.0, 1.0))
 
 ## something for sale: its picture in the light of the screen, and what it costs
+func tell_price(it: Dictionary, w: Dictionary) -> void: it.label.text = Words.say("arcade.price", int(w.price))
+
+## the other side of the bargain, over the soldiers: they shoot faster and further
+func _better(it: Dictionary, like: Label3D) -> void:
+	var v := PackedVector3Array(); var w := 0.030
+	var words := ["RATE", "RANGE"]
+	for i in 2:
+		var y := 3.52 - 0.40 * i
+		var l := Label3D.new(); l.font = like.font; l.font_size = 110; l.outline_size = 34; l.pixel_size = 0.0034; l.text = words[i]
+		l.modulate = Color("#8dff6a"); l.outline_modulate = Color("#0c2a08"); l.shaded = false; l.no_depth_test = true; l.render_priority = 4; l.outline_render_priority = 3
+		l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; l.position = Vector3(0.36, y, 0.14); it.node.add_child(l)
+		for c in 2:
+			var o := Vector3(0.60 + 0.0 * c, y - 0.13 + 0.15 * c, 0.15)
+			for t in [[-0.17, 0.0, 0.0, 0.14, 0.0, 0.24], [-0.17, 0.0, 0.0, 0.24, -0.17, 0.10], [0.17, 0.0, 0.0, 0.24, 0.0, 0.14], [0.17, 0.0, 0.17, 0.10, 0.0, 0.24]]:
+				for q in 3: v.push_back(o + Vector3(t[q * 2], t[q * 2 + 1], 0))
+	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v
+	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var s := StandardMaterial3D.new(); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.albedo_color = Color("#8dff6a"); s.cull_mode = BaseMaterial3D.CULL_DISABLED; s.disable_fog = true; s.no_depth_test = true; s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s.render_priority = 4
+	var p := MeshInstance3D.new(); p.mesh = m; p.material_override = s; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; it.node.add_child(p)
+
 func dress(it: Dictionary, w: Dictionary) -> void:
 	var tint := Color("#ffa51f")
 	it.mat.set_shader_parameter("tint", tint)
@@ -101,7 +121,7 @@ func dress(it: Dictionary, w: Dictionary) -> void:
 	if w.what.begins_with("rank"):
 		var r := int(w.what.right(1))
 		for s in [-0.42, 0.42, 0.0]:
-			p = game.props._filmed(r); p.scale = Vector3.ONE * (1.02 if s == 0.0 else 0.84); p.position = Vector3(s, 1.86 if s == 0.0 else 1.98, 0.1 + (0.05 if s == 0.0 else 0.0)); it.node.add_child(p)
+			p = game.props._filmed(r); p.scale = Vector3.ONE * (1.02 if s == 0.0 else 0.84); p.position = Vector3(s, 0.98 if s == 0.0 else 1.12, 0.1 + (0.05 if s == 0.0 else 0.0)); it.node.add_child(p)
 	elif Extras.PAID.has(w.what):
 		var q := QuadMesh.new(); q.size = Vector2(1.5, 1.5)
 		var c := StandardMaterial3D.new(); c.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; c.albedo_texture = Steel.pic(w.what); c.disable_fog = true; c.render_priority = 2; c.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; c.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA; c.distance_fade_min_distance = 62.0; c.distance_fade_max_distance = 50.0
@@ -120,5 +140,6 @@ func dress(it: Dictionary, w: Dictionary) -> void:
 			d.position = Vector3(-0.12, 2.75, 0.2); d.rotation_degrees.x = 24.0; it.node.add_child(d)
 		it.node.add_child(p)
 	var l: Label3D = it.label
-	l.text = Words.say("arcade.price", int(w.price)); l.pixel_size = 0.0043; l.outline_modulate = Color("#3a1c02"); it["price"] = true
+	tell_price(it, w); l.pixel_size = 0.0043; l.outline_modulate = Color("#3a1c02"); it["price"] = true
 	it["low"] = 0.55
+	if w.what.begins_with("rank"): _better(it, l)

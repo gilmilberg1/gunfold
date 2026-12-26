@@ -5,10 +5,10 @@ class_name Stages
 
 const FIRST := {3: "fan", 5: "pierce", 8: "boom"}
 const SHOP_AT := 10
-const WAVES := [3, 3, 4, 4, 5, 5, 5, 6, 6, 6]                      # before Ironhorn comes, stage by stage
+const WAVES := [4, 4, 4, 5, 5, 5, 5, 6, 6, 6]                      # before Ironhorn comes, stage by stage
 const HARD := [0.7, 0.6, 1.8, 2.0, 2.2, 2.1, 1.8, 1.9, 1.8, 2.0]  # how much the demons take
 const CROWD := [0.6, 0.65, 0.9, 1.0]                                   # how many come
-const BOSS := [0.32, 0.36, 0.55, 0.6, 0.65, 0.65, 0.7, 0.75, 0.75, 0.8]     # how much of Ironhorn there is
+const BOSS := [0.2, 0.25, 0.5, 0.5, 0.65, 0.65, 0.7, 0.75, 0.75, 0.8]     # how much of Ironhorn there is
 const GEAR := {"sentry": 2, "shield": 4, "laser": 6}               # what the gates sell, from which stage on
 const PRICES := {"fire": 250, "fast": 250, "heavy": 250, "bounce": 300, "split": 300, "frost": 300, "bolt": 350, "drum": 350, "mine": 350,
 	"acid": 400, "haunt": 400, "slug": 450, "wall": 450, "saw": 500, "wind": 500}

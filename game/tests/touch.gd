@@ -34,7 +34,7 @@ func run() -> void:
 	await _tap(Vector2(550, 1140)); await _wait(0.2); _check("shake off", game.fx.shaky == false); await _tap(Vector2(550, 1140)); await _wait(0.2); _check("time stands still", game.clock == t)
 	await _tap(Vector2(360, 704)); await _wait(0.3); _check("resume", not paused and game.clock > t)
 	var g: Siege = game.arcade.siege
-	_check("the run starts with five recruits and wave one of three", game.squad.total() == 5 and game.squad.rank == 1 and g.wave == 1 and g.last == 3)
+	_check("the run starts with five recruits and wave one of four", game.squad.total() == 5 and game.squad.rank == 1 and g.wave == 1 and g.last == 4)
 	game.arcade._have = 999.0; _skip(); await _until(func(): return g.state == "fork"); _check("stage 1 has no cards, and two waves are offered", game.arcade.picks == 0 and g.sides.size() == 2 and g.view._plates[0].all.visible)
 	_stand(1.6); var more: int = 5 + int(g.sides[1].men); await _until(func(): return g.state == "market")
 	_check("the right side brings its men and its wave", game.squad.total() == more and g.plan == g.sides[1])

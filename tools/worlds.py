@@ -25,7 +25,7 @@ if who=='london':
     k.update(palette=['#a9c4da','#d5e4ef','#8fb0cc','#e9f2f8','#7d9cb8','#bcd2e2'],deck=at+'road.webp',bay=at+'mesh/bay.gmesh',bay_far=at+'mesh/bay_far.gmesh',bay_picture=at+'bay.webp',light=at+'light.webp',deep='#1c3a48',sky_low='#b9c0c2',sky_high='#56707f',horizon='#b4c0c6',sun_color='#ffe2ba',sun_much=.8,rough=.7,floes=at+'floes.png',gain=[1.32,1.36,1.44])
     for s,n in zip(k['spans'],('span','props')): s.update(mesh=at+f'mesh/{n}.gmesh',picture=at+f'{n}.webp',**({'far':at+'mesh/span_far.gmesh'} if n=='span' else {}))
     k['afloat']=dict(picture=at+'crystals.png',cells=2,at=[[1,-92,-420,26],[0,96,-440,28],[0,-55,-250,20],[1,52,-232,19]])          # crystals standing in the river: which, x, z, how tall
-    w['prize_grade']=[.90,.93,.98]; w['creatures']=dict(light=dict(rim='#2f7f9c',grade=[.84,.83,.83],lift=1.35,edge_glow='#a9f0ff',brittle=1,warm=[1.08,1.04,.98],cool=[.80,.88,1.0]),run={},giant=dict(grade=[.72,.76,.86]),armour=dict(grade=[.52,.55,.62]),boss=dict(grade=[.60,.60,.74]),fall={})
+    w['chips']=dict(hide='#bfeaff',glow='#8fe6ff'); w['prize_grade']=[.90,.93,.98]; w['creatures']=dict(light=dict(rim='#2f7f9c',grade=[.84,.83,.83],lift=1.35,edge_glow='#a9f0ff',brittle=1,warm=[1.08,1.04,.98],cool=[.80,.88,1.0]),run={},giant=dict(grade=[.72,.76,.86]),armour=dict(grade=[.52,.55,.62]),boss=dict(grade=[.60,.60,.74]),fall={})
     have=lambda n: os.path.exists(f'{F}/{n}.jpg'); mine=dict(boss=dict(grade=[1,1,1],lift=1.1,sway=.05,under=[-.9,6.2]),armour=dict(grade=[1,1,1],lift=1.15),giant=dict(grade=[1,1,1],lift=1.12,sway=.035))
     for n,l in mine.items():
         if have('alien_ice_'+n): w['creatures'][n].update(l)
@@ -47,7 +47,7 @@ if who=='paris':
     for c in w['crew']['cards']: c.update(GOLD,rim='#c79a55')
     for m in w['monsters'].values(): m.update(color='#9a9a8c',stain='#a8a294')
     k.update(palette=['#8f9084','#a7a89b','#74766c','#b9b9ac','#66685f','#9b9c90'],bay_picture=at+'bay.webp',deep='#2f3a30',sky_low='#c2ab86',sky_high='#6c6a5c',horizon='#c8b590',sun_color='#ffd99a',sun_much=1.2,rough=1.5,gain=[1.72,1.60,1.44]); k['spans'][0]['picture']=at+'span.webp'
-    w['prize_grade']=[.95,.88,.76]; METAL=dict(brittle=0,edge_glow='#7dff9a')
+    w['chips']=dict(hide='#a08a4e',glow='#58ff8a'); w['prize_grade']=[.95,.88,.76]; METAL=dict(brittle=0,edge_glow='#7dff9a')
     w['creatures']=dict(light=dict(rim='#d0a45c',grade=[1.04,1.02,.98],lift=1.2,set_low=[.17,.15,.12],set_high=[1.0,.86,.60],**GOLD,**METAL),run={},fall={},armour=dict(grade=[1.15,1.15,1.15]),giant=dict(sway=.03),boss=dict(sway=.03,hover=.55,under=[.1,3.6]))
     for n in('run','fall','giant','armour','boss'):
         for x in('.png','.png.import'):
@@ -68,6 +68,7 @@ if who=='rome':            # night, a mountain that burns, lava for a river; the
     for m in w['monsters'].values(): m.update(color='#d0452a',stain='#5a2a20')
     k.update(palette=['#6b4a40','#584a48','#7a4030','#4c4442','#8a4a28','#5a4e4a'],deck=at+'road.webp',bay_picture=at+'bay.webp',light=at+'light.webp',horizon='#7a3826',gain=[1.5,1.42,1.4]); k['spans'][0]['picture']=at+'span.webp'; k['spans'][1].update(picture=at+'props.webp',mesh=at+'mesh/props.gmesh'); shutil.copy(f'{B}/props.gmesh',f'{O}/mesh/props.gmesh')
     w['prize_grade']=[.92,.78,.70]
+    w['chips']=dict(hide='#5a3a30',glow='#ff8a24')
     w['creatures']=dict(light=dict(edge_glow='#ff8c24',lift=1.5,grade=[1.12,.99,.84],warm=[1.10,1.0,.92],cool=[.92,.90,.94],rim='#a8441a'),run={},fall={},armour=dict(grade=[1.36,1.28,1.10]),giant=dict(sway=.04),boss=dict(sway=.05,under=[-.7,5.6]))
     for n in('run','fall','giant','armour','boss'):
         for x in('.png','.png.import'):

@@ -1058,5 +1058,9 @@
    "last": 7,
    "rate": 13
   }
+ },
+ "chips": {
+  "hide": "#bfeaff",
+  "glow": "#8fe6ff"
  }
 }

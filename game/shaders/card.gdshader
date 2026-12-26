@@ -32,6 +32,7 @@ uniform float sway = 0.0;                   // one that walks on many legs: its 
 uniform float hover = 0.0;                  // it floats this high, rising and sinking slowly
 uniform vec3 set_low = vec3(0.60, 0.63, 0.68);   // the colour of one that stands locked, stone or steel: dark and bright
 uniform vec3 set_high = vec3(1.0, 1.0, 1.02);
+uniform vec3 wound_glow : source_color = vec3(1.0, 0.55, 0.14);   // what shines out of the cracks of one that is badly hurt
 uniform float born = 0.0;                   // beyond this distance figures shrink to nothing, so that nobody pops up
 uniform vec3 warm = vec3(1.0);              // light from the left of the picture
 uniform vec3 cool = vec3(1.0);              // shade on its right
@@ -42,6 +43,7 @@ varying float high;
 varying float across;
 varying vec3 tint;
 varying float rock;       // a beast that stands still as stone
+varying vec2 wound;      // how badly it is hurt, and a number of its own
 varying float gone;       // a beast that was hit for the last time: 0..1
 float lump(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.9, 78.2)), dot(i + vec2(1.0, 0.0), vec2(12.9, 78.2)), dot(i + vec2(0.0, 1.0), vec2(12.9, 78.2)), dot(i + vec2(1.0), vec2(12.9, 78.2)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 void vertex() {
@@ -58,7 +60,8 @@ void vertex() {
 	vec2 p = vec2(c.x - 0.5, foot - c.y) * extent * s;
 	if (beast > 0.5 && (fract(seed * 9.13) > 0.5) != turned) c.x = 1.0 - c.x;       // half of them lead with the other arm
 	vec3 right = INV_VIEW_MATRIX[0].xyz, up = INV_VIEW_MATRIX[1].xyz, to = CAMERA_POSITION_WORLD - o;
-	float hit = INSTANCE_CUSTOM.y;
+	float hit = abs(INSTANCE_CUSTOM.y);            // its sign says to which side a beast is thrown
+	wound = vec2(beast * clamp(1.0 - COLOR.a, 0.0, 1.0), seed * 40.0);
 	gone = beast * INSTANCE_CUSTOM.x;
 	rock = (beast > 0.5 && gone <= 0.0 && INSTANCE_CUSTOM.w < 0.01) ? 1.0 : 0.0;
 	if (once > 0.5) { p.y += sin(min(gone * 1.9, 1.0) * 3.1416) * 0.30 * s; gone = max(0.001, (gone - 0.46) * 1.85); }      // a short flight, drawn; embers only once it lies
@@ -68,7 +71,8 @@ void vertex() {
 		p.y += sin(gone * 3.1416) * 0.45 * s;
 	}
 	p.x += mix(INSTANCE_CUSTOM.z * 0.10, 0.0, beast) * max(p.y, 0.0);
-	p.y -= hit * 0.05 * p.y;
+	p.x += beast * INSTANCE_CUSTOM.y * 0.17 * max(p.y, 0.0);
+	p.y -= hit * mix(0.05, 0.08, beast) * p.y;
 	if (sway > 0.0) { float w = 6.2832 * (game_time * speed * max(gait, 0.001) + seed); p.x += sin(w) * sway * p.y; p.y *= 1.0 - 0.35 * sway * cos(w * 2.0); }
 	if (hover > 0.0) p.y += (hover + 0.10 * sin(game_time * 1.9 + seed)) * s;
 	o.z += mix(hit * 0.07, -hit * 0.22, beast);
@@ -78,7 +82,7 @@ void vertex() {
 	NORMAL = vec3(0.0, 1.0, 0.0);
 	high = 1.0 - UV.y; across = UV.x;
 	q = (vec2(mod(f, grid.x), floor(f / grid.x)) + clamp(c, 0.004, 0.996)) / grid;
-	k = vec3(mix(max(INSTANCE_CUSTOM.w * INSTANCE_CUSTOM.w, flash), hit * hit * 1.2, beast), mix(0.0, clamp((d - fog_from) / fog_reach, 0.0, 1.0) * fog_max, beast), 0.93 + 0.14 * fract(seed * 17.31));
+	k = vec3(mix(max(INSTANCE_CUSTOM.w * INSTANCE_CUSTOM.w, flash), min(1.4, hit * hit * 1.7), beast), mix(0.0, clamp((d - fog_from) / fog_reach, 0.0, 1.0) * fog_max, beast), 0.93 + 0.14 * fract(seed * 17.31));
 }
 void fragment() {
 	vec2 at = q;
@@ -122,8 +126,21 @@ void fragment() {
 	}
 	c *= tint;
 	c *= mix(warm, cool, smoothstep(0.25, 0.75, across));
+	if (wound.x > 0.02 && gone <= 0.0) {         // the hide has cracked, and what it is made of shines through
+		vec2 g = (UV + 0.03 * vec2(lump(UV * 17.0), lump(UV * 17.0 + 5.0))) * vec2(4.6, 6.0) + wound.y;
+		float best = 9.0, next = 9.0;
+		for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+			vec2 i = floor(g) + vec2(float(x), float(y));
+			float d = length(g - i - 0.1 - 0.8 * fract(sin(vec2(dot(i, vec2(127.1, 311.7)), dot(i, vec2(269.5, 183.3)))) * 43758.5));
+			if (d < best) { next = best; best = d; } else if (d < next) next = d;
+		}
+		float open = smoothstep(0.80 - 0.50 * wound.x, 0.62 - 0.50 * wound.x, lump(UV * 4.0 + wound.y));
+		float wide = (0.03 + 0.055 * wound.x) * open;
+		c *= 1.0 - 0.7 * smoothstep(wide * 3.0 + 0.001, wide, next - best) * open;
+		c = mix(c, wound_glow * (1.2 + 0.35 * sin(game_time * 7.0 + wound.y)) + 0.25, smoothstep(wide + 0.001, wide * 0.35, next - best) * open);
+	}
 	if (rim.r > 0.0) c += rim * clamp(t.a - texture(sheet, q - vec2(0.028, -0.006) / grid).a, 0.0, 1.0) * smoothstep(0.1, 0.5, high) * 0.6;
-	ALBEDO = mix(mix(c, mix(vec3(1.0, 0.86, 0.55), vec3(0.72, 0.96, 1.0), brittle), clamp(k.x, 0.0, 1.0) * 0.38), fog_color, k.y);
+	ALBEDO = mix(mix(c, mix(vec3(1.0, 0.86, 0.55), vec3(0.72, 0.96, 1.0), brittle), clamp(k.x, 0.0, 1.4) * 0.38), fog_color, k.y);
 	if (core_at.x > 0.0) {
 		float on = smoothstep(0.075, 0.035, length(UV - core_at)) * smoothstep(0.25, 0.5, t.r - t.b * 0.6);
 		ALBEDO *= mix(1.0, core, on);

@@ -9,9 +9,10 @@ const UPS := {"pierce": 3, "bounce": 3, "split": 2, "fire": 3, "frost": 2, "boom
 const FUSE := {"inferno": ["fire", "boom"], "shatter": ["frost", "heavy"], "storm": ["bounce", "bolt"], "swarm": ["split", "fan"], "rail": ["pierce", "fast"], "barrage": ["men", "drum"]}
 const RISKS := ["pact", "frenzy", "bounty"]
 const ROOM := 5
-const RANKS := [[1, 1.0, 1.0, 48], [2, 1.12, 1.4, 46], [3, 1.25, 2.1, 44]]       # who, how fast, how hard, how many are drawn
+const RANKS := [[1, 1.0, 1.0, 48, 16.0, 38.0], [2, 1.55, 1.25, 46, 23.0, 46.0], [3, 2.2, 1.7, 44, 30.0, 56.0]]       # who, how fast, how hard, how many are drawn, how far (metres), how quick the bullets
 var _born: Array = []
 const PIERCE := [1.0, 0.35, 0.0]       # what each rank leaves of an ironhide's armour
+const AGAINST_BIG := [1.0, 1.3, 1.6]    # better soldiers bring rounds that count for more against giants and the boss
 const PART := [1.0, 0.62, 0.5, 0.44]      # what each part of a split shot still carries
 const FAST := 1.45              # RAPID: the rate of fire, each time
 const HEAVY := 1.75             # HEAVY: the damage, each time
@@ -128,6 +129,8 @@ func has(f: String) -> bool: return kept.has(f)
 ## the squad's gun as this run has made it
 func _refit() -> void:
 	game.horde.hide = PIERCE[game.squad.rank - 1]
+	game.horde.big = AGAINST_BIG[game.squad.rank - 1]
+	volley.far = RANKS[game.squad.rank - 1][4]; volley.pace = RANKS[game.squad.rank - 1][5]
 	var w := _base.duplicate()
 	w.rate = float(_base.rate) * pow(FAST, up.fast)
 	w.damage = float(_base.damage) * pow(HEAVY, up.heavy) * fury * pow(1.35, kept.filter(func(u): return FUSE.has(u)).size())
@@ -146,6 +149,7 @@ func _refit() -> void:
 func _dress(w: Dictionary) -> void:
 	var size_: Array = _base.size.duplicate()
 	size_[0] *= 1.0 + 0.32 * up.heavy + (0.5 if has("barrage") else 0.0); size_[1] *= 1.0 + 0.16 * up.heavy + 0.22 * up.pierce + 0.10 * up.fast
+	size_[0] *= [1.0, 1.12, 1.3][game.squad.rank - 1]; size_[1] *= [0.85, 1.25, 1.7][game.squad.rank - 1]          # the better the soldier, the longer the tracer
 	if up.fan >= 2: size_[0] *= 0.85
 	if has("rail"): w.color = "#b48cff"; w.core = "#ffffff"; size_[1] *= 1.7; size_[0] *= 1.25
 	elif has("inferno"): w.color = "#ff4a10"; w.core = "#ffe27a"; size_[0] *= 1.45
@@ -302,10 +306,30 @@ func _on_shot(x: float, z0: float, z1: float, damage: float) -> bool:
 	if siege.shot(x, a, b, damage) or allies.shot(x, a, b, damage): return true
 	for d in _brutes:
 		if d.hp > 0.0 and absf(x - d.x) < 0.95 and a <= d.z + 0.7 and b >= d.z - 0.7:
-			d.hp -= damage; d.hit = minf(1.0, d.hit + 0.25)
+			d.hp -= damage; react(d, 1.7, x)
 			if game.time > d.sound: d.sound = game.time + 0.1; game.audio.play("clank", 1.2, -9.0)
 			return true
 	return false
+
+## the boss or a charger was hit and still stands. The same as Horde._react, for those with a card of their own
+func react(b: Dictionary, tall: float, x: float) -> void:
+	if b.hp <= 0.0 or game.horde.by in Horde.STEADY: return
+	var side := -1.0 if x > b.x else 1.0
+	if absf(x - b.x) < 0.25: side = 1.0 if rng.randf() < 0.5 else -1.0
+	var p := Vector3(b.x + clampf(x - b.x, -0.9, 0.9), tall * rng.randf_range(0.3, 0.85), b.z + 1.0)
+	if tall > 2.0: p.y += 3.2 * float(game.world.get("boss_cards", {}).get("hover", 0.0))
+	var t := 0 if b.hp > b.max * 0.66 else (1 if b.hp > b.max * 0.33 else 2)
+	if t > b.torn:
+		b.torn = t; b.kick = side * 1.5; b.rest = game.time + 0.6
+		game.fx.chip(p, tall * 0.62, true); game.fx.struck(p, tall * 1.2)
+		if tall > 2.0: b.daze = 0.8; game.fx.shake(0.55); game.audio.play("roar", 1.3, 1.0)
+		return
+	if game.time < b.rest: return
+	b.kick = side * 0.7; b.rest = game.time + 0.26
+	game.fx.struck(p, tall * 0.62); game.fx.chip(p, tall * 0.36)
+
+func recover(b: Dictionary, dt: float) -> void:
+	b.kick = move_toward(b.kick, 0.0, dt * 3.6); b.daze = maxf(0.0, b.daze - dt)
 
 func killed(x: float, z: float, size: float) -> void:
 	var h: Horde = game.horde
@@ -412,14 +436,14 @@ func _bring_brute() -> void:
 	m.set_shader_parameter("kind", 1.0); game.follow_time(m)
 	var q := QuadMesh.new(); q.size = Vector2(2.1, 21.0); q.orientation = PlaneMesh.FACE_Y
 	var zone := MeshInstance3D.new(); zone.mesh = q; zone.material_override = m; zone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; zone.hide(); add_child(zone)
-	_brutes.push_back({"x": rng.randf_range(-2.2, 2.2), "z": -48.0, "hp": _hp() * 26.0, "state": "come", "t": 0.0, "lane": 0.0, "hit": 0.0, "sound": 0.0, "zone": zone, "struck": false})
+	_brutes.push_back({"x": rng.randf_range(-2.2, 2.2), "z": -48.0, "hp": _hp() * 26.0, "max": _hp() * 26.0, "kick": 0.0, "rest": 0.0, "torn": 0, "daze": 0.0, "state": "come", "t": 0.0, "lane": 0.0, "hit": 0.0, "sound": 0.0, "zone": zone, "struck": false})
 	game.audio.play("roar", 0.9, -3.0)
 
 func _step_brutes(dt: float) -> void:
 	var s: Squad = game.squad
 	for i in range(_brutes.size() - 1, -1, -1):
 		var b: Dictionary = _brutes[i]
-		b.t += dt; b.hit = maxf(0.0, b.hit - dt * 5.0)
+		b.t += dt; recover(b, dt)
 		match b.state:
 			"come":
 				b.z += dt * 11.0
@@ -620,13 +644,13 @@ func draw() -> void:
 	_gem_mesh.finish(); _coin_mesh.finish()
 	_brute_card.begin()
 	for b in _brutes:
-		_brute_card.put(b.x, 0.0, b.z, 1.9, 1.0, 0.0, 0.0, b.hit * 0.4, 0.2, {"charge": 11.0, "mark": 1.5}.get(b.state, 6.0))
+		_brute_card.put(b.x, 0.0, b.z, 1.9, 1.0, 0.0, 0.0, b.kick, 0.2, {"charge": 11.0, "mark": 1.5}.get(b.state, 6.0)); _brute_card.maim(0.5 * b.torn)
 		game.ground.put(b.x, 0.03, b.z, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.7)
 	_brute_card.finish()
 	_boss_card.begin()
 	if not siege.boss.is_empty():
 		var b: Dictionary = siege.boss
-		_boss_card.put(b.x, 0.0, b.z, 3.2 if game.world.has("creatures") else 2.75, 1.0, 0.0, 0.0, b.hit * 0.4, 0.2, 5.0 if b.angry else 3.6)
+		_boss_card.put(b.x, 0.0, b.z, 3.2 if game.world.has("creatures") else 2.75, 1.0, 0.0, 0.0, b.kick, 0.2, 1.4 if b.daze > 0.0 else (5.0 if b.angry else 3.6)); _boss_card.maim(0.5 * b.torn)
 		var under: Array = game.world.get("boss_cards", {}).get("under", [0.3, 4.4])          # its shadow: how far before it, how large
 		game.ground.put(b.x, 0.03, b.z + under[0], under[1], 1.0, 0.0, 0.0, 0.0, 0.0, 0.75)
 	_boss_card.finish()
