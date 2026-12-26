@@ -8,7 +8,7 @@ INFO         | Graphics Device Extensions N/A
 INFO         | Disabling sparse binding feature support
 ERROR        | Setting read-only feature 'GLAsyncSwap' to '0'
 INFO         | Feature 'GLAsyncSwap' (50) is overridden to 'disabled'
-INFO         | Sending adb public key [QAAAAH/104SBNaKrADyJYiInRxpTEawxD2z7KYyOgYSrKwYeRjmLFJb9VkbYM9y2zx84RyCnCBfLJBxI9f53PV+rv3FCtNxFIDx+GuAut1l8J81TiDQ4GjhlPhC+I30MMdTBA06LLp9GVZUfL6DKccbp74/sAGboRPmw7Jx7Q3iRTYE7nN3PZkIAjuGT4mrfG0aFnYOsdkgB1FtwGE6vLC+q/yc4Ly0Hc0bc36lWseaTCYsyDSqK9FAoMmhfPpKzzqOrEmxHKxVQltBezh3ZEyUP78Txak3Oin2bHJTsGEqPKC/VAoD0eG3WoZJJlYJWbp1Mo2aHKXPzNK2AQaIUh2EyGkxKUnXMKhWsufPjY3EzHFmd+jhLa1vmerKgb+Ef0Iklu6/I/pDhmzoXq3qAgTTBqi7D1zU0TlYylo06wZSUxZQ3d1Ow8dDQJhjmJzLUvm+KXCJITR5wuL9C9Mg0pxyt3/WflSma7wQU7ACEjScRCQg9o7rsh0o6addQygbhsFR/OCmzD3fFKGLVtbZDrcuLrLn6891ZSnLvHJovpVP1J2pm/OMT0bVV6saItJ40StbfaJENREpvUMqTtO6agq2GawOBjxLAC6R4RRdoGaMloKovpCE+aFW55J6PUmbNsvFE3LPY1pInRJ5howm8J17jdQMX5p8Rj/W3OobeFXVOXcSouDkuHAEAAQA= runner@unknown]
+INFO         | Sending adb public key [QAAAAAHlxub/5O36pdQYjYx5HpB3fl9NBOqVyBT1gJcwSagMyYm2Lgb6VQEHZwENvf8m47ac1HmBl5Z41XRy+0RMmAeJrnPrSEll8R4BpyNCXnrTNEXbiL+b30CmBQ8oxNmQvrsxYfaWX9bqNs33M5SXXkcMQqjQ5jYglpSwZzZHoPUKQuaNUAD70h0/eJlBrVebQA0PuNr76894UP2L0mI6AXclLRJsqqNJ4zW4/cVFeEcOF9Zup3RjMbtrUOngpjz0c3KzEsqbh5WooCpZhBIkJ0JUGcYZQab/WIbwcTl0HHpH4Wo9mBNqtY5Uvl/UkHbX+sAk36/bjyIlJ97AjHcBT5cuICzGlS+PXTRszCnT7S/KE6pSkhPgvn2ZuUs8DxxbdvkDH9905EBfTUTUcrKjh46USD6M4WKp5wf9zZ1iv3JMdKg4s7m05ZQzjhuQnfwj//+CnjhQpRJT6ZIird8um9eWkgNtMI0TDB93yQaL3Tvln0kKDIJ9AbgD/YKZkh2zvPYziDWL+t2DwLKN7E+OriHXnAos9ypJaXGL9ZL+OvqfNJzOvMxRprotoVroWQ+abNcpsCrogYNEdmoi7cm+cDwHIWzaDzChzcK3vTx5MbXyTysLoz7X+19Wm/fAhOSG3RJ5G/BIV0hWg7p28JFG7k/PjgoH/WAPAH5GpE485Q8U0C85qAEAAQA= runner@unknown]
 INFO         | Userspace boot properties:
 INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
 INFO         |   androidboot.dalvik.vm.heapsize=576m
@@ -20,7 +20,7 @@ INFO         |   androidboot.hardware.vulkan=ranchu
 INFO         |   androidboot.logcat=*:V
 INFO         |   androidboot.opengles.version=196609
 INFO         |   androidboot.qemu=1
-INFO         |   androidboot.qemu.adb.pubkey=QAAAAH/104SBNaKrADyJYiInRxpTEawxD2z7KYyOgYSrKwYeRjmLFJb9VkbYM9y2zx84RyCnCBfLJBxI9f53PV+rv3FCtNxFIDx+GuAut1l8J81TiDQ4GjhlPhC+I30MMdTBA06LLp9GVZUfL6DKccbp74/sAGboRPmw7Jx7Q3iRTYE7nN3PZkIAjuGT4mrfG0aFnYOsdkgB1FtwGE6vLC+q/yc4Ly0Hc0bc36lWseaTCYsyDSqK9FAoMmhfPpKzzqOrEmxHKxVQltBezh3ZEyUP78Txak3Oin2bHJTsGEqPKC/VAoD0eG3WoZJJlYJWbp1Mo2aHKXPzNK2AQaIUh2EyGkxKUnXMKhWsufPjY3EzHFmd+jhLa1vmerKgb+Ef0Iklu6/I/pDhmzoXq3qAgTTBqi7D1zU0TlYylo06wZSUxZQ3d1Ow8dDQJhjmJzLUvm+KXCJITR5wuL9C9Mg0pxyt3/WflSma7wQU7ACEjScRCQg9o7rsh0o6addQygbhsFR/OCmzD3fFKGLVtbZDrcuLrLn6891ZSnLvHJovpVP1J2pm/OMT0bVV6saItJ40StbfaJENREpvUMqTtO6agq2GawOBjxLAC6R4RRdoGaMloKovpCE+aFW55J6PUmbNsvFE3LPY1pInRJ5howm8J17jdQMX5p8Rj/W3OobeFXVOXcSouDkuHAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAAHlxub/5O36pdQYjYx5HpB3fl9NBOqVyBT1gJcwSagMyYm2Lgb6VQEHZwENvf8m47ac1HmBl5Z41XRy+0RMmAeJrnPrSEll8R4BpyNCXnrTNEXbiL+b30CmBQ8oxNmQvrsxYfaWX9bqNs33M5SXXkcMQqjQ5jYglpSwZzZHoPUKQuaNUAD70h0/eJlBrVebQA0PuNr76894UP2L0mI6AXclLRJsqqNJ4zW4/cVFeEcOF9Zup3RjMbtrUOngpjz0c3KzEsqbh5WooCpZhBIkJ0JUGcYZQab/WIbwcTl0HHpH4Wo9mBNqtY5Uvl/UkHbX+sAk36/bjyIlJ97AjHcBT5cuICzGlS+PXTRszCnT7S/KE6pSkhPgvn2ZuUs8DxxbdvkDH9905EBfTUTUcrKjh46USD6M4WKp5wf9zZ1iv3JMdKg4s7m05ZQzjhuQnfwj//+CnjhQpRJT6ZIird8um9eWkgNtMI0TDB93yQaL3Tvln0kKDIJ9AbgD/YKZkh2zvPYziDWL+t2DwLKN7E+OriHXnAos9ypJaXGL9ZL+OvqfNJzOvMxRprotoVroWQ+abNcpsCrogYNEdmoi7cm+cDwHIWzaDzChzcK3vTx5MbXyTysLoz7X+19Wm/fAhOSG3RJ5G/BIV0hWg7p28JFG7k/PjgoH/WAPAH5GpE485Q8U0C85qAEAAQA= runner@unknown
 INFO         |   androidboot.qemu.avd_name=p
 INFO         |   androidboot.qemu.camera_hq_edge_processing=0
 INFO         |   androidboot.qemu.camera_protocol_ver=1
@@ -39,22 +39,22 @@ INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2b
 INFO         |   androidboot.vbmeta.hash_alg=sha256
 INFO         |   androidboot.vbmeta.size=6656
 INFO         |   androidboot.veritymode=enforcing
-WARNING: cannnot unmap ptr 0x7fa02f601000 as it is in the protected range from 0x7f9f2f600000 to 0x7fa02f800000
+WARNING: cannnot unmap ptr 0x7fcf8f801000 as it is in the protected range from 0x7fce8f800000 to 0x7fcf8fa00000
 pc_memory_init: above 4g size: 40000000
 INFO         | Monitoring duration of emulator setup.
 WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
 INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
-INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2798/jwks/4ae49e19-392d-463e-b7df-0c771be9d82f/active.jwk
-INFO         | Scanning /run/user/1001/avd/running/2798/jwks/4ae49e19-392d-463e-b7df-0c771be9d82f for jwk keys.
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2747/jwks/633fd0d8-01b9-442a-b889-85c9d7395d95/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2747/jwks/633fd0d8-01b9-442a-b889-85c9d7395d95 for jwk keys.
 INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
-INFO         | Advertising in: /run/user/1001/avd/running/pid_2798.ini
-INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2747.ini
 INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
 INFO         | Setting display: 0 configuration to: 720x1600, dpi: 280x280 
 INFO         | setDisplayActiveConfig: id:0, 720x1600
 INFO         | emulatorSetupEnvironment: Environment scene is not required
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 35409 ms
+INFO         | Boot completed in 31470 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
