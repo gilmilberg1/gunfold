@@ -19,6 +19,12 @@ static func fill(w: Dictionary) -> void:
 	var boss := _one(w, c, "boss")
 	w["boss_cards"] = boss if not boss.is_empty() else armour
 	w.boss["cards"] = giant if not giant.is_empty() else run
+	w["breaks"] = {}
+	for k in ["armour", "giant", "boss"]:          # the same one coming apart, in the light and with the ways of the whole one
+		var b := _one(w, c, k + "_break")
+		if b.is_empty(): continue
+		for key in ["grade", "lift", "sway", "hover"]: if c.get(k, {}).has(key): b[key] = c[k][key]
+		b.erase("both"); w.breaks[k] = b
 
 static func _one(w: Dictionary, c: Dictionary, what: String) -> Dictionary:
 	if not c.has(what): return {}

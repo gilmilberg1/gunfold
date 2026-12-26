@@ -66,8 +66,8 @@ func buy(u: String, side: float) -> void:
 	if u == "sentry" and _guns.is_empty():
 		for s: float in [-1.0, 1.0]:
 			var m: ShaderMaterial = game.props._sheet(0.5, -1)
-			var p: MeshInstance3D = game.props._picture(["res://worlds/storm/prize/sentry.png", 1.62, 2.23, 0.45], m, Rect2(1.0 / 3.0, 0, 1.0 / 3.0, 1)); add_child(p); p.position = Vector3(s * 2.8, 0.0, -4.6)
-			_guns.push_back({"node": p, "sheet": m, "gun": 0.3 + 0.1 * s, "kick": 0.0, "x": s * 2.8, "t": 0.0, "way": 0})
+			var p: MeshInstance3D = game.props._picture(["res://worlds/storm/prize/sentry_turn.png", 2.06, 2.32, 0.452], m, _look(16)); add_child(p); p.position = Vector3(s * 2.8, 0.0, -4.6)
+			_guns.push_back({"node": p, "sheet": m, "gun": 0.3 + 0.1 * s, "kick": 0.0, "x": s * 2.8, "t": 0.0, "aim": 0.0, "pace": 0.0, "look": 16, "mark": -1, "still": 0.0})
 	for g in _guns: if u == "sentry": g.t = 0.0
 	_t[u] = 1.0
 
@@ -257,29 +257,50 @@ func _burn(dt: float, busy: bool) -> void:
 	for d in hold._drums: if absf(d.x - x) < 0.8 and d.z < z0 and d.z > z0 - LONG: d.hp = 0.0
 	game.fx.quad(Vector3(x, 1.0, z0), 1.1, 0.06, 3, Color("#8fe8ff"))
 
+const LOOKS := 33                # directions drawn, 4 degrees apart; the middle one is straight ahead
+const DRAWN := [0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6]          # by which of his drawings (tools/gil_evening.py)
+static func _look(i: int) -> Rect2: return Rect2((i % 11) / 11.0, (i / 11) / 3.0, 1.0 / 11.0, 1.0 / 3.0)
+static func _four(r: Rect2) -> Vector4: return Vector4(r.position.x, r.position.y, r.size.x, r.size.y)
+
 func _step_guns(dt: float) -> void:
 	var h: Horde = game.horde
+	var cam: Camera3D = game.get_viewport().get_camera_3d()
 	for g in _guns:
-		g.t += dt; g.kick = maxf(0.0, g.kick - dt * 9.0); g.gun -= dt
-		g.node.position = Vector3(g.x, 0.0, -4.6 + 0.12 * g.kick); g.node.scale = Vector3.ONE * minf(1.0, g.t * 4.0)
+		g.t += dt; g.kick = maxf(0.0, g.kick - dt * 11.0); g.gun -= dt
+		var heart := Vector3(g.x, 1.47, -4.6)          # about this point the gun turns
 		game.ground.put(g.x, 0.02, -4.4, 2.2, 1.0, 0.0, 1.0, 0.0, 0.0, 0.6)
-		if g.gun > 0.0: continue
-		var to := Vector2.ZERO
+		var to := Vector3.INF
 		var near := 99.0
 		for i in h.n:
-			if h.hp[i] <= 0.0 or h.pz[i] > -5.0: continue
-			var d: float = -4.6 - h.pz[i] + absf(h.px[i] - g.x) * 0.8
-			if d < near: near = d; to = Vector2(h.px[i], h.pz[i])
-		if near > 22.0:
-			if hold.siege.boss.is_empty() or hold.siege.boss.z < -26.0: continue
-			to = Vector2(hold.siege.boss.x, hold.siege.boss.z)
-		g.gun = 0.19; g.kick = 1.0
-		var lean: float = (to.x - g.x) / maxf(1.0, -4.6 - to.y)                                        # painted looking left, ahead and right; it stays with one until the next clearly fits better
-		if absf(lean - 0.42 * g.way) > 0.30:
-			g.way = clampi(roundi(lean / 0.42), -1, 1); g.sheet.set_shader_parameter("part", Vector4((g.way + 1) / 3.0, 0.0, 1.0 / 3.0, 1.0))
-		g.sheet.set_shader_parameter("spin", clampf(-(lean - 0.42 * g.way) * 0.12, -0.06, 0.06))
-		if hold.volley.n < Shots.CAP: hold.volley.shoot(g.x + 0.62 * g.way, 1.75, -5.4, to.x - g.x - 0.62 * g.way, to.y + 5.4, hold.siege.hp() * (0.22 + 0.2 * own.sentry), 1, 0, 0, 0.0, 26.0, 1.0); hold.volley.who[hold.volley.n - 1] = "sentry"
-		game.fx.muzzle(g.x + 0.05 + 0.66 * g.way, 2.0, -4.9, game.shot_color); game.audio.play("shot_rapid", 1.15, -9.0)
+			if h.hp[i] <= 0.0 or h.pz[i] > -6.0: continue
+			var there := Vector3(h.px[i], 0.8, h.pz[i])
+			var d: float = -4.6 - h.pz[i] + absf(h.px[i] - g.x) * 0.8 + 0.09 * absf(rad_to_deg(_lean(cam, heart, there)) - g.aim)          # rather someone it hardly has to turn to
+			if d < near: near = d; to = there
+		if near > 24.0:
+			to = Vector3.INF
+			if not hold.siege.boss.is_empty() and hold.siege.boss.z > -26.0: to = Vector3(hold.siege.boss.x, 1.2, hold.siege.boss.z)
+		var want: float = 0.0 if to == Vector3.INF else clampf(rad_to_deg(_lean(cam, heart, to)), -64.0, 64.0)
+		var off: float = want - g.aim
+		g.pace = move_toward(g.pace, clampf(off * 9.0, -210.0, 210.0), dt * 1500.0)          # it gathers speed, and slows down before it is there
+		g.aim = clampf(g.aim + g.pace * dt, -64.0, 64.0)
+		var look: int = clampi(roundi(g.aim / 4.0) + 16, 0, LOOKS - 1)
+		if look != g.look and absf(g.aim / 4.0 + 16.0 - g.look) > 0.62:
+			if DRAWN[look] != DRAWN[g.look]: g.sheet.set_shader_parameter("before", _four(_look(g.look))); g.still = 1.0
+			g.look = look; g.sheet.set_shader_parameter("part", _four(_look(look)))
+		g.still = maxf(0.0, g.still - dt * 9.0); g.sheet.set_shader_parameter("still", g.still)
+		var a := deg_to_rad(g.aim)
+		var along: Vector3 = cam.global_basis.x * sin(a) + cam.global_basis.y * cos(a)
+		g.node.position = Vector3(g.x, 0.0, -4.6) - along * 0.06 * g.kick; g.node.scale = Vector3.ONE * minf(1.0, g.t * 4.0)
+		if g.gun > 0.0 or to == Vector3.INF or absf(off) > 7.0 or g.t < 0.3: continue
+		g.gun = 0.19; g.kick = 1.0; g["left"] = not g.get("left", false)
+		var tip: Vector3 = heart + along * (0.62 + 0.0052 * absf(g.aim)) + cam.global_basis.x * (0.075 if g.left else -0.075) * cos(a)
+		if hold.volley.n < Shots.CAP: hold.volley.shoot(tip.x, 1.75, -5.4, to.x - tip.x, to.z + 5.4, hold.siege.hp() * (0.22 + 0.2 * own.sentry), 1, 0, 0, 0.0, 26.0, 1.0); hold.volley.who[hold.volley.n - 1] = "sentry"
+		game.fx.blaze(tip + cam.global_basis.z * 0.3, 0.46, -a); game.audio.play("shot_rapid", 1.15, -9.0)
+
+## how far from upright the way from one point to another lies on the screen
+func _lean(cam: Camera3D, from: Vector3, to: Vector3) -> float:
+	var d := cam.unproject_position(to) - cam.unproject_position(from)
+	return atan2(d.x, maxf(1.0, -d.y))
 
 func _step_shield(dt: float) -> void:
 	if own.shield <= 0 or charges <= 0 and _shown <= 0.0: _shield.hide(); return

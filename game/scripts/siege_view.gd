@@ -138,8 +138,7 @@ func dress(it: Dictionary, w: Dictionary) -> void:
 		for s in [-0.42, 0.42, 0.0]:
 			p = game.props._filmed(r); p.scale = Vector3.ONE * (1.02 if s == 0.0 else 0.84); p.position = Vector3(s, 0.98 if s == 0.0 else 1.12, 0.1 + (0.05 if s == 0.0 else 0.0)); it.node.add_child(p)
 	elif Extras.PAID.has(w.what):
-		if w.what == "sentry": _object(it, w.what, -0.40, 1.72, 1.35); _object(it, w.what, 0.40, 1.62, 1.35)
-		else: _object(it, w.what, 0.0, 1.66, 1.75)
+		_object(it, w.what, 0.0, 1.66, 1.95)
 	else:
 		var info: Array = HoldAllies.WHAT[w.what]
 		var big: float = {"tank": 0.56, "heli": 0.60, "rocket": 0.62}[w.what]
@@ -149,9 +148,9 @@ func dress(it: Dictionary, w: Dictionary) -> void:
 		if w.what == "heli":              # banked, and under its turning rotor, as it flies
 			m.set_shader_parameter("spin", 0.3)
 			var r := ShaderMaterial.new(); r.shader = load("res://shaders/rotor.gdshader"); r.render_priority = 3
-			var q := QuadMesh.new(); q.size = Vector2(2.5, 2.5); q.orientation = PlaneMesh.FACE_Y
+			var q := QuadMesh.new(); q.size = Vector2(2.35, 2.35); q.orientation = PlaneMesh.FACE_Y
 			var d := MeshInstance3D.new(); d.mesh = q; d.material_override = r; d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			d.position = Vector3(-0.12, 2.75, 0.2); d.rotation_degrees.x = 24.0; it.node.add_child(d)
+			d.position = p.position + HoldAllies.on_heli(HoldAllies.HUB, big, 0.3, 0.0) + Vector3(0, 0.08, 0.25); d.rotation_degrees.x = 24.0; it.node.add_child(d)
 		it.node.add_child(p)
 	var l: Label3D = it.label
 	tell_price(it, w); l.pixel_size = 0.0043; l.outline_modulate = Color("#3a1c02"); it["price"] = true

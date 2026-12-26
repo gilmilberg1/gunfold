@@ -290,7 +290,7 @@ func _roll_drums(dt: float) -> void:
 		if _roll > 5.2 - 1.2 * up.drum:
 			_roll = 0.0
 			var node := Node3D.new(); add_child(node)
-			var p: MeshInstance3D = game.props._picture(game.world.prize.pictures.barrel, game.props._sheet(0.8, -2)); p.scale = Vector3.ONE * 0.62; node.add_child(p)
+			var p: MeshInstance3D = HoldAllies.drum(game, game.props._sheet(0.8, -2), 3); p.scale = Vector3.ONE * 0.66; node.add_child(p)
 			_drums.push_back({"x": rng.randf_range(-2.6, 2.6), "z": -27.0, "node": node, "hp": 1.0})
 	for i in range(_drums.size() - 1, -1, -1):
 		var d: Dictionary = _drums[i]
@@ -299,7 +299,7 @@ func _roll_drums(dt: float) -> void:
 		game.ground.put(d.x, 0.02, d.z + 0.1, 1.7, 1.0, 0.0, 1.0, 0.0, 0.0, 0.6)
 		if d.hp <= 0.0 or d.z > -2.5:
 			d.node.queue_free(); _drums.remove_at(i)
-			bang(d.x, d.z, 2.6, 0.6, 1.1)
+			bang(d.x, d.z, 2.6, 0.6, 1.1); allies.burst(d.x, d.z, 0.66)
 			hurt(d.x, d.z, 2.6, _damage() * 16.0, "drum")
 
 ## a drum or an armoured one in the way of a shot
@@ -348,9 +348,12 @@ func killed(x: float, z: float, size: float) -> void:
 			var a := k * TAU / 5.0 + rng.randf_range(-0.45, 0.45)
 			if volley.n >= Shots.CAP: break
 			volley.shoot(x, 0.95, z, cos(a), sin(a), _damage() * 2.9, 1, 0, 0, 0.0, 6.0, 0.8); volley.who[volley.n - 1] = "shatter"
-	if size > 0.99 and size < 1.5 and h.last_hard: bang(x, z, 1.5, 0.45, 1.2); _drop(x, z, 1, 3)
+	if size > 0.99 and size < 1.5 and h.last_hard:
+		if not h.wrecks.has("armour"): bang(x, z, 1.5, 0.45, 1.2)
+		_drop(x, z, 1, 3)
 	elif size > 1.5:
-		bang(x, z, 2.4, 0.7); hurt(x, z, 2.4, _damage() * 10.0, "boom")
+		if not h.wrecks.has("giant"): bang(x, z, 2.4, 0.7)
+		hurt(x, z, 2.4, _damage() * 10.0, "boom")
 		_drop(x, z, 1, 8)
 	elif size > 0.68: _drop(x, z, int(_thin + rng.randf()), 1)
 	elif rng.randf() < 0.3: _drop(x, z, int(_thin + rng.randf()), 1)
@@ -466,7 +469,8 @@ func _step_brutes(dt: float) -> void:
 					_struck("brute", hit, maxi(3, roundi(s.total() * 0.22)))
 					if hit.is_empty() and over == "": pop(Vector3(s.x, 2.4, s.front), Words.say("arcade.dodged"), 0.8, Color("#9adcff"), 0.7)
 		if b.hp <= 0.0:
-			bang(b.x, b.z, 2.2, 0.8); _drop(b.x, b.z, 1, 12)
+			if not game.horde.wrecks.fall("giant", b.x, b.z, 1.9, 0.2): bang(b.x, b.z, 2.2, 0.8)
+			_drop(b.x, b.z, 1, 12)
 			pop(Vector3(b.x, 2.0, b.z), Words.say("arcade.brute_down"), 1.0, Color("#ffcf5c"), 0.9)
 		if b.hp <= 0.0 or b.z > 6.0: b.zone.queue_free(); game.clocked.erase(b.zone.material_override); _brutes.remove_at(i)
 
@@ -540,7 +544,8 @@ func end(why: String) -> void:
 	super(why)
 
 func won(p: Vector3) -> void:
-	for k in 7: bang(p.x + rng.randf_range(-1.8, 1.8), p.z + rng.randf_range(-1.2, 1.2), 2.4, 0.8, 0.7 + 0.1 * k)
+	if game.horde.wrecks.fall("boss", p.x, p.z, 3.2, 0.2): linger = 1.2; game.fx.shake(0.5); game.audio.play("roar", 0.6, 3.0)
+	else: for k in 7: bang(p.x + rng.randf_range(-1.8, 1.8), p.z + rng.randf_range(-1.2, 1.2), 2.4, 0.8, 0.7 + 0.1 * k)
 	for i in game.horde.n: game.horde.damage(i, 9999.0)
 	_booms.clear(); _balls.clear()
 	over = "held"; fresh = score > best; coins += 40 + 10 * siege.stage
@@ -649,17 +654,23 @@ func draw() -> void:
 		game.ground.put(g[0], 0.03, g[1], size * 1.6, 1.0, 0.0, 1.0, 0.0, 0.0, 0.5)
 	_gem_mesh.finish(); _coin_mesh.finish()
 	_brute_card.begin()
+	var w: Wrecks = game.horde.wrecks
 	for b in _brutes:
-		_brute_card.put(b.x, 0.0, b.z, 1.9, 1.0, 0.0, 0.0, b.kick, 0.2, {"charge": 11.0, "mark": 1.5}.get(b.state, 6.0)); _brute_card.maim(0.5 * b.torn); _brute_card.dye(Horde.glowing(b.get("sear", 0.0)))
 		game.ground.put(b.x, 0.03, b.z, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.7)
+		var pace: float = {"charge": 11.0, "mark": 1.5}.get(b.state, 6.0)
+		if b.torn > 0 and w.has("giant"): w.hurt("giant", b.x, b.z, 1.9, b.kick, 0.2, pace, b.torn, Horde.glowing(b.get("sear", 0.0))); continue
+		_brute_card.put(b.x, 0.0, b.z, 1.9, 1.0, 0.0, 0.0, b.kick, 0.2, pace); _brute_card.maim(0.5 * b.torn); _brute_card.dye(Horde.glowing(b.get("sear", 0.0)))
 	_brute_card.finish()
 	_boss_card.begin()
 	if not siege.boss.is_empty():
 		var b: Dictionary = siege.boss
-		_boss_card.put(b.x, 0.0, b.z, 3.2 if game.world.has("creatures") else 2.75, 1.0, 0.0, 0.0, b.kick, 0.2, 1.4 if b.daze > 0.0 else (5.0 if b.angry else 3.6)); _boss_card.maim(0.5 * b.torn); _boss_card.dye(Horde.glowing(b.get("sear", 0.0)))
+		var tall := 3.2 if game.world.has("creatures") else 2.75
+		var pace := 1.4 if b.daze > 0.0 else (5.0 if b.angry else 3.6)
+		if b.torn > 0 and w.has("boss"): w.hurt("boss", b.x, b.z, tall, b.kick, 0.2, pace, b.torn, Horde.glowing(b.get("sear", 0.0)))
+		else: _boss_card.put(b.x, 0.0, b.z, tall, 1.0, 0.0, 0.0, b.kick, 0.2, pace); _boss_card.maim(0.5 * b.torn); _boss_card.dye(Horde.glowing(b.get("sear", 0.0)))
 		var under: Array = game.world.get("boss_cards", {}).get("under", [0.3, 4.4])          # its shadow: how far before it, how large
 		game.ground.put(b.x, 0.03, b.z + under[0], under[1], 1.0, 0.0, 0.0, 0.0, 0.0, 0.75)
-	_boss_card.finish()
+	_boss_card.finish(); w.finish()
 
 # ---- what the run was made of, and what it was short of
 

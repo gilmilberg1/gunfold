@@ -8,6 +8,7 @@ w=json.load(open(f'{G}/storm/world.json')); k=w['baked']; w['id']=who; w['words'
 for x in('monster_cards','monster_fall'): w.pop(x)
 run=lambda *a: subprocess.run([sys.executable,*a],check=True)
 def sheet(src,name,poses,*o): run(f'{T}/creature_sheet.py',f'{F}/{src}.jpg',f'{O}/{name}.png',poses,f'json={O}/world.json:{name}',*o)
+def broke(src,name,*o): run(f'{T}/break_sheet.py',f'{F}/{src}.jpg',f'{O}/{name}.png',f'{O}/{name}_break.png',*o,f'json={O}/world.json:{name}_break',f'like={name}')          # the same one coming apart
 def face(name,src,poses,back,front,box=.62,zoom=.86):
     """the picture on a wave's plate: one, or three of them close together, before their own colour"""
     s=Image.open(f'{O}/{src}.png').convert('RGBA'); c=json.load(open(f'{O}/world.json'))['creatures'][src]['grid']; cw,ch=s.width//c[0],s.height//c[1]; W=H=208; y,x=np.mgrid[0:H,0:W]/W; g=np.exp(-(((x-.5)/.45)**2+((y-.45)/.5)**2))[...,None]; im=Image.fromarray((np.array(back)+g*np.array(front)).clip(0,255).astype('uint8')).convert('RGBA')
@@ -30,13 +31,14 @@ if who=='london':
     for n,l in mine.items():
         if have('alien_ice_'+n): w['creatures'][n].update(l)
     json.dump(w,open(f'{O}/world.json','w'),indent=1)
-    for n in('run','fall','giant','armour','boss'):
+    for n in('run','fall','giant','armour','boss','giant_break','armour_break','boss_break'):
         for x in('.png','.png.import'):
             if os.path.exists(f'{O}/{n}{x}'): os.remove(f'{O}/{n}{x}')
     sheet('alien_ice_run','run','8,4,9,5,10,6','tall=288'); P=os.environ.get('POSES','8,4,9,5,10,6')          # the others as they come
     if have('alien_ice_fall'): sheet('alien_ice_fall','fall','1,2,3,6,8,9,10,11','fall')
     for n,*o in(('giant','10,3,11,9,0,m1','tall=320','stomp','head'),('armour','m2,0,4,3,10,9','tall=320','head'),('boss','11,3,4,10,6,0','tall=384','crab','head')):
         if have('alien_ice_'+n): sheet('alien_ice_'+n,n,*o)
+    broke('alien_ice_armour_break','armour','2,4','5,6,7,8,8,11,12,12','tall=224','legs'); broke('alien_ice_giant_break','giant','2,4','5,6,8,9,10,11,12,12','stomp'); broke('alien_ice_boss_break','boss','2,4','5,6,7,8,9,10,11,12','tall=320','crab')
     col=([8,20,30],[40,120,150]); pick=lambda n: n if os.path.exists(f'{O}/{n}.png') else 'run'
     face('swarm','run',(2,3,1),*col); face('iron',pick('armour'),(1,),*col); face('giant',pick('giant'),(0,),*col); face('boss',pick('boss'),(1,),*col,zoom=.92)
 if who=='paris':
@@ -49,11 +51,12 @@ if who=='paris':
     k.update(palette=['#8f9084','#a7a89b','#74766c','#b9b9ac','#66685f','#9b9c90'],bay_picture=at+'bay.webp',deep='#2f3a30',sky_low='#c2ab86',sky_high='#6c6a5c',horizon='#c8b590',sun_color='#ffd99a',sun_much=1.2,rough=1.5,gain=[1.72,1.60,1.44]); k['spans'][0]['picture']=at+'span.webp'
     w['chips']=dict(hide='#a08a4e',glow='#58ff8a'); w['prize_grade']=[.95,.88,.76]; METAL=dict(brittle=0,edge_glow='#7dff9a')
     w['creatures']=dict(light=dict(rim='#d0a45c',grade=[1.04,1.02,.98],lift=1.2,set_low=[.17,.15,.12],set_high=[1.0,.86,.60],**GOLD,**METAL),run={},fall={},armour=dict(grade=[1.15,1.15,1.15]),giant=dict(sway=.03),boss=dict(sway=.03,hover=.55,under=[.1,3.6]))
-    for n in('run','fall','giant','armour','boss'):
+    for n in('run','fall','giant','armour','boss','giant_break','armour_break','boss_break'):
         for x in('.png','.png.import'):
             if os.path.exists(f'{O}/{n}{x}'): os.remove(f'{O}/{n}{x}')
     json.dump(w,open(f'{O}/world.json','w'),indent=1); col=([20,20,14],[70,110,60])
     sheet('metal_run','run','1,0,8,m9,6,7','tall=288','head','bronze'); sheet('metal_fall','fall','1,2,3,6,7,9,10,11','fall','bronze'); sheet('metal_armour','armour','1,0,8,10,9,2','tall=320','head','bronze','stride'); sheet('metal_giant','giant','0,10,1,3,11,5','tall=320','head','bronze'); sheet('metal_boss','boss','1,0,3,4,m4,m3','tall=384','head','bronze')
+    broke('metal_armour_break','armour','2,3','5,6,7,8,9,10,11,12','tall=224','bronze','legs'); broke('metal_giant_break','giant','2,2','5,6,7,8,9,10,11,12','bronze','legs'); broke('metal_boss_break','boss','2,3','5,6,7,8,9,10,11,12','tall=320','bronze')
     face('swarm','run',(2,3,1),*col); face('iron','armour',(0,),*col); face('giant','giant',(2,),*col); face('boss','boss',(3,),*col,zoom=.92)
 if who=='rome':            # night, a mountain that burns, lava for a river; the lava insects live here. Pictures that aren't there yet are stood in for
     have=lambda n: os.path.exists(f'{F}/{n}.jpg'); storm=json.load(open(f'{G}/storm/world.json')); LIT=dict(warm=[1.16,.96,.80],cool=[.80,.76,.90],rim='#ff7a2c')
@@ -70,11 +73,12 @@ if who=='rome':            # night, a mountain that burns, lava for a river; the
     w['prize_grade']=[.92,.78,.70]
     w['chips']=dict(hide='#5a3a30',glow='#ff8a24')
     w['creatures']=dict(light=dict(edge_glow='#ff8c24',lift=1.5,grade=[1.12,.99,.84],warm=[1.10,1.0,.92],cool=[.92,.90,.94],rim='#a8441a'),run={},fall={},armour=dict(grade=[1.36,1.28,1.10]),giant=dict(sway=.04),boss=dict(sway=.05,under=[-.7,5.6]))
-    for n in('run','fall','giant','armour','boss'):
+    for n in('run','fall','giant','armour','boss','giant_break','armour_break','boss_break'):
         for x in('.png','.png.import'):
             if os.path.exists(f'{O}/{n}{x}'): os.remove(f'{O}/{n}{x}')
     json.dump(w,open(f'{O}/world.json','w'),indent=1); col=([26,10,6],[120,50,20]); P='0,1,6,7,3,4'
     sheet('lava_bug_run','run',P,'tall=224','bug','head','warm','size=.85'); sheet('lava_bug_fall','fall','1,5,6,7,8,9,10,11','tall=224','fall','warm','size=.85'); sheet('lava_bug_armour','armour',P,'tall=256','bug','head','warm'); sheet('lava_giant','giant','7,6,10,3,2,0','tall=320','head','warm'); sheet('lava_boss','boss','8,5,6,10,0,11','tall=384','emperor','head','solid','warm')
+    broke('lava_armour_break','armour','2,4','5,6,7,8,9,10,11,12','tall=224','warm','bug'); broke('lava_giant_break','giant','2,4','5,6,7,8,9,10,11,12','warm','stomp'); broke('lava_boss_break','boss','2,4','5,6,7,8,9,10,11,12','tall=320','warm','solid','emperor')
     face('swarm','run',(2,3,1),*col,box=.95); face('iron','armour',(0,),*col,box=.95); face('giant','giant',(2,),*col,box=.95); face('boss','boss',(3,),*col,zoom=.92)
 
 import subprocess; subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'still.py'),sys.argv[1]],check=True)          # the bridge in one piece, as the squad sees it

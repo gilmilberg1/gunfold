@@ -11,6 +11,7 @@ var card: CrowdMesh
 var iron: CrowdMesh           # those in armour, in a picture of their own
 var great: CrowdMesh         # giants, where a country has a picture of theirs
 var fall: CrowdMesh          # his drawn fall, for the nearest dead; the rest are simply thrown back
+var wrecks: Wrecks            # the strong ones coming apart
 const FALLS := 22
 var falling := 0
 const GW := 9
@@ -86,6 +87,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 	var shapes := 0
 	for s in _shape:
 		shapes = maxi(shapes, s + 1)
+	wrecks = Wrecks.new(); add_child(wrecks); wrecks.setup(game)
 	if world.has("monster_cards"):
 		card = Cards.make(game, self, world.monster_cards, CAP, -2)
 		if world.has("trial"): iron = Cards.make(game, self, world.trial.brute, 40, -2)
@@ -105,6 +107,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 		if FileAccess.file_exists(world.monster_mesh % [s, 2]): tiny.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 2]), mat, CAP))
 
 func clear() -> void:
+	if wrecks: wrecks.clear()
 	n = 0; dead.clear(); falling = 0; dealt.clear(); by = "gun"; rush = 1.0; bite = 2.6
 
 func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
@@ -143,7 +146,9 @@ func damage(i: int, amount: float) -> bool:
 	hp[i] -= amount
 	hit[i] = 1.0
 	if hp[i] <= 0.0:
-		if card and dead.size() < 48 and armour[i] <= 0.0: _fell(i)
+		var what := "armour" if armour[i] > 0.0 else ("giant" if size[i] > 1.5 else "")
+		if what != "" and pz[i] > -40.0 and wrecks.fall(what, px[i], pz[i], size[i] * (1.22 if what == "giant" else 1.0), 0.1 if what == "armour" else phase[i]): pass
+		elif card and dead.size() < 48 and armour[i] <= 0.0: _fell(i)
 		last_hard = armour[i] > 0.0; was_cold = cold[i] > 0.0; was_lit = burn[i] > 0.0
 		died.emit(px[i], 0.5 * size[i], pz[i], kind[i], size[i])
 		return true
@@ -187,6 +192,7 @@ func fill(kind_name: String, z_near: float, z_far: float, per_m: float, cx: floa
 		spawn(kind_name, clampf(cx + seat * half + game.rng.randf_range(-0.12, 0.12), -LANE, LANE), z, hp_scale)
 
 func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: float) -> void:
+	wrecks.step(dt, moved)
 	for k in range(dead.size() - 1, -1, -1):
 		var d: Array = dead[k]
 		var full: bool = d.size() > 6 and d[6]
@@ -270,6 +276,14 @@ func draw() -> void:
 				card.put(d[0], 0.0, d[1], d[2], 1.0, 0.0, maxf(0.01, d[5]), 0.35, d[3], d[4])
 				card.dye(Color.WHITE)
 				continue
+			if torn[j] > 0:
+				var what := "armour" if armour[j] > 0.0 else ("giant" if size[j] > 1.5 else "")
+				if wrecks.has(what):
+					var tone := glowing(sear[j]) if sear[j] > 0.0 else Color(1.0, 0.7, 0.45) if burn[j] > 0.0 else (Color(0.6, 0.85, 1.0) if cold[j] > 0.0 else Color.WHITE)
+					var pace: float = (5.0 if what == "armour" else _step[kind[j]]) * (0.45 if cold[j] > 0.0 or daze[j] > 0.0 else 1.0)
+					wrecks.hurt(what, px[j], pz[j], size[j] * (1.22 if what == "giant" else 1.0), kick[j], 0.1 if what == "armour" else phase[j], 0.0 if stone[j] > 0.0 else pace, torn[j], tone)
+					if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.6, 1.0, 0.0, 0.0, 0.0, 0.0, 0.62)
+					continue
 			if armour[j] > 0.0 and iron:
 				iron.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, 0.0, kick[j], 0.1, 0.0 if stone[j] > 0.0 else 5.0 * (0.45 if cold[j] > 0.0 else 1.0))
 				iron.maim(0.45 * torn[j])

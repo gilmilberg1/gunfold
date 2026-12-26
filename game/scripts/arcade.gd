@@ -11,6 +11,7 @@ var id := ""
 var score := 0
 var best := 0
 var over := ""                  # why the run ended: a key in the texts
+var linger := 0.0                # seconds more before the end is shown, for something worth watching
 var fresh := false              # this run is the new best
 var busy := false               # the game waits for a choice; nothing moves
 var acted := false              # the player has found out what to do
@@ -71,7 +72,7 @@ func _exit_tree() -> void:
 func warm(_on: bool) -> void: pass
 
 func begin() -> void:
-	score = 0; over = ""; fresh = false; busy = false; acted = false
+	score = 0; over = ""; fresh = false; busy = false; acted = false; linger = 0.0
 	if not Pilot.wanted() and Stages.visit == 0 and game.state == "play": _keep("runs", id, int(record(id).runs) + 1)
 	best = int(record(id).best)
 	if Pilot.wanted(): rng.seed = Pilot.seed_()

@@ -16,6 +16,7 @@ uniform float first = 1.0;                // of a fall: the first and last pictu
 uniform float last = 8.0;
 uniform float rate = 15.0;
 uniform float once = 0.0;                 // 1: the sheet is a fall, played through once by INSTANCE_CUSTOM.x
+uniform float broken = 0.0;               // 1: a strong one coming apart (scripts/wrecks.gd): six steps hurt, six nearly done for, eight of its fall. alpha says which: 0.75, 0.5, 0.25
 uniform float flash = 0.0;
 uniform float brittle = 0.0;              // 1: made of ice or stone. It doesn't burn away, it breaks and the pieces fly apart
 uniform vec3 edge_glow : source_color = vec3(1.0, 0.55, 0.14);
@@ -44,6 +45,7 @@ varying float across;
 varying vec3 tint;
 varying float rock;       // a beast that stands still as stone
 varying vec2 wound;      // how badly it is hurt, and a number of its own
+varying float veil;       // the heap fades away
 varying float gone;       // a beast that was hit for the last time: 0..1
 vec2 toss(vec2 c) { vec3 p = fract(vec3(c.xyx) * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yzx + 33.33); return fract((p.xx + p.yz) * p.zy); }      // two random numbers for a cell, without a sine
 float lump(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.9, 78.2)), dot(i + vec2(1.0, 0.0), vec2(12.9, 78.2)), dot(i + vec2(0.0, 1.0), vec2(12.9, 78.2)), dot(i + vec2(1.0), vec2(12.9, 78.2)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
@@ -56,15 +58,22 @@ void vertex() {
 	float f = floor(fract(game_time * speed * max(gait, 0.001) + seed) * count * (1.0 + both));
 	bool turned = f >= count; if (turned) f -= count;
 	if (once > 0.5) { f = min(last, first + floor(INSTANCE_CUSTOM.x * rate)); turned = false; }      // pictures that lie flat with the arms spread are never shown: it is gone before
+	float down = 0.0; veil = 1.0;
+	if (broken > 0.5) {
+		float state = floor((1.0 - COLOR.a) * 4.0 + 0.5), t = INSTANCE_CUSTOM.x;
+		turned = false;
+		if (state < 2.5) f = floor(fract(game_time * speed + seed) * 6.0) + 6.0 * max(0.0, state - 1.0);
+		else { f = t < 0.17 ? 12.0 : min(19.0, 13.0 + floor((t - 0.17) / 0.062)); down = smoothstep(0.17, 0.42, t); veil = 1.0 - smoothstep(1.3, 1.75, t); }
+	}
 	s *= 0.95 + 0.1 * fract(seed * 5.77);
 	vec2 c = UV;                                   // 0..1, from the top left of the frame
 	vec2 p = vec2(c.x - 0.5, foot - c.y) * extent * s;
 	if (beast > 0.5 && (fract(seed * 9.13) > 0.5) != turned) c.x = 1.0 - c.x;       // half of them lead with the other arm
 	vec3 right = INV_VIEW_MATRIX[0].xyz, up = INV_VIEW_MATRIX[1].xyz, to = CAMERA_POSITION_WORLD - o;
 	float hit = abs(INSTANCE_CUSTOM.y);            // its sign says to which side a beast is thrown
-	wound = vec2(beast * clamp(1.0 - COLOR.a, 0.0, 1.0), seed * 40.0);
-	gone = beast * INSTANCE_CUSTOM.x;
-	rock = (beast > 0.5 && gone <= 0.0 && INSTANCE_CUSTOM.w < 0.01) ? 1.0 : 0.0;
+	wound = vec2(beast * clamp(1.0 - COLOR.a, 0.0, 1.0) * (1.0 - broken), seed * 40.0);
+	gone = beast * INSTANCE_CUSTOM.x * (1.0 - broken);
+	rock = (beast > 0.5 && gone <= 0.0 && INSTANCE_CUSTOM.w < 0.01 && !(broken > 0.5 && COLOR.a < 0.3)) ? 1.0 : 0.0;
 	if (once > 0.5) { p.y += sin(min(gone * 1.9, 1.0) * 3.1416) * 0.30 * s; gone = max(0.001, (gone - 0.46) * 1.85); }      // a short flight, drawn; embers only once it lies
 	else if (gone > 0.0) {               // thrown off its feet
 		float turn = (fract(seed * 7.7) > 0.5 ? 1.0 : -1.0) * gone * (0.5 + 0.7 * fract(seed * 3.1));
@@ -74,8 +83,9 @@ void vertex() {
 	p.x += mix(INSTANCE_CUSTOM.z * 0.10, 0.0, beast) * max(p.y, 0.0);
 	p.x += beast * INSTANCE_CUSTOM.y * 0.17 * max(p.y, 0.0);
 	p.y -= hit * mix(0.05, 0.08, beast) * p.y;
-	if (sway > 0.0) { float w = 6.2832 * (game_time * speed * max(gait, 0.001) + seed); p.x += sin(w) * sway * p.y; p.y *= 1.0 - 0.35 * sway * cos(w * 2.0); }
-	if (hover > 0.0) p.y += (hover + 0.10 * sin(game_time * 1.9 + seed)) * s;
+	if (broken > 0.5 && COLOR.a < 0.3 && INSTANCE_CUSTOM.x < 0.17) p.x += 0.02 * s * sin(INSTANCE_CUSTOM.x * 150.0);          // it trembles before it gives way
+	else if (sway > 0.0 && down <= 0.0) { float w = 6.2832 * (game_time * speed * max(gait, 0.001) + seed); p.x += sin(w) * sway * p.y; p.y *= 1.0 - 0.35 * sway * cos(w * 2.0); }
+	if (hover > 0.0) p.y += (hover + 0.10 * sin(game_time * 1.9 + seed)) * s * (1.0 - down * down);
 	o.z += mix(hit * 0.07, -hit * 0.22, beast);
 	float d = length(to), near = 0.55;             // a little closer to the eye, so that feet don't sink in the road
 	VERTEX = o + to / d * near + (right * p.x + up * p.y) * (d - near) / d;
@@ -148,5 +158,5 @@ void fragment() {
 		ALBEDO += vec3(1.0, 0.45, 0.1) * max(core - 1.0, 0.0) * 1.3 * smoothstep(0.20, 0.0, length(UV - core_at));
 	}
 	if (gone > 0.0) ALBEDO = brittle > 0.5 ? mix(ALBEDO, edge_glow, crack * 0.8 + 0.25 * smoothstep(0.25, 0.0, gone)) : mix(ALBEDO * (1.0 - 0.45 * gone), edge_glow, ember);
-	ALPHA = smoothstep(0.1, 0.75, t.a);
+	ALPHA = smoothstep(0.1, 0.75, t.a) * veil;
 }

@@ -41,6 +41,17 @@ func put(x: float, y: float, z: float, size: float, yaw_c: float, yaw_s: float, 
 	buf[k + 8] = -size * yaw_s; buf[k + 9] = 0.0; buf[k + 10] = size * yaw_c; buf[k + 11] = z
 	buf[k + 15] = 1.0; buf[k + 16] = a; buf[k + 17] = b; buf[k + 18] = c; buf[k + 19] = d
 
+## one that lies along a line: from its middle, `along` its whole length (its z axis), `wide` across
+func aim(at: Vector3, along: Vector3, wide: float, a: float) -> void:
+	if used >= cap: return
+	var k := used * 20
+	used += 1
+	var x := Vector3(-along.z, 0, along.x).normalized() * wide
+	buf[k] = x.x; buf[k + 1] = 0.0; buf[k + 2] = along.x; buf[k + 3] = at.x
+	buf[k + 4] = x.y; buf[k + 5] = 1.0; buf[k + 6] = along.y; buf[k + 7] = at.y
+	buf[k + 8] = x.z; buf[k + 9] = 0.0; buf[k + 10] = along.z; buf[k + 11] = at.z
+	buf[k + 15] = 1.0; buf[k + 16] = a
+
 ## colours the one that was put last (white: as it is)
 func dye(c: Color) -> void:
 	if used == 0: return

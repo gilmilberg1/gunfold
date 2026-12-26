@@ -532,7 +532,7 @@ func _finish(won: bool) -> void:
 	audio.play("win" if won else "lose")
 	var s := {"kills": kills, "coins": coins, "crew": squad.total(), "story": trial.story() if trial.on else [], "way": clampf(walked / _length, 0.0, 1.0), "best": best, "perf": perf.summary(), "time": clock}
 	print("ROUND ", JSON.stringify({"won": won, "crew": squad.total(), "clock": clock, "kills": kills, "best": best, "perf": s.perf, "trial": trial.stats, "arcade": [arcade.id, arcade.score, arcade.over, arcade.story() if arcade.has_method("story") else arcade.rows()] if arcade else []}))
-	await get_tree().create_timer(0.9 if arcade else 1.3).timeout
+	await get_tree().create_timer(0.9 + arcade.linger if arcade else 1.3).timeout
 	speed_now = 1.0
 	hud.show_end(won, s)
 	if pilot: pilot.round_over()

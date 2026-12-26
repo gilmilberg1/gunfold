@@ -162,6 +162,10 @@ func muzzle(x: float, y: float, z: float, color: Color) -> void:
 	_sparked += 1
 	quad(Vector3(x, y, z), 0.50 if game.world.has("sharp") else 0.62 if game.world.has("baked") else 0.36, 0.06, 0, color)
 
+## the flash of a big gun, its root at p; the flame behind a rocket, `turn` as its picture is turned
+func blaze(p: Vector3, size: float, turn := 0.0) -> void: quad(p, size, 0.07, 7, Color(turn / TAU + 0.5, 1, 1))
+func flame(p: Vector3, size: float, turn: float) -> void: quad(p, size, 0.05, 8, Color(turn / TAU + 0.5, 1, 1))
+
 func splash(p: Vector3, size: float, tile: float, color: Color) -> void:
 	burst(p, size, tile)
 	if game.world.has("baked"):

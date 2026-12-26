@@ -21,21 +21,25 @@ void vertex() {
 	bool flat_ = false;
 	if (kind < 0.5) {
 		s *= 0.7 + 0.6 * age;
-		if (size > 0.46 && size < 0.6) { tile = 40.0 + floor(seed * 3.99); }
+		if (size > 0.46 && size < 0.6) { tile = 40.0 + floor(seed * 3.99); flip.y = -1.0; }
 		else { tile = (seed > 0.5 ? 32.0 : 24.0) + floor(age * 7.99); flip.x = fract(seed * 7.0) > 0.5 ? 1.0 : -1.0; }
 	} else if (kind < 2.5) { o.z += age * INSTANCE_CUSTOM.y * road_speed; s *= 0.15 + 0.85 * sqrt(age); tile = 48.0; much = left; flat_ = true; }
 	else if (kind < 3.5) { much = left; }
 	else if (kind < 4.5) { tile = 48.0; flat_ = true; }
 	else if (kind < 5.5) { s *= 0.45 + 0.7 * sqrt(age); o.y += age * 0.7; o.z += age * INSTANCE_CUSTOM.y * road_speed; tile = 44.0 + floor(seed * 3.99); much = left * left; }
+	else if (kind > 7.5) { tile = 55.0 + floor(seed * 2.99); own = 1.0; flip.y = -1.0; much = min(1.0, left * 3.0); }          // a rocket's flame: red says which way it is turned
+	else if (kind > 6.5) { tile = 50.0 + floor(seed * 3.99); own = 1.0; flip = vec2(fract(seed * 7.0) > 0.5 ? 1.0 : -1.0, -1.0); s *= 0.85 + 0.3 * age; much = left; }          // a gun's flash
 	else { s *= 0.80 + 0.34 * pow(age, 0.45); o.y += age * 0.7; tile = floor(age * 23.99); own = 1.0; flip = vec2(fract(seed * 7.0) > 0.5 ? 1.0 : -1.0, 1.0); }
 	vec2 p = q * s;
+	if (kind > 7.5) { p.y -= 0.86 * s; float a = (COLOR.r - 0.5) * 6.2832; p = vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a)); }
+	else if (kind > 6.5) { p.y += 0.60 * s; float a = (COLOR.r - 0.5) * 6.2832; p = vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a)); }
 	if (flat_) { VERTEX = o + vec3(p.x, 0.0, p.y); }
 	else { VERTEX = o + INV_VIEW_MATRIX[0].xyz * p.x + INV_VIEW_MATRIX[1].xyz * p.y; }
-	if (kind > 5.5 || (kind > 2.5 && kind < 3.5)) { vec3 to = CAMERA_POSITION_WORLD - VERTEX; VERTEX += normalize(to) * min(size * 1.3, length(to) * 0.3); }
+	if ((kind > 5.5 && kind < 6.5) || (kind > 2.5 && kind < 3.5)) { vec3 to = CAMERA_POSITION_WORLD - VERTEX; VERTEX += normalize(to) * min(size * 1.3, length(to) * 0.3); }
 
 	vec2 c = q * flip;
 	uv = (vec2(mod(tile, 8.0), floor(tile / 8.0)) + 0.5 + c * 0.5) / 8.0;
-	col = vec4(COLOR.rgb * (flat_ ? vec3(1.0, 0.80, 0.60) : vec3(1.0)), much);
+	col = vec4((own > 0.5 ? vec3(1.0) : COLOR.rgb) * (flat_ ? vec3(1.0, 0.80, 0.60) : vec3(1.0)), much);
 }
 void fragment() {
 	vec4 t = texture(sheet, uv);

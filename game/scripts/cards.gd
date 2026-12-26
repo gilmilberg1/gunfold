@@ -10,7 +10,7 @@ static func make(game, parent: Node, info: Dictionary, most: int, order: int) ->
 	m.set_shader_parameter("grid", Vector2(info.grid[0], info.grid[1]))
 	m.set_shader_parameter("count", float(info.count))
 	m.set_shader_parameter("extent", Vector2(info.extent[0], info.extent[1]))
-	for key in ["foot", "beast", "cadence", "lift", "once", "brittle", "both", "first", "last", "rate", "sway", "hover"]:
+	for key in ["foot", "beast", "cadence", "lift", "once", "brittle", "both", "first", "last", "rate", "sway", "hover", "broken"]:
 		if info.has(key): m.set_shader_parameter(key, float(info[key]))
 	if info.has("grade"): m.set_shader_parameter("grade", Vector3(info.grade[0], info.grade[1], info.grade[2]))
 	for key in ["warm", "cool", "set_low", "set_high"]:
