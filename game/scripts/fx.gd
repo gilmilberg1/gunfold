@@ -21,6 +21,7 @@ var trauma := 0.0
 var shaky := int(Arcade.saved("set", "still")) == 0      # the player may switch the shaking off
 var mat: ShaderMaterial
 var _quad_end := PackedFloat32Array()
+var _quad_kind := PackedByteArray()
 var _burst_end := PackedFloat32Array()
 const AWAY := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3(0, -50, 0))
 
@@ -40,7 +41,7 @@ func setup(g, sheet: Material) -> void:
 	var c := ShaderMaterial.new(); c.shader = load("res://shaders/chip.gdshader"); game.follow_time(c)
 	chips = _make(_splinters(), c, CHIPS); _chip_end.resize(CHIPS)
 	var of: Dictionary = game.world.get("chips", {}); _hide = Color(of.get("hide", "#8a8f98")); _hot = Color(of.get("glow", "#ffb060"))
-	_quad_end.resize(QUADS); _burst_end.resize(BURSTS)
+	_quad_end.resize(QUADS); _quad_kind.resize(QUADS); _burst_end.resize(BURSTS)
 
 func _make(mesh: Mesh, mat: Material, count: int) -> MultiMesh:
 	var mm := MultiMesh.new()
@@ -127,7 +128,11 @@ func quad(p: Vector3, size: float, life: float, kind: int, color: Color) -> void
 	quads.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(size, size, size)), p))
 	quads.set_instance_color(i, color)
 	quads.set_instance_custom_data(i, Color(fmod(game.time, 8.0) / 8.0, life, game.rng.randf(), kind))
-	_quad_end[i] = game.time + life
+	_quad_end[i] = game.time + life; _quad_kind[i] = kind
+
+## the marks of what was about to land go out
+func calm() -> void:
+	for i in QUADS: if _quad_end[i] > 0.0 and _quad_kind[i] == 4: quads.set_instance_custom_data(i, Color(0, 0.001, 0, 4)); _quad_end[i] = game.time
 
 func burst(p: Vector3, size: float, tile: float, life := 0.55) -> void:
 	var i := _b
@@ -164,7 +169,7 @@ func muzzle(x: float, y: float, z: float, color: Color) -> void:
 
 ## the flash of a big gun, its root at p; the flame behind a rocket, `turn` as its picture is turned
 func blaze(p: Vector3, size: float, turn := 0.0) -> void: quad(p, size, 0.07, 7, Color(turn / TAU + 0.5, 1, 1))
-func flame(p: Vector3, size: float, turn: float) -> void: quad(p, size, 0.05, 8, Color(turn / TAU + 0.5, 1, 1))
+func flame(p: Vector3, size: float, turn: float, life := 0.05) -> void: quad(p, size, life, 8, Color(turn / TAU + 0.5, 1, 1))
 
 func splash(p: Vector3, size: float, tile: float, color: Color) -> void:
 	burst(p, size, tile)

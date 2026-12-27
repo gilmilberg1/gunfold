@@ -105,6 +105,12 @@ def jet(D=3.4,at=.92):          # comes from behind, tears past overhead and is 
     x=T(D); n=np.random.default_rng(21).normal(0,1,len(x)); g=np.where(x<at,np.exp((x-at)*4.2),np.exp(-(x-at)*1.5)); f=np.where(x<at,2300.,2300*np.exp(-(x-at)*1.1)+500); o=norm(sum_band(n,f,900.))+.8*norm(sum_band(np.roll(n,999),f*.33,260.)); o=o*(1+.35*band(np.random.default_rng(5).normal(0,1,len(x)),None,38)*8)
     t=np.tile(norm(src('thrusterFire_000.mp3')),3)[:len(x)]; return drive(norm(norm(o)+.5*fit(t,len(x)))*1.0,2.4)*g*np.minimum(1,x/.05)*np.clip((D-x)/.5,0,1)
 save('jet',jet())
+for i in range(3):          # one of its bombs: the crack first, then the body, then what comes down again; bright enough for a phone's speaker
+    q=[1.,.93,1.08][i]; save(f'bomb_{i}',drive(norm(add((0,norm(blast(i+4,.92*q,1.5,1.2,.6,1.,7000))),(0,.9*norm(band(decay(pitch(CANNON[i],1.25*q),9),700))),(.02,.7*norm(band(pitch(K('explosionCrunch',i),.9*q),500))),(.22,.35*norm(band(K('impactMining',i),900))),(.34,.25*norm(band(K('impactMining',i+1),900))))),2.6))
+def whistle(D=1.5):          # a bomb on its way down: air torn by its fins, sinking, with a thin tone inside it
+    x=T(D); u=x/D; n=np.random.default_rng(33).normal(0,1,len(x)); f=1900*(760/1900)**(u**1.25); w=np.random.default_rng(34).normal(0,1,len(x)//900+2); f=f*(1+.012*np.interp(np.arange(len(x)),np.arange(len(w))*900,w)); ph=2*np.pi*np.cumsum(f)/SR
+    o=norm(sum_band(n,f,95.))+.55*norm(sum_band(np.roll(n,777),f*1.98,260.))+.20*(np.sin(ph)+.5*np.sin(ph*1.006+1))+.35*norm(sum_band(np.roll(n,1555),f*.45,300.)); return norm(o)*np.minimum(1,x/.35)**1.5*np.clip((D-x)/.05,0,1)
+save('whistle',whistle())
 save('throw',add((0,whoosh(.42,350,1500,.6,.5)),(0,.25*thump(120,60,.2))))
 save('flyby',add((0,whoosh(1.5,1800,420,.45,.55)),(.0,.4*norm(band(cut(src('thrusterFire_000.mp3')[SR:],1.4,.7),100,2500)))))
 def rotor(D=2.4):          # five blades: a heavy flutter over the engine

@@ -5,18 +5,18 @@ extends Node
 ## few men and thick for many, so that it runs evenly whatever the pictures do.
 
 const RACE := {"london": "ice", "paris": "metal", "rome": "lava"}
-const MANY := {"die": 4, "hit": 5, "hit_plate": 5, "hit_giant": 4, "hit_boss": 4, "tin0": 4, "tin1": 4, "tin2": 4, "tear": 3, "plate_break": 3, "growl": 2, "break": 3, "boom_s": 4, "boom_m": 4, "boom_l": 3, "clank": 4, "crumple": 3, "sentry": 3, "heligun": 3, "gem": 3, "stomp": 2}
+const MANY := {"die": 4, "hit": 5, "hit_plate": 5, "hit_giant": 4, "hit_boss": 4, "tin0": 4, "tin1": 4, "tin2": 4, "tear": 3, "plate_break": 3, "growl": 2, "break": 3, "boom_s": 4, "boom_m": 4, "boom_l": 3, "bomb": 3, "clank": 4, "crumple": 3, "sentry": 3, "heligun": 3, "gem": 3, "stomp": 2}
 const BY_RACE := ["die", "hit", "break", "roar", "growl"]
 const HITS := ["hit", "hit_plate", "hit_giant", "hit_boss", "tin0", "tin1", "tin2"]          # a bullet that hits and does not kill: never more than so many at once, or a crowd would turn into noise
 const GIVE := {"hit": -0.8, "hit_plate": -2.0, "hit_giant": -2.5, "hit_boss": -2.5, "tin0": -2.0, "tin1": -2.0, "tin2": -2.0, "tear": -3.0, "plate_break": -3.0, "growl": -4.0, "jet": -6.0}          # and the rifles make room for them
-const ONE := ["burst", "tank_shot", "launch", "jet", "throw", "flyby", "beam_on", "zap", "shield_hit", "shield_up", "weapon", "join", "man_down", "ready", "tap", "coin", "coins", "win", "lose", "fire1_end", "fire2_end", "fire3_end"]
+const ONE := ["burst", "tank_shot", "launch", "jet", "whistle", "throw", "flyby", "beam_on", "zap", "shield_hit", "shield_up", "weapon", "join", "man_down", "ready", "tap", "coin", "coins", "win", "lose", "fire1_end", "fire2_end", "fire3_end"]
 const OLD := {"pop": "die", "crate_open": "crumple", "double": "join", "crew_down": "man_down", "tick": "gem", "splat": "stomp", "squish": "hit", "shot": "sentry", "shot_rapid": "sentry", "shot_plasma": "launch", "shot_scatter": "tank_shot"}
-const GAP := {"die": 0.05, "hit": 0.085, "hit_plate": 0.09, "hit_giant": 0.11, "hit_boss": 0.11, "tin0": 0.09, "tin1": 0.09, "tin2": 0.09, "tear": 0.1, "plate_break": 0.12, "growl": 0.5, "clank": 0.06, "gem": 0.05, "sentry": 0.09, "heligun": 0.10, "boom_s": 0.07, "boom_m": 0.09, "boom_l": 0.2, "break": 0.12, "crumple": 0.1, "man_down": 0.12}
-const LEVEL := {"die": -9.0, "hit": -8.0, "hit_plate": -6.0, "hit_giant": -4.0, "hit_boss": -4.0, "tin0": -7.0, "tin1": -7.0, "tin2": -8.0, "tear": -1.0, "plate_break": -1.0, "growl": 0.0, "jet": 0.0, "break": 1.0, "boom_s": -8.0, "boom_m": -5.0, "boom_l": -1.0, "clank": -5.0, "crumple": 0.0, "sentry": -14.0, "heligun": -11.0, "gem": -17.0, "stomp": 0.0,
+const GAP := {"die": 0.05, "hit": 0.085, "hit_plate": 0.09, "hit_giant": 0.11, "hit_boss": 0.11, "tin0": 0.09, "tin1": 0.09, "tin2": 0.09, "tear": 0.1, "plate_break": 0.12, "growl": 0.5, "clank": 0.06, "gem": 0.05, "sentry": 0.09, "heligun": 0.10, "whistle": 0.40, "boom_s": 0.07, "boom_m": 0.09, "boom_l": 0.2, "break": 0.12, "crumple": 0.1, "man_down": 0.12}
+const LEVEL := {"die": -9.0, "hit": -8.0, "hit_plate": -6.0, "hit_giant": -4.0, "hit_boss": -4.0, "tin0": -7.0, "tin1": -7.0, "tin2": -8.0, "tear": -1.0, "plate_break": -1.0, "growl": 0.0, "jet": 0.0, "whistle": -9.0, "break": 1.0, "boom_s": -8.0, "boom_m": -5.0, "boom_l": -1.0, "bomb": 1.5, "clank": -5.0, "crumple": 0.0, "sentry": -14.0, "heligun": -11.0, "gem": -17.0, "stomp": 0.0,
 	"burst": -1.0, "tank_shot": -3.0, "launch": -5.0, "throw": -9.0, "flyby": -8.0, "beam_on": -4.0, "zap": -5.0, "shield_hit": 0.0, "shield_up": -6.0, "weapon": -1.0, "join": -5.0, "man_down": -2.0, "ready": -4.0, "tap": -4.0, "coin": -10.0, "coins": -6.0, "win": -2.0, "lose": -2.0, "roar": -3.0,
 	"fire1_end": -8.0, "fire2_end": -7.0, "fire3_end": -6.0}
-const DIPS := {"boom_l": -5.0, "roar": -5.0, "burst": -3.0, "win": -9.0, "lose": -9.0, "break": -2.5}          # the music steps back for them
-const BIG := ["jet", "growl", "boom_l", "roar", "burst", "break", "win", "lose", "weapon", "join"]          # they have voices of their own, which the small ones can't take
+const DIPS := {"boom_l": -5.0, "bomb": -5.0, "roar": -5.0, "burst": -3.0, "win": -9.0, "lose": -9.0, "break": -2.5}          # the music steps back for them
+const BIG := ["jet", "bomb", "growl", "boom_l", "roar", "burst", "break", "win", "lose", "weapon", "join"]          # they have voices of their own, which the small ones can't take
 var bank := {}
 var voices: Array[AudioStreamPlayer] = []
 var _next := 0

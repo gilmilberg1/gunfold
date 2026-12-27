@@ -42,7 +42,7 @@ func run() -> void:
 	_stand(-1.5 * g.wares[0].side); await _until(func(): return g.state == "fight"); _check("a gate can be walked round", g.bought == 0 and game.squad.total() == more)
 	_skip(); await _until(func(): return g.state == "calm"); await _until(func(): return g.state == "fight"); _check("no gate before the third wave", g.wave == 3 and g.wares.is_empty()); _skip(); await _until(func(): return g.state == "market"); more = game.squad.total()
 	_stand(2.6 * g.wares[0].side); await _until(func(): return g.state == "fight"); print("  market ", g.bought, " ", more, " ", game.squad.total(), " ", g.wares, " ", game.squad.x); _check("standing at its railing buys, and is paid in men", g.bought == 1 and game.squad.rank == 2 and game.squad.total() == more - int(g.wares[0].price))
-	game.arcade.allies.crates.clear(); game.arcade.allies.roll("heli", 1.0); for c in game.arcade.allies.crates: c.z = -12.0; c.hp = 0.1; _stand(c.x)
+	game.arcade.allies.clear(); game.arcade.allies.roll("heli", 1.0); for c in game.arcade.allies.crates: c.z = -12.0; c.hp = 0.1; _stand(c.x)
 	await _until(func(): return game.arcade.allies.opened > 0); _check("a barrel is shot open", game.arcade.allies.opened > 0)
 	for q in 60: g._bring("small")
 	for q in game.horde.n: game.horde.pz[q] = -10.0 - 0.2 * q

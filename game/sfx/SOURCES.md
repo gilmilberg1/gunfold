@@ -13,4 +13,6 @@ All recordings below are Creative Commons 0 (public domain dedication); the lice
 | Sci-Fi Sounds | Kenney | CC0 | https://opengameart.org/content/sci-fi-sounds | crunch of explosions, rocket motors, the jet |
 | Impact Sounds, RPG Audio, Interface Sounds | Kenney | CC0 | https://kenney.nl/support (all assets on Kenney's asset pages are CC0) | the hit sounds of every alien (glass, metal, stone), of giants, bosses and barrels, coins, clicks |
 
+The falling bomb (whistle) is made of noise in tools/war_sounds.py, from no recording.
+
 The files were taken from the Ubuntu package `cdogs-sdl-data` (its copyright file names the same pages) and from the npm package `game-sound-effects` (Kenney's packs).

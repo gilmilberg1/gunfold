@@ -242,6 +242,11 @@ func banner(t: String, c: Color, hold := 0.7) -> void:
 	_tw.tween_interval(hold)
 	_tw.tween_property(note, "modulate:a", 0.0, 0.3)
 
+## what was just called out goes away
+func hush() -> void:
+	if _tw: _tw.kill()
+	note.modulate.a = 0.0
+
 func follow(p: Vector2) -> void:
 	_feet = p
 	if game.arcade is Hold: tag.position = Vector2(14, 62); tag.pivot_offset = Vector2.ZERO; tag.scale = Vector2.ONE * 1.12; return

@@ -11,14 +11,14 @@ const WHAT := {"tank": ["res://worlds/storm/prize/tank.png", 2.9, 3.39, 0.46], "
 	"rocket": ["res://worlds/storm/prize/missile_top.png", 0.72, 3.62, 0.47], "flying": ["res://worlds/storm/prize/missile.png", 1.0, 4.79, 0.0]}
 ## the plane and its bomb: everything that hangs on how it looks (tools/plane.py cuts another one in the same way). Three poses side by side, level, leaning left,
 ## leaning right; where its two exhausts are in each; how large it flies
-const PLANE := {"sheet": "res://worlds/storm/prize/plane.png", "bomb": "res://worlds/storm/prize/bomb.png", "wide": 5.6,
+const PLANE := {"sheet": "res://worlds/storm/prize/plane.png", "bomb": "res://worlds/storm/prize/bomb.png", "wide": 5.1,
 	"fire": [[Vector2(0.435, 0.765), Vector2(0.562, 0.765)], [Vector2(0.663, 0.675), Vector2(0.545, 0.732)], [Vector2(0.336, 0.678), Vector2(0.452, 0.736)]]}
 const HUB := Vector2(0.501, 0.07)          # where on his picture of the gunship its blades turn, where its pods and its guns are
 const PODS := [Vector2(0.056, 0.40), Vector2(0.939, 0.40)]
 const GUNS := [Vector2(0.193, 0.44), Vector2(0.807, 0.44)]
 const DRUM := ["res://worlds/storm/prize/barrels.png", 2.77, 2.77, 0.457]          # gil's barrel, twelve pictures: six standing, ever more hurt, and six of its bursting
 const LID := 2.06
-const STAY := {"tank": 4.4, "heli": 5.0, "plane": 3.0, "rocket": -3.0}
+const STAY := {"tank": 4.4, "heli": 5.0, "plane": 4.0, "rocket": -3.0}
 const AIM_R := 3.9
 const LOCK := 1.35               # until then the mark follows, sideways the squad and lengthwise the nearest crowd ahead of it; after that it is on its way
 const FALL := 0.45
@@ -39,6 +39,7 @@ func setup(h) -> void:
 	hold = h; game = h.game
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/tracer.gdshader"); m.render_priority = 2
 	_rounds = CrowdMesh.make(self, QuadMesh.new(), m, 24)
+	if game.street.fires: _pyres = CrowdMesh.make(self, QuadMesh.new(), game.street.fires.material_override, 20)          # the same fire that burns along the bridge
 
 ## a barrel as he painted it; `how` tells which of the twelve pictures is shown
 static func drum(g, m: ShaderMaterial, how := 0) -> MeshInstance3D: return g.props._picture(DRUM, m, _drum_part(how))
@@ -88,7 +89,8 @@ func clear() -> void:
 	for c in crates: c.node.queue_free()
 	for f in friends: _gone(f)
 	for w in _wrecks: w[0].queue_free()
-	_wrecks.clear(); _rockets_away()
+	_wrecks.clear(); _rockets_away(); _fires.clear()
+	if _pyres: _pyres.begin(); _pyres.finish()
 	crates.clear(); friends.clear(); opened = 0; passed = 0; waiting.clear(); hold.ceasefire = false; hold.look = 0.0; stock = 0; _gap = 0.0
 
 func _gone(f: Dictionary) -> void:
@@ -99,8 +101,8 @@ func _gone(f: Dictionary) -> void:
 func _body(kind: String, parent: Node3D, k: float, nudge: float, order: int) -> Array:
 	var m: ShaderMaterial = game.props._sheet(nudge, order)
 	if kind == "plane" or kind == "bomb":
-		var w: float = float(PLANE.wide) if kind == "plane" else 1.5
-		var b: MeshInstance3D = game.props._picture([PLANE.sheet if kind == "plane" else PLANE.bomb, w, w], m, _pose(0) if kind == "plane" else Rect2(0, 0, 1, 1)); b.scale = Vector3.ONE * k; parent.add_child(b)
+		var w: float = float(PLANE.wide) if kind == "plane" else 2.0
+		var b: MeshInstance3D = game.props._picture([PLANE.sheet if kind == "plane" else PLANE.bomb, w, w], m, _pose(0) if kind == "plane" else Rect2(0, 0, 1, 1)); m.set_shader_parameter("fog_max", 0.35 * float(game.world.fog_max)); b.scale = Vector3.ONE * k; parent.add_child(b)
 		return [b, m]
 	var p: MeshInstance3D = game.props._picture(WHAT[kind], m); p.scale = Vector3.ONE * k; parent.add_child(p)
 	var o := [p, m]
@@ -218,7 +220,7 @@ func _come(dt: float) -> void:
 	node.position = Vector3(f.x, 0, 9.0); friends.push_back(f)
 	Input.vibrate_handheld(60)
 	if w[0] == "tank": game._slow = 0.3; game._punch = 1.0; game.fx.shake(0.3); return
-	hold.ceasefire = true; game._slow = 0.35
+	hold.ceasefire = true; game._slow = 0.35; game.fx.calm(); game.hud.hush()          # nothing red to dodge now, and nobody is told to
 	if w[0] == "plane": node.hide(); game.audio.play("jet")
 	for b in hold._balls: game.fx.quad(b.from.lerp(b.to, clampf(b.t / b.life, 0.0, 1.0)) + Vector3(0, 1.5, 0), 1.2, 0.3, 6, Color.WHITE)
 	hold._balls.clear()
@@ -442,55 +444,102 @@ func _nearest() -> float:
 	return minf(z, game.squad.front)
 
 const OVER := 0.75               # seconds until it is over their heads
-const SPEED := 21.0
-const BOMBS := 13
-const DROP := 0.13               # seconds from one bomb to the next
-const SINK := 0.5                # and how long one falls
-## one pass, from behind the squad to the far end, and a bomb every few metres
+const BOMBS := 6
+const AWAY := 1.25               # and from there until it turns off the bridge, with nothing left under its wings
+const LOOSE := 0.12              # the first bomb leaves it, and then one after the other
+const DROP := 0.20
+const FIRST := 1.72              # the first one bursts, just ahead of the squad, and then the fire walks up the bridge
+const WALK := 0.29
+## one low pass, from behind the squad to the middle of the bridge; six bombs one sees fall, and a wall of fire from the squad to the far end
 func _plane(f: Dictionary, dt: float) -> void:
 	var u: float = f.t - OVER
-	if u >= -0.35 and not f.node.visible and f.z > -50.0: f.node.show(); game.fx.shake(0.55); Input.vibrate_handheld(120)
-	f.z = 2.0 - SPEED * u * (1.0 + 0.10 * maxf(0.0, u)); f.y = 4.3 + 0.35 * maxf(0.0, u)
-	f.x = f.side * (0.55 * cos(u * 2.3) - 0.1)
-	var pose: int = 1 if (sin(u * 2.3) * f.side > 0.5) else (2 if sin(u * 2.3) * f.side < -0.5 else 0)
-	if u > 1.6: pose = 0
+	if u >= -0.4 and not f.node.visible and not f.has("off"): f.node.show(); game.fx.shake(0.55); Input.vibrate_handheld(120)
+	var lean: float          # 1: hard over to the left
+	if u < AWAY:
+		var k: float = (u + 0.4) / (AWAY + 0.4)
+		f.z = lerpf(4.2, -17.0, k); f.y = 3.7 + 1.5 * pow(1.0 - minf(1.0, k), 3.0)
+		f.x = f.side * 0.62 * (1.0 - smoothstep(0.1, 0.8, k)) + 0.18 * sin(u * 5.0)
+		lean = f.side * (0.85 * smoothstep(0.02, 0.22, k) * (1.0 - smoothstep(0.38, 0.62, k)) - 1.0 * smoothstep(0.90, 1.0, k))
+	else:                    # it pulls up and turns off to the side
+		var v: float = u - AWAY
+		f.z = -17.0 - 12.8 * v - 7.0 * v * v; f.y = 3.7 + 1.0 * v + 7.0 * v * v; f.x = 0.18 * sin(u * 5.0) + f.side * (1.0 * v + 17.0 * v * v)
+		lean = -f.side
+	f.kick = maxf(0.0, f.kick - dt * 5.0)
+	# he drew it level and leaning to either side: on the way from one to the other it is turned, so that one picture runs into the next
+	var pose: int = 0 if absf(lean) < 0.5 else (1 if lean > 0.0 else 2)
+	var turn: float = lean * 0.44 if pose == 0 else (lean - signf(lean)) * 0.46
 	if pose != int(f.get("pose", 0)):
 		f["pose"] = pose; var a := Extras._four(_pose(pose)); f.sheet.set_shader_parameter("before", f.get("was", Extras._four(_pose(0)))); f["was"] = a; f.sheet.set_shader_parameter("part", a); f["still"] = 1.0
-	f["still"] = maxf(0.0, float(f.get("still", 0.0)) - dt * 8.0); f.sheet.set_shader_parameter("still", f.still)
-	f.node.position = Vector3(f.x, f.y, f.z)
-	if f.z < -52.0: f.node.hide(); f.t = maxf(f.t, 4.0)
-	if f.node.visible and f.z > -46.0:
-		game.ground.put(f.x + 1.4, 0.02, f.z - 1.5, 6.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.42)
+	f["still"] = maxf(0.0, float(f.get("still", 0.0)) - dt * 14.0); f.sheet.set_shader_parameter("still", f.still); f.sheet.set_shader_parameter("spin", turn)
+	f.node.position = Vector3(f.x, f.y + 0.22 * f.kick, f.z)
+	if f.node.visible and (absf(f.x) > 26.0 or f.z < -60.0): f.node.hide(); f["off"] = true
+	if f.node.visible:
+		var high: float = clampf((f.y - 3.0) / 9.0, 0.0, 1.0)
+		if absf(f.x) < 5.0: game.ground.put(f.x + 0.9, 0.02, f.z - 1.0, 5.6 + 2.0 * high, 1.0, 0.0, 1.0, 0.0, 0.0, 0.62 * (1.0 - high))
 		var cam: Camera3D = game.get_viewport().get_camera_3d()
 		for e: Vector2 in PLANE.fire[pose]:
-			var at: Vector3 = f.node.position + (cam.global_basis.x * (e.x - 0.5) + cam.global_basis.y * (0.5 - e.y)) * float(PLANE.wide) + cam.global_basis.z * 0.5
-			game.fx.flame(at - cam.global_basis.y * 0.42, 1.15 * clampf((f.z + 46.0) / 20.0, 0.2, 1.0), 0.0)
+			var o := Vector2(e.x - 0.5, 0.5 - e.y).rotated(turn) * float(PLANE.wide)
+			game.fx.flame(f.node.position + cam.global_basis.x * o.x + cam.global_basis.y * o.y, 0.62 if u < AWAY - 0.2 else 1.0, turn + 0.46 * (0.0 if pose == 0 else (1.0 if pose == 1 else -1.0)), 0.02)
 	if u < 0.0: return
-	if not f.has("near"): f["near"] = minf(_nearest(), game.squad.front - 3.2); f["sent"] = 0; f["down"] = 0
 	var boss: Dictionary = hold.siege.boss
+	if not f.has("near"):
+		f["near"] = minf(game.squad.front - 4.2, maxf(_nearest() + 1.5, -11.0)); f["sent"] = 0; f["down"] = 0; f["line"] = f.near + 6.0; f["to"] = f.line
 	if not boss.is_empty(): boss.daze = maxf(boss.daze, 0.2)
-	while f.sent < BOMBS and u >= f.sent * DROP:
-		var i: int = f.sent; f.sent += 1
-		var to := Vector3([-1.7, 1.5, 0.1][i % 3] + hold.rng.randf_range(-0.25, 0.25), 0.2, lerpf(f.near, FAR + 2.0, i / (BOMBS - 1.0)))
-		if not boss.is_empty(): to.z = lerpf(f.near, boss.z + 0.8, minf(1.0, i / 5.0)); if i >= 5: to.x = boss.x + [-0.9, 0.8, 0.0][i % 3]
-		var n := Node3D.new(); add_child(n); var v := _body("bomb", n, 1.0, 0.4, 1); v[1].set_shader_parameter("spin", 0.75 + 0.25 * f.side)
-		_bombs.push_back({"f": f, "node": n, "from": Vector3(clampf(f.x, -2.0, 2.0), f.y - 0.6, minf(f.z, to.z + 3.0)), "to": to, "t": 0.0})
-	if f.down >= BOMBS and hold.ceasefire: hold.ceasefire = false; _sweep(FAR, 99)
+	while f.sent < BOMBS and u >= LOOSE + f.sent * DROP:
+		var i: int = f.sent; f.sent += 1; f.kick = 1.0
+		var side: float = -1.0 if i % 2 == 0 else 1.0
+		var end: float = FAR + 2.0 if boss.is_empty() else boss.z + 0.6
+		var to := Vector3(side * 1.25 if i < BOMBS - 1 else (0.0 if boss.is_empty() else boss.x), 0.3, lerpf(f.near, end, i / (BOMBS - 1.0)))
+		var n := Node3D.new(); add_child(n); var v := _body("bomb", n, 1.0, 0.4, 0 if i % 2 == 0 else 1); game.audio.play("whistle")
+		_bombs.push_back({"f": f, "i": i, "node": n, "sheet": v[1], "from": Vector3(f.x + side * 1.15, f.y - 0.5, f.z), "to": to, "t": 0.0, "life": FIRST + i * WALK - u})
+	if f.down > 0:           # who stands where the fire has come to is thrown by it, and nobody ahead of it
+		f.line = move_toward(f.line, f.to, dt * 34.0)
+		if boss.is_empty(): _sweep(f.line, 7)
+	if f.down >= BOMBS:
+		f["rest"] = float(f.get("rest", 0.0)) + dt
+		if f.rest > 0.45 and hold.ceasefire: hold.ceasefire = false; _sweep(FAR, 99)
 
 var _bombs: Array = []
+var _pyres: CrowdMesh
+var _fires: Array = []           # what goes on burning across the road for a moment: [x, z, size, seconds, how long, seed]
 func _step_bombs(dt: float) -> void:
+	if _pyres and (not _fires.is_empty() or _pyres.used > 0):
+		_pyres.begin()
+		for i in range(_fires.size() - 1, -1, -1):
+			var o: Array = _fires[i]; o[3] += dt
+			if o[3] >= o[4]: _fires.remove_at(i); continue
+			var up: float = clampf(o[3] * 5.0, 0.0, 1.0) * clampf((o[4] - o[3]) * 1.8, 0.0, 1.0)
+			_pyres.put(o[0], 0.02, o[1], o[2] * (0.35 + 0.65 * up), 1.0, 0.0, o[5], 0.0, minf(1.0, up * 1.6), 0.0)
+		_pyres.finish()
 	for i in range(_bombs.size() - 1, -1, -1):
-		var b: Dictionary = _bombs[i]; b.t += dt / SINK
+		var b: Dictionary = _bombs[i]; b.t += dt / b.life
 		var k: float = minf(1.0, b.t)
-		var p: Vector3 = (b.from as Vector3).lerp(b.to, k); p.y = lerpf(b.from.y, b.to.y, k * k)
-		b.node.position = p
+		var p: Vector3 = (b.from as Vector3).lerp(b.to, k); p.y = lerpf(b.from.y, b.to.y, pow(k, 2.1))
+		b.node.position = p; b.node.scale = Vector3.ONE * lerpf(0.50, 1.0, smoothstep(0.0, 0.8, k)); b.sheet.set_shader_parameter("spin", lerpf(-0.25, 0.72, smoothstep(0.0, 0.9, k)))
+		game.ground.put(p.x, 0.03, p.z, lerpf(3.6, 2.3, k), 1.0, 0.0, 1.0, 0.0, 0.0, lerpf(0.25, 0.95, k))          # its shadow draws together under it
 		if k < 1.0: continue
-		b.node.queue_free(); _bombs.remove_at(i); b.f.down += 1
-		hold.bang(p.x, p.z, 2.5, 0.75, 0.8 if b.f.down % 2 == 0 else 1.0); _hit(p.x, p.z, 2.3)
-		for q in 2: game.fx.quad(Vector3(p.x + (q - 0.5) * 1.6, 1.1, p.z - 0.4), 2.2, 1.1, 5, Color("#8f867a"))
-		var boss: Dictionary = hold.siege.boss
-		if boss.is_empty(): _sweep(p.z + 1.4, 8)
-		else: _sweep(FAR, 6); game.horde.by = "plane"; hold.siege.hurt_boss(minf(boss.max * Siege.k("third") / BOMBS, maxf(0.0, boss.hp - boss.max * 0.04)), false); game.horde.by = "gun"
+		b.node.queue_free(); _bombs.remove_at(i); b.f.down += 1; _wall(b, p)
+
+## a whole row of the bridge goes up
+func _wall(b: Dictionary, p: Vector3) -> void:
+	var last: bool = b.i == BOMBS - 1
+	var r: float = lerpf(2.0, 2.7, b.i / (BOMBS - 1.0)) * (1.35 if last else 1.0)
+	var fx: Fx = game.fx
+	game.perf.mark("blast")
+	fx.quad(Vector3(p.x, 1.0, p.z + 0.6), r * 1.9, 0.13, 3, Color(1.0, 0.93, 0.75))
+	for x: float in [-2.35, 2.35, 0.0]:
+		fx.quad(Vector3(x, r * 0.62, p.z + (0.4 if x == 0.0 else 0.1)), r * hold.rng.randf_range(0.80, 0.95) * (1.3 if x == 0.0 else 1.0), hold.rng.randf_range(0.62, 0.78), 6, Color.WHITE)
+		_fires.push_back([clampf(x * 1.05 + hold.rng.randf_range(-0.8, 0.8), -2.8, 2.8), p.z + hold.rng.randf_range(-1.6, 0.8), hold.rng.randf_range(1.2, 2.0), -0.12, 1.75, hold.rng.randf()])
+	fx.quad(Vector3(p.x, 0.07, p.z), r * 1.5, 0.45, 2, Color("#ffd27a"))
+	fx.burst(Vector3(p.x, 0.4, p.z), r * 0.8, float(game.world.prize.tile), 0.6)
+	fx.shake(0.85 if last else 0.34 + 0.05 * b.i); Input.vibrate_handheld(160 if last else 45)
+	game.audio.play("bomb", 0.8 if last else 1.0, 2.0 if last else 0.0)
+	if last: game.audio.play("boom", 0.7, 1.0)
+	var h: Horde = game.horde
+	b.f.to = p.z - 2.6; _hit(p.x, p.z, 1.9)
+	if hold.siege.boss.is_empty(): return
+	_sweep(p.z - 2.6, 12); h.by = "plane"          # most of what the boss gets comes from the last, which falls right on it
+	hold.siege.hurt_boss(minf(hold.siege.boss.max * Siege.k("third") * (0.5 if last else 0.1), maxf(0.0, hold.siege.boss.hp - hold.siege.boss.max * 0.04)), false); h.by = "gun"
 
 ## somebody just ahead of where its fire has come to, or the road there
 func _aim(line: float, s: int) -> Vector3:
