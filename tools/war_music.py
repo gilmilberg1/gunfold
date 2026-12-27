@@ -7,7 +7,7 @@ def tom(f,d=1.,hard=.5,seed=0):
     """a big skin: its tone falls as it rings, over the slap of the stick"""
     r=np.random.default_rng(seed+int(f)); x=T(d); o=0
     for q,v,k in((1.,1.,4.2),(1.59,.50,7),(2.14,.32,9),(2.65,.22,12),(3.5,.12,16)): fr=f*q*(1+.55*np.exp(-x*38)); o=o+v*np.sin(2*np.pi*np.cumsum(fr)/SR+r.uniform(0,.4))*np.exp(-k*x/d)
-    o=drive(o*.8,2.4); s=band(r.normal(0,1,int(.05*SR)),350,3800)*env(.05,.0006,6); o[:len(s)]+=hard*1.1*s; o[-400:]*=np.linspace(1,0,400); return o
+    o=drive(o*.8,2.4); s=band(r.normal(0,1,int(.05*SR)),350,3800)*env(.05,.0006,6); o[:len(s)]+=hard*1.1*s; o[-400:]*=np.linspace(1,0,400); return o*np.minimum(1,x/.0015)
 def snare(d=.2,seed=0): r=np.random.default_rng(seed); n=band(r.normal(0,1,int(d*SR)),900,8500)*env(d,.0008,6); return n+.6*np.sin(sweep(d,230,150))*env(d,.001,8)
 def anvil(d=.9,seed=0): r=np.random.default_rng(seed); x=T(d); return sum(v*np.sin(2*np.pi*f*r.uniform(.99,1.01)*x)*np.exp(-k*x) for f,v,k in((417,.5,7),(1130,.8,6),(1987,.6,8),(2930,.45,11),(4210,.25,16)))+.6*band(r.normal(0,1,len(x)),1500)*np.exp(-90*x)
 def crash(d=2.6,seed=1): r=np.random.default_rng(seed); x=T(d); return band(r.normal(0,1,len(x)),2500,11000)*np.exp(-2.6*x)*np.minimum(1,x/.002)
