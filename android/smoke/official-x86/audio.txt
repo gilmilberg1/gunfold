@@ -1,11 +1,11 @@
 Standby Time mSec: 3000
-Output thread 0x79475a6ad930, name AudioOut_D, tid 509, type 0 (MIXER):
+Output thread 0x743711aff930, name AudioOut_D, tid 501, type 0 (MIXER):
   Standby: no
-  Total writes: 2335
+  Total writes: 2361
   Standby delay ns=3000000000
   1 Tracks of which 1 are active
     Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
-Output thread 0x79475a0a0930, name AudioOut_15, tid 511, type 0 (MIXER):
+Output thread 0x743711a45930, name AudioOut_15, tid 504, type 0 (MIXER):
   Standby: yes
   Total writes: 0
   Standby delay ns=3000000000
@@ -13,5 +13,8 @@ Output thread 0x79475a0a0930, name AudioOut_15, tid 511, type 0 (MIXER):
 -   No active record clients
 -   Standby: no
 -   No active record clients
-standby n=6 ave=0.338972 std=0.64489 min=0.018494 max=1.64311
-standby n=2 ave=0.0272545 std=0.00784252 min=0.021709 max=0.0328
+-   Standby: no
+-   No active record clients
+standby n=2 ave=0.0297035 std=0.00620628 min=0.025315 max=0.034092
+standby n=2 ave=0.0234065 std=0.0122492 min=0.014745 max=0.032068
+retired [ { IAudioPolicyService::listAudioProductStrategies scheduled 02:36:22.101 deadline :25.101 tid 783 } { StreamOutHalHidl::getLatency scheduled 02:36:22.109 deadline  tid 501 } { IAudioPolicyService::registerClient scheduled 02:36:22.121 deadline :25.121 tid 783 } { IAudioPolicyService::setAudioPortCallbacksEnabled scheduled 02:36:22.121 deadline :25.121 tid 783 } { IAudioPolicyService::setAudioVolumeGroupCallbacksEnabled scheduled 02:36:22.121 deadline :25.121 tid 783 } { IAudioPolicyService::getProductStrategyFromAudioAttributes scheduled 02:36:22.121 deadline :25.121 tid 783 } { IAudioPolicyService::listAudioProductStrategies scheduled 02:36:22.121 deadline :25.121 tid 783 } { IAudioPolicyService::isStreamActiveRemotely scheduled 02:36:22.173 deadline :25.173 tid 783 } { IAudioPolicyService::getOffloadSupport scheduled 02:36:22.680 deadline :25.680 tid 783 } { IAudioPolicyService::getOffloadSupport scheduled 02:36:22.681 deadline :25.681 tid 783 } { IAudioFlinger::releaseAudioSessionId scheduled 02:36:22.722 deadline :25.722 tid 783 } { StreamOutHalHidl::dump scheduled 02:37:07.456 deadline  tid 2580 } { StreamOutHalHidl::dump scheduled 02:37:07.461 deadline  tid 2580 } { DeviceHalHidl::dump scheduled 02:37:07.462 deadline  tid 2580 } { DeviceHalHidl::dump scheduled 02:37:07.462 deadline  tid 2580 } { DeviceHalHidl::dump scheduled 02:37:07.463 deadline  tid 2580 } ]
