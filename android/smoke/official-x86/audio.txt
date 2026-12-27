@@ -1,0 +1,17 @@
+Standby Time mSec: 3000
+Output thread 0x79475a6ad930, name AudioOut_D, tid 509, type 0 (MIXER):
+  Standby: no
+  Total writes: 2335
+  Standby delay ns=3000000000
+  1 Tracks of which 1 are active
+    Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
+Output thread 0x79475a0a0930, name AudioOut_15, tid 511, type 0 (MIXER):
+  Standby: yes
+  Total writes: 0
+  Standby delay ns=3000000000
+-   Standby: no
+-   No active record clients
+-   Standby: no
+-   No active record clients
+standby n=6 ave=0.338972 std=0.64489 min=0.018494 max=1.64311
+standby n=2 ave=0.0272545 std=0.00784252 min=0.021709 max=0.0328
