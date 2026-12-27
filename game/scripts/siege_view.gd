@@ -1,15 +1,12 @@
 class_name SiegeView
 extends RefCounted
-## What the player sees of the plan: the waves on offer, the one that is coming, the prices, Ironhorn's strength.
+## What the player sees of the plan: the wave that is coming, the price at the gate, Ironhorn's strength.
 
 const TOP := 214.0
 var siege
 var game
 var _page: Control
-var _plates: Array = []          # the two sides of the fork
-var _next: Dictionary            # the wave that was chosen
-var _at := Vector2.ZERO
-var _side := 0
+var _next: Dictionary            # the wave that comes
 var _boss: Control
 var _fill: NinePatchRect
 var _count: Label
@@ -17,7 +14,6 @@ var _count: Label
 func setup(s) -> void:
 	siege = s; game = s.game
 	_page = Steel.page(s.hold.ui)
-	for k in 2: _plates.push_back(_plate(Vector2(2 + 350 * k, TOP)))
 	_next = _plate(Vector2(176, TOP))
 	_boss = Control.new(); _boss.size = Vector2(720, 100); _boss.mouse_filter = Control.MOUSE_FILTER_IGNORE; _page.add_child(_boss)
 	Steel.word(_boss, Words.say(game.world.words + ".boss"), 34, Rect2(160, 150, 400, 50), Color("#ff9a4a"))
@@ -48,37 +44,14 @@ func _show(o: Dictionary, p: Dictionary) -> void:
 	o.back.texture = Steel.tex("plate_wave"); o.all.show(); o.all.modulate = Color.WHITE
 
 func clear() -> void:
-	for p in _plates: p.all.hide()
 	_next.all.hide(); _boss.hide()
 
-## two waves, one over each side of the road; the one the squad stands under leans forward
-func fork(s: Array) -> void:
-	_next.all.hide(); _side = 0
-	for k in 2:
-		_show(_plates[k], s[k])
-		var c: Control = _plates[k].all
-		c.position.y = TOP - 60.0; c.modulate.a = 0.0
-		var tw := c.create_tween().set_parallel(); tw.tween_property(c, "position:y", TOP, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tw.tween_property(c, "modulate:a", 1.0, 0.15)
-	game.audio.play("ready", 0.9, -2.0)
-
-func step() -> void:
-	if siege.state != "fork": return
-	var k := 1 if game.squad.x > 0.0 else 0
-	if _side == k + 1: return
-	_side = k + 1
-	for q in 2:
-		var c: Control = _plates[q].all
-		_plates[q].back.texture = Steel.tex("plate_wave_gold" if q == k else "plate_wave")
-		var tw := c.create_tween().set_parallel(); tw.tween_property(c, "scale", Vector2.ONE * (1.0 if q == k else 0.86), 0.14); tw.tween_property(c, "modulate", Color.WHITE if q == k else Color(0.62, 0.64, 0.68), 0.14)
-
-## the chosen one moves to the middle and stays while the squad shops and fights
+## the wave that comes drops in and stays until the fight begins
 func next(p: Dictionary) -> void:
-	var from: Vector2 = _plates[_side - 1].all.position if _side > 0 else Vector2(176, TOP - 60.0)
-	for q in _plates: q.all.hide()
 	_show(_next, p); _next.back.texture = Steel.tex("plate_wave_gold")
 	var c: Control = _next.all
-	c.position = from; c.scale = Vector2.ONE
-	c.create_tween().tween_property(c, "position", Vector2(176, TOP), 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	c.position = Vector2(176, TOP - 60.0); c.scale = Vector2.ONE; c.modulate.a = 0.0
+	var tw := c.create_tween().set_parallel(); tw.tween_property(c, "position:y", TOP, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tw.tween_property(c, "modulate:a", 1.0, 0.15)
 
 ## the fight has begun: the plate has said what it had to say
 func fight() -> void:
@@ -128,39 +101,14 @@ func _arrows(h: Node3D, at: Vector3) -> void:
 	var s: StandardMaterial3D = _look.arrows
 	var p := MeshInstance3D.new(); p.mesh = m; p.material_override = s; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; h.add_child(p)
 
-func _object(it: Dictionary, what: String, x: float, y: float, big: float) -> void:
-	var q := QuadMesh.new(); q.size = Vector2.ONE * big
-	if not _look.has(what):
-		var m_ := StandardMaterial3D.new(); m_.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m_.albedo_texture = Steel.offer(what); m_.disable_fog = true; m_.render_priority = 2; m_.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_look[what] = m_
-	var c: StandardMaterial3D = _look[what]
-	var p := MeshInstance3D.new(); p.mesh = q; p.material_override = c; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; p.position = Vector3(x, y, 0.12); p.rotation_degrees.x = -18.0; it.node.add_child(p)
-
 func dress(it: Dictionary, w: Dictionary) -> void:
 	var tint := Color("#ffa51f")
 	it.mat.set_shader_parameter("tint", tint)
 	var p: MeshInstance3D
-	if w.what.begins_with("rank"):
-		var r := int(w.what.right(1))
-		for s in [-0.42, 0.42, 0.0]:
-			p = game.props._filmed(r); p.scale = Vector3.ONE * (1.02 if s == 0.0 else 0.84); p.position = Vector3(s, 0.98 if s == 0.0 else 1.12, 0.1 + (0.05 if s == 0.0 else 0.0)); it.node.add_child(p)
-	elif Extras.PAID.has(w.what):
-		_object(it, w.what, 0.0, 1.66, 1.95)
-	else:
-		var info: Array = HoldAllies.WHAT[w.what]
-		var big: float = {"tank": 0.56, "heli": 0.60, "rocket": 0.62}[w.what]
-		var m: ShaderMaterial = game.props._sheet(1.2, 2)
-		p = game.props._picture([info[0], info[1], info[2]], m); p.scale = Vector3.ONE * big; p.position = Vector3(0, 2.05, 0.1)
-		if w.what == "rocket": m.set_shader_parameter("spin", 0.2)
-		if w.what == "heli":              # banked, and under its turning rotor, as it flies
-			m.set_shader_parameter("spin", 0.3)
-			var r := ShaderMaterial.new(); r.shader = load("res://shaders/rotor.gdshader"); r.render_priority = 3
-			var q := QuadMesh.new(); q.size = Vector2(2.35, 2.35); q.orientation = PlaneMesh.FACE_Y
-			var d := MeshInstance3D.new(); d.mesh = q; d.material_override = r; d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			d.position = p.position + HoldAllies.on_heli(HoldAllies.HUB, big, 0.3, 0.0) + Vector3(0, 0.08, 0.25); d.rotation_degrees.x = 24.0; it.node.add_child(d)
-		it.node.add_child(p)
+	var r := int(w.what.right(1))
+	for s in [-0.42, 0.42, 0.0]:
+		p = game.props._filmed(r); p.scale = Vector3.ONE * (1.02 if s == 0.0 else 0.84); p.position = Vector3(s, 0.98 if s == 0.0 else 1.12, 0.1 + (0.05 if s == 0.0 else 0.0)); it.node.add_child(p)
 	var l: Label3D = it.label
 	tell_price(it, w); l.pixel_size = 0.0043; l.outline_modulate = Color("#3a1c02"); it["price"] = true
 	it["low"] = 0.55
-	if w.what.begins_with("rank"): _head(it, Words.say("%s.%s" % [game.world.words, w.what]), [["RATE", true], ["RANGE", true]])
-	elif Extras.PAID.has(w.what): _head(it, Words.say("arcade.names." + w.what), [[Words.say("arcade.does." + w.what) if w.what != "shield" else Words.say("arcade.does.shield", 4 + 2 * int(siege.hold.extras.own.shield)), false]])
+	_head(it, Words.say("%s.%s" % [game.world.words, w.what]), [["RATE", true], ["RANGE", true]])

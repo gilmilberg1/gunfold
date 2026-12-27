@@ -7,7 +7,7 @@ const CAPS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:;!?%/'-·×xs"
 const SMALL := "abcdefghijklmnopqrstuvwxyz"
 const EDGED := [[74, 18], [26, 8], [18, 5], [64, 16]]          # banners and numbers with an edge: size, edge
 const BOARD := [[150, 40, "PAY MEN0123456789,.!%"], [150, 36, "0123456789"], [110, 34, CAPS], [96, 26, CAPS]]          # what stands on the road
-const WARES := ["laser", "shield", "sentry", "rank2", "rank3"]
+const WARES := ["rank2", "rank3"]
 var game
 var _page: Control
 var _put: Array = []

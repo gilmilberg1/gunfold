@@ -57,9 +57,31 @@ def stuff(kind,i,big):
     return add((0,.8*norm(K('impactMining',i)*1.)),(0,.7*norm(cut(band(K('explosionCrunch',i%4),250),.5 if big else .22,.1))),(.01,.5*norm(fizz(.6 if big else .28,i+7))),(0,.5*norm(band(K('impactPunch_heavy',i),90))))
 for kind in('ice','metal','lava'):
     for i in range(4):
-        save(f'hit_{kind}_{i}',cut(band(pitch(stuff(kind,i,False),1.35),500 if kind!='lava' else 250),.13,.06))
         save(f'die_{kind}_{i}',cut(add((0,stuff(kind,i,False)),(0,.35*thump(210,80,.1))),.42,.12))
     for i in range(3): save(f'break_{kind}_{i}',bridge(add((0,.55*norm(stuff(kind,i,True))),(.17,norm(stuff(kind,i+1,True))),(.17,.7*thump(110,38,.4,4,3)),(.24,.8*norm(stuff(kind,(i+2)%5,True))),(.40,.6*norm(pitch(stuff(kind,i,True),.8))),(.17,.45*norm(cut(CANNON[i+3],.8,.4)))),.35,1.1,i,.7))
+# ---- a bullet that hits and does not kill: each target has a voice of its own, short, with most of it between 700 and 4000 Hz, where a phone speaks and the rifles leave room
+def ring(d,modes,k,seed=0):          # the body of the thing answering: a few tones that belong to it
+    r=np.random.default_rng(seed); return sum(v*np.sin(2*np.pi*f*r.uniform(.97,1.03)*T(d)+r.uniform(0,6))*env(d,.0006,k*q) for f,v,q in modes)
+def snap(d=.012,lo=1800): return band(noise(d),lo)*env(d,.0003,5)
+for i in range(5):
+    j=i%5; q=[1.,1.09,.93,1.17,.87][i]
+    save(f'hit_ice_{i}',cut(add((0,norm(band(pitch(K('impactGlass_medium',j),1.12*q),900))),(0,.7*norm(snap())),(.004,.5*norm(shards(7,60+i,2300,5200,.10))),(0,.35*ring(.09,[(1650*q,1,1),(2710*q,.6,1.4)],5,i))),.17,.08))
+    save(f'hit_metal_{i}',cut(add((0,norm(band(pitch(K('impactMetal_light',j),.92*q),700))),(0,.6*norm(snap())),(0,.65*ring(.15,[(1240*q,1,1),(2380*q,.7,1.3),(3570*q,.35,1.8)],5,10+i))),.19,.08))
+    save(f'hit_lava_{i}',cut(add((0,norm(band(pitch(K('impactMining',j),1.25*q),500))),(0,.6*norm(snap(.012,1400))),(.006,.75*norm(fizz(.17,90+i,1400,5200))),(0,.4*ring(.07,[(820*q,1,1),(1390*q,.6,1.4)],6,20+i))),.20,.09))
+    save(f'hit_plate_{i}',cut(add((0,norm(band(pitch(K('impactPlate_medium',j),1.05*q),350))),(0,.6*norm(snap(.010,1500))),(0,.55*ring(.22,[(690*q,1,1),(1130*q,.8,1.2),(1870*q,.5,1.6),(2960*q,.25,2)],4.5,30+i)),(.012,.45*norm(cut(band(RICO[i],1200),.16,.08)))),.27,.12))
+for i in range(4):
+    q=[1.,.92,1.08,.86][i]
+    save(f'hit_giant_{i}',cut(add((0,norm(drive(norm(pitch(K('impactPunch_heavy',i),.82*q)),2.5))),(0,.8*thump(170*q,58,.18,5,3)),(0,1.5*norm(cut(band(pitch(K('impactMining',i),.80*q),700),.16,.08))),(0,.9*norm(snap(.018,900))),(0,1.1*ring(.16,[(640*q,1,1),(1010*q,1,1.2),(1730*q,.6,1.5)],4.5,40+i))),.30,.14))
+    save(f'hit_boss_{i}',cut(add((0,norm(pitch(K('impactMetal_heavy',i),.56*q))),(0,.8*thump(120*q,42,.26,4,3)),(0,1.3*ring(.34,[(312*q,.7,1),(547*q,.9,1.1),(961*q,1,1.2),(1420*q,.8,1.4),(2230*q,.4,1.8)],4,50+i)),(.004,1.2*norm(cut(band(K('impactPlate_heavy',i),800),.2,.1))),(0,.6*norm(snap(.014,1200)))),.42,.2))
+for i in range(3): save(f'plate_break_{i}',bridge(add((0,norm(pitch(K('impactPlate_heavy',i),.80))),(0,.7*thump(150,48,.25)),(.03,.6*norm(cut(K('explosionCrunch',i),.35,.2))),(.07,.55*norm(pitch(K('impactMetal_heavy',i+1),.8))),(.15,.35*norm(K('impactMetal_medium',i)))),.3,1.,i,.5))
+POT=[src(f'metalPot{k}.mp3') for k in(1,2,3)]
+for t in range(3):          # the barrel: hollow at first, then with something loose in it, at last torn sheet
+    for i in range(4):
+        q=[1.,1.07,.93,1.13][i]*(1-.07*t); x=add((0,norm(band(cut(pitch(POT[i%3],.9*q),.26,.12),200))),(0,.8*ring(.26,[(430*q,1,1),(870*q,.9,1.1),(1390*q,.7,1.4),(2150*q,.4,2)],4+2*t,70+i)),(0,.5*norm(snap(.010,1500))))
+        if t: x=add((0,x),*[(.018+.03*n+.008*i,.5*t*norm(cut(band(K('impactMetal_light',(i+n)%5),900),.09,.05))*(.8**n)) for n in range(1+2*t)])
+        if t==2: x=drive(norm(x),3.); x=add((0,x),(.01,.7*norm(cut(band(K('impactPlate_medium',i),500),.2,.1))))
+        save(f'tin{t}_{i}',cut(x,.24+.04*t,.12))
+for i in range(3): save(f'tear_{i}',bridge(add((0,norm(K('impactPlate_heavy',i+1))),(.03,.8*norm(cut(pitch(K('explosionCrunch',i+1),1.4),.3,.15))),(.05,.6*norm(POT[i])),(.13,.5*norm(K('impactMetal_medium',i)))),.25,1.,i,.4))
 # ---- creatures: a throat of noise and a torn low tone
 def roar(d,f0,f1,form,rough,seed,ring=0):
     r=np.random.default_rng(seed); x=T(d); u=x/d; f=f0*(f1/f0)**u*(1+.05*np.interp(x,np.linspace(0,d,int(d*14)),r.normal(0,1,int(d*14)))); ph=2*np.pi*np.cumsum(f)/SR; am=.5+.5*np.sin(2*np.pi*np.cumsum(rough*(1+.4*np.sin(5*x)))/SR); g=(S.sawtooth(ph)+.7*S.sawtooth(ph*1.503+1)+.9*r.normal(0,.6,len(x)))*(.35+.65*am); o=0
@@ -73,10 +95,16 @@ def sum_band(g,c,w):          # a formant that moves
         s=fit(g[a:a+B],B)*W; f=np.fft.rfftfreq(B,1/SR); m=np.exp(-((f-c[min(a,n-1)])/w)**2); y=np.fft.irfft(np.fft.rfft(s)*m,B); e=min(n,a+B); o[a:e]+=y[:e-a]
     return o
 save('roar_ice',roar(1.7,92,58,[(520,130,1.),(1150,200,.7),(2600,380,.45)],31,1,ring=0)); save('roar_metal',roar(1.7,78,50,[(420,90,1.),(980,120,.9),(1900,160,.6)],44,2,ring=173)); save('roar_lava',roar(1.9,70,40,[(330,120,1.),(760,180,.8),(1500,300,.35)],24,3))
+for i in range(2):          # a giant that is wounded: shorter and higher than the one at the end
+    save(f'growl_ice_{i}',roar(.62,150-14*i,92,[(760,150,1.),(1650,240,.8),(3000,380,.4)],37,11+i)); save(f'growl_metal_{i}',roar(.62,128-12*i,84,[(620,110,1.),(1350,160,.9),(2400,220,.5)],52,13+i,ring=211)); save(f'growl_lava_{i}',roar(.7,112-10*i,66,[(520,140,1.),(1150,220,.9),(2100,350,.5)],29,15+i))
 for i in range(2): save(f'stomp_{i}',bridge(add((0,norm(K('impactSoft_heavy',i))),(0,.9*thump(95,36,.35,5,3)),(.0,.4*norm(cut(band(CANNON[4+i],60,1400),.6,.3))),(.03,.22*norm(K('impactMining',i)))),.35,1.2,i,.6))
 # ---- machines
 def whoosh(d,f0,f1,w=.5,at=.45): x=T(d); u=x/d; n=rng.normal(0,1,len(x)); c=f0*(f1/f0)**u; o=sum_band(n,c,np.mean(c)*w); return norm(o)*np.minimum(u/at,(1-u)/(1-at))**1.4
 save('launch',add((0,.9*norm(band(cut(src('thrusterFire_000.mp3')[int(.9*SR):],1.1,.7),120)*np.exp(-2.2*T(1.1)[:int(1.1*SR)]))),(0,.8*whoosh(1.0,900,3200,.5,.12)),(0,.7*decay(pitch(SPAS,.8),18)),(0,.5*thump(140,45,.25))))
+def jet(D=3.4,at=.92):          # comes from behind, tears past overhead and is gone
+    x=T(D); n=np.random.default_rng(21).normal(0,1,len(x)); g=np.where(x<at,np.exp((x-at)*4.2),np.exp(-(x-at)*1.5)); f=np.where(x<at,2300.,2300*np.exp(-(x-at)*1.1)+500); o=norm(sum_band(n,f,900.))+.8*norm(sum_band(np.roll(n,999),f*.33,260.)); o=o*(1+.35*band(np.random.default_rng(5).normal(0,1,len(x)),None,38)*8)
+    t=np.tile(norm(src('thrusterFire_000.mp3')),3)[:len(x)]; return drive(norm(norm(o)+.5*fit(t,len(x)))*1.0,2.4)*g*np.minimum(1,x/.05)*np.clip((D-x)/.5,0,1)
+save('jet',jet())
 save('throw',add((0,whoosh(.42,350,1500,.6,.5)),(0,.25*thump(120,60,.2))))
 save('flyby',add((0,whoosh(1.5,1800,420,.45,.55)),(.0,.4*norm(band(cut(src('thrusterFire_000.mp3')[SR:],1.4,.7),100,2500)))))
 def rotor(D=2.4):          # five blades: a heavy flutter over the engine

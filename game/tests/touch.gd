@@ -37,14 +37,16 @@ func run() -> void:
 	await _tap(Vector2(360, 704)); await _wait(0.3); _check("resume", not paused and game.clock > t)
 	var g: Siege = game.arcade.siege
 	_check("the run starts with five recruits and wave one of four", game.squad.total() == 5 and game.squad.rank == 1 and g.wave == 1 and g.last == 4)
-	game.arcade._have = 999.0; _skip(); await _until(func(): return g.state == "fork"); _check("stage 1 has no cards, and two waves are offered", game.arcade.picks == 0 and g.sides.size() == 2 and g.view._plates[0].all.visible)
-	_stand(1.6); var more: int = 5 + int(g.sides[1].men); await _until(func(): return g.state == "market")
-	_check("the right side brings its men and its wave", game.squad.total() == more and g.plan == g.sides[1])
+	game.arcade._have = 999.0; _skip(); await _until(func(): return g.state == "market"); _check("stage 1 has no cards; men follow, and the next wave is shown", game.arcade.picks == 0 and game.squad.total() == 14 and g.plan == g.waves[1] and g.view._next.all.visible)
+	var more: int = game.squad.total(); _check("a gate to a better rank comes, and the tank's barrel with it", g.wares.size() == 1 and g.wares[0].what == "rank2" and g.rolls() == "tank")
 	_stand(-1.5 * g.wares[0].side); await _until(func(): return g.state == "fight"); _check("a gate can be walked round", g.bought == 0 and game.squad.total() == more)
-	_skip(); await _until(func(): return g.state == "fork"); game.squad.add(20); await _until(func(): return g.state == "market"); more = game.squad.total()
-	_stand(2.6 * g.wares[0].side); await _until(func(): return g.state == "fight"); print("  market ", g.bought, " ", more, " ", game.squad.total(), " ", g.wares, " ", game.squad.x); _check("standing at its railing buys, and is paid in men", g.bought == 1 and game.squad.total() == more - int(g.wares[0].price))
-	game.arcade.allies.roll("rocket", 1.0); for c in game.arcade.allies.crates: c.z = -12.0; c.hp = 0.1; _stand(c.x)
+	_skip(); await _until(func(): return g.state == "calm"); await _until(func(): return g.state == "fight"); _check("no gate before the third wave", g.wave == 3 and g.wares.is_empty()); _skip(); await _until(func(): return g.state == "market"); more = game.squad.total()
+	_stand(2.6 * g.wares[0].side); await _until(func(): return g.state == "fight"); print("  market ", g.bought, " ", more, " ", game.squad.total(), " ", g.wares, " ", game.squad.x); _check("standing at its railing buys, and is paid in men", g.bought == 1 and game.squad.rank == 2 and game.squad.total() == more - int(g.wares[0].price))
+	game.arcade.allies.crates.clear(); game.arcade.allies.roll("heli", 1.0); for c in game.arcade.allies.crates: c.z = -12.0; c.hp = 0.1; _stand(c.x)
 	await _until(func(): return game.arcade.allies.opened > 0); _check("a barrel is shot open", game.arcade.allies.opened > 0)
+	for q in 60: g._bring("small")
+	for q in game.horde.n: game.horde.pz[q] = -10.0 - 0.2 * q
+	await _until(func(): return game.arcade.ceasefire); await _wait(0.5); _check("the air strike comes, and the squad holds its fire", not game.squad.firing); await _until(func(): return not game.arcade.ceasefire); _check("nobody is left on the bridge", game.horde.n == 0 or game.horde.hp[0] <= 0.0)
 	game.arcade.coins = 70; game.arcade.won(Vector3(0, 1, -10)); await _wait(4.0); _check("Ironhorn's fall ends the run as a win", game.state == "won")
 	_check("coins and the stage are kept", Stages.coins() == 120 and Stages.reached() == 2)
 	await _tap(PLAY); await _wait(0.4); _check("NEXT STAGE is stage 2", game.state == "play" and game.arcade.siege.stage == 2)
@@ -97,7 +99,7 @@ func _pin(id: String) -> Vector2:
 	for p in game.hud.menus.globe._pins: if p.id == id: return p.all.position
 	return Vector2.ZERO
 func _stand(at: float) -> void: game.squad.x = at; game.squad.want_x = at
-func _skip() -> void: game.arcade.siege._queue.clear(); game.horde.n = 0; game.arcade._balls.clear(); game.arcade.siege._barrel = 999.0
+func _skip() -> void: game.arcade.siege._queue.clear(); game.horde.n = 0; game.arcade._balls.clear()
 ## one of the earlier tries, behind MORE
 func _other(i: int) -> void: await _tap(Vector2(620, 1436)); await _wait(0.7); await _tap(Vector2(360, 775 + 150 * i))
 

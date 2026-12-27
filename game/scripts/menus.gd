@@ -177,7 +177,7 @@ func ending() -> void:
 	Steel.write(_w.why, String(why[0]).to_upper()); Steel.write(_w.try, why[1])
 	var s := a.shares(true)
 	var all: Array = a.kept.duplicate()
-	for v in ["tank", "heli", "rocket", "laser", "sentry", "gun"]: if float(s.get(v, 0.0)) > 0.005: all.push_back(v)
+	for v in ["tank", "heli", "plane", "rocket", "laser", "sentry", "gun"]: if float(s.get(v, 0.0)) > 0.005: all.push_back(v)
 	all = all.filter(func(u): return not u in ["frost", "men", "wind", "fast", "heavy", "fan"])
 	all.sort_custom(func(p, q): return float(s.get(p, 0.0)) > float(s.get(q, 0.0)))
 	var top := maxf(0.01, float(s.get(all[0], 0.0))) if not all.is_empty() else 1.0
@@ -188,7 +188,7 @@ func ending() -> void:
 		if not on: continue
 		var part := float(s.get(all[i], 0.0))
 		r.pic.texture = Steel.pic(all[i] if all[i] != "gun" else "men")
-		Steel.write(r.name, Words.say("arcade.names." + all[i]) if all[i] in ["tank", "heli", "rocket", "gun"] else HoldView.say(all[i], 0))
+		Steel.write(r.name, Words.say("arcade.names." + all[i]) if all[i] in ["tank", "heli", "plane", "rocket", "gun"] else HoldView.say(all[i], 0))
 		Steel.write(r.n, "%d%%" % roundi(part * 100.0))
 		r.bar.size.x = 0.0
 		var tw := create_tween(); tw.tween_interval(0.25 + 0.07 * i); tw.tween_property(r.bar, "size:x", maxf(20.0, 318.0 * part / top), 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)

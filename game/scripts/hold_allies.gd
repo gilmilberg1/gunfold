@@ -1,16 +1,24 @@
 class_name HoldAllies
 extends Node3D
-## Barrels that come down the bridge with a tank or a gunship on them. Shooting one open costs fire that the demons would
-## have got; then it fights at the squad's side for a while. Often two come side by side, and there is time for one.
+## Barrels that come down the bridge with a tank or a gunship on them. Shooting one open costs fire that the aliens would have got. What was on it
+## then waits until there is a crowd worth it, and has its entrance:
+##   the tank      rolls in beside the squad, fires a few shells and drives right through them, while the squad goes on firing
+##   the air strike   the squad holds its fire, all eyes are on the gunship, and it leaves nobody standing on the bridge; the boss loses a third
+## The missiles of earlier versions are kept, but nothing brings them: MISSILES.
 
+const MISSILES := false          # they may come back in the fifth country
 const WHAT := {"tank": ["res://worlds/storm/prize/tank.png", 2.9, 3.39, 0.46], "heli": ["res://worlds/storm/prize/heli.png", 3.4, 3.87, 0.18],
 	"rocket": ["res://worlds/storm/prize/missile_top.png", 0.72, 3.62, 0.47], "flying": ["res://worlds/storm/prize/missile.png", 1.0, 4.79, 0.0]}
+## the plane and its bomb: everything that hangs on how it looks (tools/plane.py cuts another one in the same way). Three poses side by side, level, leaning left,
+## leaning right; where its two exhausts are in each; how large it flies
+const PLANE := {"sheet": "res://worlds/storm/prize/plane.png", "bomb": "res://worlds/storm/prize/bomb.png", "wide": 5.6,
+	"fire": [[Vector2(0.435, 0.765), Vector2(0.562, 0.765)], [Vector2(0.663, 0.675), Vector2(0.545, 0.732)], [Vector2(0.336, 0.678), Vector2(0.452, 0.736)]]}
 const HUB := Vector2(0.501, 0.07)          # where on his picture of the gunship its blades turn, where its pods and its guns are
 const PODS := [Vector2(0.056, 0.40), Vector2(0.939, 0.40)]
 const GUNS := [Vector2(0.193, 0.44), Vector2(0.807, 0.44)]
 const DRUM := ["res://worlds/storm/prize/barrels.png", 2.77, 2.77, 0.457]          # gil's barrel, twelve pictures: six standing, ever more hurt, and six of its bursting
 const LID := 2.06
-const STAY := {"tank": 8.0, "heli": 7.0, "rocket": -3.0}
+const STAY := {"tank": 4.4, "heli": 5.0, "plane": 3.0, "rocket": -3.0}
 const AIM_R := 3.9
 const LOCK := 1.35               # until then the mark follows, sideways the squad and lengthwise the nearest crowd ahead of it; after that it is on its way
 const FALL := 0.45
@@ -22,9 +30,7 @@ var friends: Array = []         # {kind, x, z, y, t, node, gun, state, sheet}
 var _trial: Node3D
 var opened := 0
 var passed := 0
-var _next := 8.0
-var _last := ""
-var met: Array = []
+var waiting: Array = []          # opened, and not here yet: [kind, side, seconds]
 var stock := 0                   # missiles that stand stock and wait for somebody worth it
 var _from := 2.2
 var _gap := 0.0
@@ -64,7 +70,7 @@ func warm(on: bool) -> void:
 	if _trial: _trial.queue_free(); _trial = null
 	if not on: return
 	_trial = Node3D.new(); add_child(_trial); _trial.position = Vector3(0, 0, -14)
-	for k in WHAT:
+	for k in WHAT.keys() + ["plane", "bomb"]:
 		var v := _body(k, _trial, 0.5, 0.0, 1)
 		if v.size() > 2: game.clocked.erase(v[2])
 	_trial.add_child(drum(game, game.props._sheet(0.9, -2)))
@@ -83,7 +89,7 @@ func clear() -> void:
 	for f in friends: _gone(f)
 	for w in _wrecks: w[0].queue_free()
 	_wrecks.clear(); _rockets_away()
-	crates.clear(); friends.clear(); opened = 0; passed = 0; _next = 7.0; _last = ""; met.clear(); stock = 0; _gap = 0.0
+	crates.clear(); friends.clear(); opened = 0; passed = 0; waiting.clear(); hold.ceasefire = false; hold.look = 0.0; stock = 0; _gap = 0.0
 
 func _gone(f: Dictionary) -> void:
 	if f.has("rotor"): game.clocked.erase(f.rotor)
@@ -92,6 +98,10 @@ func _gone(f: Dictionary) -> void:
 
 func _body(kind: String, parent: Node3D, k: float, nudge: float, order: int) -> Array:
 	var m: ShaderMaterial = game.props._sheet(nudge, order)
+	if kind == "plane" or kind == "bomb":
+		var w: float = float(PLANE.wide) if kind == "plane" else 1.5
+		var b: MeshInstance3D = game.props._picture([PLANE.sheet if kind == "plane" else PLANE.bomb, w, w], m, _pose(0) if kind == "plane" else Rect2(0, 0, 1, 1)); b.scale = Vector3.ONE * k; parent.add_child(b)
+		return [b, m]
 	var p: MeshInstance3D = game.props._picture(WHAT[kind], m); p.scale = Vector3.ONE * k; parent.add_child(p)
 	var o := [p, m]
 	if kind == "heli":
@@ -101,51 +111,27 @@ func _body(kind: String, parent: Node3D, k: float, nudge: float, order: int) -> 
 		o.push_back(r)
 	return o
 
+static func _pose(i: int) -> Rect2: return Rect2(i / 3.0, 0, 1.0 / 3.0, 1)
+
 ## a point of the gunship's picture, as seen from where it hangs; `lean` as it is banked, `from` the place that hangs at nought
 static func on_heli(at: Vector2, k: float, lean := 0.0, from := -1.0) -> Vector3:
 	var p := Vector2((at.x - 0.5) * float(WHAT.heli[1]), ((float(WHAT.heli[3]) if from < 0.0 else from) + 0.5 - at.y) * float(WHAT.heli[2])).rotated(lean) * k
 	return Vector3(p.x, 0, 0) + Vector3(0, 0.945, -0.326) * p.y
 
-func _roll_in() -> void:
-	game.perf.mark("barrel")
-	var both: bool = game.clock > 20.0 and hold.rng.randf() < 0.6
-	var bag: Array = ["tank", "rocket", "heli"].filter(func(k): return k != _last)
-	if _last == "": bag = ["rocket"] if "--rocket" in OS.get_cmdline_user_args() else ["tank", "rocket"]
-	var fresh: Array = bag.filter(func(k): return not k in met)       # first those this run has not met yet
-	if not fresh.is_empty(): bag = fresh
-	var first: String = bag[hold.rng.randi_range(0, bag.size() - 1)]
-	_last = first; met.push_back(first)
-	var other: Array = ["tank", "rocket", "heli"].filter(func(k): return k != first)
-	var side: float = -1.0 if hold.rng.randf() < 0.5 else 1.0
-	for i in (2 if both else 1):
-		var kind: String = first if i == 0 else String(other[hold.rng.randi_range(0, 1)])
-		var node := Node3D.new(); add_child(node)
-		var m: ShaderMaterial = game.props._sheet(0.9, -2)
-		node.add_child(drum(game, m))
-		var top := Node3D.new(); node.add_child(top); top.position = Vector3(0, LID + (0.75 if kind == "heli" else 0.0), 0)
-		var v := _body(kind, top, {"tank": 0.60, "heli": 0.62, "rocket": 0.80}[kind], 1.3, -1)
-		if kind == "rocket": v[1].set_shader_parameter("spin", 0.13 * side)      # it leans, so that it never stands like a post
-		var l := _badge(""); node.add_child(l)
-		var hp: float = _strength() * (2.0 + 0.012 * game.clock)
-		crates.push_back({"x": side * 1.75 * (1.0 if i == 0 else -1.0), "z": FROM, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": [m, v[1]], "rotor": v[2] if v.size() > 2 else null, "label": l, "flash": 0.0, "heat": 0.0, "sound": 0.0})
-	game.audio.play("crate_open", 0.8, -4.0)
+## who flies in this stage
+static func striker(stage: int) -> String: return "plane" if stage > 10 and (stage % 4 == 3 or stage % 4 == 0) else "heli"          # from Paris on they take turns
 
 ## one barrel, on the side where the squad does not stand
 func roll(kind: String, effort: float) -> void:
-	game.perf.mark("barrel"); met.push_back(kind)
+	game.perf.mark("barrel")
 	var side: float = -1.0 if game.squad.x > 0.0 else 1.0
 	var node := Node3D.new(); add_child(node)
 	var m: ShaderMaterial = game.props._sheet(0.9, -2)
 	node.add_child(drum(game, m))
-	var top := Node3D.new(); node.add_child(top); top.position = Vector3(0, LID + (0.75 if kind == "heli" else 0.0), 0)
+	var top := Node3D.new(); node.add_child(top); top.position = Vector3(0, LID + {"heli": 0.75, "plane": 0.95}.get(kind, 0.0), 0)
 	var sheets := [m]; var rotor = null
-	if kind == "double":
-		for s: float in [-0.45, 0.45, 0.0]:
-			var p: MeshInstance3D = game.props._filmed(game.squad.rank); p.scale = Vector3.ONE * (1.0 if s == 0.0 else 0.84); p.position = Vector3(s, 0.55, 0.05 if s == 0.0 else 0.0); top.add_child(p)
-	else:
-		var v := _body(kind, top, {"tank": 0.60, "heli": 0.62, "rocket": 0.80}[kind], 1.3, -1); sheets.push_back(v[1])
-		if kind == "rocket": v[1].set_shader_parameter("spin", 0.13 * side)
-		if v.size() > 2: rotor = v[2]
+	var v := _body(kind, top, {"tank": 0.60, "heli": 0.62, "plane": 0.50, "rocket": 0.80}[kind], 1.3, -1); sheets.push_back(v[1])
+	if v.size() > 2: rotor = v[2]
 	var l := _badge(""); node.add_child(l)
 	var hp: float = _strength() * effort
 	crates.push_back({"x": side * 1.75, "z": FROM, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": sheets, "rotor": rotor, "label": l, "flash": 0.0, "heat": 0.0, "sound": 0.0})
@@ -160,7 +146,7 @@ func shot(x: float, a: float, b: float, damage: float) -> bool:
 	for c in crates:
 		if c.hp > 0.0 and absf(x - c.x) < 0.95 and a <= c.z + 0.6 and b >= c.z - 0.6 and c.z > -30.0:
 			c.hp -= damage; c.flash = 1.0
-			if game.time > c.sound: c.sound = game.time + 0.08; game.audio.play("clank", 0.9 + 0.6 * (1.0 - c.hp / c.max), -9.0)
+			if game.time > c.sound: c.sound = game.time + 0.08; game.audio.play("tin%d" % mini(2, worn(c.hp / c.max) / 2))
 			return true
 	return false
 
@@ -168,7 +154,8 @@ const ROLL := 3.0           # metres a second
 const FROM := -34.0
 
 func step(dt: float) -> void:
-	_salvo(dt); _step_wrecks(dt); _step_rockets(dt); _step_rounds(dt)
+	if MISSILES: _salvo(dt)
+	_come(dt); _step_wrecks(dt); _step_rockets(dt); _step_rounds(dt); _step_bombs(dt)
 	var nobody: bool = game.horde.n == 0 and hold.siege.boss.is_empty()
 	for i in range(crates.size() - 1, -1, -1):
 		var c: Dictionary = crates[i]
@@ -180,7 +167,7 @@ func step(dt: float) -> void:
 		for m in c.sheets: m.set_shader_parameter("flash", c.flash * 0.35); m.set_shader_parameter("heat", c.heat)
 		var how := worn(c.hp / c.max)
 		if how != int(c.get("how", 0)):          # a piece gives way: one sees how far it is
-			c["how"] = how; show_drum(c.sheets[0], how); game.fx.chip(Vector3(c.x, 1.3, c.z + 0.8), 0.5, true); game.fx.struck(Vector3(c.x, 1.3, c.z + 0.9), 1.3); game.audio.play("crate_open", 1.0 + 0.08 * how, -3.0)
+			c["how"] = how; show_drum(c.sheets[0], how); game.fx.chip(Vector3(c.x, 1.3, c.z + 0.8), 0.5, true); game.fx.struck(Vector3(c.x, 1.3, c.z + 0.9), 1.3); game.audio.play("tear")
 		c.label.text = str(ceili(100.0 * maxf(0.0, c.hp) / c.max)) if c.z > -34.0 else ""
 		game.ground.put(c.x, 0.02, c.z + 0.1, 2.9, 1.0, 0.0, 1.0, 0.0, 0.0, 0.65)
 		if c.hp <= 0.0: _open(c)
@@ -191,9 +178,10 @@ func step(dt: float) -> void:
 			c.node.queue_free(); crates.remove_at(i)
 	for i in range(friends.size() - 1, -1, -1):
 		var f: Dictionary = friends[i]
-		if not (nobody and f.kind != "rocket" and f.t > 1.5 and f.t < float(STAY[f.kind]) - 1.0): f.t += dt          # between two waves the clock of a helper stands still
+		if not (nobody and f.kind == "tank" and f.t > 1.5 and f.t < float(STAY[f.kind]) - 1.0): f.t += dt          # between two waves the clock of a helper stands still
 		if f.kind == "tank": _tank(f, dt)
 		elif f.kind == "rocket": _rocket(f, dt)
+		elif f.kind == "plane": _plane(f, dt)
 		else: _heli(f, dt)
 		if f.t > float(STAY[f.kind]) + 6.0: _gone(f); friends.remove_at(i)
 
@@ -202,31 +190,38 @@ func _open(c: Dictionary) -> void:
 	opened += 1; game.perf.mark("open-" + c.kind)
 	burst(c.x, c.z, 1.0); game.fx.shake(0.3); game.audio.play("burst"); hold.hurt(c.x, c.z, 2.6, hold._damage() * 14.0, c.kind)
 	game._halt = 0.03; game._punch = 0.8
-	game.hud.banner(Words.say("arcade.%s" % c.kind), Color("#ffcf5c"), 0.7)
+	game.hud.banner(Words.say("arcade.%s" % c.kind), Color("#ffcf5c"), 0.9)
 	game.audio.play("weapon", 0.8, 2.0)
-	if c.kind == "double":
-		var more: int = game.squad.total(); game.gate_passed(more, game.squad.x, signf(c.x)); return
-	if c.kind == "rocket": stock += 2; _from = c.x; return
-	for f in friends:                    # the same one again: it stays longer
-		if f.kind == c.kind and f.t < float(STAY[f.kind]): f.t = minf(f.t, 1.0); return
-	var node := Node3D.new(); add_child(node)
-	var v := _body(c.kind, node, 0.84 if c.kind == "heli" else 1.0, 0.0, 1 if c.kind == "heli" else -1)
-	var f := {"kind": c.kind, "x": c.x, "z": c.z, "y": 0.0, "t": 0.0, "gun": 0.6, "big": 1.2, "node": node, "sheet": v[1], "kick": 0.0, "side": signf(c.x)}
-	if v.size() > 2: f["rotor"] = v[2]
-	friends.push_back(f)
+	call_in(c.kind, signf(c.x))
 
-## paid for with men: it is here at once
-func give(kind: String, side: float) -> void:
-	game.hud.banner(Words.say("arcade.%s" % kind), Color("#ffcf5c"), 0.7)
-	game.audio.play("weapon", 0.8, 2.0); opened += 1
-	if kind == "rocket":
-		stock += SALVO; _from = side * 2.2
-		return
+func call_in(kind: String, side: float) -> void: waiting.push_back([kind, side, 0.0])
+
+## is it worth its while? a crowd, somebody big, or the last of a wave
+func _crowded(kind: String) -> bool:
+	if not hold.siege.state in ["fight", "boss"]: return false
+	if not hold.siege.boss.is_empty(): return hold.siege.boss.z > -21.0
+	var h: Horde = game.horde
+	var o := 0
+	for i in h.n: if h.hp[i] > 0.0 and h.pz[i] > -31.0: o += 6 if h.size[i] > 1.5 else (3 if h.armour[i] > 0.0 else 1)
+	var want: float = 10.0 if kind == "tank" else (clampf(0.42 * hold.siege.plan.get("n", 40), 20.0, 80.0) if float(waiting[0][2]) < 7.0 else 20.0)
+	return o >= want or (hold.siege._queue.is_empty() and o >= 5)
+
+func _come(dt: float) -> void:
+	if waiting.is_empty() or hold.over != "": return
+	var w: Array = waiting[0]; w[2] += dt
+	if w[2] < 0.35 or not _crowded(w[0]) or not friends.is_empty(): return
+	waiting.pop_front(); game.perf.mark("enter-" + w[0])
 	var node := Node3D.new(); add_child(node)
-	var v := _body(kind, node, 0.84 if kind == "heli" else 1.0, 0.0, 1 if kind == "heli" else -1)
-	var f := {"kind": kind, "x": side * 2.2, "z": 1.5, "y": 0.0, "t": 0.0, "gun": 0.6, "big": 1.2, "node": node, "sheet": v[1], "kick": 0.0, "side": side}
+	var v := _body(w[0], node, BIG if w[0] == "heli" else 1.0, 0.0, -1 if w[0] == "tank" else 1)
+	var f := {"kind": w[0], "x": w[1] * 2.2, "z": 5.0, "y": 0.0, "t": 0.0, "gun": 0.75, "big": 0.0, "node": node, "sheet": v[1], "kick": 0.0, "side": w[1], "line": 0.0}
 	if v.size() > 2: f["rotor"] = v[2]
-	friends.push_back(f)
+	node.position = Vector3(f.x, 0, 9.0); friends.push_back(f)
+	Input.vibrate_handheld(60)
+	if w[0] == "tank": game._slow = 0.3; game._punch = 1.0; game.fx.shake(0.3); return
+	hold.ceasefire = true; game._slow = 0.35
+	if w[0] == "plane": node.hide(); game.audio.play("jet")
+	for b in hold._balls: game.fx.quad(b.from.lerp(b.to, clampf(b.t / b.life, 0.0, 1.0)) + Vector3(0, 1.5, 0), 1.2, 0.3, 6, Color.WHITE)
+	hold._balls.clear()
 
 const NEAR := -6.0
 const DEEP := -24.0
@@ -385,7 +380,7 @@ func _tank(f: Dictionary, dt: float) -> void:
 		if b.hp > 0.0 and absf(b.x - f.x) < 1.7 and b.z > f.z - 3.0 and b.z < f.z + 1.0: b.hp = 0.0
 	f.gun -= dt
 	if f.gun <= 0.0 and f.t < stay + 1.0:
-		f.gun = 1.25
+		f.gun = 0.72
 		var at := _biggest(-34.0, f.z - 5.0)
 		if at.y < 0.0: at = _thick(-34.0, f.z - 5.0, 1.8)
 		if not hold.siege.boss.is_empty() and hold.siege.boss.z > -26.0: at = Vector3(hold.siege.boss.x, 0.0, hold.siege.boss.z)
@@ -394,38 +389,128 @@ func _tank(f: Dictionary, dt: float) -> void:
 		var from := Vector3(f.x, 3.1, f.z - 0.9)
 		game.fx.quad(from, 1.7, 0.22, 6, Color.WHITE); game.fx.quad(from, 2.6, 0.16, 3, Color("#ffb04a"))
 		for q in 4: game.fx.quad(from.lerp(at + Vector3(0, 0.8, 0), 0.25 + 0.2 * q), 0.5, 0.12, 0, Color("#ffd27a"))
-		hold.bang(at.x, at.z, 2.3, 0.6, 0.85); hold.hurt(at.x, at.z, 1.5, hold.siege.giant_hp() * 0.85, "tank")
+		hold.bang(at.x, at.z, 2.3, 0.6, 0.85); hold.hurt(at.x, at.z, 1.7, hold.siege.giant_hp() * 0.7, "tank")
 
+const BIG := 1.05                # how large the gunship is when it has the bridge to itself
+const IN := 1.0                  # seconds until it opens fire
+const RAKE := 3.3                # and that long it works its way from the squad to the far end
+const FAR := -34.0
 func _heli(f: Dictionary, dt: float) -> void:
-	var stay: float = STAY.heli
 	var h: Horde = game.horde
-	if f.t < stay:
-		f.x = lerpf(f.x, 1.5 * sin(f.t * 0.95 + (0.0 if f.side > 0 else PI)), 1.0 - exp(-dt * 2.0)); f.z = move_toward(f.z, -1.2, dt * 13.0); f.y = move_toward(f.y, 3.5, dt * 4.0)
-	else: f.z -= dt * (6.0 + 14.0 * (f.t - stay)); f.y += dt * 3.0
-	game.audio.hum("rotor", clampf(1.0 - absf(f.z + 1.0) / 30.0, 0.0, 1.0))
-	f.node.position = Vector3(f.x, f.y + 0.12 * sin(game.time * 2.3), f.z)
-	f.sheet.set_shader_parameter("spin", 0.26 * cos(f.t * 0.95 + (0.0 if f.side > 0 else PI)) * -1.0)
+	var was: float = f.t - dt
+	var k: float = clampf((f.t - IN) / RAKE, 0.0, 1.0)
+	var boss: Dictionary = hold.siege.boss
+	var sway: float = sin((f.t - IN) * 1.9 + (0.0 if f.side > 0 else PI)) * minf(1.0, f.t)
+	if f.t < IN:                        # over the heads of the squad, out of the back of the picture
+		var u: float = 1.0 - pow(1.0 - f.t / IN, 2.2)
+		f.x = lerpf(f.side * 2.4, 0.0, u); f.y = lerpf(5.2, 3.1, u); f.z = lerpf(6.5, 0.2, u)
+	elif f.t < IN + RAKE: f.x = 1.55 * sway; f.y = 3.1 + 0.3 * k; f.z = 0.2 - 1.8 * k
+	else: var u: float = f.t - IN - RAKE; f.z -= dt * (5.0 + 26.0 * u); f.y += dt * (1.0 + 6.0 * u); f.x += dt * 1.5 * f.side
+	game.audio.hum("rotor", 2.0 * clampf(1.0 - maxf(0.0, -f.z - 6.0) / 24.0, 0.0, 1.0))
+	var lean: float = -0.24 * cos((f.t - IN) * 1.9 + (0.0 if f.side > 0 else PI)) * minf(1.0, f.t)
+	f.sheet.set_shader_parameter("spin", lean)
 	f.kick = maxf(0.0, f.kick - dt * 4.0)
-	var lean: float = 0.26 * cos(f.t * 0.95 + (0.0 if f.side > 0 else PI)) * -1.0
-	f.node.position += Vector3(0, 0.12, 0.30) * f.kick          # every rocket pushes it back a little
-	game.ground.put(f.x + 1.6, 0.02, f.z - 1.4, 4.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.38)
-	if f.t < 0.9 or f.t > stay: return
-	f.gun -= dt; f.big -= dt
-	var at := _thick(-30.0, -7.0, 1.5)
-	if not hold.siege.boss.is_empty() and hold.siege.boss.z > -26.0: at = Vector3(hold.siege.boss.x, 0.0, hold.siege.boss.z + 0.6)
-	if at.y >= 0.0: f["aim"] = at if not f.has("aim") else (f.aim as Vector3).lerp(at, 1.0 - exp(-dt * 3.5))
-	if not f.has("aim") or (at.y < 0.0 and h.n == 0): return
-	if f.gun <= 0.0:                    # two guns, two lines of fire that rake the crowd from front to back
-		f.gun = 0.055; f["left"] = not f.get("left", false)
+	f.node.position = Vector3(f.x, f.y + 0.10 * sin(game.time * 2.3), f.z) + Vector3(0, 0.12, 0.30) * f.kick          # every rocket pushes it back a little
+	game.ground.put(f.x + 1.6, 0.02, f.z - 1.4, 5.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.42)
+	if was < IN + RAKE and f.t >= IN + RAKE: hold.ceasefire = false; _sweep(FAR, 99)
+	if f.t < IN or f.t > IN + RAKE: return
+	if not f.has("near"): f["near"] = _nearest() + 1.0
+	f.line = lerpf(f.near, FAR, pow(k, 0.9))
+	if boss.is_empty(): _sweep(f.line + 1.5, 5)
+	else: _sweep(FAR, 5); boss.daze = maxf(boss.daze, 0.2); h.by = "heli"; hold.siege.hurt_boss(minf(boss.max * Siege.k("third") * dt / RAKE, maxf(0.0, boss.hp - boss.max * 0.04)), false); h.by = "gun"
+	f.gun = minf(f.gun, 0.05) - dt; f.big -= dt
+	if f.gun <= 0.0:                    # two guns, two lines of fire that go ahead of it up the bridge
+		f.gun = 0.05; f["left"] = not f.get("left", false)
 		var s: int = 0 if f.left else 1
-		var from: Vector3 = f.node.position + on_heli(GUNS[s], 0.84, lean)
-		var to: Vector3 = f.aim + Vector3((s - 0.5) * 1.3 + hold.rng.randf_range(-0.16, 0.16), 0.0, 2.6 * sin(f.t * 5.2) + hold.rng.randf_range(-0.3, 0.3)); to.x = clampf(to.x, -3.3, 3.3)
+		var from: Vector3 = f.node.position + on_heli(GUNS[s], BIG, lean)
+		var to := _aim(f.line, s)
 		_shots.push_back([from, to, 0.0, maxf(0.05, from.distance_to(to) / 62.0)])
-		game.fx.blaze(from + Vector3(0, 0.05, 0.3), 0.62)
+		game.fx.blaze(from + Vector3(0, 0.05, 0.3), 0.85)
 		game.audio.play("heligun")
-	if f.big <= 0.0:                    # and a salvo of four, out of the pods by turns
-		f.big = 2.1
-		for q in 4: _darts.push_back({"f": f, "pod": q % 2, "wait": 0.11 * q, "t": 0.0, "to": Vector3(clampf(f.aim.x + [-0.9, 0.9, -0.2, 0.7][q], -3.0, 3.0), 0.5, f.aim.z + [0.6, -0.8, -2.0, 1.4][q])})
+	if f.big <= 0.0 and k < 0.9:        # and salvos of four, out of the pods by turns
+		f.big = 0.62
+		for q in 4:
+			var to := Vector3([-2.3, 2.1, -0.7, 0.9][q], 0.5, clampf(f.line - 2.5 - [0.0, 1.6, 2.6, 0.8][q], FAR, -4.0))
+			if not boss.is_empty(): to = Vector3(boss.x + [-0.9, 0.8, -0.2, 0.4][q], 1.4, boss.z + 0.5)
+			_darts.push_back({"f": f, "pod": q % 2, "wait": 0.08 * q, "t": 0.0, "lean": lean, "to": to})
+
+func _who() -> String: return friends[-1].kind if not friends.is_empty() and friends[-1].kind == "plane" else "heli"
+
+func _nearest() -> float:
+	var z := -24.0
+	for i in game.horde.n: if game.horde.hp[i] > 0.0: z = maxf(z, game.horde.pz[i])
+	return minf(z, game.squad.front)
+
+const OVER := 0.75               # seconds until it is over their heads
+const SPEED := 21.0
+const BOMBS := 13
+const DROP := 0.13               # seconds from one bomb to the next
+const SINK := 0.5                # and how long one falls
+## one pass, from behind the squad to the far end, and a bomb every few metres
+func _plane(f: Dictionary, dt: float) -> void:
+	var u: float = f.t - OVER
+	if u >= -0.35 and not f.node.visible and f.z > -50.0: f.node.show(); game.fx.shake(0.55); Input.vibrate_handheld(120)
+	f.z = 2.0 - SPEED * u * (1.0 + 0.10 * maxf(0.0, u)); f.y = 4.3 + 0.35 * maxf(0.0, u)
+	f.x = f.side * (0.55 * cos(u * 2.3) - 0.1)
+	var pose: int = 1 if (sin(u * 2.3) * f.side > 0.5) else (2 if sin(u * 2.3) * f.side < -0.5 else 0)
+	if u > 1.6: pose = 0
+	if pose != int(f.get("pose", 0)):
+		f["pose"] = pose; var a := Extras._four(_pose(pose)); f.sheet.set_shader_parameter("before", f.get("was", Extras._four(_pose(0)))); f["was"] = a; f.sheet.set_shader_parameter("part", a); f["still"] = 1.0
+	f["still"] = maxf(0.0, float(f.get("still", 0.0)) - dt * 8.0); f.sheet.set_shader_parameter("still", f.still)
+	f.node.position = Vector3(f.x, f.y, f.z)
+	if f.z < -52.0: f.node.hide(); f.t = maxf(f.t, 4.0)
+	if f.node.visible and f.z > -46.0:
+		game.ground.put(f.x + 1.4, 0.02, f.z - 1.5, 6.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.42)
+		var cam: Camera3D = game.get_viewport().get_camera_3d()
+		for e: Vector2 in PLANE.fire[pose]:
+			var at: Vector3 = f.node.position + (cam.global_basis.x * (e.x - 0.5) + cam.global_basis.y * (0.5 - e.y)) * float(PLANE.wide) + cam.global_basis.z * 0.5
+			game.fx.flame(at - cam.global_basis.y * 0.42, 1.15 * clampf((f.z + 46.0) / 20.0, 0.2, 1.0), 0.0)
+	if u < 0.0: return
+	if not f.has("near"): f["near"] = minf(_nearest(), game.squad.front - 3.2); f["sent"] = 0; f["down"] = 0
+	var boss: Dictionary = hold.siege.boss
+	if not boss.is_empty(): boss.daze = maxf(boss.daze, 0.2)
+	while f.sent < BOMBS and u >= f.sent * DROP:
+		var i: int = f.sent; f.sent += 1
+		var to := Vector3([-1.7, 1.5, 0.1][i % 3] + hold.rng.randf_range(-0.25, 0.25), 0.2, lerpf(f.near, FAR + 2.0, i / (BOMBS - 1.0)))
+		if not boss.is_empty(): to.z = lerpf(f.near, boss.z + 0.8, minf(1.0, i / 5.0)); if i >= 5: to.x = boss.x + [-0.9, 0.8, 0.0][i % 3]
+		var n := Node3D.new(); add_child(n); var v := _body("bomb", n, 1.0, 0.4, 1); v[1].set_shader_parameter("spin", 0.75 + 0.25 * f.side)
+		_bombs.push_back({"f": f, "node": n, "from": Vector3(clampf(f.x, -2.0, 2.0), f.y - 0.6, minf(f.z, to.z + 3.0)), "to": to, "t": 0.0})
+	if f.down >= BOMBS and hold.ceasefire: hold.ceasefire = false; _sweep(FAR, 99)
+
+var _bombs: Array = []
+func _step_bombs(dt: float) -> void:
+	for i in range(_bombs.size() - 1, -1, -1):
+		var b: Dictionary = _bombs[i]; b.t += dt / SINK
+		var k: float = minf(1.0, b.t)
+		var p: Vector3 = (b.from as Vector3).lerp(b.to, k); p.y = lerpf(b.from.y, b.to.y, k * k)
+		b.node.position = p
+		if k < 1.0: continue
+		b.node.queue_free(); _bombs.remove_at(i); b.f.down += 1
+		hold.bang(p.x, p.z, 2.5, 0.75, 0.8 if b.f.down % 2 == 0 else 1.0); _hit(p.x, p.z, 2.3)
+		for q in 2: game.fx.quad(Vector3(p.x + (q - 0.5) * 1.6, 1.1, p.z - 0.4), 2.2, 1.1, 5, Color("#8f867a"))
+		var boss: Dictionary = hold.siege.boss
+		if boss.is_empty(): _sweep(p.z + 1.4, 8)
+		else: _sweep(FAR, 6); game.horde.by = "plane"; hold.siege.hurt_boss(minf(boss.max * Siege.k("third") / BOMBS, maxf(0.0, boss.hp - boss.max * 0.04)), false); game.horde.by = "gun"
+
+## somebody just ahead of where its fire has come to, or the road there
+func _aim(line: float, s: int) -> Vector3:
+	var h: Horde = game.horde
+	var boss: Dictionary = hold.siege.boss
+	if not boss.is_empty(): return Vector3(boss.x + (s - 0.5) * 1.1, hold.rng.randf_range(0.6, 2.2), boss.z + 0.5)
+	for q in 9:
+		if h.n == 0: break
+		var i: int = hold.rng.randi_range(0, h.n - 1)
+		if h.hp[i] > 0.0 and h.pz[i] < line + 2.0 and h.pz[i] > line - 5.0: return Vector3(h.px[i], 0.4, h.pz[i])
+	return Vector3(clampf((s - 0.5) * 3.0 + hold.rng.randf_range(-1.0, 1.0), -3.0, 3.0), 0.0, clampf(line - hold.rng.randf_range(0.0, 3.0), FAR, 0.0))
+
+## nobody is left standing on this side of the line; a few in every picture, so that it goes through them like a scythe
+func _sweep(line: float, most: int) -> void:
+	var h: Horde = game.horde
+	for i in h.n:
+		if most <= 0: break
+		if h.hp[i] > 0.0 and h.pz[i] > line: h.by = _who(); h.damage(i, 1e6); most -= 1
+	h.by = "gun"
+	for b in hold._brutes: if b.z > line: b.hp = 0.0
 
 var _shots: Array = []           # [from, to, seconds, how long it flies]
 func _step_rounds(dt: float) -> void:
@@ -437,7 +522,7 @@ func _step_rounds(dt: float) -> void:
 		if u >= 1.0:
 			_shots.remove_at(i)
 			var p: Vector3 = s[1]
-			var there: int = _hit(p.x, p.z, 0.6, hold._hp() * 1.15)
+			var there: int = _hit(p.x, p.z, 0.75)
 			if there == 0: game.fx.quad(p + Vector3(0, 0.12, 0.1), 0.55, 0.3, 5, Color("#b8ad9c"))          # it tears up the road
 			game.fx.quad(p + Vector3(0, 0.25 if there == 0 else 0.8, 0.3), 0.5 if there == 0 else 0.75, 0.13, 0, Color("#ffcf7a"))
 			continue
@@ -446,11 +531,11 @@ func _step_rounds(dt: float) -> void:
 		_rounds.aim(at - d * long * 0.5, d * long, 0.17, 1.25)
 	_rounds.finish()
 
-func _hit(x: float, z: float, r: float, damage: float) -> int:
+func _hit(x: float, z: float, r: float) -> int:
 	var h: Horde = game.horde
 	var o := 0
-	for i in h.n: if h.hp[i] > 0.0 and absf(h.px[i] - x) < r + 0.15 * h.size[i] and absf(h.pz[i] - z) < r + 0.3: o += 1
-	hold.hurt(x, z, r, damage, "heli")
+	for i in h.n: if h.hp[i] > 0.0 and absf(h.px[i] - x) < r + 0.15 * h.size[i] and absf(h.pz[i] - z) < r + 0.3: h.by = _who(); h.damage(i, 1e6); o += 1
+	h.by = "gun"
 	if not hold.siege.boss.is_empty() and absf(hold.siege.boss.x - x) < 1.6 and absf(hold.siege.boss.z - z) < 1.8: o += 1
 	return o
 
@@ -458,7 +543,8 @@ var _darts: Array = []           # the gunship's rockets: {f, pod, wait, t, to, 
 const DART := 0.46
 func _rockets_away() -> void:
 	for d in _darts: if d.has("node"): d.node.queue_free()
-	_darts.clear(); _shots.clear()
+	for b in _bombs: b.node.queue_free()
+	_darts.clear(); _shots.clear(); _bombs.clear()
 
 func _step_rockets(dt: float) -> void:
 	for i in range(_darts.size() - 1, -1, -1):
@@ -466,16 +552,15 @@ func _step_rockets(dt: float) -> void:
 		if d.wait > 0.0: d.wait -= dt; continue
 		if not d.has("node"):
 			var n := Node3D.new(); add_child(n)
-			var lean: float = 0.26 * cos(d.f.t * 0.95 + (0.0 if d.f.side > 0 else PI)) * -1.0
-			d["from"] = d.f.node.position + on_heli(PODS[d.pod], 0.84, lean); d["was"] = d.from; d["node"] = n; d["puff"] = 0.0
-			d["sheet"] = _body("flying", n, 0.21, 0.6, 2)[1]; d.f.kick = 1.0
+			d["from"] = d.f.node.position + on_heli(PODS[d.pod], BIG, d.lean); d["was"] = d.from; d["node"] = n; d["puff"] = 0.0
+			d["sheet"] = _body("flying", n, 0.28, 0.6, 2)[1]; d.f.kick = 1.0
 			game.fx.blaze(d.from + Vector3(0, 0.1, 0.4), 0.95); game.fx.quad(d.from + Vector3(0, -0.1, 0.5), 0.9, 0.6, 5, Color("#cfcac2")); game.audio.play("launch")
 		d.t += dt
 		var u: float = clampf(d.t / DART, 0.0, 1.0)
 		var p: Vector3 = (d.from as Vector3).lerp(d.to, pow(u, 1.3)) + Vector3(0, -0.10 * sin(minf(1.0, u * 2.2) * PI), 0)
 		if u >= 1.0:
 			d.node.queue_free(); _darts.remove_at(i)
-			hold._booms.push_back([d.to.x, d.to.z, 1.35, hold._hp() * 2.6, 0.0, "heli"]); continue
+			hold.bang(d.to.x, d.to.z, 1.7, 0.45, 1.0); _hit(d.to.x, d.to.z, 1.6); continue
 		var cam: Camera3D = game.get_viewport().get_camera_3d()
 		var way: Vector3 = p - d.was if p.distance_to(d.was) > 0.01 else Vector3(0, 0.2, -1)
 		var a := cam.global_basis.x.dot(way); var b := cam.global_basis.y.dot(way)

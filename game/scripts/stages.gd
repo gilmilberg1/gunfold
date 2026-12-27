@@ -9,7 +9,7 @@ const WAVES := [4, 4, 4, 5, 5, 5, 5, 6, 6, 6]                      # before Iron
 const HARD := [0.7, 0.6, 1.8, 2.0, 2.2, 2.1, 1.8, 1.9, 1.8, 2.0]  # how much the demons take
 const CROWD := [0.6, 0.65, 0.9, 1.0]                                   # how many come
 const BOSS := [0.2, 0.25, 0.5, 0.5, 0.65, 0.65, 0.7, 0.75, 0.75, 0.8]     # how much of Ironhorn there is
-const GEAR := {"sentry": 2, "shield": 4, "laser": 6}               # what the gates sell, from which stage on
+const GEAR := ["laser", "sentry", "shield"]                          # these are among the choices from the stage of the shop on, and cost nothing there
 const PRICES := {"fire": 250, "fast": 250, "heavy": 250, "bounce": 300, "split": 300, "frost": 300, "bolt": 350, "drum": 350, "mine": 350,
 	"acid": 400, "haunt": 400, "slug": 450, "wall": 450, "saw": 500, "wind": 500}
 static var visit := 0             # a stage that is only looked at, from MORE: nothing of it is kept
@@ -49,7 +49,7 @@ static func cards() -> Array:
 	var o: Array = []
 	var n := now()
 	for s in FIRST: if n >= s: o.push_back(FIRST[s])
-	return o + owned() if n >= SHOP_AT else o
+	return o + GEAR + owned() if n >= SHOP_AT else o
 static func gift() -> String: return FIRST.get(now(), "")         # the card that opens here: every try of this stage starts with it
 static func next_gift() -> int:                                  # the next stage that opens something, or 0
 	for s in FIRST: if s > now(): return s

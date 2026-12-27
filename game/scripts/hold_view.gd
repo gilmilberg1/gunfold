@@ -16,14 +16,27 @@ var _shown_at := 0
 const ROWS := {1: [646.0], 2: [430.0, 830.0], 3: [262.0, 646.0, 1030.0]}
 
 var _pack: TextureRect
-var _pack_n: Label
-## missiles standing ready, beating faster when somebody worth them is near
-func packed(n: int, t: float) -> void:
-	if (n > 0) != _pack.visible: _pack.visible = n > 0
-	if n > 0: _pack_n.text = str(n); _pack.scale = Vector2.ONE * (1.0 + 0.06 * sin(t * 6.0))
+var _dim: TextureRect
+var _coming: Dictionary = {}     # the wave that comes next, above the cards
+## what was won from a barrel and waits for a crowd worth it
+func packed(w: Array, t: float) -> void:
+	var on: bool = not w.is_empty() and float(w[0][2]) > 0.6
+	if on != _pack.visible:
+		_pack.visible = on
+		if on: _pack.texture = Steel.pic(w[0][0])
+	if on: _pack.scale = Vector2.ONE * (1.0 + 0.06 * sin(t * 6.0))
+
+## the edges of the picture go dark while all eyes are on what flies in
+func focus(k: float, allies: HoldAllies) -> void:
+	if (k > 0.0) != _dim.visible: _dim.visible = k > 0.0
+	if k <= 0.0: return
+	_dim.modulate.a = smoothstep(0.0, 1.0, k)
 
 func setup(h) -> void:
 	hold = h
+	var g := Gradient.new(); g.set_color(0, Color(0.01, 0.015, 0.03, 0.0)); g.set_color(1, Color(0.01, 0.015, 0.03, 0.82)); g.set_offset(0, 0.42); g.set_offset(1, 1.0)
+	var gt := GradientTexture2D.new(); gt.gradient = g; gt.fill = GradientTexture2D.FILL_RADIAL; gt.fill_from = Vector2(0.5, 0.52); gt.fill_to = Vector2(1.08, 0.86); gt.width = 64; gt.height = 128
+	_dim = TextureRect.new(); _dim.texture = gt; _dim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _dim.stretch_mode = TextureRect.STRETCH_SCALE; _dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _dim.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.ui.add_child(_dim); h.ui.move_child(_dim, 0); _dim.hide()
 	for i in 5:
 		var at := Vector2(12, 398 + 72 * i)
 		var pic_ := Steel.lay(h.ui, Steel.pic("fire"), at.x + 4, at.y + 4, 56, 56)
@@ -31,13 +44,16 @@ func setup(h) -> void:
 		var pips := []
 		for k in 3: var p := Steel.lay(h.ui, Steel.tex("pip_on"), at.x + 9 + k * 16, at.y + 48, 15, 7); pips.push_back(p)
 		_places_.push_back({"pic": pic_, "frame": frame, "pips": pips})
-	_pack = Steel.lay(h.ui, Steel.pic("rocket"), 0, 0, 76, 76); _pack.anchor_left = 1.0; _pack.anchor_right = 1.0; _pack.offset_left = -92; _pack.offset_right = -16; _pack.offset_top = 402; _pack.offset_bottom = 478; _pack.pivot_offset = Vector2(38, 38)          # missiles that wait
+	_pack = Steel.lay(h.ui, Steel.pic("heli"), 0, 0, 76, 76); _pack.anchor_left = 1.0; _pack.anchor_right = 1.0; _pack.offset_left = -92; _pack.offset_right = -16; _pack.offset_top = 402; _pack.offset_bottom = 478; _pack.pivot_offset = Vector2(38, 38)          # the tank or the gunship, waiting
 	var rim := Steel.lay(_pack, Steel.tex("mini_gold"), -5, -5); rim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; rim.size = Vector2(86, 86)
-	_pack_n = Steel.word(_pack, "", 40, Rect2(-6, 44, 88, 52), Steel.CREAM); _pack.hide()
+	_pack.hide()
 	_whole = Control.new(); _whole.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _whole.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.ui.add_child(_whole)
 	var dim := ColorRect.new(); dim.color = Color(0.015, 0.018, 0.022, 0.78); dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); dim.mouse_filter = Control.MOUSE_FILTER_STOP; _whole.add_child(dim)
 	_page = Steel.page(_whole)
 	_head = Steel.lay(_page, Steel.tex("head_choose"), 90, 100)
+	_coming.word = Steel.word(_page, Words.say("arcade.next"), 24, Rect2(150, 26, 150, 60), Steel.GREY, HORIZONTAL_ALIGNMENT_RIGHT)
+	_coming.pic = Steel.lay(_page, Steel.pic("foe_swarm"), 314, 18, 76, 76)
+	_coming.n = Steel.word(_page, "", 34, Rect2(404, 26, 290, 60), Steel.AMBER, HORIZONTAL_ALIGNMENT_LEFT)
 	for i in 3: _cards.push_back(_make(i))
 	Steel.lay(_page, Steel.tex("panel_held"), 12, 1396)
 	for i in 5: var p := Steel.lay(_page, Steel.pic("fire"), 203 + i * 96, 1439, 66, 66); _held.push_back(p)
@@ -87,6 +103,8 @@ func choose(o: Array) -> void:
 	offer = o; hold.busy = true
 	hold.game.audio.play("ready", 1.0, 2.0)
 	_head.texture = Steel.tex("head_fusion" if hold.FUSE.has(o[0]) else ("head_new" if o.size() == 1 else "head_choose"))
+	var w: Dictionary = hold.siege.coming()
+	_coming.pic.texture = hold.siege.view._foe(w.what); Steel.write(_coming.n, ("%d " % w.n if w.what != "boss" else "") + Words.say(hold.game.world.words + ".foe." + w.what))
 	for i in 3:
 		var c: Dictionary = _cards[i]
 		c.all.visible = i < o.size()

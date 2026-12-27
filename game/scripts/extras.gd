@@ -1,10 +1,9 @@
 class_name Extras
 extends Node3D
 ## The newer power-ups. SLUG, HAUNT and ACID change the shots and the dying, MINE, SAW, WALL and WIND are things on the road;
-## all of them come from the shop. LASER, SENTRY and SHIELD are never on a card: they stand behind the gates and are paid for in men.
+## all of them come from the shop. LASER, SENTRY and SHIELD come with the shop, among the other choices.
 
 const PAID := {"laser": 2, "sentry": 2, "shield": 2}                       # how often each can be bought
-const COST := {"laser": 9, "sentry": 8, "shield": 5}
 const LONG := 30.0
 var hold
 var game
@@ -95,7 +94,7 @@ func _every(u: String, dt: float, secs: float) -> bool:
 func step(dt: float) -> void:
 	var up: Dictionary = hold.up
 	var h: Horde = game.horde
-	var busy: bool = h.n > 0 or not hold.siege.boss.is_empty()
+	var busy: bool = not hold.ceasefire and (h.n > 0 or not hold.siege.boss.is_empty())
 	if up.mine > 0 and busy and _every("mine", dt, 2.6 - 0.6 * up.mine) and _mines.size() < 9: _lay_mine(Vector3(hold.rng.randf_range(-2.7, 2.7), 0, hold.rng.randf_range(-15.0, -6.5)))
 	if up.saw > 0 and busy and _every("saw", dt, 4.6 - 1.0 * up.saw): _throw_saw()
 	if up.wall > 0 and busy and _every("wall", dt, 9.0 - 1.7 * up.wall): _fires.push_back({"z": _thick_z(), "t": 0.0, "puff": 0.0}); game.audio.play("throw", 0.7, 3.0)
@@ -226,7 +225,7 @@ func _step_laser(dt: float, busy: bool) -> void:
 
 ## it goes through everybody, and through whatever else stands on the road
 func _burn(dt: float, busy: bool) -> void:
-	if _on <= 0.0:
+	if _on <= 0.0 or hold.ceasefire:
 		_beam.hide()
 		if busy and _every("laser", dt, pause()): _on = burns(); game.audio.play("beam_on"); game.fx.shake(0.12)
 		return
@@ -292,7 +291,7 @@ func _step_guns(dt: float) -> void:
 		var a := deg_to_rad(g.aim)
 		var along: Vector3 = cam.global_basis.x * sin(a) + cam.global_basis.y * cos(a)
 		g.node.position = Vector3(g.x, 0.0, -4.6) - along * 0.06 * g.kick; g.node.scale = Vector3.ONE * minf(1.0, g.t * 4.0)
-		if g.gun > 0.0 or to == Vector3.INF or absf(off) > 7.0 or g.t < 0.3: continue
+		if g.gun > 0.0 or hold.ceasefire or to == Vector3.INF or absf(off) > 7.0 or g.t < 0.3: continue
 		g.gun = 0.19; g.kick = 1.0; g["left"] = not g.get("left", false)
 		var tip: Vector3 = heart + along * (0.62 + 0.0052 * absf(g.aim)) + cam.global_basis.x * (0.075 if g.left else -0.075) * cos(a)
 		if hold.volley.n < Shots.CAP: hold.volley.shoot(tip.x, 1.75, -5.4, to.x - tip.x, to.z + 5.4, hold.siege.hp() * (0.17 + 0.15 * own.sentry), 1, 0, 0, 0.0, 26.0, 1.0); hold.volley.who[hold.volley.n - 1] = "sentry"

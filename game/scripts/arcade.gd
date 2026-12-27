@@ -17,6 +17,7 @@ var busy := false               # the game waits for a choice; nothing moves
 var acted := false              # the player has found out what to do
 var eye := Vector3(0, 9.0, 11.6)
 var show_z := -14.0
+var ceasefire := false          # the squad holds its fire, and nobody can hurt it
 var rng := RandomNumberGenerator.new()
 var ui: Control
 var volley: Volley               # shots that can do more, for the games that need them

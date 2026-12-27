@@ -164,7 +164,7 @@
    ],
    "men": [
     "SQUAD",
-    "A quarter more men"
+    "More men join the squad"
    ],
    "fast": [
     "RAPID",
@@ -270,7 +270,8 @@
   "dodged": "DODGED",
   "brute_down": "BROKEN!",
   "tank": "TANK!",
-  "heli": "GUNSHIP!",
+  "heli": "AIR STRIKE!",
+  "plane": "AIR STRIKE!",
   "rocket": "YOU AIM IT!",
   "share": "SHARE OF YOUR DAMAGE",
   "fusions": "FUSIONS FOUND: %d OF 6",
@@ -283,8 +284,8 @@
    "almost_try": "Take %s or %s once more",
    "none": "This run had no fusion",
    "none_try": "%s wants %s: together they make %s",
-   "crate": "%d barrels went by unopened",
-   "crate_try": "Stay on one until it breaks: it costs no men",
+   "crate": "The barrel went by unopened",
+   "crate_try": "Stay on it until it breaks: help comes, and it costs no men",
    "slow": "They simply reached you too fast",
    "slow_try": "Try FROST or SQUAD: both buy time",
    "crowd": "The crowd outgrew your guns",
@@ -298,13 +299,14 @@
    "won_card": "The next stage brings a power-up: %s",
    "won_shop": "The shop opens in the next stage",
    "rank_try": "Walk through a soldier gate: stronger men hit harder",
-   "men_try": "The harder side brings more men: dare it earlier",
+   "men_try": "Take SQUAD when a swarm is next: it calls for many men",
    "won_land": "The way is open to %s",
    "won_all": "Every open country is yours. More are coming"
   },
   "names": {
    "tank": "TANK",
-   "heli": "GUNSHIP",
+   "heli": "AIR STRIKE",
+   "plane": "AIR STRIKE",
    "rocket": "MISSILE",
    "laser": "LASER",
    "sentry": "SENTRIES",
@@ -324,12 +326,8 @@
    "boss": "IRONHORN",
    "last": "BOSS"
   },
-  "does": {
-   "laser": "CUTS ALL",
-   "sentry": "2 AUTO GUNS",
-   "shield": "BLOCKS %d HITS"
-  },
-  "price": "PAY %d MEN",
+  "next": "NEXT WAVE",
+   "price": "PAY %d MEN",
   "poor": "NOT ENOUGH MEN",
   "wave_done": "WAVE %d OF %d HELD",
   "standing": "%d MEN STANDING",

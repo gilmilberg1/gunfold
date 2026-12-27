@@ -266,7 +266,7 @@ func _process(real: float) -> void:
 		if clock > 5.0 and hud.hint.visible: hud.hint.hide()
 	ground.begin()
 	street.step(moved)
-	squad.firing = state == "play"
+	squad.firing = state == "play" and not (arcade and arcade.ceasefire)
 	squad.march(pace / float(level.pace) if not arcade else arcade_gait)
 	if state == "title": squad.want_x = sin(time * 0.8) * 0.5
 	var t0 := Time.get_ticks_usec()

@@ -5,20 +5,26 @@ extends Node
 ## few men and thick for many, so that it runs evenly whatever the pictures do.
 
 const RACE := {"london": "ice", "paris": "metal", "rome": "lava"}
-const MANY := {"die": 4, "hit": 4, "break": 3, "boom_s": 4, "boom_m": 4, "boom_l": 3, "clank": 4, "crumple": 3, "sentry": 3, "heligun": 3, "gem": 3, "stomp": 2}
-const BY_RACE := ["die", "hit", "break", "roar"]
-const ONE := ["burst", "tank_shot", "launch", "throw", "flyby", "beam_on", "zap", "shield_hit", "shield_up", "weapon", "join", "man_down", "ready", "tap", "coin", "coins", "win", "lose", "fire1_end", "fire2_end", "fire3_end"]
+const MANY := {"die": 4, "hit": 5, "hit_plate": 5, "hit_giant": 4, "hit_boss": 4, "tin0": 4, "tin1": 4, "tin2": 4, "tear": 3, "plate_break": 3, "growl": 2, "break": 3, "boom_s": 4, "boom_m": 4, "boom_l": 3, "clank": 4, "crumple": 3, "sentry": 3, "heligun": 3, "gem": 3, "stomp": 2}
+const BY_RACE := ["die", "hit", "break", "roar", "growl"]
+const HITS := ["hit", "hit_plate", "hit_giant", "hit_boss", "tin0", "tin1", "tin2"]          # a bullet that hits and does not kill: never more than so many at once, or a crowd would turn into noise
+const GIVE := {"hit": -0.8, "hit_plate": -2.0, "hit_giant": -2.5, "hit_boss": -2.5, "tin0": -2.0, "tin1": -2.0, "tin2": -2.0, "tear": -3.0, "plate_break": -3.0, "growl": -4.0, "jet": -6.0}          # and the rifles make room for them
+const ONE := ["burst", "tank_shot", "launch", "jet", "throw", "flyby", "beam_on", "zap", "shield_hit", "shield_up", "weapon", "join", "man_down", "ready", "tap", "coin", "coins", "win", "lose", "fire1_end", "fire2_end", "fire3_end"]
 const OLD := {"pop": "die", "crate_open": "crumple", "double": "join", "crew_down": "man_down", "tick": "gem", "splat": "stomp", "squish": "hit", "shot": "sentry", "shot_rapid": "sentry", "shot_plasma": "launch", "shot_scatter": "tank_shot"}
-const GAP := {"die": 0.05, "hit": 0.075, "clank": 0.06, "gem": 0.05, "sentry": 0.09, "heligun": 0.10, "boom_s": 0.07, "boom_m": 0.09, "boom_l": 0.2, "break": 0.12, "crumple": 0.1, "man_down": 0.12}
-const LEVEL := {"die": -9.0, "hit": -20.0, "break": 1.0, "boom_s": -8.0, "boom_m": -5.0, "boom_l": -1.0, "clank": -5.0, "crumple": 0.0, "sentry": -14.0, "heligun": -11.0, "gem": -17.0, "stomp": 0.0,
+const GAP := {"die": 0.05, "hit": 0.085, "hit_plate": 0.09, "hit_giant": 0.11, "hit_boss": 0.11, "tin0": 0.09, "tin1": 0.09, "tin2": 0.09, "tear": 0.1, "plate_break": 0.12, "growl": 0.5, "clank": 0.06, "gem": 0.05, "sentry": 0.09, "heligun": 0.10, "boom_s": 0.07, "boom_m": 0.09, "boom_l": 0.2, "break": 0.12, "crumple": 0.1, "man_down": 0.12}
+const LEVEL := {"die": -9.0, "hit": -8.0, "hit_plate": -6.0, "hit_giant": -4.0, "hit_boss": -4.0, "tin0": -7.0, "tin1": -7.0, "tin2": -8.0, "tear": -1.0, "plate_break": -1.0, "growl": 0.0, "jet": 0.0, "break": 1.0, "boom_s": -8.0, "boom_m": -5.0, "boom_l": -1.0, "clank": -5.0, "crumple": 0.0, "sentry": -14.0, "heligun": -11.0, "gem": -17.0, "stomp": 0.0,
 	"burst": -1.0, "tank_shot": -3.0, "launch": -5.0, "throw": -9.0, "flyby": -8.0, "beam_on": -4.0, "zap": -5.0, "shield_hit": 0.0, "shield_up": -6.0, "weapon": -1.0, "join": -5.0, "man_down": -2.0, "ready": -4.0, "tap": -4.0, "coin": -10.0, "coins": -6.0, "win": -2.0, "lose": -2.0, "roar": -3.0,
 	"fire1_end": -8.0, "fire2_end": -7.0, "fire3_end": -6.0}
 const DIPS := {"boom_l": -5.0, "roar": -5.0, "burst": -3.0, "win": -9.0, "lose": -9.0, "break": -2.5}          # the music steps back for them
-const BIG := ["boom_l", "roar", "burst", "break", "win", "lose", "weapon", "join"]          # they have voices of their own, which the small ones can't take
+const BIG := ["jet", "growl", "boom_l", "roar", "burst", "break", "win", "lose", "weapon", "join"]          # they have voices of their own, which the small ones can't take
 var bank := {}
 var voices: Array[AudioStreamPlayer] = []
 var _next := 0
 var _next_big := 0
+var _struck: Array = []     # voices of the hits, and which is next
+var _next_hit := 0
+var _alone := ""
+var _room := 0.0            # how far the rifles have stepped back
 var _when := {}
 var _turn := {}
 var _race := "ice"
@@ -44,14 +50,16 @@ var game
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for b in ["Music", "Sfx"]:
-		if AudioServer.get_bus_index(b) < 0: AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, b); AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	for b in ["Music", "Sfx", "Guns", "Hits"] + (["Mute"] if Pilot.wanted() else []):
+		if AudioServer.get_bus_index(b) < 0: AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, b); AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master" if b in ["Music", "Sfx"] else "Sfx")
 	if AudioServer.get_bus_effect_count(0) == 0: var l := AudioEffectHardLimiter.new(); l.ceiling_db = -0.8; l.release = 0.12; AudioServer.add_bus_effect(0, l)
 	for i in 18: voices.push_back(_player("Sfx"))
-	for i in 2: _gun.push_back(_player("Sfx"))
+	for i in 2: _gun.push_back(_player("Guns"))
+	for i in 5: _struck.push_back(_player("Hits"))
 	for n in ["rotor", "beam"]: _hums[n] = [_player("Sfx"), 0.0, {"rotor": -13.0, "beam": -10.0}[n]]; _hums[n][0].stream = _loop("res://sfx/%s.ogg" % n)
 	for i in 3: _song.push_back(_player("Music"))
 	_far = _player("Music")
+	if Pilot.wanted(): AudioServer.set_bus_mute(AudioServer.get_bus_index("Mute"), true)
 	set_on(int(Arcade.saved("set", "sound_off")) == 0, false); set_tune(int(Arcade.saved("set", "music_off")) == 0, false)          # new names: both are on once, whatever the old switch said
 
 func _player(bus: String) -> AudioStreamPlayer: var v := AudioStreamPlayer.new(); v.bus = bus; add_child(v); return v
@@ -72,6 +80,9 @@ func setup(g) -> void:
 	for a in OS.get_cmdline_user_args():          # for measuring one without the other
 		if a == "--hear=music": set_on(false, false)
 		if a == "--hear=sound": set_tune(false, false)
+		if a in ["--hear=guns", "--hear=hits"]:          # one bus alone, to set it against the other
+			set_tune(false, false); set_on(true, false); _alone = "Guns" if a == "--hear=guns" else "Hits"
+			for v in voices + _gun + _struck + [_hums.rotor[0], _hums.beam[0]]: if v.bus != _alone: v.bus = "Mute"
 		if a == "--hear=both": set_on(true, false); set_tune(true, false)
 
 func set_on(yes: bool, keep := true) -> void:
@@ -94,7 +105,8 @@ func play(name: String, pitch := 1.0, db := 0.0) -> void:
 	_when[name] = _now
 	if log_it: print("SND %d %s %.3f %.2f" % [_frame, name, pitch, db + float(LEVEL.get(name, 0.0))])
 	var v: AudioStreamPlayer
-	if name in BIG: v = voices[_next_big]; _next_big = (_next_big + 1) % 6
+	if name in HITS: v = _struck[_next_hit]; _next_hit = (_next_hit + 1) % 5
+	elif name in BIG: v = voices[_next_big]; _next_big = (_next_big + 1) % 6
 	else: v = voices[6 + _next]; _next = (_next + 1) % 12
 	var all: Array = bank[name]
 	var k: int = int(_turn.get(name, 0)); _turn[name] = (k + 1 + randi() % maxi(1, all.size() - 1)) % all.size()          # never the same one twice running
@@ -102,6 +114,7 @@ func play(name: String, pitch := 1.0, db := 0.0) -> void:
 	v.pitch_scale = pitch * (randf_range(0.96, 1.04) if all.size() > 1 else 1.0)
 	v.volume_db = db + float(LEVEL.get(name, 0.0)) + (randf_range(-1.5, 0.0) if all.size() > 1 else 0.0)
 	v.play()
+	if GIVE.has(name): _room = minf(_room, GIVE[name])
 	if DIPS.has(name): _dip = minf(_dip, DIPS[name])
 
 ## something that goes on as long as it is asked for, frame after frame
@@ -141,12 +154,13 @@ func _guns(dt: float, still: bool) -> void:
 	if _rank != s.rank:
 		_rank = s.rank
 		for k in 2: _gun[k].stream = _loop("res://sfx/fire%d_%s.ogg" % [clampi(_rank, 1, 3), ["few", "many"][k]]); _gun[k].stop()
+	_room = move_toward(_room, 0.0, dt * 22.0)
 	var thick := clampf((s.total() - 4.0) / 14.0, 0.0, 1.0)
 	for k in 2:
 		var p: AudioStreamPlayer = _gun[k]
 		if not p.playing: p.play(randf() * 5.0)
 		var w: float = sqrt(thick if k == 1 else 1.0 - thick)
-		p.volume_db = -12.0 + linear_to_db(maxf(0.0005, _fire * w)) + (1.5 * thick)
+		p.volume_db = -12.0 + linear_to_db(maxf(0.0005, _fire * w)) + (1.5 * thick) + _room + [0.0, 1.4, 3.6][clampi(_rank, 1, 3) - 1]          # the deeper guns of the better soldiers lose more on a small speaker
 		p.pitch_scale = clampf(1.0 + 0.05 * log(float(s.weapon.rate) / 3.4) / log(1.3), 0.95, 1.12) * (0.75 if game._slow > 0.0 else 1.0)
 
 ## the drone is always there; the drums come with the waves and grow with them, the brass with the one at the end

@@ -39,7 +39,7 @@ var link := PackedInt32Array()
 var burn := PackedFloat32Array()       # seconds left on fire, and in frost
 var cold := PackedFloat32Array()
 var armour := PackedFloat32Array()     # what every plain bullet loses on this one's hide
-const BOUGHT := ["tank", "heli", "rocket"]          # what is paid for hardly dents iron: that takes better soldiers
+const BOUGHT := ["tank", "heli", "plane", "rocket"]          # what is paid for hardly dents iron: that takes better soldiers
 const BULLETS := ["gun", "pierce", "bounce", "split", "shatter"]
 var rush := 1.0                        # everyone's speed at once
 var hide := 1.0                         # how much of that armour still counts: better soldiers shoot through it
@@ -64,7 +64,7 @@ var sear := PackedFloat32Array()      # how brightly it still glows where the be
 var daze := PackedFloat32Array()      # seconds a giant still reels after that
 var _rock := false                     # whether anybody here does
 const STONE := 1.7
-const BREAKS := ["tank", "heli", "rocket", "drum", "boom", "laser"]          # what stone doesn't stop
+const BREAKS := ["tank", "heli", "plane", "rocket", "drum", "boom", "laser"]          # what stone doesn't stop
 var kinds: Array = []
 var kind_id := {}
 var near: Array[CrowdMesh] = []
@@ -145,7 +145,7 @@ func damage(i: int, amount: float) -> bool:
 	if game.arcade: dealt[by] = float(dealt.get(by, 0.0)) + minf(amount, hp[i])
 	hp[i] -= amount
 	hit[i] = 1.0
-	if hp[i] > 0.0: game.audio.play("hit")
+	if hp[i] > 0.0 and not by in STEADY: game.audio.play("hit_giant" if size[i] > 1.5 else ("hit_plate" if armour[i] > 0.0 else "hit"))
 	if hp[i] <= 0.0:
 		var what := "armour" if armour[i] > 0.0 else ("giant" if size[i] > 1.5 else "")
 		if what != "" and pz[i] > -40.0 and wrecks.fall(what, px[i], pz[i], size[i] * (1.22 if what == "giant" else 1.0), 0.1 if what == "armour" else phase[i]): pass
@@ -170,7 +170,8 @@ func _react(i: int) -> void:
 		var t := 0 if hp[i] > full[i] * 0.66 else (1 if hp[i] > full[i] * 0.33 else 2)
 		if t > torn[i]:
 			torn[i] = t; kick[i] = side * (1.7 if giant else 1.3); rest[i] = game.time + 0.45
-			if giant: daze[i] = 0.55; game.audio.play("clank", 0.7, -5.0)
+			if giant: daze[i] = 0.55
+			game.audio.play("growl" if giant else "plate_break")
 			game.fx.chip(p, size[i] * 0.8, giant); game.fx.struck(p, size[i] * 1.5)
 			return
 	if game.time < rest[i]: return
