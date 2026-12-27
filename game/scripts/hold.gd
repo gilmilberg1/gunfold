@@ -128,7 +128,7 @@ func begin() -> void:
 	_filled = 0; picks = 0; rage = 1.0; fury = 1.0; rich = 1; seen = 0; caught = 0; _have = 0.0; _debt = 0.0; _big = 0.0; _bolt = 0.0; _roll = 0.0; _rain = 0.0; _charge = 0.0; _spit = 0.0; _shards = 0
 	for u in UPS: up[u] = 0
 	super()
-	quirk = Stages.quirk(Stages.now()); open_ = Stages.cards(); gift = Stages.gift(); coins = 0; view.clear(); allies.clear(); extras.clear(); _cuts.clear()
+	quirk = Stages.quirk(Stages.now()); open_ = Stages.cards(); gift = Stages.gift(); coins = 0; view.clear(); allies.clear(); extras.clear(); _cuts.clear(); if game.street.skywar: game.street.skywar.fresh()
 	if cinders: cinders.clear()
 	volley.clear()
 	_base = game.squad.weapon.duplicate(); _base.rate = 3.4; _base.damage = 0.56; _base.turn = 0.10
@@ -387,6 +387,7 @@ func _break_up(x: float, z: float, size: float, hard: bool) -> void:
 var _cuts := []          # [how many still, x, z, reach, seconds to the next]
 func cut(many: int, x: float, z: float, reach: float) -> void: _cuts.push_back([many, x, z, reach, 0.12])
 func _step_cuts(dt: float) -> void:
+	if game.street.skywar: game.street.skywar.due = 0.85 * float(siege.wave - 1) / maxf(1.0, siege.last - 1.0)
 	var h: Horde = game.horde
 	for k in range(_cuts.size() - 1, -1, -1):
 		var c: Array = _cuts[k]; c[4] -= dt
@@ -402,9 +403,10 @@ func _step_cuts(dt: float) -> void:
 			var was: String = h.by; h.by = "thread"; game.fx.quad(Vector3(h.px[who], 1.5 * h.size[who], h.pz[who] + 0.2), 0.9, 0.16, 3, Color("#ff5a48")); h.damage(who, 99999.0); h.by = was
 
 ## an interceptor has burst a ship over the city: some puppets on the street lose their threads
-func _ship_down() -> void:
-	game.audio.play("boom", 0.62, -9.0)
-	if quirk == "puppet" and not ceasefire and siege.state in ["fight", "boss"]: cut(3, rng.randf_range(-2.0, 2.0), rng.randf_range(-24.0, -12.0), 12.0)
+func _ship_down(big := false) -> void:
+	game.audio.play("boom", 0.62, -4.0 if big else -9.0)
+	if big: game.fx.shake(0.2)
+	if quirk == "puppet" and not ceasefire and siege.state in ["fight", "boss"]: cut(6 if big else 2, rng.randf_range(-2.0, 2.0), rng.randf_range(-24.0, -12.0), 12.0)
 
 var quirk := ""                 # what the creatures of this country do
 
@@ -586,7 +588,8 @@ func won(p: Vector3) -> void:
 	else: for k in 7: bang(p.x + rng.randf_range(-1.8, 1.8), p.z + rng.randf_range(-1.2, 1.2), 2.4, 0.8, 0.7 + 0.1 * k)
 	for i in game.horde.n: game.horde.damage(i, 9999.0)
 	_booms.clear(); _balls.clear()
-	over = "held"; fresh = score > best; coins += 40 + 10 * siege.stage
+	over = "held"; if game.street.skywar: game.street.skywar.fall()
+	fresh = score > best; coins += 40 + 10 * siege.stage
 	Stages.earn(coins)
 	if not Pilot.wanted():
 		if fresh and Stages.visit == 0: _keep("best", id, score)

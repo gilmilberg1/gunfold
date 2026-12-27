@@ -4,7 +4,7 @@
    {"id": "britain", "name": "GREAT BRITAIN", "place": "LONDON", "world": "london", "at": [55.0, -2.6], "trait": "shatter", "hard": [0.45, 0.4, 0.95, 1.3, 1.65, 1.6, 1.35, 1.5, 1.5, 1.6], "crowd": 0.75},
    {"id": "france", "name": "FRANCE", "place": "PARIS", "world": "paris", "at": [46.8, 2.4], "trait": "stone", "hard": [1.15, 1.2, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.3, 1.0], "waves": [5, 5, 5, 5, 6, 6, 6, 6, 6, 6]},
    {"id": "italy", "name": "ITALY", "place": "ROME", "world": "rome", "at": [43.0, 12.4], "trait": "fire", "hard": [1.1, 1.15, 1.15, 1.2, 1.2, 1.25, 1.25, 1.3, 1.3, 1.35], "waves": [5, 5, 5, 6, 6, 6, 6, 6, 6, 6]},
-   {"id": "czechia", "name": "CZECHIA", "place": "PRAGUE", "world": "prague", "at": [49.9, 15.2], "trait": "puppet", "hard": [1.2, 1.2, 1.25, 1.25, 1.3, 1.3, 1.35, 1.35, 1.4, 1.4], "waves": [5, 5, 6, 6, 6, 6, 6, 6, 6, 6]},
+   {"id": "czechia", "name": "CZECHIA", "place": "PRAGUE", "world": "prague", "at": [49.9, 15.2], "trait": "puppet", "hard": [1.1, 1.15, 1.15, 1.15, 1.2, 1.2, 1.2, 1.25, 1.25, 1.3], "waves": [5, 5, 6, 6, 6, 6, 6, 6, 6, 6]},
    {"id": "greece", "name": "GREECE", "place": "ATHENS", "at": [39.4, 21.9]}
   ]},
   {"id": "africa", "name": "AFRICA", "at": [5, 20], "countries": []},

@@ -438,7 +438,7 @@ func _golem(f: Dictionary, dt: float) -> void:
 		if smash and f.blow < at: up = 0.55 * sin(f.blow / at * PI * 0.5)
 		if not f.hit and f.blow >= at:
 			f.hit = true; h.by = "golem"
-			var power: float = hold.siege.giant_hp() * (1.15 if smash else 0.75)
+			var power: float = hold.siege.giant_hp() * (1.5 if smash else 1.0)
 			if smash:
 				var p := Vector3(f.x, 0.0, f.z - 1.7)
 				hold.hurt(p.x, p.z, 2.7, power, "golem"); game.audio.play("boom", 0.8, 0.0); game.audio.play("stomp", 0.7, 3.0); game.fx.shake(0.5); game._punch = maxf(game._punch, 0.55); game._halt = 0.035; Input.vibrate_handheld(30)

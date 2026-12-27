@@ -30,27 +30,22 @@ u=(px-VW/2)/STRETCH+W/2; u=np.where(u<0,-u,u); u=np.where(u>W-1,2*(W-1)-u,u); v=
 o=np.stack([N.map_coordinates(c[...,i],[v,u],order=3,mode='nearest') for i in range(3)]+[N.map_coordinates(city,[v,u],order=1,mode='nearest')],-1).clip(0,1)
 o[...,:3]*=np.where(near,1.,1.)[...,None]
 Image.fromarray((o*255+.5).astype('uint8')).save(O+'/square.webp',quality=90,method=6,alpha_quality=60,exact=True); print('square',os.path.getsize(O+'/square.webp')//1024,'KB')
-# ---- what flies: a ship of dark blades round a red heart, its two halves, a missile, a burning scrap
-S=4; A=Image.new('RGBA',(512,256)); rng=np.random.default_rng(4)
-def ship():
-    w,h=256*S,128*S; im=Image.new('RGBA',(w,h)); dr=ImageDraw.Draw(im)
-    for side in(-1,1):
-        for k,(ang,ln,wd) in enumerate([(-9,.66,10),(10,.60,10),(-5,.88,11),(6,.80,11),(0,1.0,13)] if side<0 else [(-14,.50,12),(13,.46,12),(-7,.62,13),(6,.60,13),(-1,.70,14)]):          # long blades before, short thick ones behind
-            a=np.radians(ang); L=122*S*ln; p=[]
-            for q in np.linspace(0,1,24): r=wd*S*np.sin(np.pi*min(1,(q*.86+.14)))**.6*(1-q*.35); p.append((q*L,r))
-            pts=[(x,-r) for x,r in p]+[(x,r*.8) for x,r in p[::-1]]; R=lambda x,y:(w/2+side*(x*np.cos(a)-y*np.sin(a)),h/2+x*np.sin(a)+y*np.cos(a)-x*x/L*.02)
-            b=20+k*6; dr.polygon([R(*q) for q in pts],fill=(b,b+3,b+12,255)); dr.line([R(x,-r) for x,r in p],fill=(82,86,104,255),width=S); dr.line([R(x,r*.1) for x,r in p[2:-3]],fill=(14,14,22,255),width=int(1.2*S))
-            for q in(.35,.55,.75): x,r=p[int(q*23)]; dr.line([R(x,-r*.8),R(x+3*S,r*.6)],fill=(70,34,44,255),width=S)
-    dr.ellipse([w/2-26*S,h/2-15*S,w/2+26*S,h/2+13*S],fill=(34,33,44,255))
-    for e in range(9): q=e/9; dr.ellipse([w/2-(24-e*2)*S,h/2-(14-e*1.1)*S,w/2+(24-e*2)*S,h/2+(8-e*1.2)*S],fill=tuple(int(34+q*44+z) for z in(0,2,12))+(255,))
-    for x_ in(-15,-8,8,15): dr.line([w/2+x_*S,h/2-10*S,w/2+x_*.8*S,h/2+10*S],fill=(18,18,26,255),width=int(1.2*S))
-    gl=Image.new('RGBA',(w,h)); gd=ImageDraw.Draw(gl); gd.ellipse([w/2-13*S,h/2-5*S,w/2+13*S,h/2+6*S],fill=(255,58,40,255)); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(5*S))); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(S))); ImageDraw.Draw(im).ellipse([w/2-7*S,h/2-2*S,w/2+7*S,h/2+3*S],fill=(255,214,190,255))
-    return im.resize((256,128),Image.LANCZOS)
-sh=ship(); A.paste(sh,(0,0))
-torn=np.asarray(sh).copy(); xx=np.arange(256)[None,:]; edge=150+10*np.sin(np.arange(128)*.32)+rng.normal(0,3,128); k=xx<edge[:,None]; e=np.clip(1-np.abs(xx-edge[:,None])/10,0,1)*k; torn[...,:3]=np.clip(torn[...,:3]+e[...,None]*np.array([255,120,20]),0,255); torn[...,3]=torn[...,3]*k; A.paste(Image.fromarray(torn),(256,0))
-m=Image.new('RGBA',(64*S,64*S)); q=ImageDraw.Draw(m); q.polygon([(32*S,2*S),(36*S,14*S),(36*S,54*S),(28*S,54*S),(28*S,14*S)],fill=(196,200,210,255)); q.rectangle([34*S,14*S,36*S,54*S],fill=(255,190,120,255)); q.polygon([(28*S,42*S),(22*S,58*S),(28*S,54*S)],fill=(120,124,136,255)); q.polygon([(36*S,42*S),(42*S,58*S),(36*S,54*S)],fill=(200,150,110,255)); A.paste(m.resize((64,64),Image.LANCZOS),(0,128))
+# ---- what flies, from his sheet of ships: the mothership whole and hit, a fighter whole and in two burning halves; and a missile, scraps, smoke, a glow
+p=np.asarray(Image.open(f'{F}/prague_ships.jpg').convert('RGB')).astype(np.float32)/255; al=np.clip(1-(np.minimum(p[...,0],p[...,2])-p[...,1]-.14)/.5,0,1); q=(p-(1-al[...,None])*np.array([.99,.02,.98]))/np.maximum(al[...,None],.1); q[...,2]=np.minimum(q[...,2],q[...,1]*1.04+.03); al=np.clip((al-.35)/.5,0,1)
+yy,xx=np.mgrid[:864,:1152].astype(np.float32)
+for x,y in((201,156),(377,156),(115,163),(477,163),(680,162),(1046,163)):          # the glints on its seam were four-pointed: round now
+    r=np.hypot(xx-x,yy-y); z=np.s_[y-24:y+24,x-24:x+24]; k=np.clip((17-r[z])/5,0,1)[...,None]; b=np.stack([N.median_filter(q[...,i][z],21) for i in range(3)],-1); q[z]=q[z]*(1-k)+b*k; q[z]=np.clip(q[z]+np.exp(-(r[z]/7)**2)[...,None]*np.array([1.,.20,.14])+np.exp(-(r[z]/3)**2)[...,None]*np.array([.2,.6,.5]),0,1)
+P=np.dstack([q,al]).clip(0,1); A=Image.new('RGBA',(1024,640)); rng=np.random.default_rng(4)
+def lay(x0,y0,x1,y1,at,size,keep=None):
+    c=P[y0:y1,x0:x1].copy()
+    if keep is not None: c[...,3]*=keep(xx[y0:y1,x0:x1],yy[y0:y1,x0:x1])
+    im=Image.fromarray((np.dstack([c[...,:3]*c[...,3:],c[...,3]])*255+.5).astype('uint8')).resize(size,Image.LANCZOS); a=np.asarray(im).astype(np.float32); a[...,:3]=np.where(a[...,3:]>0,a[...,:3]*255/np.maximum(a[...,3:],1),0); A.paste(Image.fromarray(a.clip(0,255).astype('uint8')),at)
+lay(32,90,544,410,(0,0),(512,320)); lay(608,90,1120,410,(512,0),(512,320))
+lay(70,520,518,800,(0,320),(256,160)); cutl=lambda x,y: np.clip(((862+(y-650)*.55)-x)/6,0,1)
+lay(646,520,1094,800,(256,320),(256,160),cutl); lay(646,520,1094,800,(512,320),(256,160),lambda x,y:1-cutl(x,y))
+S=4; m=Image.new('RGBA',(64*S,64*S)); d=ImageDraw.Draw(m); d.polygon([(32*S,2*S),(36*S,14*S),(36*S,54*S),(28*S,54*S),(28*S,14*S)],fill=(196,200,210,255)); d.rectangle([34*S,14*S,36*S,54*S],fill=(255,190,120,255)); d.polygon([(28*S,42*S),(22*S,58*S),(28*S,54*S)],fill=(120,124,136,255)); d.polygon([(36*S,42*S),(42*S,58*S),(36*S,54*S)],fill=(200,150,110,255)); A.paste(m.resize((64,64),Image.LANCZOS),(0,480))
 for j in range(3):
-    m=Image.new('RGBA',(64*S,64*S)); q=ImageDraw.Draw(m); n=7; r=[rng.uniform(9,24)*S for _ in range(n)]; q.polygon([(32*S+r[i]*np.cos(i*6.283/n)*1.3,32*S+r[i]*np.sin(i*6.283/n)*.7) for i in range(n)],fill=(34,32,40,255),outline=(255,150,60,255),width=2*S); A.paste(m.resize((64,64),Image.LANCZOS),(64+64*j,128))
+    m=Image.new('RGBA',(64*S,64*S)); d=ImageDraw.Draw(m); n=7; r=[rng.uniform(10,24)*S for _ in range(n)]; d.polygon([(32*S+r[i]*np.cos(i*6.283/n)*1.3,32*S+r[i]*np.sin(i*6.283/n)*.7) for i in range(n)],fill=(168,156,136,255),outline=(255,140,50,255),width=3*S); A.paste(m.resize((64,64),Image.LANCZOS),(64+64*j,480))
 yy,xx=np.mgrid[:128,:128]/63.5-1; r=np.hypot(yy,xx)
-puff=np.zeros((128,128,4)); no=sum(N.gaussian_filter(rng.normal(size=(128,128)),q)*q*w for q,w in((14,.5),(6,.5),(3,.35))); no/=np.abs(no).max(); puff[...,:3]=.80+.20*np.clip(-yy+no,-1,1)[...,None]*.7; puff[...,3]=np.clip((.74-r+no*.30)/.40,0,1)**1.3; A.paste(Image.fromarray((puff.clip(0,1)*255).astype('uint8')),(256,128))
-glow=np.zeros((128,128,4)); glow[...,:3]=1; glow[...,3]=np.clip(np.exp(-(r/.33)**2)+.35*np.clip(1-r,0,1)**2,0,1)*np.clip((1-r)*6,0,1); A.paste(Image.fromarray((glow*255).astype('uint8')),(384,128)); A.save(O+'/skywar.png')
+puff=np.zeros((128,128,4)); no=sum(N.gaussian_filter(rng.normal(size=(128,128)),q)*q*w for q,w in((14,.5),(6,.5),(3,.35))); no/=np.abs(no).max(); puff[...,:3]=.80+.20*np.clip(-yy+no,-1,1)[...,None]*.7; puff[...,3]=np.clip((.74-r+no*.30)/.40,0,1)**1.3; A.paste(Image.fromarray((puff.clip(0,1)*255).astype('uint8')),(256,480))
+glow=np.zeros((128,128,4)); glow[...,:3]=1; glow[...,3]=np.clip(np.exp(-(r/.33)**2)+.35*np.clip(1-r,0,1)**2,0,1)*np.clip((1-r)*6,0,1); A.paste(Image.fromarray((glow*255).astype('uint8')),(384,480)); A.save(O+'/skywar.png')

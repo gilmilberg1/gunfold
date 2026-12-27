@@ -177,7 +177,7 @@ func ending() -> void:
 	Steel.write(_w.why, String(why[0]).to_upper()); Steel.write(_w.try, why[1])
 	var s := a.shares(true)
 	var all: Array = a.kept.duplicate()
-	for v in ["tank", "golem", "heli", "plane", "rocket", "laser", "sentry", "gun"]: if float(s.get(v, 0.0)) > 0.005: all.push_back(v)
+	for v in ["tank", "golem", "heli", "plane", "rocket", "laser", "sentry", "gun"]: if float(s.get(v, 0.0)) > 0.005 and not v in all: all.push_back(v)
 	all = all.filter(func(u): return not u in ["frost", "men", "wind", "fast", "heavy", "fan"])
 	all.sort_custom(func(p, q): return float(s.get(p, 0.0)) > float(s.get(q, 0.0)))
 	var top := maxf(0.01, float(s.get(all[0], 0.0))) if not all.is_empty() else 1.0
