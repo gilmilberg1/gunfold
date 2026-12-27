@@ -1,18 +1,14 @@
 Standby Time mSec: 3000
-Output thread 0x76d5a8288930, name AudioOut_D, tid 511, type 0 (MIXER):
+Output thread 0x7be43e9ef930, name AudioOut_D, tid 502, type 0 (MIXER):
   Standby: no
-  Total writes: 2295
+  Total writes: 13477
   Standby delay ns=3000000000
   1 Tracks of which 1 are active
     Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
-Output thread 0x76d5a8213930, name AudioOut_15, tid 513, type 0 (MIXER):
+Output thread 0x7be43e905930, name AudioOut_15, tid 504, type 0 (MIXER):
   Standby: yes
   Total writes: 0
   Standby delay ns=3000000000
--   Standby: no
--   No active record clients
--   Standby: no
--   No active record clients
-standby n=4 ave=0.428146 std=0.493619 min=0.020449 max=1.02113
-standby n=2 ave=0.011706 std=0.00225143 min=0.010114 max=0.013298
-12-27 17:45:20.311  4650  4681 I godot   : HEARD loudest of 10 s: all -3.5 dB, music -4.4 dB, sound -12.0 dB, driver Android, mix 44100 Hz, latency 0 ms
+standby n=6 ave=0.177457 std=0.241779 min=0.011405 max=0.652999
+standby n=7 ave=0.136077 std=0.105117 min=0.012439 max=0.318269
+retired [ { StreamOutHalHidl::getLatency scheduled 18:21:07.710 deadline  tid 1058 } { StreamOutHalHidl::getLatency scheduled 18:21:07.711 deadline  tid 1058 } { IAudioFlinger::createTrack scheduled 18:21:07.709 deadline :10.709 tid 1058 } { IAudioFlinger::acquireAudioSessionId scheduled 18:21:07.712 deadline :10.712 tid 1058 } { IAudioFlinger::newAudioUniqueId scheduled 18:21:07.712 deadline :10.712 tid 1058 } { StreamOutHalHidl::getLatency scheduled 18:21:07.713 deadline  tid 502 } { StreamOutHalHidl::getLatency scheduled 18:21:07.713 deadline  tid 504 } { IAudioFlinger::registerClient scheduled 18:21:07.713 deadline :10.713 tid 1058 } { StreamOutHalHidl::updateSourceMetadata scheduled 18:21:07.718 deadline  tid 502 } { StreamOutHalHidl::updateSourceMetadata scheduled 18:21:07.744 deadline  tid 502 } { IAudioPolicyService::isStreamActive scheduled 18:22:07.723 deadline :10.723 tid 1058 } { StreamOutHalHidl::dump scheduled 18:22:09.968 deadline  tid 1058 } { StreamOutHalHidl::dump scheduled 18:22:09.968 deadline  tid 1058 } { DeviceHalHidl::dump scheduled 18:22:09.968 deadline  tid 1058 } { DeviceHalHidl::dump scheduled 18:22:09.968 deadline  tid 1058 } { DeviceHalHidl::dump scheduled 18:22:09.968 deadline  tid 1058 } ]
