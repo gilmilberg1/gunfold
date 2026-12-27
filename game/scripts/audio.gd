@@ -4,7 +4,7 @@ extends Node
 ## Two switches of the player's own, MUSIC and SOUND. The squad's fire is not made of single shots but of an endless stream for each rank, thin for a
 ## few men and thick for many, so that it runs evenly whatever the pictures do.
 
-const RACE := {"london": "ice", "paris": "metal", "rome": "lava"}
+const RACE := {"london": "ice", "paris": "metal", "rome": "lava", "prague": "shell"}
 const MANY := {"die": 4, "hit": 5, "hit_plate": 5, "hit_giant": 4, "hit_boss": 4, "tin0": 4, "tin1": 4, "tin2": 4, "tear": 3, "plate_break": 3, "growl": 2, "break": 3, "boom_s": 4, "boom_m": 4, "boom_l": 3, "bomb": 3, "clank": 4, "crumple": 3, "sentry": 3, "heligun": 3, "gem": 3, "stomp": 2}
 const BY_RACE := ["die", "hit", "break", "roar", "growl"]
 const HITS := ["hit", "hit_plate", "hit_giant", "hit_boss", "tin0", "tin1", "tin2"]          # a bullet that hits and does not kill: never more than so many at once, or a crowd would turn into noise

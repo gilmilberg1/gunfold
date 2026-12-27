@@ -844,7 +844,7 @@ func _greed(a: Dictionary, h: Horde) -> float:
 	if how == "never": return 0.0
 	var close := 0
 	for i in h.n: if h.pz[i] > -9.0: close += (4 if h.size[i] > 1.5 else 1)
-	return clampf(9.0 - 1.1 * close, 0.0, 9.0) * (1.0 if a.kind == "tank" else 1.5)
+	return clampf(9.0 - 1.1 * close, 0.0, 9.0) * (1.0 if a.kind in ["tank", "golem"] else 1.5)
 
 func _pick(o: Array) -> String:
 	if _wish.is_empty():

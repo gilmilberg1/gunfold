@@ -18,7 +18,8 @@ const PODS := [Vector2(0.056, 0.40), Vector2(0.939, 0.40)]
 const GUNS := [Vector2(0.193, 0.44), Vector2(0.807, 0.44)]
 const DRUM := ["res://worlds/storm/prize/barrels.png", 2.77, 2.77, 0.457]          # gil's barrel, twelve pictures: six standing, ever more hurt, and six of its bursting
 const LID := 2.06
-const STAY := {"tank": 4.4, "heli": 5.0, "plane": 4.0, "rocket": -3.0}
+const GOLEM := "res://worlds/prague/golem.png"          # four by two pictures: three of a run, fists up, smash, sweep, standing
+const STAY := {"tank": 4.4, "golem": 4.8, "heli": 5.0, "plane": 4.0, "rocket": -3.0}
 const AIM_R := 3.9
 const LOCK := 1.35               # until then the mark follows, sideways the squad and lengthwise the nearest crowd ahead of it; after that it is on its way
 const FALL := 0.45
@@ -104,6 +105,9 @@ func _body(kind: String, parent: Node3D, k: float, nudge: float, order: int) -> 
 		var w: float = float(PLANE.wide) if kind == "plane" else 2.0
 		var b: MeshInstance3D = game.props._picture([PLANE.sheet if kind == "plane" else PLANE.bomb, w, w], m, _pose(0) if kind == "plane" else Rect2(0, 0, 1, 1)); m.set_shader_parameter("fog_max", 0.35 * float(game.world.fog_max)); b.scale = Vector3.ONE * k; parent.add_child(b)
 		return [b, m]
+	if kind == "golem":
+		var c: Dictionary = game.world.creatures.golem
+		var o_: MeshInstance3D = game.props._picture([GOLEM, c.extent[0], c.extent[1], float(c.foot) - 0.5], m, Rect2(0.5, 0.5, 0.25, 0.5)); o_.scale = Vector3.ONE * k; parent.add_child(o_); return [o_, m]
 	var p: MeshInstance3D = game.props._picture(WHAT[kind], m); p.scale = Vector3.ONE * k; parent.add_child(p)
 	var o := [p, m]
 	if kind == "heli":
@@ -132,7 +136,7 @@ func roll(kind: String, effort: float) -> void:
 	node.add_child(drum(game, m))
 	var top := Node3D.new(); node.add_child(top); top.position = Vector3(0, LID + {"heli": 0.75, "plane": 0.95}.get(kind, 0.0), 0)
 	var sheets := [m]; var rotor = null
-	var v := _body(kind, top, {"tank": 0.60, "heli": 0.62, "plane": 0.50, "rocket": 0.80}[kind], 1.3, -1); sheets.push_back(v[1])
+	var v := _body(kind, top, {"tank": 0.60, "golem": 0.70, "heli": 0.62, "plane": 0.50, "rocket": 0.80}[kind], 1.3, -1); sheets.push_back(v[1])
 	if v.size() > 2: rotor = v[2]
 	var l := _badge(""); node.add_child(l)
 	var hp: float = _strength() * effort
@@ -180,8 +184,9 @@ func step(dt: float) -> void:
 			c.node.queue_free(); crates.remove_at(i)
 	for i in range(friends.size() - 1, -1, -1):
 		var f: Dictionary = friends[i]
-		if not (nobody and f.kind == "tank" and f.t > 1.5 and f.t < float(STAY[f.kind]) - 1.0): f.t += dt          # between two waves the clock of a helper stands still
+		if not (nobody and f.kind in ["tank", "golem"] and f.t > 1.5 and f.t < float(STAY[f.kind]) - 1.0): f.t += dt          # between two waves the clock of a helper stands still
 		if f.kind == "tank": _tank(f, dt)
+		elif f.kind == "golem": _golem(f, dt)
 		elif f.kind == "rocket": _rocket(f, dt)
 		elif f.kind == "plane": _plane(f, dt)
 		else: _heli(f, dt)
@@ -205,7 +210,7 @@ func _crowded(kind: String) -> bool:
 	var h: Horde = game.horde
 	var o := 0
 	for i in h.n: if h.hp[i] > 0.0 and h.pz[i] > -31.0: o += 6 if h.size[i] > 1.5 else (3 if h.armour[i] > 0.0 else 1)
-	var want: float = 10.0 if kind == "tank" else (clampf(0.42 * hold.siege.plan.get("n", 40), 20.0, 80.0) if float(waiting[0][2]) < 7.0 else 20.0)
+	var want: float = 10.0 if kind in ["tank", "golem"] else (clampf(0.42 * hold.siege.plan.get("n", 40), 20.0, 80.0) if float(waiting[0][2]) < 7.0 else 20.0)
 	return o >= want or (hold.siege._queue.is_empty() and o >= 5)
 
 func _come(dt: float) -> void:
@@ -214,12 +219,15 @@ func _come(dt: float) -> void:
 	if w[2] < 0.35 or not _crowded(w[0]) or not friends.is_empty(): return
 	waiting.pop_front(); game.perf.mark("enter-" + w[0])
 	var node := Node3D.new(); add_child(node)
-	var v := _body(w[0], node, BIG if w[0] == "heli" else 1.0, 0.0, -1 if w[0] == "tank" else 1)
+	var v := _body(w[0], node, BIG if w[0] == "heli" else 1.0, 0.0, -1 if w[0] in ["tank", "golem"] else 1)
 	var f := {"kind": w[0], "x": w[1] * 2.2, "z": 5.0, "y": 0.0, "t": 0.0, "gun": 0.75, "big": 0.0, "node": node, "sheet": v[1], "kick": 0.0, "side": w[1], "line": 0.0}
 	if v.size() > 2: f["rotor"] = v[2]
 	node.position = Vector3(f.x, 0, 9.0); friends.push_back(f)
 	Input.vibrate_handheld(60)
-	if w[0] == "tank": game._slow = 0.3; game._punch = 1.0; game.fx.shake(0.3); return
+	if w[0] in ["tank", "golem"]:
+		game._slow = 0.3; game._punch = 1.0; game.fx.shake(0.3)
+		if w[0] == "golem": game.audio.play("roar", 0.72, 0.0)
+		return
 	hold.ceasefire = true; game._slow = 0.35; game.fx.calm(); game.hud.hush()          # nothing red to dodge now, and nobody is told to
 	if w[0] == "plane": node.hide(); game.audio.play("jet")
 	for b in hold._balls: game.fx.quad(b.from.lerp(b.to, clampf(b.t / b.life, 0.0, 1.0)) + Vector3(0, 1.5, 0), 1.2, 0.3, 6, Color.WHITE)
@@ -392,6 +400,71 @@ func _tank(f: Dictionary, dt: float) -> void:
 		game.fx.quad(from, 1.7, 0.22, 6, Color.WHITE); game.fx.quad(from, 2.6, 0.16, 3, Color("#ffb04a"))
 		for q in 4: game.fx.quad(from.lerp(at + Vector3(0, 0.8, 0), 0.25 + 0.2 * q), 0.5, 0.12, 0, Color("#ffd27a"))
 		hold.bang(at.x, at.z, 2.3, 0.6, 0.85); hold.hurt(at.x, at.z, 1.7, hold.siege.giant_hp() * 0.7, "tank")
+
+## the Golem: he runs up beside the squad, meets the crowd and beats it down with his fists, smash and sweep by turns, and in the end runs right through it.
+## Only three pictures of his run are drawn; for the other foot the same three are turned over, so his shoulders swing with every step
+const REACH := 3.0
+func _golem(f: Dictionary, dt: float) -> void:
+	var stay: float = STAY.golem; var h: Horde = game.horde; var boss: Dictionary = hold.siege.boss; var was: float = f.z
+	if not f.has("blow"): f.merge({"blow": -1.0, "next": 0.75, "turn": 0, "run": 0.0, "foot": 0, "hit": true})
+	var front := -20.0          # where the nearest of them is
+	var zs := PackedFloat32Array(); for i in h.n: if h.hp[i] > 0.0: zs.push_back(h.pz[i])
+	if not zs.is_empty(): zs.sort(); front = maxf(front, zs[zs.size() - mini(zs.size(), 7)])          # where they are thick, not the first who has run ahead
+	if not boss.is_empty(): front = maxf(front, boss.z + 1.2)
+	var going: bool = f.t >= stay
+	if going: f.z -= dt * minf(15.0, 5.0 + 9.0 * (f.t - stay))
+	elif f.blow < 0.0: f.z = move_toward(f.z, clampf(front + 1.9, -19.0, -5.0), dt * (9.5 if f.t < 1.0 else 6.0)); f.x = move_toward(f.x, clampf(_heart(f.z).x if f.t > 0.8 else float(f.side) * 1.7, -2.2, 2.2), dt * 2.6)
+	for i in h.n:                      # nobody gets past him on his side
+		if absf(h.px[i] - f.x) < 1.2 and h.pz[i] > f.z - 1.6 and h.pz[i] < f.z + 0.8 and h.hp[i] > 0.0:
+			h.by = "golem"; h.damage(i, 1e5 if going else hold.siege.giant_hp() * 0.7 * dt); h.by = "gun"; h.pz[i] = minf(h.pz[i], f.z - 1.3)
+	for b in hold._brutes:
+		if b.hp > 0.0 and absf(b.x - f.x) < 1.7 and b.z > f.z - 3.0 and b.z < f.z + 1.0: b.hp = 0.0
+	var part := 6; var over := false; var up := 0.0
+	if f.blow < 0.0:
+		f.next -= dt
+		var pace: float = absf(f.z - was) / maxf(dt, 0.001)
+		if pace > 0.6:
+			f.run += dt * clampf(pace * 0.21, 1.1, 2.2)
+			var step := fposmod(f.run, 1.0) * 6.0; part = int(step) % 3; over = step >= 3.0; up = 0.17 * absf(sin(step / 3.0 * PI))
+			if int(step) / 3 != f.foot:          # a foot comes down
+				f.foot = int(step) / 3; game.audio.play("stomp", 0.85, 1.0); game.fx.shake(0.13)
+				for s: float in [-0.5, 0.2]: game.fx.quad(Vector3(f.x + (0.35 if over else -0.35) + s, 0.15, f.z + 0.5), 1.1, 0.34, 5, Color("#8d7a66"))
+		if f.next <= 0.0 and not going and front > f.z - REACH - 1.2: f.blow = 0.0; f.hit = false
+	if f.blow >= 0.0:
+		f.blow += dt
+		var smash: bool = f.turn % 2 == 0; var at: float = 0.30 if smash else 0.14
+		over = f.turn % 4 >= 2
+		part = (3 if f.blow < at else 4) if smash else (1 if f.blow < at else 5)
+		if smash and f.blow < at: up = 0.55 * sin(f.blow / at * PI * 0.5)
+		if not f.hit and f.blow >= at:
+			f.hit = true; h.by = "golem"
+			var power: float = hold.siege.giant_hp() * (1.15 if smash else 0.75)
+			if smash:
+				var p := Vector3(f.x, 0.0, f.z - 1.7)
+				hold.hurt(p.x, p.z, 2.7, power, "golem"); game.audio.play("boom", 0.8, 0.0); game.audio.play("stomp", 0.7, 3.0); game.fx.shake(0.5); game._punch = maxf(game._punch, 0.55); game._halt = 0.035; Input.vibrate_handheld(30)
+				game.fx.quad(p + Vector3(0, 0.12, 0), 2.9, 0.30, 4, Color("#ffc861")); game.fx.quad(p + Vector3(0, 0.4, -0.6), 1.7, 0.12, 3, Color("#ffb95a"))
+				for k in 7: var a := k * TAU / 7.0 + 0.3; game.fx.quad(p + Vector3(cos(a) * 1.5, 0.35, sin(a) * 0.9), 1.7, 0.5, 5, Color("#9a8670"))
+				for k in 3: game.fx.chip(p + Vector3(k - 1.0, 0.5, 0.2), 0.7, true)
+			else:
+				for i in h.n:
+					if h.hp[i] > 0.0 and absf(h.px[i] - f.x) < 3.2 and h.pz[i] < f.z + 0.4 and h.pz[i] > f.z - 3.2: h.damage(i, power); h.kick[i] = 1.6 * (-1.0 if over else 1.0)
+				game.audio.play("throw", 0.75, 3.0); game.audio.play("hit_giant", 0.8, 4.0); game.fx.shake(0.3); game.fx.quad(Vector3(f.x + (-1.3 if over else 1.3), 1.3, f.z - 0.9), 2.8, 0.16, 3, Color("#ffdf9a"))
+			h.by = "gun"
+			if not boss.is_empty() and boss.z > f.z - 5.0: h.by = "golem"; hold.siege.hurt_boss(minf(power, maxf(0.0, boss.hp - boss.max * 0.04)), false); boss.kick = 0.8 * (-1.0 if over else 1.0); h.by = "gun"
+		if f.blow > at + (0.34 if smash else 0.26): f.blow = -1.0; f.turn += 1; f.next = 0.10
+	if part != f.get("was", -1) or over != f.get("over", false):
+		f["was"] = part; f["over"] = over
+		var u := (part % 4) * 0.25; var v := (part / 4) * 0.5
+		f.sheet.set_shader_parameter("part", Vector4(u + 0.25 if over else u, v, -0.25 if over else 0.25, 0.5))
+	f.node.position = Vector3(f.x, up, f.z)
+	game.ground.put(f.x, 0.02, f.z, 2.9 - up, 1.0, 0.0, 0.0, 0.0, 0.0, 0.72)
+
+## the middle of whoever is within his arms' reach, or straight ahead
+func _heart(z: float) -> Vector3:
+	var h: Horde = game.horde; var sum := 0.0; var n := 0
+	if not hold.siege.boss.is_empty() and hold.siege.boss.z > z - 7.0: return Vector3(hold.siege.boss.x, 0, 0)
+	for i in h.n: if h.hp[i] > 0.0 and h.pz[i] > z - 6.0: sum += h.px[i]; n += 1
+	return Vector3(sum / maxi(n, 1), 0, 0)
 
 const BIG := 1.05                # how large the gunship is when it has the bridge to itself
 const IN := 1.0                  # seconds until it opens fire

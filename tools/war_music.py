@@ -61,6 +61,7 @@ CITY={
  'london':dict(bpm=76,root=26,fifth=33,moves=[(0,0),(0,1),(-4,0),(-2,-1)],dark=640,hf=52,pat=[['S.......s.s.S...','S.......s.....s.'],['....s.....S...s.','....s.s...S.S.s.'],['..............ss','............ssss']],df=[54,88,128],notes=[50,50,53,50,50,51,50,None],bm=(0,0,-4,-2),br=1500,chords=[(38,45,50,53),(38,44,50,53),(34,41,46,53),(36,43,48,51)],stab=[0,3,6],bell=True),
  # living metal: anvils and a machine's step
  'paris':dict(bpm=84,root=25,fifth=32,moves=[(0,0),(1,0),(0,1),(-2,0)],dark=760,hf=56,pat=[['S...s.S...s.S.s.','S...s.S...S.s...'],['..s...s...s...s.','..s.s.s...s.s.s.'],['........S.......','........S.....ss']],df=[57,96,150],notes=[49,None,49,50,49,None,56,55],bm=(0,1,0,-2),br=1900,chords=[(37,44,49,52),(38,45,50,53),(37,44,49,56),(35,42,47,50)],stab=[0,2,3,6],iron=True),
+ 'prague':dict(bpm=80,root=29,fifth=36,moves=[(0,0),(-1,0),(-1,1),(-4,0)],dark=680,hf=54,pat=[['S....s..S..s....','S....s..S..s..s.'],['..s..S....s..S..','..s..S.s..s..S.s'],['.......s......s.','.......s....s.ss']],df=[52,92,140],notes=[53,None,53,54,53,None,49,48],bm=(0,-1,-1,-4),br=1600,chords=[(41,48,53,56),(40,47,52,56),(40,46,52,55),(37,44,49,53)],stab=[0,3,5],box=True),          # puppets: a limping step, and a music box that has lost its tune
  # lava: skins, close and fast
  'rome':dict(bpm=92,root=28,fifth=35,moves=[(0,0),(0,0),(1,0),(-2,-2)],dark=700,hf=50,pat=[['S..s..S.S..s..s.','S..s..S.S.s.S.ss'],['s.s.S.s.s.s.S.s.','s.s.S.s.s.ssS.s.'],['......s.......S.','..s...s...s.S.S.']],df=[50,82,118],notes=[52,52,53,52,52,None,55,53],bm=(0,0,1,-2),br=1700,chords=[(40,47,52,55),(40,47,52,56),(41,48,53,57),(38,45,50,54)],stab=[0,3,4,6])}
 def city(id):
@@ -69,6 +70,12 @@ def city(id):
     for b in range(0,64,16): s.put(b+15.,crash(2.2)[::-1][-int(1.0*s.B*SR):]*.16,.6)          # a breath drawn before every fourth bar
     if c.get('bell'):
         for b,m in((6,86),(22,85),(38,81),(54,80)): d=5.; x=T(d); s.put(b,sum(v*np.sin(2*np.pi*N(m)*q*x) for q,v in((1,1.),(2.003,.4),(2.76,.25)))*np.minimum(1,x/.6)*np.exp(-1.1*x),.055,.6)
+    if c.get('box'):
+        r=np.random.default_rng(3)
+        for bar in range(16):
+            for q,m in zip((0,.75,1.5,2.5),r.permutation([77,80,84,85,88])[:4]):
+                if r.random()<.28: continue
+                d=1.6; x=T(d); s.put(bar*4+q+r.normal(0,.012),sum(v*np.sin(2*np.pi*N(m+c['moves'][bar//4][0])*k*x)*np.exp(-e*x) for k,v,e in((1,1.,3.2),(2.76,.32,6),(5.4,.12,11)))*np.minimum(1,x/.002),.060,float(r.uniform(-.6,.6)))
     o['low']=s.done(.55); s.new()
     drums(s,c['pat'],c['df'],.85); bows(s,c['notes'],c['br'],.50,c['bm'])
     if c.get('iron'):

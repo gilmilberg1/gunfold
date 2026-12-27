@@ -16,5 +16,8 @@ def city(id,pic,kin,rim,haze,dim,light,ember,tint):
 def no_pole(q):          # nothing flies from the leaning tower
     x0,x1,y0,y1=38,72,55,122; l=q[y0:y1,x0-6:x0-2].mean(1,keepdims=True); r=q[y0:y1,x1+2:x1+6].mean(1,keepdims=True); t=np.linspace(0,1,x1-x0)[None,:,None]; q=q.copy(); m=np.clip((np.arange(y1-y0)[::-1])/8.,0,1)[:,None,None]; q[y0:y1,x0:x1]=q[y0:y1,x0:x1]*(1-m)+N.gaussian_filter(l*(1-t)+r*t,(3,0,0))*m; return q
 CLEAN={'rome':no_pole}
-city('paris','paris_alien.jpg','metal',(.45,1.,.35),(.55,.52,.40),(.72,.72,.66),(.30,.60,.15),(.7,1.,.35),(1.02,1.01,.95))
-city('rome','italy_alien.jpg','lava',(1.,.50,.12),(.60,.38,.26),(.74,.68,.64),(.85,.30,.06),(1.,.5,.12),(1.04,.99,.94))
+ONE=sys.argv[2:]          # only these, when named
+if not ONE or 'paris' in ONE: city('paris','paris_alien.jpg','metal',(.45,1.,.35),(.55,.52,.40),(.72,.72,.66),(.30,.60,.15),(.7,1.,.35),(1.02,1.01,.95))
+if not ONE or 'rome' in ONE: city('rome','italy_alien.jpg','lava',(1.,.50,.12),(.60,.38,.26),(.74,.68,.64),(.85,.30,.06),(1.,.5,.12),(1.04,.99,.94))
+
+if not ONE or 'prague' in ONE: city('prague','prague_target.jpg','puppet',(1.,.30,.22),(.62,.50,.46),(.92,.86,.84),(.55,.16,.08),(1.,.62,.25),(1.03,1.,.96))

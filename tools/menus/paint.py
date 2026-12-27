@@ -6,7 +6,7 @@ def keep(a,n): Image.fromarray((np.clip(a,0,1)*255+.5).astype('uint8')).save(f'{
 T=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/../game/worlds/london/'
 def pose(n,i): im=Image.open(T+n+'.png').convert('RGBA'); w,h=im.width//3,im.height//2; im=im.crop((i%3*w,i//3*h,i%3*w+w,i//3*h+h)); return im.crop(im.getchannel('A').point(lambda v:255*(v>40)).getbbox())
 def cut(n,k):          # one pose straight from gil's picture, larger than in the game
-    im=Image.open(G+n+'.jpg').convert('RGB'); w,h=im.width/4,im.height/3; im=im.crop((int(k%4*w),int(k//4*h),int(k%4*w+w),int(k//4*h+h))); im=im.resize((im.width*4,im.height*4),Image.LANCZOS); a=np.asarray(im,np.float32)/255
+    f='/tmp/puppets/'+n+'.png'; im=Image.open(f if os.path.exists(f) else G+n+'.jpg').convert('RGB'); w,h=im.width/4,im.height/3; im=im.crop((int(k%4*w),int(k//4*h),int(k%4*w+w),int(k//4*h+h))); im=im.resize((im.width*4,im.height*4),Image.LANCZOS); a=np.asarray(im,np.float32)/255
     al=np.clip(1-(np.minimum(a[...,0],a[...,2])-a[...,1]-.14)/.5,0,1); c=(a-(1-al[...,None])*np.array([.99,.02,.98]))/np.maximum(al[...,None],.1); ex=np.clip(np.minimum(c[...,0],c[...,2])-c[...,1]-.015,0,1); c[...,0]-=ex; c[...,2]-=ex; al=np.clip((al-.4)/.5,0,1)
     im=Image.fromarray((np.clip(np.dstack([c,al]),0,1)*255).astype('uint8')); return im.crop(im.getchannel('A').point(lambda v:255*(v>40)).getbbox())
 ICE=(.35,.80,1.); HAZE=(.40,.52,.60)

@@ -51,11 +51,16 @@ def shards(n,seed,lo=2200,hi=7800,d=.5):          # splinters of ice ringing as 
     for _ in range(n): f=r.uniform(lo,hi); L=r.uniform(.05,.16); p.append((r.beta(1.2,3)*d,r.uniform(.15,.6)*np.sin(2*np.pi*f*T(L))*env(L,.0008,6)+.2*np.sin(2*np.pi*f*1.51*T(L))*env(L,.0008,9)))
     return add(*p)
 def fizz(d,seed,lo=1500,hi=6500): r=np.random.default_rng(seed); x=r.normal(0,1,int(d*SR))*(r.uniform(0,1,int(d*SR))>.965); return band(S.fftconvolve(x,np.exp(-np.arange(300)/60.))[:int(d*SR)],lo,hi)*env(d,.01,4)
+def knock(f,d): x=T(d); return sum(v*np.sin(2*np.pi*f*q*x) for q,v in((1,1.),(2.41,.55),(4.3,.25)))*env(d,.0006,7)
 def stuff(kind,i,big):
     if kind=='ice': return add((0,.9*norm(K('impactGlass_heavy' if big else 'impactGlass_medium',i))),(.004,.5*norm(K('impactGlass_light',i))),(.01,.45*norm(shards(26 if big else 9,i+40*big,d=.6 if big else .25))),(0,.4*band(noise(.05),2500)*env(.05,.0005,6)))
     if kind=='metal': return add((0,.9*norm(K('impactPlate_heavy' if big else 'impactMetal_medium',i))),(.012,.45*norm(K('impactMetal_light',i))),(.0,.4*norm(band(K('impactMetal_heavy',i),200))),(.05,(.5 if big else .22)*cut(band(RICO[i],700),.3)))
+    if kind=='shell':          # hollow bone: a dry knock with air behind it, and thin plates that clatter
+        r=np.random.default_rng(i+90*big); o=[(0,.7*norm(band(pitch(K('impactGlass_heavy',i),.62),350,5200))),(0,.8*norm(band(pitch(K('impactPlate_medium',i),1.35),300,3600))),(0,.9*knock((410 if big else 620)*r.uniform(.94,1.06),.16 if big else .10))]
+        for _ in range(9 if big else 4): t=r.uniform(.03,.55 if big else .22); o.append((t,(.55-.6*t)*knock(r.uniform(700,1700),.06)))
+        return add(*o)
     return add((0,.8*norm(K('impactMining',i)*1.)),(0,.7*norm(cut(band(K('explosionCrunch',i%4),250),.5 if big else .22,.1))),(.01,.5*norm(fizz(.6 if big else .28,i+7))),(0,.5*norm(band(K('impactPunch_heavy',i),90))))
-for kind in('ice','metal','lava'):
+for kind in('ice','metal','lava','shell'):
     for i in range(4):
         save(f'die_{kind}_{i}',cut(add((0,stuff(kind,i,False)),(0,.35*thump(210,80,.1))),.42,.12))
     for i in range(3): save(f'break_{kind}_{i}',bridge(add((0,.55*norm(stuff(kind,i,True))),(.17,norm(stuff(kind,i+1,True))),(.17,.7*thump(110,38,.4,4,3)),(.24,.8*norm(stuff(kind,(i+2)%5,True))),(.40,.6*norm(pitch(stuff(kind,i,True),.8))),(.17,.45*norm(cut(CANNON[i+3],.8,.4)))),.35,1.1,i,.7))
@@ -68,6 +73,7 @@ for i in range(5):
     save(f'hit_ice_{i}',cut(add((0,norm(band(pitch(K('impactGlass_medium',j),1.12*q),900))),(0,.7*norm(snap())),(.004,.5*norm(shards(7,60+i,2300,5200,.10))),(0,.35*ring(.09,[(1650*q,1,1),(2710*q,.6,1.4)],5,i))),.17,.08))
     save(f'hit_metal_{i}',cut(add((0,norm(band(pitch(K('impactMetal_light',j),.92*q),700))),(0,.6*norm(snap())),(0,.65*ring(.15,[(1240*q,1,1),(2380*q,.7,1.3),(3570*q,.35,1.8)],5,10+i))),.19,.08))
     save(f'hit_lava_{i}',cut(add((0,norm(band(pitch(K('impactMining',j),1.25*q),500))),(0,.6*norm(snap(.012,1400))),(.006,.75*norm(fizz(.17,90+i,1400,5200))),(0,.4*ring(.07,[(820*q,1,1),(1390*q,.6,1.4)],6,20+i))),.20,.09))
+    save(f'hit_shell_{i}',cut(add((0,norm(band(pitch(K('impactGlass_light',j),.70*q),600,5000))),(0,.6*norm(snap(.011,1500))),(0,.9*ring(.085,[(930*q,1,1),(2230*q,.6,1.4),(3900*q,.25,2)],6,40+i)),(.035,.30*ring(.05,[(1480*q,1,1)],6,50+i))),.17,.08))
     save(f'hit_plate_{i}',cut(add((0,norm(band(pitch(K('impactPlate_medium',j),1.05*q),350))),(0,.6*norm(snap(.010,1500))),(0,.55*ring(.22,[(690*q,1,1),(1130*q,.8,1.2),(1870*q,.5,1.6),(2960*q,.25,2)],4.5,30+i)),(.012,.45*norm(cut(band(RICO[i],1200),.16,.08)))),.27,.12))
 for i in range(4):
     q=[1.,.92,1.08,.86][i]
@@ -94,9 +100,9 @@ def sum_band(g,c,w):          # a formant that moves
     for a in range(0,n,B//2):
         s=fit(g[a:a+B],B)*W; f=np.fft.rfftfreq(B,1/SR); m=np.exp(-((f-c[min(a,n-1)])/w)**2); y=np.fft.irfft(np.fft.rfft(s)*m,B); e=min(n,a+B); o[a:e]+=y[:e-a]
     return o
-save('roar_ice',roar(1.7,92,58,[(520,130,1.),(1150,200,.7),(2600,380,.45)],31,1,ring=0)); save('roar_metal',roar(1.7,78,50,[(420,90,1.),(980,120,.9),(1900,160,.6)],44,2,ring=173)); save('roar_lava',roar(1.9,70,40,[(330,120,1.),(760,180,.8),(1500,300,.35)],24,3))
+save('roar_ice',roar(1.7,92,58,[(520,130,1.),(1150,200,.7),(2600,380,.45)],31,1,ring=0)); save('roar_metal',roar(1.7,78,50,[(420,90,1.),(980,120,.9),(1900,160,.6)],44,2,ring=173)); save('roar_shell',roar(1.8,104,46,[(610,90,1.),(1420,140,.9),(2300,220,.6)],17,4,ring=61)); save('roar_lava',roar(1.9,70,40,[(330,120,1.),(760,180,.8),(1500,300,.35)],24,3))
 for i in range(2):          # a giant that is wounded: shorter and higher than the one at the end
-    save(f'growl_ice_{i}',roar(.62,150-14*i,92,[(760,150,1.),(1650,240,.8),(3000,380,.4)],37,11+i)); save(f'growl_metal_{i}',roar(.62,128-12*i,84,[(620,110,1.),(1350,160,.9),(2400,220,.5)],52,13+i,ring=211)); save(f'growl_lava_{i}',roar(.7,112-10*i,66,[(520,140,1.),(1150,220,.9),(2100,350,.5)],29,15+i))
+    save(f'growl_ice_{i}',roar(.62,150-14*i,92,[(760,150,1.),(1650,240,.8),(3000,380,.4)],37,11+i)); save(f'growl_metal_{i}',roar(.62,128-12*i,84,[(620,110,1.),(1350,160,.9),(2400,220,.5)],52,13+i,ring=211)); save(f'growl_shell_{i}',roar(.64,168-14*i,80,[(840,110,1.),(1750,180,.9),(2700,260,.5)],23,17+i,ring=83)); save(f'growl_lava_{i}',roar(.7,112-10*i,66,[(520,140,1.),(1150,220,.9),(2100,350,.5)],29,15+i))
 for i in range(2): save(f'stomp_{i}',bridge(add((0,norm(K('impactSoft_heavy',i))),(0,.9*thump(95,36,.35,5,3)),(.0,.4*norm(cut(band(CANNON[4+i],60,1400),.6,.3))),(.03,.22*norm(K('impactMining',i)))),.35,1.2,i,.6))
 # ---- machines
 def whoosh(d,f0,f1,w=.5,at=.45): x=T(d); u=x/d; n=rng.normal(0,1,len(x)); c=f0*(f1/f0)**u; o=sum_band(n,c,np.mean(c)*w); return norm(o)*np.minimum(u/at,(1-u)/(1-at))**1.4

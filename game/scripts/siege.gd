@@ -234,13 +234,13 @@ func _bring(kind: String) -> void:
 ## two barrels in a stage. The tank comes with the second wave and gives way soon; the air strike comes towards the end, in one stage with the last
 ## wave and in the next with the boss, and takes nearly all the fire there is
 func rolls() -> String:
-	if wave == 2: return "tank"
+	if wave == 2: return "golem" if game.world.creatures.has("golem") else "tank"
 	if wave == last + (stage + 1) % 2: return HoldAllies.striker(stage)
 	return ""
 
 func _roll_in() -> void:
 	var what := rolls()
-	hold.allies.roll(what, k("tank" if what == "tank" else "strike"))
+	hold.allies.roll(what, k("tank" if what in ["tank", "golem"] else "strike"))
 
 ## may the game stop here for a choice? not while something is about to strike, nor among the gates
 func quiet() -> bool:
