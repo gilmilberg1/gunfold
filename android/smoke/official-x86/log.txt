@@ -1,120 +1,126 @@
-12-27 18:18:28.259   854   901 V WindowManagerShell: Transition requested: android.os.BinderProxy@d6531e8 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=79727 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@abb2001} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7331ea6 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-27 18:18:28.336   523  1014 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
-12-27 18:18:28.387   523   538 D CoreBackPreview: Window{d66db69 u0 Splash Screen com.gunfold.game}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d7b3e8f, mPriority=0, mIsAnimationCallback=false}
-12-27 18:18:28.465   854   931 E OpenGLRenderer: Unable to match the desired swap behavior.
-12-27 18:18:28.655   523   556 I ActivityManager: Start proc 4507:com.gunfold.game/u0a192 for next-top-activity {com.gunfold.game/com.godot.game.GodotAppLauncher}
-12-27 18:18:28.689   523   543 V WindowManager: Sent Transition #6 createdAt=12-27 18:18:28.245 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=79727 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{eae4195 Task{bb326bb #8 type=standard A=10192:com.gunfold.game}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{66b82aa com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-27 18:18:28.692   523   543 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{eae4195 Task{bb326bb #8 type=standard A=10192:com.gunfold.game}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xa3070d9 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{7129e9b Task{8f4e48b #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xcc5a1c7 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
-12-27 18:18:28.845   854   931 D EGL_emulation: app_time_stats: avg=1556.16ms min=1556.16ms max=1556.16ms count=1
-12-27 18:18:28.897  1130  1877 D EGL_emulation: app_time_stats: avg=261.35ms min=13.84ms max=690.71ms count=4
-12-27 18:18:28.904  4507  4507 I om.gunfold.game: Using CollectorTypeCC GC.
-12-27 18:18:28.909  4507  4507 W om.gunfold.game: Unexpected CPU variant for x86: x86_64.
-12-27 18:18:28.909  4507  4507 W om.gunfold.game: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
-12-27 18:18:29.176  4507  4507 W ziparchive: Unable to open '/data/app/~~5ojjicBiVAZ-vgxvnGuelg==/com.gunfold.game-KPUs11UBJETZokVhH6jQ5g==/base.dm': No such file or directory
-12-27 18:18:29.176  4507  4507 W ziparchive: Unable to open '/data/app/~~5ojjicBiVAZ-vgxvnGuelg==/com.gunfold.game-KPUs11UBJETZokVhH6jQ5g==/base.dm': No such file or directory
-12-27 18:18:29.318  4507  4507 D nativeloader: Configuring clns-6 for other apk /data/app/~~5ojjicBiVAZ-vgxvnGuelg==/com.gunfold.game-KPUs11UBJETZokVhH6jQ5g==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~5ojjicBiVAZ-vgxvnGuelg==/com.gunfold.game-KPUs11UBJETZokVhH6jQ5g==/lib/x86_64:/data/app/~~5ojjicBiVAZ-vgxvnGuelg==/com.gunfold.game-KPUs11UBJETZokVhH6jQ5g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.gunfold.game
-12-27 18:18:29.338  4507  4507 V GraphicsEnvironment: ANGLE GameManagerService for com.gunfold.game: false
-12-27 18:18:29.338  4507  4507 V GraphicsEnvironment: com.gunfold.game is not listed in per-application setting
-12-27 18:18:29.364  4507  4528 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
-12-27 18:18:29.382  4507  4528 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
-12-27 18:18:29.384  4507  4528 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
-12-27 18:18:29.447  4507  4507 D GodotActivity: Project command line parameters: [--, --auto, --rounds=9, --level=hold, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
-12-27 18:18:29.447  4507  4507 D GodotActivity: Launch intent Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } with parameters []
-12-27 18:18:29.471  4507  4507 V GodotActivity: Creating new Godot fragment instance.
-12-27 18:18:29.507  4507  4507 V Godot   : Initializing Godot plugin registry
-12-27 18:18:29.521  4507  4507 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
-12-27 18:18:29.521  4507  4507 V Godot   : InitEngine with params: [--, --auto, --rounds=9, --level=hold, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
-12-27 18:18:29.574  4507  4507 V Godot   : Godot native layer initialization completed: true
-12-27 18:18:29.574  4507  4507 V Godot   : Setting up native layer with params: [--, --auto, --rounds=9, --level=hold, --xr-mode, off, --fullscreen]
-12-27 18:18:29.653  4507  4507 V Godot   : Godot native layer setup completed
-12-27 18:18:29.653  4507  4507 V Godot   : OnInitRenderView: GodotFragment{5f92bbf} (3476df88-9e32-4020-9cfa-8c48f5eca1bd id=0x7f07002c)
-12-27 18:18:29.657  4507  4507 D Godot   : Render view should be transparent: false
-12-27 18:18:29.658  4507  4507 E godot   : WARNING: Property not found: 'xr/shaders/enabled'.
-12-27 18:18:29.658  4507  4507 E godot   :    at: get_setting_with_override (core/config/project_settings.cpp:439)
-12-27 18:18:29.658  4507  4507 D Godot   : renderingDevice: opengl3 (ProjectSettings)
-12-27 18:18:29.658  4507  4507 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
-12-27 18:18:29.711  4507  4507 V Godot   : OnStart: GodotFragment{5f92bbf} (3476df88-9e32-4020-9cfa-8c48f5eca1bd id=0x7f07002c)
-12-27 18:18:29.715  4507  4507 V Godot   : OnResume: GodotFragment{5f92bbf} (3476df88-9e32-4020-9cfa-8c48f5eca1bd id=0x7f07002c)
-12-27 18:18:29.722  4507  4507 W OpenGLRenderer: Unknown dataspace 0
-12-27 18:18:29.741   523  1730 D CoreBackPreview: Window{8c19939 u0 com.gunfold.game/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6bd218a, mPriority=0, mIsAnimationCallback=false}
-12-27 18:18:29.777  4507  4526 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
-12-27 18:18:29.778  4507  4526 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-27 18:18:29.895  4507  4537 W RegularContextFactory: creating OpenGL ES 3.0 context :
-12-27 18:18:30.023  4507  4526 E OpenGLRenderer: Unable to match the desired swap behavior.
-12-27 18:18:30.025  4507  4537 I godot   : Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
-12-27 18:18:30.141   523   543 W ziparchive: Unable to open '/data/app/~~5ojjicBiVAZ-vgxvnGuelg==/com.gunfold.game-KPUs11UBJETZokVhH6jQ5g==/base.dm': No such file or directory
-12-27 18:18:30.203   523   543 I ActivityTaskManager: Displayed com.gunfold.game/com.godot.game.GodotAppLauncher for user 0: +1s885ms
-12-27 18:18:30.554   523   837 I ImeTracker: com.gunfold.game:30c47ed8: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-12-27 18:18:30.555   523   837 I ImeTracker: com.gunfold.game:30c47ed8: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-27 18:18:30.578  1541  1541 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.gunfold.game fieldId=0 fieldName=null extras=null}, false)
-12-27 18:18:30.654   854   931 D EGL_emulation: app_time_stats: avg=444.70ms min=31.03ms max=1403.19ms count=4
-12-27 18:18:30.912  4507  4541 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
-12-27 18:18:30.912  4507  4541 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
-12-27 18:18:30.912  4507  4541 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.gunfold.game/com.godot.game.GodotAppLauncher]#0) as ready
-12-27 18:18:31.010  4054  4193 I Bugle   : BugleStartup: Registering SIM change receiver...
-12-27 18:18:31.014  4054  4193 I Bugle   : BugleStartup: Updating app config...
-12-27 18:18:31.089   523  1693 D CoreBackPreview: Window{d66db69 u0 Splash Screen com.gunfold.game EXITING}: Setting back callback null
-12-27 18:18:31.110   523  1778 W InputManager-JNI: Input channel object 'd66db69 Splash Screen com.gunfold.game (client)' was disposed without first being removed with the input manager!
-12-27 18:18:31.153  4054  4193 I Bugle   : BugleStartup: Done with SIM change receiver & app config.
-12-27 18:18:31.153  4054  4193 I Bugle   : BugleStartup: Handling shared prefs upgrade & Load MMS Configuration...
-12-27 18:18:31.222  4054  4152 I BugleBackup: Registering preference change listener for "buglesub_1".
-12-27 18:18:31.316  4054  4193 I Bugle   : BugleStartup: Initializing RCS availability...
-12-27 18:18:31.380  4054  4193 I Bugle   : BugleStartup: Done with RCS availability.
-12-27 18:18:31.380  4054  4193 I Bugle   : BugleStartup: Done initializing with enabled individual init failures.
-12-27 18:18:32.091  4507  4537 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
-12-27 18:18:32.098  4507  4537 D om.gunfold.game: PlayerBase::PlayerBase()
-12-27 18:18:32.098  4507  4537 D om.gunfold.game: TrackPlayerBase::TrackPlayerBase()
-12-27 18:18:32.118  4507  4537 I godot   : 
-12-27 18:18:32.592  4507  4526 D EGL_emulation: app_time_stats: avg=316.05ms min=2.98ms max=1800.47ms count=7
-12-27 18:18:32.975   854   931 D EGL_emulation: app_time_stats: avg=773.53ms min=99.30ms max=1911.56ms count=3
-12-27 18:18:34.036  4507  4537 V Godot   : OnGodotSetupCompleted
-12-27 18:18:36.138  4507  4537 V Godot   : OnGodotMainLoopStarted
-12-27 18:18:36.143   523   543 I ActivityTaskManager: Fully drawn com.gunfold.game/com.godot.game.GodotAppLauncher: +7s899ms
-12-27 18:18:36.143   523   543 W ziparchive: Unable to open '/data/app/~~5ojjicBiVAZ-vgxvnGuelg==/com.gunfold.game-KPUs11UBJETZokVhH6jQ5g==/base.dm': No such file or directory
-12-27 18:18:46.618   854   931 D EGL_emulation: app_time_stats: avg=13642.76ms min=13642.76ms max=13642.76ms count=1
-12-27 18:18:48.307  4507  4537 E godot   : WARNING: Failed to load cached shader, recompiling.
-12-27 18:18:48.308  4507  4537 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:628)
-12-27 18:18:50.111  4054  4193 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
-12-27 18:18:50.117  4054  4192 W BugleAction: Null config in BugleSharedPrefs
-12-27 18:18:50.302  4054  4172 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
-12-27 18:18:50.305  4054  4190 W BugleAction: Null config in BugleSharedPrefs
-12-27 18:18:50.529  4701  4701 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-27 18:18:50.550  4507  4537 D EGL_emulation: app_time_stats: avg=8960.38ms min=64.95ms max=17855.81ms count=2
-12-27 18:18:51.063  4054  4191 W BugleAction: Null config in BugleSharedPrefs
-12-27 18:18:51.335  4054  4193 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
-12-27 18:18:51.341  4054  4191 W BugleAction: Null config in BugleSharedPrefs
-12-27 18:18:53.345   854   931 D EGL_emulation: app_time_stats: avg=6727.24ms min=6727.24ms max=6727.24ms count=1
-12-27 18:18:53.360   854   869 I OpenGLRenderer: Davey! duration=1233ms; Flags=0, FrameTimelineVsyncId=9706, IntendedVsync=103585051617, Vsync=103585051617, InputEventId=0, HandleInputStart=103600170070, AnimationStart=103600170848, PerformTraversalsStart=103600171128, DrawStart=103600745687, FrameDeadline=103601718283, FrameInterval=103600164896, FrameStartTime=16666666, SyncQueued=103602037923, SyncStart=103602061899, IssueDrawCommandsStart=103602162055, SwapBuffers=104814149617, FrameCompleted=104818712458, DequeueBufferDuration=4196, QueueBufferDuration=232402, GpuCompleted=104818712458, SwapBuffersCompleted=104814877208, DisplayPresentTime=0, CommandSubmissionCompleted=104814149617, 
-12-27 18:18:53.764  4507  4537 D EGL_emulation: app_time_stats: avg=3141.73ms min=3141.73ms max=3141.73ms count=1
-12-27 18:18:55.932  4507  4537 D EGL_emulation: app_time_stats: avg=1083.88ms min=767.32ms max=1400.44ms count=2
-12-27 18:18:57.690  4507  4537 D EGL_emulation: app_time_stats: avg=879.00ms min=854.89ms max=903.12ms count=2
-12-27 18:18:59.157  4507  4537 D EGL_emulation: app_time_stats: avg=733.33ms min=576.55ms max=890.11ms count=2
-12-27 18:19:00.553   854   931 D EGL_emulation: app_time_stats: avg=3603.22ms min=13.11ms max=7193.34ms count=2
-12-27 18:19:00.557  4507  4537 D EGL_emulation: app_time_stats: avg=699.89ms min=584.06ms max=815.71ms count=2
-12-27 18:19:00.749  1487  4777 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' by 'Google (Google Inc. (Google))' [CONTEXT service_id=301 ]
-12-27 18:19:01.868  4507  4537 D EGL_emulation: app_time_stats: avg=436.89ms min=336.88ms max=539.76ms count=3
-12-27 18:19:02.898  4507  4537 D EGL_emulation: app_time_stats: avg=515.09ms min=501.46ms max=528.72ms count=2
-12-27 18:19:04.368  4507  4537 D EGL_emulation: app_time_stats: avg=735.25ms min=498.29ms max=972.20ms count=2
-12-27 18:19:05.562  4507  4537 D EGL_emulation: app_time_stats: avg=397.68ms min=106.72ms max=556.52ms count=3
-12-27 18:19:06.728  4507  4537 D EGL_emulation: app_time_stats: avg=582.97ms min=569.97ms max=595.97ms count=2
-12-27 18:19:07.806  4507  4537 D EGL_emulation: app_time_stats: avg=538.88ms min=517.68ms max=560.09ms count=2
-12-27 18:19:08.896  4507  4537 D EGL_emulation: app_time_stats: avg=544.97ms min=537.83ms max=552.12ms count=2
-12-27 18:19:09.960  4507  4537 D EGL_emulation: app_time_stats: avg=531.80ms min=499.93ms max=563.66ms count=2
-12-27 18:19:11.021  4507  4537 D EGL_emulation: app_time_stats: avg=530.63ms min=510.46ms max=550.79ms count=2
-12-27 18:19:12.101  4507  4537 D EGL_emulation: app_time_stats: avg=539.68ms min=535.25ms max=544.10ms count=2
-12-27 18:19:13.176  4507  4537 D EGL_emulation: app_time_stats: avg=537.61ms min=505.63ms max=569.60ms count=2
-12-27 18:19:14.276  4507  4537 D EGL_emulation: app_time_stats: avg=549.67ms min=531.13ms max=568.20ms count=2
-12-27 18:19:15.378  4507  4537 D EGL_emulation: app_time_stats: avg=550.05ms min=516.78ms max=583.33ms count=2
-12-27 18:19:16.467  4507  4537 D EGL_emulation: app_time_stats: avg=542.01ms min=539.44ms max=544.59ms count=2
-12-27 18:19:16.979   854   931 D EGL_emulation: app_time_stats: avg=16425.27ms min=16425.27ms max=16425.27ms count=1
-12-27 18:19:17.567  4507  4537 D EGL_emulation: app_time_stats: avg=550.21ms min=109.35ms max=991.07ms count=2
-12-27 18:19:18.009   854  2514 I OpenGLRenderer: Davey! duration=889ms; Flags=0, FrameTimelineVsyncId=11145, IntendedVsync=128535050619, Vsync=128535050619, InputEventId=0, HandleInputStart=128535871251, AnimationStart=128535872163, PerformTraversalsStart=128535872368, DrawStart=128536378025, FrameDeadline=128551717285, FrameInterval=128535866447, FrameStartTime=16666666, SyncQueued=128536438759, SyncStart=128536488526, IssueDrawCommandsStart=128536535970, SwapBuffers=128985873090, FrameCompleted=129424327877, DequeueBufferDuration=2981, QueueBufferDuration=390552, GpuCompleted=129424327877, SwapBuffersCompleted=129037828161, DisplayPresentTime=0, CommandSubmissionCompleted=128985873090, 
-12-27 18:19:18.045   854   931 D EGL_emulation: app_time_stats: avg=338.12ms min=34.13ms max=589.19ms count=3
-12-27 18:19:18.728  4507  4537 D EGL_emulation: app_time_stats: avg=580.27ms min=512.03ms max=648.51ms count=2
-12-27 18:19:20.175  4507  4537 D EGL_emulation: app_time_stats: avg=723.75ms min=632.24ms max=815.26ms count=2
-12-27 18:19:21.434  5006  5006 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-27 18:19:21.693  4507  4537 D EGL_emulation: app_time_stats: avg=758.91ms min=660.98ms max=856.85ms count=2
-12-27 18:19:23.385  4507  4537 D EGL_emulation: app_time_stats: avg=843.91ms min=722.59ms max=965.22ms count=2
-12-27 18:19:24.232  4054  4191 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
-12-27 18:19:24.442  4054  4193 W BugleAction: Null config in BugleSharedPrefs
-12-27 18:19:24.915  4507  4537 D EGL_emulation: app_time_stats: avg=763.66ms min=740.94ms max=786.37ms count=2
+12-27 18:32:33.857   839   869 V WindowManagerShell: Transition requested: android.os.BinderProxy@932a140 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=59120 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@f305879} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{920b9be com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 18:32:33.857   522   535 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 18:32:33.865   522  1542 D CoreBackPreview: Window{7d49228 u0 Splash Screen com.gunfold.game}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@74818e6, mPriority=0, mIsAnimationCallback=false}
+12-27 18:32:33.902  4698  4698 I om.gunfold.game: Using CollectorTypeCC GC.
+12-27 18:32:33.903  4698  4698 W om.gunfold.game: Unexpected CPU variant for x86: x86_64.
+12-27 18:32:33.903  4698  4698 W om.gunfold.game: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 18:32:33.947   839   886 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-27 18:32:33.949   522  1542 I ActivityManager: Start proc 4698:com.gunfold.game/u0a192 for next-top-activity {com.gunfold.game/com.godot.game.GodotAppLauncher}
+12-27 18:32:33.988  1091  1845 D EGL_emulation: app_time_stats: avg=1967.19ms min=95.32ms max=5638.37ms count=3
+12-27 18:32:33.989  4698  4698 W ziparchive: Unable to open '/data/app/~~nenFdu1FNI6caBXBYsBYgQ==/com.gunfold.game-wZhXF9E0EJjzvmKhZRRQqw==/base.dm': No such file or directory
+12-27 18:32:33.989  4698  4698 W ziparchive: Unable to open '/data/app/~~nenFdu1FNI6caBXBYsBYgQ==/com.gunfold.game-wZhXF9E0EJjzvmKhZRRQqw==/base.dm': No such file or directory
+12-27 18:32:34.076   522   539 V WindowManager: Sent Transition #6 createdAt=12-27 18:32:33.826 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=59120 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{43d2167 Task{68182f #8 type=standard A=10192:com.gunfold.game}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{adecb14 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 18:32:34.077   522   539 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{43d2167 Task{68182f #8 type=standard A=10192:com.gunfold.game}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x7d1c99e sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{834bfbd Task{cde6235 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xdf9ed38 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-27 18:32:34.174  4698  4698 D nativeloader: Configuring clns-6 for other apk /data/app/~~nenFdu1FNI6caBXBYsBYgQ==/com.gunfold.game-wZhXF9E0EJjzvmKhZRRQqw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~nenFdu1FNI6caBXBYsBYgQ==/com.gunfold.game-wZhXF9E0EJjzvmKhZRRQqw==/lib/x86_64:/data/app/~~nenFdu1FNI6caBXBYsBYgQ==/com.gunfold.game-wZhXF9E0EJjzvmKhZRRQqw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.gunfold.game
+12-27 18:32:34.200  4698  4698 V GraphicsEnvironment: ANGLE GameManagerService for com.gunfold.game: false
+12-27 18:32:34.200  4698  4698 V GraphicsEnvironment: com.gunfold.game is not listed in per-application setting
+12-27 18:32:34.258  4698  4728 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-27 18:32:34.258  4698  4728 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-27 18:32:34.260  4698  4728 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-27 18:32:34.411  4698  4698 D GodotActivity: Project command line parameters: [--, --auto, --rounds=9, --level=hold, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-27 18:32:34.411  4698  4698 D GodotActivity: Launch intent Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } with parameters []
+12-27 18:32:34.426  4698  4698 V GodotActivity: Creating new Godot fragment instance.
+12-27 18:32:34.457  4698  4698 V Godot   : Initializing Godot plugin registry
+12-27 18:32:34.477  4698  4698 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
+12-27 18:32:34.477  4698  4698 V Godot   : InitEngine with params: [--, --auto, --rounds=9, --level=hold, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-27 18:32:34.489   839   886 D EGL_emulation: app_time_stats: avg=2877.82ms min=2877.82ms max=2877.82ms count=1
+12-27 18:32:34.538  4698  4698 V Godot   : Godot native layer initialization completed: true
+12-27 18:32:34.538  4698  4698 V Godot   : Setting up native layer with params: [--, --auto, --rounds=9, --level=hold, --xr-mode, off, --fullscreen]
+12-27 18:32:34.626  4698  4698 V Godot   : Godot native layer setup completed
+12-27 18:32:34.628  4698  4698 V Godot   : OnInitRenderView: GodotFragment{f9d9050} (024b8ee1-6fbd-46a2-90a5-ede12182bf9a id=0x7f07002c)
+12-27 18:32:34.684  4698  4698 D Godot   : Render view should be transparent: false
+12-27 18:32:34.686  4698  4698 E godot   : WARNING: Property not found: 'xr/shaders/enabled'.
+12-27 18:32:34.686  4698  4698 E godot   :    at: get_setting_with_override (core/config/project_settings.cpp:439)
+12-27 18:32:34.686  4698  4698 D Godot   : renderingDevice: opengl3 (ProjectSettings)
+12-27 18:32:34.686  4698  4698 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
+12-27 18:32:34.727  4698  4698 V Godot   : OnStart: GodotFragment{f9d9050} (024b8ee1-6fbd-46a2-90a5-ede12182bf9a id=0x7f07002c)
+12-27 18:32:34.737  4698  4698 V Godot   : OnResume: GodotFragment{f9d9050} (024b8ee1-6fbd-46a2-90a5-ede12182bf9a id=0x7f07002c)
+12-27 18:32:34.760  4698  4698 W OpenGLRenderer: Unknown dataspace 0
+12-27 18:32:34.788   522  2186 D CoreBackPreview: Window{2d39dc6 u0 com.gunfold.game/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3517aa, mPriority=0, mIsAnimationCallback=false}
+12-27 18:32:34.807  4698  4727 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-27 18:32:34.816  4698  4727 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-27 18:32:34.873  4698  4741 W RegularContextFactory: creating OpenGL ES 3.0 context :
+12-27 18:32:34.898  4698  4727 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-27 18:32:34.908  4698  4741 I godot   : Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-27 18:32:35.023   522   539 W ziparchive: Unable to open '/data/app/~~nenFdu1FNI6caBXBYsBYgQ==/com.gunfold.game-wZhXF9E0EJjzvmKhZRRQqw==/base.dm': No such file or directory
+12-27 18:32:35.024   522   539 I ActivityTaskManager: Displayed com.gunfold.game/com.godot.game.GodotAppLauncher for user 0: +1s190ms
+12-27 18:32:35.036   522  2151 I ImeTracker: com.gunfold.game:b625abfc: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 18:32:35.036   522  2151 I ImeTracker: com.gunfold.game:b625abfc: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 18:32:35.042  1463  1463 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.gunfold.game fieldId=0 fieldName=null extras=null}, false)
+12-27 18:32:35.794   839   886 D EGL_emulation: app_time_stats: avg=140.23ms min=3.20ms max=602.23ms count=9
+12-27 18:32:35.827   522  1972 D CoreBackPreview: Window{7d49228 u0 Splash Screen com.gunfold.game EXITING}: Setting back callback null
+12-27 18:32:35.827   522  2198 W InputManager-JNI: Input channel object '7d49228 Splash Screen com.gunfold.game (client)' was disposed without first being removed with the input manager!
+12-27 18:32:35.851  4698  4744 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
+12-27 18:32:35.851  4698  4744 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
+12-27 18:32:35.852  4698  4744 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.gunfold.game/com.godot.game.GodotAppLauncher]#0) as ready
+12-27 18:32:36.159  4002  4124 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
+12-27 18:32:36.216  4002  4757 W BugleAction: Null config in BugleSharedPrefs
+12-27 18:32:36.476  4002  4124 W BugleAction: Null config in BugleSharedPrefs
+12-27 18:32:36.580  4698  4741 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-27 18:32:36.607  4698  4741 D om.gunfold.game: PlayerBase::PlayerBase()
+12-27 18:32:36.607  4698  4741 D om.gunfold.game: TrackPlayerBase::TrackPlayerBase()
+12-27 18:32:36.643  4698  4741 I godot   : 
+12-27 18:32:36.752  4002  4760 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
+12-27 18:32:36.967  4698  4727 D EGL_emulation: app_time_stats: avg=223.10ms min=4.67ms max=1351.84ms count=8
+12-27 18:32:36.978  4002  4124 W BugleAction: Null config in BugleSharedPrefs
+12-27 18:32:38.071  4698  4741 V Godot   : OnGodotSetupCompleted
+12-27 18:32:39.439  4698  4741 V Godot   : OnGodotMainLoopStarted
+12-27 18:32:39.440   522   539 I ActivityTaskManager: Fully drawn com.gunfold.game/com.godot.game.GodotAppLauncher: +5s618ms
+12-27 18:32:39.440   522   539 W ziparchive: Unable to open '/data/app/~~nenFdu1FNI6caBXBYsBYgQ==/com.gunfold.game-wZhXF9E0EJjzvmKhZRRQqw==/base.dm': No such file or directory
+12-27 18:32:45.904  4698  4741 E godot   : WARNING: Failed to load cached shader, recompiling.
+12-27 18:32:45.904  4698  4741 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:628)
+12-27 18:32:47.517  4698  4741 D EGL_emulation: app_time_stats: avg=5261.21ms min=22.84ms max=10499.59ms count=2
+12-27 18:32:49.470  4698  4741 D EGL_emulation: app_time_stats: avg=1952.35ms min=1952.35ms max=1952.35ms count=1
+12-27 18:32:51.157  4698  4741 D EGL_emulation: app_time_stats: avg=843.42ms min=574.90ms max=1111.95ms count=2
+12-27 18:32:52.556  4698  4741 D EGL_emulation: app_time_stats: avg=699.82ms min=681.51ms max=718.12ms count=2
+12-27 18:32:53.204   839   886 D EGL_emulation: app_time_stats: avg=17409.58ms min=17409.58ms max=17409.58ms count=1
+12-27 18:32:53.622  4906  4906 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-27 18:32:53.709  4002  4757 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
+12-27 18:32:53.756  4002  4125 W BugleAction: Null config in BugleSharedPrefs
+12-27 18:32:53.757  4002  4125 I BugleBackup: Registering preference change listener for "buglesub_-1".
+12-27 18:32:54.015  4698  4741 D EGL_emulation: app_time_stats: avg=729.08ms min=727.92ms max=730.24ms count=2
+12-27 18:32:54.573   839   886 D EGL_emulation: app_time_stats: avg=1368.54ms min=1368.54ms max=1368.54ms count=1
+12-27 18:32:55.253  4698  4741 D EGL_emulation: app_time_stats: avg=618.93ms min=613.97ms max=623.89ms count=2
+12-27 18:32:56.272  4698  4741 D EGL_emulation: app_time_stats: avg=339.58ms min=79.56ms max=589.12ms count=3
+12-27 18:32:57.511  4698  4741 D EGL_emulation: app_time_stats: avg=412.90ms min=386.81ms max=428.30ms count=3
+12-27 18:32:58.780  4698  4741 D EGL_emulation: app_time_stats: avg=423.02ms min=407.59ms max=433.79ms count=3
+12-27 18:32:58.815  4002  4130 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
+12-27 18:32:58.817  4002  4760 W BugleAction: Null config in BugleSharedPrefs
+12-27 18:32:59.113  4002  4125 W BugleAction: Null config in BugleSharedPrefs
+12-27 18:33:00.281  4698  4741 D EGL_emulation: app_time_stats: avg=383.62ms min=341.53ms max=409.79ms count=3
+12-27 18:33:00.733   839   886 D EGL_emulation: app_time_stats: avg=5730.71ms min=5730.71ms max=5730.71ms count=1
+12-27 18:33:01.653  4698  4741 D EGL_emulation: app_time_stats: avg=342.91ms min=71.28ms max=568.10ms count=4
+12-27 18:33:03.226  4698  4741 D EGL_emulation: app_time_stats: avg=524.31ms min=63.60ms max=768.41ms count=3
+12-27 18:33:04.384  4002  4760 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
+12-27 18:33:04.395  4002  4125 W BugleAction: Null config in BugleSharedPrefs
+12-27 18:33:04.534  4698  4741 D EGL_emulation: app_time_stats: avg=303.16ms min=19.28ms max=422.57ms count=4
+12-27 18:33:05.698  4698  4741 D EGL_emulation: app_time_stats: avg=388.26ms min=358.91ms max=412.79ms count=3
+12-27 18:33:06.063   839   886 D EGL_emulation: app_time_stats: avg=5330.35ms min=5330.35ms max=5330.35ms count=1
+12-27 18:33:06.081   839  1001 I OpenGLRenderer: Davey! duration=700ms; Flags=0, FrameTimelineVsyncId=10026, IntendedVsync=90645534738, Vsync=90645534738, InputEventId=0, HandleInputStart=90646344260, AnimationStart=90646344992, PerformTraversalsStart=90649189443, DrawStart=90650555891, FrameDeadline=90662201404, FrameInterval=90646339714, FrameStartTime=16666666, SyncQueued=90650614829, SyncStart=90650629250, IssueDrawCommandsStart=90651088652, SwapBuffers=90975141155, FrameCompleted=91345661303, DequeueBufferDuration=3625, QueueBufferDuration=4210679, GpuCompleted=91345661303, SwapBuffersCompleted=91328978693, DisplayPresentTime=0, CommandSubmissionCompleted=90975141155, 
+12-27 18:33:06.819  4698  4741 D EGL_emulation: app_time_stats: avg=275.39ms min=62.85ms max=420.26ms count=3
+12-27 18:33:08.002  4698  4741 D EGL_emulation: app_time_stats: avg=394.27ms min=378.51ms max=411.00ms count=3
+12-27 18:33:09.202  4698  4741 D EGL_emulation: app_time_stats: avg=400.01ms min=67.38ms max=732.60ms count=3
+12-27 18:33:09.577  5089  5089 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-27 18:33:10.241  4698  4741 D EGL_emulation: app_time_stats: avg=519.66ms min=344.81ms max=694.52ms count=2
+12-27 18:33:10.665  5204  5204 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-27 18:33:11.546  4698  4741 D EGL_emulation: app_time_stats: avg=326.31ms min=61.08ms max=421.45ms count=4
+12-27 18:33:12.205  5204  5308 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-27 18:33:12.206  5204  5308 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-27 18:33:12.225  5204  5308 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-27 18:33:12.327  5309  5309 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-27 18:33:12.329  5204  5308 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' by 'Google (Google Inc. (Google))' [CONTEXT service_id=301 ]
+12-27 18:33:12.725  4698  4741 D EGL_emulation: app_time_stats: avg=392.79ms min=382.33ms max=400.08ms count=3
+12-27 18:33:13.907  4698  4741 D EGL_emulation: app_time_stats: avg=393.98ms min=381.27ms max=413.55ms count=3
+12-27 18:33:15.104  4698  4741 D EGL_emulation: app_time_stats: avg=399.08ms min=389.57ms max=417.18ms count=3
+12-27 18:33:16.301  4698  4741 D EGL_emulation: app_time_stats: avg=398.74ms min=371.41ms max=430.22ms count=3
+12-27 18:33:17.719  4698  4741 D EGL_emulation: app_time_stats: avg=472.65ms min=443.22ms max=506.77ms count=3
+12-27 18:33:19.004  4698  4741 D EGL_emulation: app_time_stats: avg=428.41ms min=418.40ms max=444.34ms count=3
+12-27 18:33:20.307  4698  4741 D EGL_emulation: app_time_stats: avg=300.02ms min=80.73ms max=445.51ms count=3
+12-27 18:33:21.760  4698  4741 D EGL_emulation: app_time_stats: avg=484.46ms min=455.87ms max=518.13ms count=3
+12-27 18:33:23.199   839   886 D EGL_emulation: app_time_stats: avg=17135.75ms min=17135.75ms max=17135.75ms count=1
+12-27 18:33:23.322  4698  4741 D EGL_emulation: app_time_stats: avg=520.21ms min=453.99ms max=593.31ms count=3
+12-27 18:33:23.763  4698  4741 I godot   : HEARD loudest of 10 s: all -4.1 dB, music -3.3 dB, sound -13.3 dB, driver Android, mix 44100 Hz, latency 0 ms
+12-27 18:33:24.329  4698  4741 D EGL_emulation: app_time_stats: avg=503.34ms min=501.28ms max=505.40ms count=2
+12-27 18:33:25.383  4698  4741 D EGL_emulation: app_time_stats: avg=527.16ms min=486.33ms max=567.98ms count=2
+12-27 18:33:26.988  4698  4741 D EGL_emulation: app_time_stats: avg=534.83ms min=406.13ms max=691.93ms count=3
+12-27 18:33:28.278  4698  4741 D EGL_emulation: app_time_stats: avg=430.18ms min=413.05ms max=454.68ms count=3
