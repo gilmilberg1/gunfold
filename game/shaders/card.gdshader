@@ -29,6 +29,7 @@ uniform float fog_from = 24.0;
 uniform float fog_reach = 75.0;
 uniform vec2 core_at = vec2(-1.0);          // the armoured one's burning heart: where on the figure
 uniform float core = 1.0;                   // and how hot: low behind his guard, high when it can be hurt
+uniform float alive = 0.0;                  // 1: one of ours. His body works while he runs and fires: it rises and sinks, the shoulders swing against the hips, every shot throws him back. alpha: which way he aims
 uniform float sway = 0.0;                   // one that walks on many legs: its body leans from side to side over its feet, and sinks at every step
 uniform float hover = 0.0;                  // it floats this high, rising and sinking slowly
 uniform vec3 set_low = vec3(0.60, 0.63, 0.68);   // the colour of one that stands locked, stone or steel: dark and bright
@@ -54,7 +55,7 @@ void vertex() {
 	float s = length(MODEL_MATRIX[1].xyz);
 	float seed = mix(INSTANCE_CUSTOM.x, INSTANCE_CUSTOM.z, beast);
 	tint = COLOR.rgb;
-	float speed = mix(cadence * (0.94 + 0.12 * fract(seed * 3.7)), INSTANCE_CUSTOM.w / 6.2832, beast);
+	float speed = mix(cadence * mix(0.94 + 0.12 * fract(seed * 3.7), 0.87 + 0.26 * fract(seed * 3.7), alive), INSTANCE_CUSTOM.w / 6.2832, beast);
 	float f = floor(fract(game_time * speed * max(gait, 0.001) + seed) * count * (1.0 + both));
 	bool turned = f >= count; if (turned) f -= count;
 	if (once > 0.5) { f = min(last, first + floor(INSTANCE_CUSTOM.x * rate)); turned = false; }      // pictures that lie flat with the arms spread are never shown: it is gone before
@@ -65,7 +66,7 @@ void vertex() {
 		if (state < 2.5) f = floor(fract(game_time * speed + seed) * 6.0) + 6.0 * max(0.0, state - 1.0);
 		else { f = t < 0.17 ? 12.0 : min(19.0, 13.0 + floor((t - 0.17) / 0.062)); down = smoothstep(0.17, 0.42, t); veil = 1.0 - smoothstep(1.3, 1.75, t); }
 	}
-	s *= 0.95 + 0.1 * fract(seed * 5.77);
+	s *= mix(0.95 + 0.1 * fract(seed * 5.77), 0.925 + 0.15 * fract(seed * 5.77), alive);
 	vec2 c = UV;                                   // 0..1, from the top left of the frame
 	vec2 p = vec2(c.x - 0.5, foot - c.y) * extent * s;
 	if (beast > 0.5 && (fract(seed * 9.13) > 0.5) != turned) c.x = 1.0 - c.x;       // half of them lead with the other arm
@@ -83,6 +84,16 @@ void vertex() {
 	p.x += mix(INSTANCE_CUSTOM.z * 0.10, 0.0, beast) * max(p.y, 0.0);
 	p.x += beast * INSTANCE_CUSTOM.y * 0.17 * max(p.y, 0.0);
 	p.y -= hit * mix(0.05, 0.08, beast) * p.y;
+	if (alive > 0.5) {
+		float w = 6.2832 * (game_time * speed * max(gait, 0.001) + seed), y = clamp(foot - c.y, 0.0, 1.0) / foot, x = p.x / s;
+		float upper = smoothstep(0.42, 0.78, y), hips = smoothstep(0.20, 0.48, y) * (1.0 - upper), run = mix(0.45, 1.0, gait);
+		float aim = (COLOR.a - 0.5) * 2.0, kick = hit * hit;
+		p.y += s * run * (0.078 * (abs(sin(w)) - 0.5) * smoothstep(0.10, 0.50, y) + 0.095 * sin(w) * x * 2.0 * upper);          // up and down with each step, one shoulder after the other
+		p.x += s * (run * sin(w) * (0.046 * upper - 0.024 * hips) + 0.030 * upper * sin(game_time * (0.7 + 0.5 * fract(seed * 7.1)) + seed * 40.0) + aim * (0.15 * upper + 0.04 * hips) * y);
+		p.x += s * upper * x * (0.07 * kick - 0.10 * abs(aim));          // squared up against the blow; narrower when he turns away
+		p.y -= s * upper * (0.085 * kick + 0.10 * kick * x);
+		p.x += s * upper * 0.045 * kick * (fract(seed * 11.3) > 0.5 ? 1.0 : -0.6);
+	}
 	if (broken > 0.5 && COLOR.a < 0.3 && INSTANCE_CUSTOM.x < 0.17) p.x += 0.02 * s * sin(INSTANCE_CUSTOM.x * 150.0);          // it trembles before it gives way
 	else if (sway > 0.0 && down <= 0.0) { float w = 6.2832 * (game_time * speed * max(gait, 0.001) + seed); p.x += sin(w) * sway * p.y; p.y *= 1.0 - 0.35 * sway * cos(w * 2.0); }
 	if (hover > 0.0) p.y += (hover + 0.10 * sin(game_time * 1.9 + seed)) * s * (1.0 - down * down);
@@ -93,7 +104,7 @@ void vertex() {
 	NORMAL = vec3(0.0, 1.0, 0.0);
 	high = 1.0 - UV.y; across = UV.x;
 	q = (vec2(mod(f, grid.x), floor(f / grid.x)) + clamp(c, 0.004, 0.996)) / grid;
-	k = vec3(mix(max(INSTANCE_CUSTOM.w * INSTANCE_CUSTOM.w, flash), min(1.4, hit * hit * 1.7), beast), mix(0.0, clamp((d - fog_from) / fog_reach, 0.0, 1.0) * fog_max, beast), 0.93 + 0.14 * fract(seed * 17.31));
+	k = vec3(mix(max(INSTANCE_CUSTOM.w * INSTANCE_CUSTOM.w, flash), min(1.4, hit * hit * 1.7), beast), mix(0.0, clamp((d - fog_from) / fog_reach, 0.0, 1.0) * fog_max, beast), mix(0.93 + 0.14 * fract(seed * 17.31), 0.84 + 0.25 * fract(seed * 17.31), alive));
 }
 void fragment() {
 	vec2 at = q;

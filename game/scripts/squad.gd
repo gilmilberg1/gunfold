@@ -65,7 +65,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 	if world.crew.has("cards"):
 		var all: Array = world.crew.cards if world.crew.cards is Array else [world.crew.cards]
 		for c in all:
-			cards.push_back(Cards.make(game, self, c, SHOWN, -1))
+			cards.push_back(Cards.make(game, self, c.merged({"alive": 1}), SHOWN, -1))
 			_mats.push_back(cards[-1].material_override)
 		card = cards[0]
 		promote(1)
@@ -280,7 +280,7 @@ func _flash() -> void:
 	_fire.begin()
 	var big: float = [0.44, 0.52, 0.62][mini(rank, 3) - 1] * lerpf(1.0, size, 0.5)
 	for i in n:
-		if cool[i] > 0.0: _fire.put(ux[i] + muzzle_x * size, muzzle_y * size, uz[i] - 0.16, big, 1.0, 0.0, 1.0 - cool[i] / FLASH, _flare[i], 0.0, 0.0)
+		if cool[i] > 0.0: _fire.put(ux[i] + (muzzle_x + (0.13 * _aims[i] if i < _aims.size() else 0.0)) * size, muzzle_y * size, uz[i] - 0.16, big, 1.0, 0.0, 1.0 - cool[i] / FLASH, _flare[i], 0.0, 0.0)
 	_fire.finish()
 
 const FLASH := 0.05
@@ -294,18 +294,43 @@ func _flash_setup() -> void:
 	m.set_shader_parameter("sheet", load("res://worlds/storm/fx.png"))
 	_fire = CrowdMesh.make(self, QuadMesh.new(), m, 64)
 
+## where each of them looks: at the nearest one in front of him, and he turns there softly
+var _lean := 0.0
+var _late_lean := 0.0
+var _aims := PackedFloat32Array()
+var _marks := PackedFloat32Array()
+var _turn_i := 0
+func _look(dt: float) -> void:
+	if _aims.size() != SHOWN: _aims.resize(SHOWN); _marks.resize(SHOWN)
+	var h: Horde = game.horde
+	for k in mini(6, n):          # a few men choose anew in every picture
+		_turn_i = (_turn_i + 1) % n; var i := _turn_i; var best := 1e9; var way := 0.0
+		for j in range(0, h.n, 1 + h.n / 40):
+			var dz: float = uz[i] - h.pz[j]
+			if dz < 1.0 or dz > 30.0: continue
+			var dx: float = h.px[j] - ux[i]; var d: float = dz + absf(dx) * 2.0
+			if d < best: best = d; way = atan2(dx, dz)
+		_marks[i] = clampf(way * 1.9, -1.0, 1.0)
+	var k := 1.0 - exp(-dt * 6.0)
+	for i in n: _aims[i] = lerpf(_aims[i], _marks[i], k)
+
 func draw() -> void:
 	_flash()
 	var lean := clampf(vel * 0.13, -1.0, 1.0)
 	var sh: CrowdMesh = game.ground
 	if card:
 		card.begin()
-		var loose_ := 0.0 if n < 4 else 0.2 * spacing
+		var loose_ := 0.0 if n < 4 else 0.24 * spacing
+		var dt := minf(get_process_delta_time(), 0.05)
+		_lean = lerpf(_lean, lean, 1.0 - exp(-dt * 11.0)); _late_lean = lerpf(_late_lean, _lean, 1.0 - exp(-dt * 6.0)); _look(dt)
 		for i in Cards.far_first(uz, n):
 			var p := phase[i]
 			var ox := (fposmod(p * 13.7, 1.0) - 0.5) * loose_ * 2.0
 			var hop := pop * absf(sin(pop * 9.0 + p)) * 0.35
-			card.put(ux[i] + ox, hop, uz[i], size * (1.0 + 0.12 * pop), 1.0, 0.0, p, recoil[i], lean, glow[i])
+			var own: float = game.time * (0.5 + 0.4 * fposmod(p * 5.3, 1.0)) + p * 50.0          # nobody keeps his place to the inch
+			ox += 0.05 * size * sin(own)
+			card.put(ux[i] + ox, hop, uz[i] + 0.09 * size * sin(own * 0.83 + 2.0), size * (1.0 + 0.12 * pop), 1.0, 0.0, p, recoil[i], lerpf(_lean, _late_lean, fposmod(p * 3.9, 1.0)), glow[i])
+			card.maim(0.5 - 0.5 * clampf(_aims[i], -1.0, 1.0))
 			sh.put(ux[i] + ox, 0.03, uz[i], size * 1.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.62)
 		card.finish()
 		_smoke()

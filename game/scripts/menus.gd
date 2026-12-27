@@ -165,7 +165,7 @@ func _build_end() -> void:
 func ending() -> void:
 	var a: Hold = game.arcade
 	var held: bool = a.over == "held"
-	Steel.write(_w.over_t, ""); _w.over.show(); _w.over.texture = Steel.tex("head_held" if held else "head_overrun"); _w.again.texture_normal = Steel.tex("btn_next" if held else "btn_again")
+	Steel.write(_w.over_t, ""); _w.over.show(); _w.over.texture = Steel.tex(("head_held_square" if game.world.has("square") else "head_held") if held else "head_overrun"); _w.again.texture_normal = Steel.tex("btn_next" if held else "btn_again")
 	Steel.write(_w.which, Words.say("arcade.stage", a.siege.stage))
 	Steel.write(_w.was, Words.say("arcade.standing", game.squad.total()) if held else (Words.say("arcade.fell", [a.siege.wave, a.siege.last]) if a.siege.wave <= a.siege.last else Words.say("arcade.fell_boss", Words.say(game.world.words + ".boss"))))
 	_w.was.add_theme_color_override("font_color", Steel.CREAM)

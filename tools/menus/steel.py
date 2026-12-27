@@ -145,6 +145,8 @@ def wave_gold(): wave('plate_wave_gold',gold)
 @piece
 def held_head(): head('BRIDGE HELD',gold,th=58,w=580,x=70,y=122,hz=True); save('head_held',50,104,620,140)
 @piece
+def square_head(): head('SQUARE HELD',gold,th=58,w=580,x=70,y=122,hz=True); save('head_held_square',50,104,620,140)
+@piece
 def btn_next(): button(48,1156,624,186,'NEXT STAGE',70); save('btn_next',28,1136,664,236)
 def coin(x,y,r,z):
     """a gold coin with a bullet on it"""

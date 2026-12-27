@@ -19,7 +19,7 @@ for i in range(n):
     q=hs+i*rs+1; r={}
     for name,l in fl: r[name]=dbf[q:q+l].decode('utf8','ignore').strip(); q+=l
     rec.append(r)
-want={'United Kingdom':0,'France':1,'Italy':2,'Romania':3,'Greece':0}; K=3; ch=[Image.new('L',(W*K,H*K),0) for _ in range(4)]; p=100; i=0
+want={'United Kingdom':0,'France':1,'Italy':2,'Czechia':3,'Greece':0}; K=3; ch=[Image.new('L',(W*K,H*K),0) for _ in range(4)]; p=100; i=0
 while p<len(b):
     l=struct.unpack('>i',b[p+4:p+8])[0]*2; c=b[p+8:p+8+l]; name=rec[i].get('name') or rec[i].get('NAME'); p+=8+l; i+=1
     if name not in want: continue

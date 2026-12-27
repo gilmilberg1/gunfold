@@ -779,7 +779,7 @@ func lesson() -> Array:
 	return [Words.say("arcade.why.crowd"), Words.say("arcade.why.crowd_try", _n(_weakest()))]
 func _tell() -> void:
 	game.hud.wave.text = Words.say("arcade.stage", siege.stage if siege else 1); _line.text = ""
-	if siege and siege.wave > 0 and siege.wave <= siege.last: _line.text = Words.say("arcade.wave", [siege.wave, siege.last])
+	if siege and siege.wave > 0 and siege.wave <= siege.last and siege.boss.is_empty(): _line.text = Words.say("arcade.wave", [siege.wave, siege.last])
 	if view: view.coins(coins)
 static func _n(u: String) -> String: return Words.say("arcade.up.%s.0" % u)
 

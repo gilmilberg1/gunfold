@@ -117,7 +117,7 @@ func _marks() -> void:
 
 func _colours() -> void:
 	var s := []
-	for id in ["britain", "france", "italy", "romania", "greece"]:
+	for id in ["britain", "france", "italy", "czechia", "greece"]:
 		var l: Array = Countries.open().filter(func(q): return q.id == id)
 		s.push_back(0.0 if l.is_empty() or not Countries.unlocked(id) else (2.0 if land.get("id", "") == id else (3.0 if Countries.held(id) >= Countries.STAGES else 1.0)))
 	_m.set_shader_parameter("state", Vector4(s[0], s[1], s[2], s[3])); _m.set_shader_parameter("state_south", s[4])

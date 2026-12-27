@@ -64,7 +64,7 @@ func run() -> void:
 	await _wait(0.9); await _tap(PLAY); _check("RUN AGAIN after a lost run, and it is counted", game.state == "play" and game.arcade.kept.is_empty() and Arcade.record("hold").runs == before + 1)
 	game.menu(); await _wait(0.8); var had := Stages.coins()
 	await _tap(Vector2(620, 1436)); await _wait(0.7); await _tap(Vector2(360, 717)); await _wait(0.7); _check("any stage can be tried", m.tour.is_visible_in_tree())
-	await _tap(Vector2(586, 610)); await _wait(0.7); _check("stage 10 opens the shop, with play money", m.shop.is_visible_in_tree() and Stages.coins() == 3000)
+	await _tap(Vector2(586, 563)); await _wait(0.7); _check("stage 10 opens the shop, with play money", m.shop.is_visible_in_tree() and Stages.coins() == 3000)
 	await _tap(Vector2(290, 830)); await _wait(0.2); await _tap(Vector2(360, 1228)); await _wait(0.2); _check("the saw is bought", Stages.owned() == ["saw"] and Stages.coins() == 2500)
 	await _tap(Vector2(505, 1420)); await _wait(0.5); _check("and stage 10 played with it", game.arcade.siege.stage == 10 and game.arcade.open_.has("saw"))
 	game.arcade.coins = 50; game.arcade.end("overrun"); await _wait(1.9); game.menu(); await _wait(0.8); _check("nothing of that visit is kept", Stages.coins() == had and Stages.reached() == 3 and Stages.now() == 3 and Stages.owned().is_empty())

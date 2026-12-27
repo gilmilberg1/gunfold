@@ -24,8 +24,8 @@ top=N.median_filter(s.sum(0),11); mid=np.abs(np.arange(W)-378)<30; top=np.where(
 VW,VH,f=1300,1600,800/np.tan(np.radians(32)); down=np.radians(17); STRETCH=1.08
 def ray(px,py): a=down+np.arctan((py-800)/f); D=9/np.tan(a); z=D*np.cos(down)+9*np.sin(down); return D,(px-VW/2)*z/f          # how far off on the ground, and how far to the side
 def spot(D,X): a=np.arctan(9/D)-down; z=D*np.cos(down)+9*np.sin(down); return VW/2+X*f/z,800+f*np.tan(a)
-py,px=np.mgrid[:VH,:VW].astype(np.float32)+.5; END=H-6.; D0,_=ray(px[0],np.full(VW,END)); D0=D0[0]
-near=py>END; D,X=ray(px,np.maximum(py,500)); qx,qy=spot(2*D0-D,X); px=np.where(near,qx,px); py=np.where(near,qy,py)          # nearer than the picture reaches, the road is turned over
+py,px=np.mgrid[:VH,:VW].astype(np.float32)+.5; g_=c[H-60:H-5,190:570].mean((1,2)); END=float(H-60+int(np.argmin(g_-N.gaussian_filter(g_,9))))+1.; print('turned over at',END); D0,_=ray(px[0],np.full(VW,END)); D0=D0[0]
+near=py>END; D,X=ray(px,np.maximum(py,500)); X2=X+.37*np.clip((3.2-np.abs(X))/.9,0,1); qx,qy=spot(2*D0-D,X2); px=np.where(near,qx,px); py=np.where(near,qy,py)          # nearer than the picture reaches, the road is turned over
 u=(px-VW/2)/STRETCH+W/2; u=np.where(u<0,-u,u); u=np.where(u>W-1,2*(W-1)-u,u); v=py-1.
 o=np.stack([N.map_coordinates(c[...,i],[v,u],order=3,mode='nearest') for i in range(3)]+[N.map_coordinates(city,[v,u],order=1,mode='nearest')],-1).clip(0,1)
 o[...,:3]*=np.where(near,1.,1.)[...,None]
