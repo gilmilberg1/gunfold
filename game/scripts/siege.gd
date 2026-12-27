@@ -274,10 +274,13 @@ func _boss_comes() -> void:
 	game.audio.play("roar", 0.75, 3.0); game.fx.shake(0.6); view.boss(true)
 	game.hud.banner(Words.say(game.world.words + ".boss"), Color("#ff8a3a"), 1.1)
 
+var _tread := 0.0
 func _step_boss(dt: float) -> void:
 	if boss.is_empty(): return
 	var s: Squad = game.squad
 	hold.recover(boss, dt)
+	_tread += dt * (2.0 if boss.z < -17.0 else 1.0)
+	if _tread > 0.95 and boss.daze <= 0.0: _tread = 0.0; game.audio.play("stomp", 1.0, -4.0)          # one hears it come
 	if boss.daze > 0.0: boss.z -= dt * 1.2          # it reels, and does nothing else for a moment
 	elif boss.z < -17.0: boss.z += dt * 7.0
 	else:
@@ -288,7 +291,7 @@ func _step_boss(dt: float) -> void:
 		if boss.call > 6.5: boss.call = 0.0; for i in 12: _bring("small")
 		if boss.z > s.front - 1.8:
 			boss.stomp += dt
-			if boss.stomp > 0.9: boss.stomp = 0.0; hold.crushed(maxi(2, roundi(s.total() * 0.16)))
+			if boss.stomp > 0.9: boss.stomp = 0.0; game.audio.play("stomp", 0.8, 2.0); hold.crushed(maxi(2, roundi(s.total() * 0.16)))
 	if not boss.angry and boss.hp < boss.max * 0.5:
 		boss.angry = true; game.audio.play("roar", 1.1, 3.0); game.fx.shake(0.6); game.hud.banner(Words.say("angry"), Color("#ff8a3a"), 0.8)
 	view.boss_hp(boss.hp / boss.max)

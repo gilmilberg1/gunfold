@@ -116,7 +116,7 @@ func _ready() -> void:
 
 	hud.power_pressed.connect(zap)
 	hud.pause_pressed.connect(func(on): hud.menus.pause() if on else hud.menus.resume())
-	audio.start_music(world.music)
+	audio.setup(self)
 	_length = level.length
 	_choose_game()
 	reset()
@@ -350,7 +350,6 @@ func _run_road() -> void:
 
 func _on_fired(x: float, y: float, z: float) -> void:
 	if not squad._fire: fx.muzzle(x, y, z - 0.1, shot_color)
-	audio.play(squad.weapon.sound, 1.0, -4.0 * clampf(squad.n / 40.0, 0.0, 1.0))
 
 func _on_died(x: float, y: float, z: float, k: int, size: float) -> void:
 	var d: Dictionary = horde.kinds[k]

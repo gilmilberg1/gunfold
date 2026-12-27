@@ -14,7 +14,6 @@
   "good": "#7dffb0",
   "ink": "#150a33"
  },
- "music": "res://sfx/neon_loop.ogg",
  "crew": {
   "mesh": "res://worlds/neon/mesh/crew_%s_%d.gmesh",
   "glow": "#35d5ff"

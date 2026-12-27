@@ -14,7 +14,6 @@
   "good": "#2fd06a",
   "ink": "#2b2352"
  },
- "music": "res://sfx/day_loop.ogg",
  "crew": {
   "mesh": "res://worlds/day/mesh/crew_%s_%d.gmesh",
   "glow": "#ffffff"

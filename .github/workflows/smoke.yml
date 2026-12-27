@@ -63,6 +63,7 @@ jobs:
           adb install -r out/test.apk && adb logcat -c; sleep 25
           adb shell am start -W -n com.gunfold.game/com.godot.game.GodotAppLauncher
           for i in 1 2; do sleep 25; adb exec-out screencap -p > $D/$i.png; done
+          adb shell dumpsys media.audio_flinger | grep -iE 'Output thread|Total writes|Total frames|Standby|active|Tracks of' | head -30 > $D/audio.txt; adb logcat -d | grep HEARD | tail -5 >> $D/audio.txt
           adb logcat -d | grep -iE "godot|gunfold|AndroidRuntime|DEBUG  |gles|egl|opengl" | tail -400 > $D/log.txt; tail -60 out/emu.log > $D/emu.txt
           if [ ${{ matrix.kind }} = small-arm64 ]; then          # and the published file itself: does it install over the version before it, and open?
             for v in $(gh release list --limit 2 --json tagName -q 'reverse|.[].tagName'); do gh release download $v -p Gunfold.apk -O out/$v.apk; done

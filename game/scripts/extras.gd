@@ -81,7 +81,7 @@ func new_wave() -> void:
 func takes(p: Vector3) -> bool:
 	if own.shield <= 0 or charges <= 0: return false
 	charges -= 1; _shown = 1.4
-	game.fx.quad(Vector3(p.x, 0.9, p.z), 2.6, 0.35, 3, Color("#5ab8ff")); game.audio.play("clank", 1.6, 1.0)
+	game.fx.quad(Vector3(p.x, 0.9, p.z), 2.6, 0.35, 3, Color("#5ab8ff")); game.audio.play("shield_hit")
 	hold.pop(Vector3(game.squad.x, 2.4, game.squad.front), Words.say("arcade.blocked"), 0.8, Color("#8fd0ff"), 0.7)
 	return true
 
@@ -165,7 +165,7 @@ func _throw_saw() -> void:
 	var n := _flat(Vector2(1.7, 1.7), "blade", 1); n.material_override.set_shader_parameter("picture", Steel._kept["res://worlds/storm/prize/saw.png"])
 	var way: float = (1.0 if hold.rng.randf() < 0.5 else -1.0) * hold.rng.randf_range(5.0, 8.0)
 	_saws.push_back({"x": clampf(game.squad.x, -2.6, 2.6), "z": game.squad.front - 1.0, "vx": way, "vz": -11.5, "node": n, "bit": 0.0, "sound": 0.0})
-	game.audio.play("shot_plasma", 0.6, 0.0)
+	game.audio.play("throw", 1.6)
 
 func _step_saws(dt: float) -> void:
 	var h: Horde = game.horde
@@ -228,9 +228,10 @@ func _step_laser(dt: float, busy: bool) -> void:
 func _burn(dt: float, busy: bool) -> void:
 	if _on <= 0.0:
 		_beam.hide()
-		if busy and _every("laser", dt, pause()): _on = burns(); game.audio.play("zap", 0.55, 3.0); game.fx.shake(0.12)
+		if busy and _every("laser", dt, pause()): _on = burns(); game.audio.play("beam_on"); game.fx.shake(0.12)
 		return
 	_on -= dt
+	if _on > 0.0: game.audio.hum("beam")
 	var x: float = game.squad.x
 	var z0: float = game.squad.front - 0.4
 	_beam.show(); _beam.position = Vector3(x, 1.0, z0 - LONG * 0.5); _beam.scale = Vector3(1.0 + 0.25 * own.laser, 1, 1)
@@ -295,7 +296,7 @@ func _step_guns(dt: float) -> void:
 		g.gun = 0.19; g.kick = 1.0; g["left"] = not g.get("left", false)
 		var tip: Vector3 = heart + along * (0.62 + 0.0052 * absf(g.aim)) + cam.global_basis.x * (0.075 if g.left else -0.075) * cos(a)
 		if hold.volley.n < Shots.CAP: hold.volley.shoot(tip.x, 1.75, -5.4, to.x - tip.x, to.z + 5.4, hold.siege.hp() * (0.17 + 0.15 * own.sentry), 1, 0, 0, 0.0, 26.0, 1.0); hold.volley.who[hold.volley.n - 1] = "sentry"
-		game.fx.blaze(tip + cam.global_basis.z * 0.3, 0.46, -a); game.audio.play("shot_rapid", 1.15, -9.0)
+		game.fx.blaze(tip + cam.global_basis.z * 0.3, 0.46, -a); game.audio.play("sentry")
 
 ## how far from upright the way from one point to another lies on the screen
 func _lean(cam: Camera3D, from: Vector3, to: Vector3) -> float:

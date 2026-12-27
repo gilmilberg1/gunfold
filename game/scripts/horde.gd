@@ -145,6 +145,7 @@ func damage(i: int, amount: float) -> bool:
 	if game.arcade: dealt[by] = float(dealt.get(by, 0.0)) + minf(amount, hp[i])
 	hp[i] -= amount
 	hit[i] = 1.0
+	if hp[i] > 0.0: game.audio.play("hit")
 	if hp[i] <= 0.0:
 		var what := "armour" if armour[i] > 0.0 else ("giant" if size[i] > 1.5 else "")
 		if what != "" and pz[i] > -40.0 and wrecks.fall(what, px[i], pz[i], size[i] * (1.22 if what == "giant" else 1.0), 0.1 if what == "armour" else phase[i]): pass

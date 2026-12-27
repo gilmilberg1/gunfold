@@ -200,7 +200,7 @@ func step(dt: float) -> void:
 func _open(c: Dictionary) -> void:
 	if "--talk" in OS.get_cmdline_user_args(): print("OPEN %.1f %s" % [game.clock, c.kind])
 	opened += 1; game.perf.mark("open-" + c.kind)
-	burst(c.x, c.z, 1.0); game.fx.shake(0.3); game.audio.play("boom", 0.9, 2.0); hold.hurt(c.x, c.z, 2.6, hold._damage() * 14.0, c.kind)
+	burst(c.x, c.z, 1.0); game.fx.shake(0.3); game.audio.play("burst"); hold.hurt(c.x, c.z, 2.6, hold._damage() * 14.0, c.kind)
 	game._halt = 0.03; game._punch = 0.8
 	game.hud.banner(Words.say("arcade.%s" % c.kind), Color("#ffcf5c"), 0.7)
 	game.audio.play("weapon", 0.8, 2.0)
@@ -286,7 +286,7 @@ func _front(x: float) -> float:
 	return clampf(z[int(z.size() * 0.8)] - 2.0, -22.0, -8.5)
 
 func _rocket(f: Dictionary, _dt: float) -> void:
-	if not f.mark.visible and f.t < LOCK: f.mark.show(); game.audio.play("throw", 0.55, 4.0)
+	if not f.mark.visible and f.t < LOCK: f.mark.show(); game.audio.play("flyby")
 	var m: ShaderMaterial = f.mark.material_override
 	var p: Vector3
 	if f.t < LOCK:
@@ -298,7 +298,7 @@ func _rocket(f: Dictionary, _dt: float) -> void:
 		if not f.said and _under(f.to) < 3:          # they have fallen meanwhile: it turns to the next, or comes back and waits
 			if _worth(): f.to.z = _front(f.to.x); f.t = LOCK - 0.35
 			else: stock += 1; f.t = 99.0; f.node.hide(); f.mark.hide(); return
-		if not f.said: f.said = true; game.audio.play("throw", 1.0, 5.0)
+		if not f.said: f.said = true; game.audio.play("flyby", 0.8, 2.0)
 		var u: float = clampf((f.t - LOCK) / FALL, 0.0, 1.0)
 		var side: float = -1.0 if f.to.x > 0.0 else 1.0
 		p = f.to + Vector3(side * 3.4, 13.0, -5.0) * (1.0 - u)
@@ -390,7 +390,7 @@ func _tank(f: Dictionary, dt: float) -> void:
 		if at.y < 0.0: at = _thick(-34.0, f.z - 5.0, 1.8)
 		if not hold.siege.boss.is_empty() and hold.siege.boss.z > -26.0: at = Vector3(hold.siege.boss.x, 0.0, hold.siege.boss.z)
 		if at.y < 0.0: return
-		f.kick = 1.0
+		f.kick = 1.0; game.audio.play("tank_shot")
 		var from := Vector3(f.x, 3.1, f.z - 0.9)
 		game.fx.quad(from, 1.7, 0.22, 6, Color.WHITE); game.fx.quad(from, 2.6, 0.16, 3, Color("#ffb04a"))
 		for q in 4: game.fx.quad(from.lerp(at + Vector3(0, 0.8, 0), 0.25 + 0.2 * q), 0.5, 0.12, 0, Color("#ffd27a"))
@@ -402,6 +402,7 @@ func _heli(f: Dictionary, dt: float) -> void:
 	if f.t < stay:
 		f.x = lerpf(f.x, 1.5 * sin(f.t * 0.95 + (0.0 if f.side > 0 else PI)), 1.0 - exp(-dt * 2.0)); f.z = move_toward(f.z, -1.2, dt * 13.0); f.y = move_toward(f.y, 3.5, dt * 4.0)
 	else: f.z -= dt * (6.0 + 14.0 * (f.t - stay)); f.y += dt * 3.0
+	game.audio.hum("rotor", clampf(1.0 - absf(f.z + 1.0) / 30.0, 0.0, 1.0))
 	f.node.position = Vector3(f.x, f.y + 0.12 * sin(game.time * 2.3), f.z)
 	f.sheet.set_shader_parameter("spin", 0.26 * cos(f.t * 0.95 + (0.0 if f.side > 0 else PI)) * -1.0)
 	f.kick = maxf(0.0, f.kick - dt * 4.0)
@@ -421,7 +422,7 @@ func _heli(f: Dictionary, dt: float) -> void:
 		var to: Vector3 = f.aim + Vector3((s - 0.5) * 1.3 + hold.rng.randf_range(-0.16, 0.16), 0.0, 2.6 * sin(f.t * 5.2) + hold.rng.randf_range(-0.3, 0.3)); to.x = clampf(to.x, -3.3, 3.3)
 		_shots.push_back([from, to, 0.0, maxf(0.05, from.distance_to(to) / 62.0)])
 		game.fx.blaze(from + Vector3(0, 0.05, 0.3), 0.62)
-		game.audio.play("shot_rapid", 0.8, -3.0)
+		game.audio.play("heligun")
 	if f.big <= 0.0:                    # and a salvo of four, out of the pods by turns
 		f.big = 2.1
 		for q in 4: _darts.push_back({"f": f, "pod": q % 2, "wait": 0.11 * q, "t": 0.0, "to": Vector3(clampf(f.aim.x + [-0.9, 0.9, -0.2, 0.7][q], -3.0, 3.0), 0.5, f.aim.z + [0.6, -0.8, -2.0, 1.4][q])})
@@ -468,7 +469,7 @@ func _step_rockets(dt: float) -> void:
 			var lean: float = 0.26 * cos(d.f.t * 0.95 + (0.0 if d.f.side > 0 else PI)) * -1.0
 			d["from"] = d.f.node.position + on_heli(PODS[d.pod], 0.84, lean); d["was"] = d.from; d["node"] = n; d["puff"] = 0.0
 			d["sheet"] = _body("flying", n, 0.21, 0.6, 2)[1]; d.f.kick = 1.0
-			game.fx.blaze(d.from + Vector3(0, 0.1, 0.4), 0.95); game.fx.quad(d.from + Vector3(0, -0.1, 0.5), 0.9, 0.6, 5, Color("#cfcac2")); game.audio.play("throw", 1.6, -2.0)
+			game.fx.blaze(d.from + Vector3(0, 0.1, 0.4), 0.95); game.fx.quad(d.from + Vector3(0, -0.1, 0.5), 0.9, 0.6, 5, Color("#cfcac2")); game.audio.play("launch")
 		d.t += dt
 		var u: float = clampf(d.t / DART, 0.0, 1.0)
 		var p: Vector3 = (d.from as Vector3).lerp(d.to, pow(u, 1.3)) + Vector3(0, -0.10 * sin(minf(1.0, u * 2.2) * PI), 0)

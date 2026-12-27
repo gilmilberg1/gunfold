@@ -87,7 +87,7 @@ func _build_main() -> void:
 	_w.knobs = Steel.lay(main, Steel.tex("panel_knobs"), 450, 1360)
 	for k in 2:
 		var o := Button.new(); o.flat = true; o.position = Vector2(470 + 100 * k, 1378); o.size = Vector2(100, 146); o.focus_mode = Control.FOCUS_NONE; main.add_child(o)
-		o.pressed.connect((func(): sound(not game.audio.on)) if k == 0 else (func(): if Time.get_ticks_msec() - _born > 350: game.audio.play("tap"); _show(more, "back")))
+		o.pressed.connect((func(): var to: bool = not (game.audio.on or game.audio.tune); sound(to); music(to)) if k == 0 else (func(): if Time.get_ticks_msec() - _born > 350: game.audio.play("tap"); _show(more, "back")))
 
 ## on the way to another country: its name, while its bridge is loaded
 func leave(l: Dictionary) -> void:
@@ -109,13 +109,28 @@ func title() -> void:
 		var on := n >= at
 		if i < 3: _w.steps[i][0].visible = on; Steel.write(_w.steps[i][1], "" if on else str(at))
 		else: Steel.write(_w.steps[i][1], str(at))
-	_w.knobs.texture = Steel.tex("panel_knobs" if game.audio.on else "panel_knobs_off")
+	_knob()
 	_show(main, "back")
 
 func sound(on: bool) -> void:
-	game.audio.set_on(on); game.audio.play("tap")
-	_w.knobs.texture = Steel.tex("panel_knobs" if on else "panel_knobs_off")
-	_w.t_sound.texture_normal = Steel.tex("toggle_on" if on else "toggle_off")
+	game.audio.set_on(on); game.audio.play("tap"); _knob()
+func music(on: bool) -> void:
+	game.audio.set_tune(on); game.audio.play("tap"); _knob()
+
+## the main menu's button is for both at once; the pause and MORE have a switch for each
+func _knob() -> void:
+	_w.knobs.texture = Steel.tex("panel_knobs" if game.audio.on or game.audio.tune else "panel_knobs_off")
+	for t in _switches: t[0].texture_normal = Steel.tex("toggle_on" if {"music": game.audio.tune, "sound": game.audio.on, "shake": game.fx.shaky}[t[1]] else "toggle_off")
+var _switches: Array = []
+func _switch(p: Control, what: String, x: float, y: float) -> void:
+	Steel.word(p, what.to_upper(), 24, Rect2(x, y + 4, 106, 58), Steel.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+	var t := TextureButton.new(); t.position = Vector2(x + 104, y); p.add_child(t); _switches.push_back([t, what])
+	t.pressed.connect(_flip.bind(what))
+
+func _flip(what: String) -> void:
+	if what == "music": music(not game.audio.tune)
+	elif what == "sound": sound(not game.audio.on)
+	else: game.fx.shaky = not game.fx.shaky; Arcade._keep("set", "still", 0 if game.fx.shaky else 1); game.audio.play("tap"); _knob()
 
 # ---- after a run
 
@@ -199,10 +214,7 @@ func _build_stop() -> void:
 	Steel.press(stop, "btn_resume", 80, 600, game, func(): resume(), 150)
 	Steel.press(stop, "btn_over", 84, 796, game, func(): hud.play_pressed.emit())
 	Steel.press(stop, "btn_menu_wide", 84, 932, game, func(): game.get_tree().paused = false; game.menu())
-	Steel.word(stop, "SOUND", 24, Rect2(108, 1112, 110, 58), Steel.CREAM, HORIZONTAL_ALIGNMENT_LEFT); Steel.word(stop, "SHAKE", 24, Rect2(384, 1112, 110, 58), Steel.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
-	_w.t_sound = TextureButton.new(); _w.t_sound.position = Vector2(216, 1108); stop.add_child(_w.t_sound); _w.t_sound.pressed.connect(func(): sound(not game.audio.on))
-	_w.t_shake = TextureButton.new(); _w.t_shake.position = Vector2(492, 1108); stop.add_child(_w.t_shake); _w.t_shake.pressed.connect(func():
-		game.fx.shaky = not game.fx.shaky; Arcade._keep("set", "still", 0 if game.fx.shaky else 1); game.audio.play("tap"); _w.t_shake.texture_normal = Steel.tex("toggle_on" if game.fx.shaky else "toggle_off"))
+	_switch(stop, "music", 108, 1076); _switch(stop, "sound", 384, 1076); _switch(stop, "shake", 246, 1150)
 
 func pause() -> void:
 	game.get_tree().paused = true
@@ -213,7 +225,7 @@ func pause() -> void:
 		_w.held[i].visible = id != ""
 		if id != "": _w.held[i].texture = Steel.pic(id)
 		for k in 3: _w.pips[i][k].visible = id != "" and Hold.UPS.has(id) and k < int(h.up[id])
-	_w.t_sound.texture_normal = Steel.tex("toggle_on" if game.audio.on else "toggle_off"); _w.t_shake.texture_normal = Steel.tex("toggle_on" if game.fx.shaky else "toggle_off")
+	_knob()
 	_show(stop)
 
 func resume() -> void:
@@ -225,6 +237,7 @@ func _build_more() -> void:
 	Steel.lay(more, Steel.tex("sheet_more"), 40, 240)
 	Steel.press(more, "btn_stages", 84, 640, game, func(): tours())
 	Steel.press(more, "btn_back", 84, 1070, game, func(): title())
+	_switch(more, "music", 108, 420); _switch(more, "sound", 384, 420); _switch(more, "shake", 246, 498)
 	Steel.word(more, "FOR TESTING", 20, Rect2(200, 580, 320, 40), Steel.GREY)
 
 func _build_book() -> void:

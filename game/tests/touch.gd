@@ -16,7 +16,7 @@ func run() -> void:
 	var m: Menus = game.hud.menus
 	_check("the title draws no bridge behind its painting", root.disable_3d)
 	await _tap(Vector2(250, 1450)); await _wait(0.6); _check("no shop before stage 10", m.main.is_visible_in_tree())
-	await _tap(Vector2(520, 1436)); await _wait(0.2); _check("sound off", not game.audio.on); await _tap(Vector2(520, 1436)); await _wait(0.2); _check("sound on", game.audio.on)
+	await _tap(Vector2(520, 1436)); await _wait(0.2); _check("sound off", not game.audio.on and not game.audio.tune); await _tap(Vector2(520, 1436)); await _wait(0.2); _check("sound on", game.audio.on)
 	await _tap(PLAY); await _wait(0.9); _check("PLAY opens the planet", m.world.is_visible_in_tree() and m.globe.land.id == "britain")
 	var lon: float = m.globe._lon; _touch(Vector2(300, 700), true); for i in 8: _drag(Vector2(300 + 20 * i, 700)); await _wait(0.02)
 	_touch(Vector2(440, 700), false); await _wait(0.1); _check("it turns with the finger", m.globe._lon < lon - 0.02); await _wait(1.0)
@@ -31,7 +31,9 @@ func run() -> void:
 	_touch(Vector2(300, 1300), true); for i in 8: _drag(Vector2(300 + 12 * i, 1300)); await _wait(0.02)
 	_touch(Vector2(384, 1300), false); _check("the squad follows the finger", game.squad.want_x > x + 0.3)
 	await _tap(Vector2(664, 98)); await _wait(0.8); _check("pause", paused and m.stop.is_visible_in_tree()); var t: float = game.clock
-	await _tap(Vector2(550, 1140)); await _wait(0.2); _check("shake off", game.fx.shaky == false); await _tap(Vector2(550, 1140)); await _wait(0.2); _check("time stands still", game.clock == t)
+	await _tap(Vector2(409, 1184)); await _wait(0.2); _check("shake off", game.fx.shaky == false); await _tap(Vector2(409, 1184)); await _wait(0.2)
+	await _tap(Vector2(271, 1110)); await _wait(0.2); _check("music alone off", not game.audio.tune and game.audio.on); await _tap(Vector2(271, 1110)); await _wait(0.2)
+	await _tap(Vector2(547, 1110)); await _wait(0.2); _check("sound alone off", game.audio.tune and not game.audio.on); await _tap(Vector2(547, 1110)); await _wait(0.2); _check("both on again", game.audio.tune and game.audio.on); _check("time stands still", game.clock == t)
 	await _tap(Vector2(360, 704)); await _wait(0.3); _check("resume", not paused and game.clock > t)
 	var g: Siege = game.arcade.siege
 	_check("the run starts with five recruits and wave one of four", game.squad.total() == 5 and game.squad.rank == 1 and g.wave == 1 and g.last == 4)

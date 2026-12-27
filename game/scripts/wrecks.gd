@@ -45,6 +45,7 @@ func step(dt: float, moved: float) -> void:
 		var fx: Fx = game.fx
 		if f.hit == 0 and f.t > HOLD:
 			f.hit = 1
+			game.audio.play("break", 1.0 if f.kind == "armour" else 0.6); if f.kind != "armour": game.audio.play("stomp")
 			game.audio.play("boom", 1.5 if f.kind == "armour" else (1.0 if f.kind == "giant" else 0.7), -9.0 if f.kind == "armour" else -2.0)
 		elif f.hit == 1 and f.t > HOLD + STEP * 4.0:          # it reaches the road
 			f.hit = 2

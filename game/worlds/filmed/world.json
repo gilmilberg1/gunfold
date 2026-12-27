@@ -17,7 +17,6 @@
   "ink": "#0b0e13",
   "title": "#ffffff"
  },
- "music": "res://sfx/day_loop.ogg",
  "crew": {
   "body": "res://worlds/grit_a/mesh/body_%d_%d_%d.gmesh",
   "arm": "res://worlds/grit_a/mesh/arm_%d_%s_%d.gmesh",
