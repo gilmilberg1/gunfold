@@ -1,11 +1,11 @@
 Standby Time mSec: 3000
-Output thread 0x785915f29930, name AudioOut_D, tid 502, type 0 (MIXER):
+Output thread 0x7783f9b52930, name AudioOut_D, tid 508, type 0 (MIXER):
   Standby: no
-  Total writes: 2265
+  Total writes: 2259
   Standby delay ns=3000000000
   1 Tracks of which 1 are active
     Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
-Output thread 0x785915d74930, name AudioOut_15, tid 504, type 0 (MIXER):
+Output thread 0x7783f9a95930, name AudioOut_15, tid 512, type 0 (MIXER):
   Standby: yes
   Total writes: 0
   Standby delay ns=3000000000
@@ -15,6 +15,7 @@ Output thread 0x785915d74930, name AudioOut_15, tid 504, type 0 (MIXER):
 -   No active record clients
 -   Standby: no
 -   No active record clients
-standby n=2 ave=0.017074 std=0.00457215 min=0.013841 max=0.020307
-standby n=2 ave=0.036773 std=0.0214084 min=0.021635 max=0.051911
-12-27 16:46:33.447  4712  4773 I godot   : HEARD loudest of 10 s: all -4.3 dB, music -4.9 dB, sound -13.8 dB, driver Android, mix 44100 Hz, latency 0 ms
+-   Standby: no
+-   No active record clients
+standby n=2 ave=0.416727 std=0.563322 min=0.018398 max=0.815056
+12-27 16:54:11.325  4848  4914 I godot   : HEARD loudest of 10 s: all -2.1 dB, music -4.3 dB, sound -12.8 dB, driver Android, mix 44100 Hz, latency 0 ms
