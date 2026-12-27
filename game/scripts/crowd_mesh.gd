@@ -52,6 +52,15 @@ func aim(at: Vector3, along: Vector3, wide: float, a: float) -> void:
 	buf[k + 8] = x.z; buf[k + 9] = 0.0; buf[k + 10] = along.z; buf[k + 11] = at.z
 	buf[k + 15] = 1.0; buf[k + 16] = a
 
+## a line from a to b; what the other two mean is up to its shader (shaders/cord.gdshader)
+func line(a: Vector3, b: Vector3, y: Vector3, z: Vector3) -> void:
+	if used >= cap: return
+	var k := used * 20
+	used += 1
+	buf[k] = b.x; buf[k + 1] = y.x; buf[k + 2] = z.x; buf[k + 3] = a.x
+	buf[k + 4] = b.y; buf[k + 5] = y.y; buf[k + 6] = z.y; buf[k + 7] = a.y
+	buf[k + 8] = b.z; buf[k + 9] = y.z; buf[k + 10] = z.z; buf[k + 11] = a.z
+
 ## colours the one that was put last (white: as it is)
 func dye(c: Color) -> void:
 	if used == 0: return

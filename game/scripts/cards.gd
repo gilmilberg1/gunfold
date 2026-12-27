@@ -10,7 +10,7 @@ static func make(game, parent: Node, info: Dictionary, most: int, order: int) ->
 	m.set_shader_parameter("grid", Vector2(info.grid[0], info.grid[1]))
 	m.set_shader_parameter("count", float(info.count))
 	m.set_shader_parameter("extent", Vector2(info.extent[0], info.extent[1]))
-	for key in ["foot", "beast", "cadence", "lift", "once", "brittle", "both", "first", "last", "rate", "sway", "hover", "broken", "alive"]:
+	for key in ["foot", "beast", "cadence", "lift", "once", "brittle", "both", "first", "last", "rate", "sway", "hover", "strung", "broken"]:
 		if info.has(key): m.set_shader_parameter(key, float(info[key]))
 	if info.has("grade"): m.set_shader_parameter("grade", Vector3(info.grade[0], info.grade[1], info.grade[2]))
 	for key in ["warm", "cool", "set_low", "set_high"]:
@@ -25,24 +25,32 @@ static func make(game, parent: Node, info: Dictionary, most: int, order: int) ->
 	m.set_shader_parameter("born", float(game.world.get("born", 0.0)))
 	m.render_priority = order
 	game.follow_time(m)
-	return CrowdMesh.make(parent, (_lattice(info.hull) if info.has("alive") else _outline(info.hull)) if info.has("hull") else QuadMesh.new(), m, most)
+	return CrowdMesh.make(parent, _outline(info.hull) if info.has("hull") else QuadMesh.new(), m, most)
 
-## the same shape in rows, so that hips, back and shoulders can move each in their own way
-static func _lattice(hull: Array) -> ArrayMesh:
-	var y0 := 9.0; var y1 := -9.0
-	for p in hull: y0 = minf(y0, p[1]); y1 = maxf(y1, p[1])
-	var v := PackedVector3Array(); var uv := PackedVector2Array(); var idx := PackedInt32Array(); const R := 10; const C := 4
-	for r in R + 1:
-		var y := lerpf(y0, y1, r / float(R)); var a := 9.0; var b := -9.0
-		for band in [clampf(y - (y1 - y0) / R * 0.5, y0, y1), y, clampf(y + (y1 - y0) / R * 0.5, y0, y1)]:
-			for i in hull.size():
-				var p: Array = hull[i]; var q: Array = hull[(i + 1) % hull.size()]
-				if (p[1] - band) * (q[1] - band) > 0.0: continue
-				var x: float = p[0] if absf(q[1] - p[1]) < 1e-6 else lerpf(p[0], q[0], (band - p[1]) / (q[1] - p[1])); a = minf(a, x); b = maxf(b, x)
-		for c in C + 1: var x := lerpf(a, b, c / float(C)); v.push_back(Vector3(x - 0.5, 0.5 - y, 0)); uv.push_back(Vector2(x, y))
-		if r > 0: for c in C: var i := (r - 1) * (C + 1) + c; idx.append_array([i, i + 1, i + C + 1, i + 1, i + C + 2, i + C + 1])
-	var o := []; o.resize(Mesh.ARRAY_MAX); o[Mesh.ARRAY_VERTEX] = v; o[Mesh.ARRAY_TEX_UV] = uv; o[Mesh.ARRAY_INDEX] = idx
-	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, o); return m
+## our own men: running legs and an upper body that turns, two parts of one mesh (shaders/crew.gdshader)
+static func men(game, parent: Node, info: Dictionary, most: int, order: int) -> CrowdMesh:
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/crew.gdshader"); m.render_priority = order
+	m.set_shader_parameter("sheet", load(info.sheet)); var four := func(a: Array) -> Vector4: return Vector4(a[0], a[1], a[2], a[3])
+	for key in ["cadence", "lift"]: m.set_shader_parameter(key, float(info[key]))
+	for key in ["grade", "warm", "cool"]: m.set_shader_parameter(key, Vector3(info[key][0], info[key][1], info[key][2]))
+	m.set_shader_parameter("rim", Color(info.rim))
+	for key in ["uv", "box"]: m.set_shader_parameter("up_" + key, info.upper.map(func(u): return four.call(u[key])))
+	var hug := PackedVector2Array(); for u in info.upper: for q in u.hug: hug.push_back(Vector2(q[0], q[1]))
+	for q in info.legs_hug: hug.push_back(Vector2(q[0], q[1]))
+	m.set_shader_parameter("hug", hug)
+	m.set_shader_parameter("legs_uv", four.call(info.legs)); m.set_shader_parameter("legs_box", four.call(info.legs_box))
+	m.set_shader_parameter("belt", PackedVector2Array(info.belt.map(func(b): return Vector2(b[0], b[1]))))
+	game.follow_time(m)
+	var v := PackedVector3Array(); var uv := PackedVector2Array(); var which := PackedVector2Array(); var idx := PackedInt32Array()
+	for part in 2:
+		var rows: int = [4, 7][part]; var cols: int = [1, 4][part]
+		for r in rows + 1:
+			for c in cols + 1:
+				var u := Vector2(c / float(cols), r / float(rows)); v.push_back(Vector3(u.x - 0.5, 0.5 - u.y, 0)); uv.push_back(u); which.push_back(Vector2(part, 0))
+				if r < rows and c < cols: var i := v.size() - 1; idx.append_array([i, i + 1, i + cols + 1, i + 1, i + cols + 2, i + cols + 1])
+	var o := []; o.resize(Mesh.ARRAY_MAX); o[Mesh.ARRAY_VERTEX] = v; o[Mesh.ARRAY_TEX_UV] = uv; o[Mesh.ARRAY_TEX_UV2] = which; o[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new(); mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, o)
+	return CrowdMesh.make(parent, mesh, m, most)
 
 ## a flat shape that hugs the figure, so that the empty rest of its picture costs nothing; the shader only reads the UVs
 static func _outline(hull: Array) -> ArrayMesh:

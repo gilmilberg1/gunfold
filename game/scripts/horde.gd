@@ -77,7 +77,7 @@ var _step := PackedFloat32Array()
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	px.resize(CAP); pz.resize(CAP); home.resize(CAP); hp.resize(CAP); hit.resize(CAP)
-	phase.resize(CAP); size.resize(CAP); speed.resize(CAP); kind.resize(CAP); link.resize(CAP); burn.resize(CAP); cold.resize(CAP); armour.resize(CAP); kick.resize(CAP); rest.resize(CAP); full.resize(CAP); torn.resize(CAP); daze.resize(CAP); sear.resize(CAP); stone.resize(CAP); nerve.resize(CAP); tag.resize(CAP); from_x.resize(CAP); to_x.resize(CAP)
+	phase.resize(CAP); size.resize(CAP); speed.resize(CAP); kind.resize(CAP); link.resize(CAP); burn.resize(CAP); cold.resize(CAP); armour.resize(CAP); kick.resize(CAP); rest.resize(CAP); full.resize(CAP); torn.resize(CAP); daze.resize(CAP); sear.resize(CAP); stone.resize(CAP); nerve.resize(CAP); tag.resize(CAP); cord.resize(CAP); held.resize(CAP); drop.resize(CAP); fallen.resize(CAP); from_x.resize(CAP); to_x.resize(CAP)
 	head.resize(GW * GH)
 	for name in world.monsters:
 		kind_id[name] = kinds.size()
@@ -89,11 +89,11 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 		shapes = maxi(shapes, s + 1)
 	wrecks = Wrecks.new(); add_child(wrecks); wrecks.setup(game)
 	if world.has("monster_cards"):
-		card = Cards.make(game, self, world.monster_cards, CAP, -2)
+		card = Cards.make(game, self, world.monster_cards.merged({"strung": 1} if world.has("threads") else {}), CAP, -2)
 		if world.has("trial"): iron = Cards.make(game, self, world.trial.brute, 40, -2)
 		if world.has("giant_cards"): great = Cards.make(game, self, world.giant_cards, 40, -2)
-		if world.has("threads"): _string(world)
-		if world.has("monster_fall"): fall = Cards.make(game, self, world.monster_fall, FALLS, -3)
+		if world.has("threads"): strings = Strings.new(); add_child(strings); strings.setup(game, self, world)
+		if world.has("monster_fall"): fall = Cards.make(game, self, world.monster_fall, FALLS + (30 if strings else 0), -3)
 		return
 	if world.has("monster_people"):       # with hide, muscle and a charge of their own (tools/crowdify.py)
 		var all := [near, far, tiny]
@@ -107,30 +107,16 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 		far.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 1]), mat, CAP))
 		if FileAccess.file_exists(world.monster_mesh % [s, 2]): tiny.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 2]), mat, CAP))
 
-## puppets hang on threads of light: three to each, thin, drawn all at once
-var threads: CrowdMesh
-const HOLDS := 9          # as many as one puppeteer holds
-var _masters := []
-func _string(world: Dictionary) -> void:
-	var v := PackedVector3Array(); var uv := PackedVector2Array(); var ed := PackedVector2Array(); var idx := PackedInt32Array()
-	for k in 3:
-		for s in 5:
-			for e: float in [-1.0, 1.0]: v.push_back(Vector3(k, s, e)); uv.push_back(Vector2(k, s / 4.0)); ed.push_back(Vector2(e, 0))
-			if s < 4: var i := v.size() - 2; idx.append_array([i, i + 1, i + 2, i + 1, i + 3, i + 2])
-	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_TEX_UV2] = ed; a[Mesh.ARRAY_INDEX] = idx
-	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	var s := ShaderMaterial.new(); s.shader = load("res://shaders/thread.gdshader"); s.set_shader_parameter("color", Color(world.threads)); game.follow_time(s)
-	threads = CrowdMesh.make(self, m, s, 90)
-
-## the one who holds puppet j, or null; asked in turn, every puppeteer has only so many hands
-func _hang(j: int) -> void:
-	for m in _masters:
-		if m[3] < HOLDS and absf(m[1] - pz[j]) < 9.0:
-			m[3] += 1; threads.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, m[0] - px[j], m[2], m[1] - pz[j], phase[j]); return
-	threads.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, -px[j] * 0.25, 7.5, -1.5, phase[j])
+var strings: Strings            # where the creatures are puppets
+var cord := PackedInt32Array()       # on which of the ship's lines; which puppeteer holds it (his phase); seconds until it runs, and how long it comes down
+var held := PackedFloat32Array()
+var drop := PackedFloat32Array()
+var fallen := PackedFloat32Array()
+var last_phase := 0.0
 
 func clear() -> void:
 	if wrecks: wrecks.clear()
+	if strings: strings.fresh()
 	n = 0; dead.clear(); falling = 0; dealt.clear(); by = "gun"; rush = 1.0; bite = 2.6
 
 func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
@@ -140,7 +126,7 @@ func spawn(kind_name: String, x: float, z: float, hp_scale := 1.0) -> void:
 	var d: Dictionary = kinds[k]
 	var i := n
 	n += 1
-	px[i] = x; pz[i] = z; home[i] = x; tag[i] = 0; burn[i] = 0.0; cold[i] = 0.0; armour[i] = 0.0; stone[i] = 0.0; nerve[i] = 0; kick[i] = 0.0; rest[i] = 0.0; full[i] = 0.0; torn[i] = 0; daze[i] = 0.0; sear[i] = 0.0
+	px[i] = x; pz[i] = z; home[i] = x; tag[i] = 0; burn[i] = 0.0; cold[i] = 0.0; armour[i] = 0.0; stone[i] = 0.0; nerve[i] = 0; kick[i] = 0.0; rest[i] = 0.0; full[i] = 0.0; torn[i] = 0; daze[i] = 0.0; sear[i] = 0.0; cord[i] = -1; held[i] = -1.0; drop[i] = 0.0; fallen[i] = 1.0
 	hp[i] = d.hp * hp_scale; hit[i] = 0.0
 	phase[i] = game.rng.randf(); size[i] = d.size * game.rng.randf_range(0.9, 1.12)
 	speed[i] = d.speed * game.rng.randf_range(0.9, 1.1); kind[i] = k
@@ -154,7 +140,7 @@ func spawn_group(kind_name: String, count: int, rows: int, z := -46.0, half := 3
 		spawn(kind_name, clampf(x, -3.25, 3.25), z - r * 1.15 + game.rng.randf_range(-0.35, 0.35), hp_scale)
 
 func damage(i: int, amount: float) -> bool:
-	if hp[i] <= 0.0:
+	if hp[i] <= 0.0 or drop[i] > Strings.JERK and amount < 9000.0:          # nothing reaches one that still hangs in the air
 		return false
 	if by in BULLETS and armour[i] <= 0.0: amount *= big if size[i] > 1.5 else small
 	if armour[i] > 0.0:
@@ -173,7 +159,7 @@ func damage(i: int, amount: float) -> bool:
 		var what := "armour" if armour[i] > 0.0 else ("giant" if size[i] > 1.5 else "")
 		if what != "" and pz[i] > -40.0 and wrecks.fall(what, px[i], pz[i], size[i] * (1.22 if what == "giant" else 1.0), 0.1 if what == "armour" else phase[i]): pass
 		elif card and dead.size() < 48 and armour[i] <= 0.0: _fell(i)
-		last_hard = armour[i] > 0.0; was_cold = cold[i] > 0.0; was_lit = burn[i] > 0.0
+		last_hard = armour[i] > 0.0; was_cold = cold[i] > 0.0; was_lit = burn[i] > 0.0; last_phase = phase[i]
 		died.emit(px[i], 0.5 * size[i], pz[i], kind[i], size[i])
 		return true
 	_react(i)
@@ -232,13 +218,15 @@ func step(dt: float, moved: float, crew_x: float, crew_front: float, crew_half: 
 		if hp[i] <= 0.0 or pz[i] > 4.5:
 			n -= 1
 			px[i] = px[n]; pz[i] = pz[n]; home[i] = home[n]; hp[i] = hp[n]; hit[i] = hit[n]
-			phase[i] = phase[n]; size[i] = size[n]; speed[i] = speed[n]; kind[i] = kind[n]; tag[i] = tag[n]; burn[i] = burn[n]; cold[i] = cold[n]; armour[i] = armour[n]; stone[i] = stone[n]; nerve[i] = nerve[n]; kick[i] = kick[n]; rest[i] = rest[n]; full[i] = full[n]; torn[i] = torn[n]; daze[i] = daze[n]; sear[i] = sear[n]; from_x[i] = from_x[n]; to_x[i] = to_x[n]
+			phase[i] = phase[n]; size[i] = size[n]; speed[i] = speed[n]; kind[i] = kind[n]; tag[i] = tag[n]; burn[i] = burn[n]; cold[i] = cold[n]; armour[i] = armour[n]; stone[i] = stone[n]; nerve[i] = nerve[n]; kick[i] = kick[n]; rest[i] = rest[n]; full[i] = full[n]; torn[i] = torn[n]; daze[i] = daze[n]; sear[i] = sear[n]; cord[i] = cord[n]; held[i] = held[n]; drop[i] = drop[n]; fallen[i] = fallen[n]; from_x[i] = from_x[n]; to_x[i] = to_x[n]
 			continue
 		i += 1
 	head.fill(-1)
 	var fade := dt * 7.0
+	if strings and dt > 0.0: strings.step(dt)
 	for j in n:
 		var h := hit[j]
+		if drop[j] > 0.0: drop[j] -= dt; pz[j] += moved; hit[j] = 0.0; continue
 		if kick[j] != 0.0: kick[j] = move_toward(kick[j], 0.0, dt * (4.0 if size[j] > 1.5 else 5.5))
 		if stone[j] > 0.0:
 			stone[j] -= dt
@@ -277,9 +265,6 @@ func draw() -> void:
 	for m in tiny: m.begin()
 	for m in far: m.begin()
 	var sh: CrowdMesh = game.ground
-	if threads:
-		threads.begin(); _masters.clear()
-		for j in n: if size[j] > 1.5: _masters.push_back([px[j], pz[j], size[j] * 1.22 * 1.30, 0])
 	if card:
 		card.begin(); if iron: iron.begin()
 		if great: great.begin()
@@ -294,6 +279,13 @@ func draw() -> void:
 				var d: Array = slow[j]
 				fall.put(d[0], 0.0, d[1], d[2], 1.0, 0.0, maxf(0.01, d[5]), 0.15 * maxf(0.0, 1.0 - 3.0 * d[5]), d[3], 0.0)
 				if d[5] < 0.7 and d[1] > -34.0: sh.put(d[0], 0.025, d[1], d[2] * 1.3, 1.0, 0.0, 0.0, 0.0, 0.0, 0.5 * (1.0 - d[5]))
+			if strings:          # those who still hang, limp, and those who are just being jerked awake
+				for j in n:
+					if drop[j] <= 0.0 or armour[j] > 0.0 or size[j] > 1.5: continue
+					var at := strings.place(j); var limp := drop[j] > Strings.JERK; var swing := 0.5 * sin(game.time * 3.4 + phase[j] * 6.0) if limp else 0.0
+					var hop: float = 0.0 if limp else 0.35 * sin(3.14 * drop[j] / Strings.JERK)
+					fall.put(at.x, at.y + hop - (0.19 if limp else 0.05) * size[j], at.z, size[j], 1.0, 0.0, Strings.LIMP if limp else Strings.TUG, swing, phase[j], 0.0)
+					if at.y < 3.0: sh.put(at.x, 0.025, pz[j], size[j] * 1.35, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6 * (1.0 - at.y / 3.0))
 			fall.finish()
 		if not quick.is_empty():
 			all = pz.slice(0, n)
@@ -303,6 +295,12 @@ func draw() -> void:
 				var d: Array = quick[j - n]
 				card.put(d[0], 0.0, d[1], d[2], 1.0, 0.0, maxf(0.01, d[5]), 0.35, d[3], d[4])
 				card.dye(Color.WHITE)
+				continue
+			if drop[j] > 0.0:
+				if armour[j] <= 0.0 and size[j] < 1.5: continue
+				var at := strings.place(j)
+				if armour[j] > 0.0: iron.put(at.x, at.y, at.z, size[j], 1.0, 0.0, 0.0, 0.4 * sin(game.time * 3.0), 0.1, 0.02); iron.dye(Color.WHITE)
+				else: great.put(at.x, at.y, at.z, size[j] * 1.22, 1.0, 0.0, 0.0, 0.2 * sin(game.time * 2.0), phase[j], 0.02); great.dye(Color.WHITE)
 				continue
 			if torn[j] > 0:
 				var what := "armour" if armour[j] > 0.0 else ("giant" if size[j] > 1.5 else "")
@@ -320,12 +318,11 @@ func draw() -> void:
 				continue
 			var who: CrowdMesh = great if great and size[j] > 1.5 else card
 			who.put(px[j], 0.0, pz[j], size[j] * (1.22 if size[j] > 1.5 else 1.0), 1.0, 0.0, 0.0, kick[j], phase[j], 0.0 if stone[j] > 0.0 else _step[kind[j]] * (0.45 if cold[j] > 0.0 or daze[j] > 0.0 else 1.0))
-			if threads and who == card and size[j] < 1.5 and pz[j] < 1.0 and threads.used < threads.cap: _hang(j)
 			if torn[j] > 0: who.maim(0.5 * torn[j])
 			who.dye(glowing(sear[j]) if sear[j] > 0.0 else Color(1.0, 0.62, 0.30) if burn[j] > 0.0 else (Color(0.50, 0.80, 1.0) if cold[j] > 0.0 else Color.WHITE))
 			if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.35, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
 		card.finish(); if iron: iron.finish()
-		if threads: threads.finish()
+		if strings: strings.draw()
 		if great: great.finish()
 		return
 	var light: bool = game.perf.step > 0

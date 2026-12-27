@@ -21,6 +21,8 @@ var ships: Array = []             # {x, y, vx, age, size, tilt, aimed}
 var shots_: Array = []            # {x, y, dir, at, age, wake, good}
 var bits: Array = []              # [x, y, vx, vy, turn, spin, width, tile, age, life]
 var puffs: Array = []             # [x, y, vx, vy, size, grow, age, life, heat, trail]
+var pressed := false               # the street is full: the city fires at her threads, too
+var _since := 0.0
 var _next := 1.0
 var _fresh := 0.5
 var _r := RandomNumberGenerator.new()
@@ -51,7 +53,7 @@ func _ship() -> void:
 
 func _fire() -> void:
 	var at := {}; var good := true
-	if harm < due - 0.05 and down == 0.0 and not mother.aimed: at = mother; mother.aimed = true; mother.hole = Vector2(_r.randf_range(-0.27, 0.27), _r.randf_range(0.02, 0.10))
+	if (harm < due - 0.05 or pressed and _since > 5.5) and down == 0.0 and not mother.aimed: at = mother; mother.aimed = true; mother.hole = Vector2(_r.randf_range(-0.27, 0.27), _r.randf_range(0.02, 0.10))
 	else:
 		for s in ships: if not s.aimed and absf(s.x) < 270.0 and s.age > 1.2: at = s
 		if at.is_empty(): return
@@ -61,7 +63,7 @@ func _fire() -> void:
 	puffs.push_back([x, 402.0, 0.0, 4.0, 26.0, 34.0, 0.0, 1.8, 0.0])
 
 func step(dt: float) -> void:
-	_fresh -= dt; _next -= dt; mother.age += dt
+	_since += dt; _fresh -= dt; _next -= dt; mother.age += dt
 	if _fresh < 0.0 and ships.size() < 2 and down == 0.0: _ship(); _fresh = _r.randf_range(3.0, 5.5)
 	if _next < 0.0: _fire(); _next = _r.randf_range(1.4, 3.2) if _r.randf() > 0.3 else 0.35
 	if down > 0.0:          # she is lost: fire breaks out all along her, and she goes down behind the city
@@ -106,7 +108,11 @@ func _burst(s: Dictionary) -> void:
 	for k in 2: bits.push_back([s.x, s.y, s.vx * 0.8 + (-way if k == 0 else way) * 30.0, 10.0 + 14.0 * k, s.tilt, way * (0.7 if k == 0 else -0.5), s.size * way, FORE + k, 0.0, 4.6])
 
 func _hit_mother(x: float, y: float) -> void:
-	harm = minf(1.0, harm + 0.25); mother.aimed = false; struck.emit(true); _bang(x, y, 120.0); _scraps(x, y, 120.0, 7)
+	if harm < due - 0.05: harm = minf(1.0, harm + 0.25)
+	_since = 0.0; mother.aimed = false; struck.emit(true); _bang(x, y, 120.0); _scraps(x, y, 120.0, 7)
+
+## where hole i in her hull is, in points of the picture
+func hole(i: int) -> Vector3: var p := Vector2(HOLES[i] * WIDE, -0.045 * WIDE).rotated(mother.tilt); return Vector3(mother.x + p.x, mother.y + p.y, 0.0)
 
 ## the fight is won
 func fall() -> void: if down == 0.0: down = 0.001; harm = 1.0
@@ -124,11 +130,10 @@ const DUSK := Color(0.95, 0.92, 0.90)
 func draw() -> void:
 	_n = 0
 	var m := mother; var tall := WIDE * 0.625; var mid: float = m.y - 0.17 * WIDE          # her picture reaches further down than her hull
-	for i in HOLES.size():          # the threads that go down to the street; each hit tears two of them
-		if (i * 5) % 8 < roundi(harm * 7.0): continue
-		var x: float = m.x + HOLES[i] * WIDE; _put(x, m.y - 172.0, 5.0, 330.0, 0.0, GLOW, 0.65 + 0.25 * sin(m.age * 6.0 + i * 1.7), 1.0, Color(1.0, 0.20, 0.15))
 	if harm < 0.95: _put(m.x, mid, WIDE, tall, m.tilt, MOTHER, 1.0, 0.0, DUSK)
 	if harm > 0.0: _put(m.x, mid, WIDE, tall, m.tilt, HURT, minf(1.0, harm * 1.35), 0.0, DUSK)
+	if down < 1.0:          # where the threads come out
+		for i in HOLES.size(): var e := hole(i); _put(e.x, e.y, 20.0, 20.0, 0.0, GLOW, 0.75 + 0.25 * sin(m.age * 6.0 + i * 1.7), 1.0, Color(1.0, 0.30, 0.22))
 	for p in puffs:
 		var q: float = p[6] / p[7]; var w: float = p[4] + p[5] * p[6]
 		if p[8] > 5.0: _put(p[0], p[1], w * 1.3, w * 1.3, 0.0, GLOW, 1.0 - q, 1.0, Color(1.0, 0.78, 0.42)); continue

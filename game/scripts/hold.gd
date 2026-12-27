@@ -367,7 +367,7 @@ func killed(x: float, z: float, size: float) -> void:
 		_drop(x, z, 1, 8)
 	elif size > 0.68: _drop(x, z, int(_thin + rng.randf()), 1)
 	elif rng.randf() < 0.3: _drop(x, z, int(_thin + rng.randf()), 1)
-	if quirk == "puppet" and size > 1.5 and h.by != "thread": cut(Horde.HOLDS, x, z, 9.0)
+	if quirk == "puppet" and size > 1.5 and h.by != "thread": _drop_those(-2, h.last_phase)
 	if quirk == "shatter" and not ceasefire and size > 0.92 and siege.wave > (3 if siege.stage == 3 else 2): _break_up(x, z, size, h.last_hard)
 
 ## a creature of ice breaks into smaller ones, which are quick and frail; a giant into several of common size, and those once more
@@ -383,30 +383,27 @@ func _break_up(x: float, z: float, size: float, hard: bool) -> void:
 		h.hp[i] = siege.hp() * (0.6 if big else 0.22)
 		if not big: h.size[i] = 0.62 * rng.randf_range(0.92, 1.1); h.speed[i] *= 1.25 if not hard else 1.0
 
-## threads tear, and the puppets on them fall one after another: `many` of those nearest to a place
-var _cuts := []          # [how many still, x, z, reach, seconds to the next]
-func cut(many: int, x: float, z: float, reach: float) -> void: _cuts.push_back([many, x, z, reach, 0.12])
+## a thread is gone: exactly those who hung on it (or were held by that puppeteer) go limp and fall, one after another within a moment
+var _cuts := []          # [seconds to the next, thread, puppeteer]
+func _drop_those(k: int, who: float) -> void: _cuts.push_back([0.10, k, who])
 func _step_cuts(dt: float) -> void:
-	if game.street.skywar: game.street.skywar.due = 0.85 * float(siege.wave - 1) / maxf(1.0, siege.last - 1.0)
+	if game.street.skywar: game.street.skywar.due = 0.85 * float(siege.wave - 1) / maxf(1.0, siege.last - 1.0); game.street.skywar.pressed = game.horde.n > 26
 	var h: Horde = game.horde
-	for k in range(_cuts.size() - 1, -1, -1):
-		var c: Array = _cuts[k]; c[4] -= dt
-		if c[4] > 0.0: continue
-		var who := -1; var best: float = c[3] * c[3]
-		for i in h.n:
-			if h.size[i] > 1.5 or h.armour[i] > 0.0 or h.hp[i] <= 0.0 or h.pz[i] < -33.0: continue
-			var d: float = (h.px[i] - c[1]) * (h.px[i] - c[1]) + (h.pz[i] - c[2]) * (h.pz[i] - c[2])
-			if d < best: best = d; who = i
-		c[0] -= 1; c[4] = 0.07
-		if who < 0 or c[0] <= 0: _cuts.remove_at(k)
-		if who >= 0:
-			var was: String = h.by; h.by = "thread"; game.fx.quad(Vector3(h.px[who], 1.5 * h.size[who], h.pz[who] + 0.2), 0.9, 0.16, 3, Color("#ff5a48")); h.damage(who, 99999.0); h.by = was
+	for q in range(_cuts.size() - 1, -1, -1):
+		var c: Array = _cuts[q]; c[0] -= dt
+		if c[0] > 0.0: continue
+		c[0] = 0.045; var one := -1
+		for i in h.n: if h.hp[i] > 0.0 and h.size[i] <= 1.5 and (h.cord[i] == c[1] if c[1] >= 0 else h.held[i] == c[2]) and (one < 0 or h.pz[i] > h.pz[one]): one = i
+		if one < 0: _cuts.remove_at(q); continue
+		h.cord[one] = -1; h.held[one] = -1.0; h.drop[one] = 0.0
+		var was: String = h.by; h.by = "thread"; h.damage(one, 99999.0 if h.armour[one] <= 0.0 else maxf(h.full[one], h.hp[one]) * 0.4); h.by = was
 
-## an interceptor has burst a ship over the city: some puppets on the street lose their threads
+## an interceptor has hit the mothership: one of her threads is shot through
 func _ship_down(big := false) -> void:
 	game.audio.play("boom", 0.62, -4.0 if big else -9.0)
 	if big: game.fx.shake(0.2)
-	if quirk == "puppet" and not ceasefire and siege.state in ["fight", "boss"]: cut(6 if big else 2, rng.randf_range(-2.0, 2.0), rng.randf_range(-24.0, -12.0), 12.0)
+	if big and quirk == "puppet" and not ceasefire and siege.state in ["fight", "boss"]:
+		var k: int = game.horde.strings.snap(0.0); if k >= 0: _drop_those(k, -1.0); game.audio.play("plate_break", 1.5, -4.0)
 
 var quirk := ""                 # what the creatures of this country do
 
@@ -589,6 +586,7 @@ func won(p: Vector3) -> void:
 	for i in game.horde.n: game.horde.damage(i, 9999.0)
 	_booms.clear(); _balls.clear()
 	over = "held"; if game.street.skywar: game.street.skywar.fall()
+	if game.horde.strings: game.horde.strings.tear_all()
 	fresh = score > best; coins += 40 + 10 * siege.stage
 	Stages.earn(coins)
 	if not Pilot.wanted():

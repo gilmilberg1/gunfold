@@ -93,6 +93,7 @@ func step(dt: float) -> void:
 			sx[i] = sx[n]; sy[i] = sy[n]; sz[i] = sz[n]; vx[i] = vx[n]; dmg[i] = dmg[n]; pierce[i] = pierce[n]; last[i] = last[n]
 			continue
 		sx[i] = x; sz[i] = z
+		if sy[i] > 1.15: sy[i] = maxf(1.15, sy[i] - (z0 - z) * 0.075)          # from the shoulder down to where they are hit
 		if sy[i] > 0.95: sy[i] = maxf(0.95, sy[i] - dt * 9.0)
 		i += 1
 

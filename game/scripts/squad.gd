@@ -43,6 +43,8 @@ var _puff := 0.0
 var _mat: ShaderMaterial
 var _mats: Array[ShaderMaterial] = []
 var kinds := 1
+var men: Array[Dictionary] = []     # the drawings of every rank
+var gait := 1.0
 var rank := 1
 var ranks: Array = PLAIN
 var me: Dictionary          # what this rank is like
@@ -56,6 +58,7 @@ var pop := 0.0             # the whole squad jumps when it grows
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	ux.resize(SHOWN); uz.resize(SHOWN); phase.resize(SHOWN); recoil.resize(SHOWN); glow.resize(SHOWN); cool.resize(SHOWN); late.resize(SHOWN)
+	for a in [_aims, _marks, _mode, _since, _tx, _tz]: a.resize(SHOWN)
 	_flash_setup()
 	_mat = mat
 	_mats = [mat]
@@ -64,8 +67,10 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 	ranks = world.crew.get("ranks", PLAIN)
 	if world.crew.has("cards"):
 		var all: Array = world.crew.cards if world.crew.cards is Array else [world.crew.cards]
+		var put_: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://worlds/storm/crew.json"))          # what tools/crew_upper.py measured
 		for c in all:
-			cards.push_back(Cards.make(game, self, c.merged({"alive": 1}), SHOWN, -1))
+			var info: Dictionary = c.merged(put_[String(c.sheet).get_file().get_basename()]); men.push_back(info)
+			cards.push_back(Cards.men(game, self, info, SHOWN, -1))
 			_mats.push_back(cards[-1].material_override)
 		card = cards[0]
 		promote(1)
@@ -127,6 +132,7 @@ func _far(a: Vector2) -> float:
 	return Vector2((a.x - 0.5) * 1.05, (a.y - 0.29) * 0.98).length_squared() + a.y * 0.02 + a.x * 0.001
 
 func march(k: float) -> void:
+	gait = clampf(k, 0.0, 1.0)
 	for m in _mats: m.set_shader_parameter("gait", clampf(k, 0.0, 1.0))
 
 func reset(count: int, weapon_name: String, r := 1) -> void:
@@ -174,7 +180,7 @@ func add(count: int, side := 0.0) -> void:
 		uz[n] = uz[src] if n > 0 else 0.5
 		late[n] = 0.0
 		if side != 0.0: ux[n] = side * (3.3 + 0.25 * i / maxf(1.0, count)); uz[n] = game.rng.randf_range(-2.5, 2.0); late[n] = 1.0
-		phase[n] = game.rng.randf(); recoil[n] = 0.0; glow[n] = 1.0; cool[n] = 0.0
+		phase[n] = game.rng.randf(); recoil[n] = 0.0; glow[n] = 1.0; cool[n] = 0.0; _aims[n] = 0.0; _marks[n] = 0.0; _mode[n] = 0
 		n += 1
 	_measure()
 
@@ -186,6 +192,7 @@ func lose_at(i: int) -> void:
 		return
 	n -= 1
 	ux[i] = ux[n]; uz[i] = uz[n]; phase[i] = phase[n]; recoil[i] = recoil[n]; glow[i] = glow[n]; cool[i] = cool[n]; late[i] = late[n]
+	_aims[i] = _aims[n]; _marks[i] = _marks[n]; _mode[i] = _mode[n]; _since[i] = _since[n]; _tx[i] = _tx[n]; _tz[i] = _tz[n]
 	_measure()
 
 ## a red screen: fewer soldiers, but never none
@@ -262,11 +269,15 @@ func step(dt: float) -> void:
 		for shot_ in range(int(turn_) + 1, int(turn_ + tick) + 1):
 			var ago: float = clampf((turn_ + tick - shot_) / maxf(tick, 1e-6), 0.0, 1.0)      # part of this frame since the shot
 			recoil[i] = maxf(0.0, 1.0 - ago * dt * 9.0); cool[i] = FLASH - ago * dt; _flare[i] = game.rng.randf()
-			var mx := ux[i] + muzzle_x * size - moved * follow * ago
+			var mx := ux[i] + muzzle_x * size
 			var my := muzzle_y * size
-			var mz := uz[i] - (0.12 if card else 1.05 * size)
+			var mz := uz[i] - 1.05 * size
+			var aside := false
+			if card: var b := barrel(i, 0.0); mx = ux[i] + b.x; my = b.y; mz = uz[i] + b.z; aside = at.is_empty() and _mode[i] != 0 and _aims[i] * _mode[i] > 0.5
+			mx -= moved * follow * ago
 			for f in fan:
-				var turn: float = (f - (fan - 1) * 0.5) * float(weapon.get("turn", 0.0)) + weapon.spread * sin(i * 2.4 + shot_) * 0.6 - (muzzle_x - 0.1) * size / 12.0      # the gun sits on the right shoulder but aims ahead of its owner
+				var turn: float = (f - (fan - 1) * 0.5) * float(weapon.get("turn", 0.0)) + weapon.spread * sin(i * 2.4 + shot_) * 0.6 + (ux[i] + 0.1 * size - mx) / 12.0      # the barrel is beside him, but he aims ahead of himself
+				if aside: turn += clampf((_tx[i] - mx) / maxf(1.0, mz - _tz[i]), -0.8, 0.8) - (ux[i] + 0.1 * size - mx) / 12.0      # at the one who comes close from the side
 				if not at.is_empty():       # the volley closes in on the special target the squad is facing
 					var seat := clampf((ux[i] - x) / maxf(0.3, half), -1.0, 1.0) * float(at.w)
 					turn = (float(at.x) + seat - mx) / maxf(1.5, mz - float(at.z)) + turn * 0.25
@@ -280,7 +291,9 @@ func _flash() -> void:
 	_fire.begin()
 	var big: float = [0.44, 0.52, 0.62][mini(rank, 3) - 1] * lerpf(1.0, size, 0.5)
 	for i in n:
-		if cool[i] > 0.0: _fire.put(ux[i] + (muzzle_x + (0.13 * _aims[i] if i < _aims.size() else 0.0)) * size, muzzle_y * size, uz[i] - 0.16, big, 1.0, 0.0, 1.0 - cool[i] / FLASH, _flare[i], 0.0, 0.0)
+		if cool[i] <= 0.0: continue
+		if card: var b := barrel(i, recoil[i]); _fire.put(ux[i] + _ox(i) + b.x, b.y, uz[i] + b.z, big, 1.0, 0.0, 1.0 - cool[i] / FLASH, _flare[i], [0.0, -0.65, 0.65][_pose(i)], 0.0)
+		else: _fire.put(ux[i] + muzzle_x * size, muzzle_y * size, uz[i] - 0.16, big, 1.0, 0.0, 1.0 - cool[i] / FLASH, _flare[i], 0.0, 0.0)
 	_fire.finish()
 
 const FLASH := 0.05
@@ -294,24 +307,63 @@ func _flash_setup() -> void:
 	m.set_shader_parameter("sheet", load("res://worlds/storm/fx.png"))
 	_fire = CrowdMesh.make(self, QuadMesh.new(), m, 64)
 
-## where each of them looks: at the nearest one in front of him, and he turns there softly
+## which of the drawings he shows: 0 ahead, 1 left, 2 right
+func _pose(i: int) -> int:
+	return 0 if absf(_aims[i]) < 0.52 else (1 if _aims[i] < 0.0 else 2)
+
+## where his barrel ends, from where he stands; the same sums as in shaders/crew.gdshader
+func barrel(i: int, hit: float) -> Vector3:
+	var c: Dictionary = men[mini(rank, men.size()) - 1]; var p := phase[i]; var s := size * (0.925 + 0.15 * fposmod(p * 5.77, 1.0))
+	var beat := fposmod(game.time * float(c.cadence) * (0.87 + 0.26 * fposmod(p * 3.7, 1.0)) * maxf(gait, 0.001) + p, 1.0); var sw := sin(beat * TAU); var run := lerpf(0.35, 1.0, gait)
+	var b: Array = c.belt[int(beat * 20.0) % 20]; var k := _pose(i); var side := absf(_aims[i]); var kick := hit * hit
+	var tip: Array = c.upper[3 if k == 2 and hit > 0.35 else k].tip
+	var r := (signf(_aims[i]) * (side - 0.8) if side > 0.5 else _aims[i]) * 0.17 + 0.03 * run * sin(beat * TAU + 0.6)
+	var x_ := float(tip[0]) + 0.04 * run * sw; var y_ := float(tip[1]) + 0.1 * run * sw * float(tip[0])
+	x_ += y_ * r + kick * (-signf(_aims[i]) * 0.055 if side > 0.5 else 0.0) + float(b[0]) - 0.02 * run * sw
+	y_ += -float(tip[0]) * r - kick * 0.08 + float(b[1]) + 0.05 * run * (absf(sw) - 0.5)
+	var down := deg_to_rad(game.cam_down); var z_ := 0.3 * size
+	return Vector3(x_ * s, (y_ * s - z_ * sin(down)) / cos(down), -z_)          # the drawing stands across the camera's view, so its height is not quite the height over the road
+
+## nobody stands exactly in line, nor keeps his place to the inch
+func _ox(i: int) -> float:
+	var p := phase[i]; var loose := 0.0 if n < 4 else 0.24 * spacing
+	return (fposmod(p * 13.7, 1.0) - 0.5) * loose * 2.0 + 0.05 * size * sin(_own(p))
+func _own(p: float) -> float:
+	return game.time * (0.5 + 0.4 * fposmod(p * 5.3, 1.0)) + p * 50.0
+
+## where each of them aims. He looks after what comes down the road ahead of him; only when nobody does, or one has come close from the side, he turns to that one
 var _lean := 0.0
 var _late_lean := 0.0
-var _aims := PackedFloat32Array()
-var _marks := PackedFloat32Array()
+var _aims := PackedFloat32Array()      # -1 left .. 1 right, as it is drawn
+var _marks := PackedFloat32Array()     # and where it is going
+var _mode := PackedInt32Array()        # -1, 1: he has turned to that side
+var _since := PackedFloat32Array()
+var _tx := PackedFloat32Array()
+var _tz := PackedFloat32Array()
 var _turn_i := 0
 func _look(dt: float) -> void:
-	if _aims.size() != SHOWN: _aims.resize(SHOWN); _marks.resize(SHOWN)
-	var h: Horde = game.horde
-	for k in mini(6, n):          # a few men choose anew in every picture
-		_turn_i = (_turn_i + 1) % n; var i := _turn_i; var best := 1e9; var way := 0.0
-		for j in range(0, h.n, 1 + h.n / 40):
-			var dz: float = uz[i] - h.pz[j]
-			if dz < 1.0 or dz > 30.0: continue
-			var dx: float = h.px[j] - ux[i]; var d: float = dz + absf(dx) * 2.0
-			if d < best: best = d; way = atan2(dx, dz)
-		_marks[i] = clampf(way * 1.9, -1.0, 1.0)
-	var k := 1.0 - exp(-dt * 6.0)
+	var h: Horde = game.horde; var at: Dictionary = game.trial.target if game.trial.on and firing else {}
+	var foe: Dictionary = game.arcade.siege.boss if game.arcade and game.arcade.get("siege") else {}
+	for k in mini(8, n):          # a few men choose anew in every picture
+		_turn_i = (_turn_i + 1) % n; var i := _turn_i; var ahead := 40.0; var turn := 0.0; var near := 40.0; var mode := 0; var tx := 0.0; var tz := 0.0
+		if not at.is_empty():
+			var q: float = (float(at.x) + clampf((ux[i] - x) / maxf(0.3, half), -1.0, 1.0) * float(at.w) - ux[i]) / maxf(1.5, uz[i] - float(at.z))
+			turn = q; mode = 0 if absf(q) < 0.2 else int(signf(q))
+		else:
+			for j in range(0, h.n, 1 + h.n / 50):
+				var dz: float = uz[i] - h.pz[j]
+				if dz < 0.6 or dz > 30.0 or h.hp[j] <= 0.0 or h.drop[j] > 0.0: continue
+				var dx: float = h.px[j] - ux[i]; var ax := absf(dx)
+				if ax < 0.4 + 0.4 * h.size[j]:
+					if dz < ahead: ahead = dz; if mode == 0: turn = dx / dz
+				elif dz < 9.0 and ax > 0.17 * dz and ax < 0.8 * dz and dz + ax < near: near = dz + ax; tx = h.px[j]; tz = h.pz[j]
+			if not foe.is_empty() and absf(foe.x - ux[i]) < 2.0: ahead = minf(ahead, uz[i] - foe.z)
+			if near < ahead - 1.5: turn = (tx - ux[i]) / (uz[i] - tz); mode = int(signf(turn))
+		if mode != _mode[i] and game.time - _since[i] < 0.35: continue          # he doesn't jump to and fro
+		if mode != _mode[i]: _mode[i] = mode; _since[i] = game.time
+		_tx[i] = tx; _tz[i] = tz
+		_marks[i] = clampf(turn * 1.2, -0.3, 0.3) if mode == 0 else mode * clampf(0.8 + (absf(turn) - 0.35) * 0.6, 0.7, 1.0)
+	var k := 1.0 - exp(-dt * 9.0)
 	for i in n: _aims[i] = lerpf(_aims[i], _marks[i], k)
 
 func draw() -> void:
@@ -320,17 +372,15 @@ func draw() -> void:
 	var sh: CrowdMesh = game.ground
 	if card:
 		card.begin()
-		var loose_ := 0.0 if n < 4 else 0.24 * spacing
 		var dt := minf(get_process_delta_time(), 0.05)
 		_lean = lerpf(_lean, lean, 1.0 - exp(-dt * 11.0)); _late_lean = lerpf(_late_lean, _lean, 1.0 - exp(-dt * 6.0)); _look(dt)
 		for i in Cards.far_first(uz, n):
 			var p := phase[i]
-			var ox := (fposmod(p * 13.7, 1.0) - 0.5) * loose_ * 2.0
+			var ox := _ox(i)
 			var hop := pop * absf(sin(pop * 9.0 + p)) * 0.35
-			var own: float = game.time * (0.5 + 0.4 * fposmod(p * 5.3, 1.0)) + p * 50.0          # nobody keeps his place to the inch
-			ox += 0.05 * size * sin(own)
+			var own := _own(p)
 			card.put(ux[i] + ox, hop, uz[i] + 0.09 * size * sin(own * 0.83 + 2.0), size * (1.0 + 0.12 * pop), 1.0, 0.0, p, recoil[i], lerpf(_lean, _late_lean, fposmod(p * 3.9, 1.0)), glow[i])
-			card.maim(0.5 - 0.5 * clampf(_aims[i], -1.0, 1.0))
+			card.maim(0.5 - 0.5 * clampf(_aims[i], -1.0, 1.0))          # it lands in the colour's alpha, turned round
 			sh.put(ux[i] + ox, 0.03, uz[i], size * 1.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.62)
 		card.finish()
 		_smoke()

@@ -50,8 +50,9 @@ func clear() -> void:
 func next(p: Dictionary) -> void:
 	_show(_next, p); _next.back.texture = Steel.tex("plate_wave_gold")
 	var c: Control = _next.all
-	c.position = Vector2(176, TOP - 60.0); c.scale = Vector2.ONE; c.modulate.a = 0.0
-	var tw := c.create_tween().set_parallel(); tw.tween_property(c, "position:y", TOP, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tw.tween_property(c, "modulate:a", 1.0, 0.15)
+	var top: float = TOP if not game.horde.strings else 985.0          # where the ship is to be seen, it says so further down
+	c.position = Vector2(176, top - 60.0); c.scale = Vector2.ONE; c.modulate.a = 0.0
+	var tw := c.create_tween().set_parallel(); tw.tween_property(c, "position:y", top, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tw.tween_property(c, "modulate:a", 1.0, 0.15)
 
 ## the fight has begun: the plate has said what it had to say
 func fight() -> void:

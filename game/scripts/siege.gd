@@ -213,6 +213,14 @@ func _fight() -> void:
 		"giant":
 			for i in n: _queue.push_back([i * 2.4, "big"])
 			for i in 6 + 2 * wave: _queue.push_back([after + hold.rng.randf_range(0.0, 6.0), "small"])
+	if game.horde.strings:          # the ship lowers them by groups; the first of a stage close by, so that nobody misses what they are
+		var c := 0; var at := 0.0
+		for q in _queue: if q[1] in ["small", "fast"]: at = q[0] if c % Strings.GROUP == 0 else at; q[0] = at; c += 1
+		if wave == 1:
+			for q in _queue: q[0] += 2.6
+			_first = true; for i in Strings.GROUP - 1: _bring("small")
+			_first = false
+		game.horde.strings._load = -1
 	if wave > 1: for q in _queue: q[0] += 1.0          # a breath in which the barrel is the only thing to shoot at
 	_queue.sort_custom(func(a, b): return a[0] < b[0])
 	if plan.what != "swarm": game.audio.play("roar", 1.1, -3.0)
@@ -228,6 +236,7 @@ func _bring(kind: String) -> void:
 	var i := h.n
 	h.spawn(kind, x, z)
 	h.hp[i] = {"small": hp() * _thick(), "fast": hp() * 0.7 * _thick(), "iron": hp() * IRON, "big": giant_hp()}[kind]
+	if h.strings: h.strings.lower(i, kind in ["iron", "big"], -17.0 if _first else -30.0, 1.75 if _first else 0.95)
 	if hold.quirk == "stone" and wave > 1: h.nerve[i] = {"iron": 1, "big": 2}.get(kind, 1 if hold.rng.randf() < 0.45 else 0)
 	if kind == "iron": h.armour[i] = 0.5 * _tough(); h.home[i] = lerpf(x, game.squad.x, 0.4)
 
@@ -267,6 +276,7 @@ func _boss_comes() -> void:
 	game.hud.banner(Words.say(game.world.words + ".boss"), Color("#ff8a3a"), 1.1)
 
 var _tread := 0.0
+var _first := false
 func _step_boss(dt: float) -> void:
 	if boss.is_empty(): return
 	var s: Squad = game.squad
