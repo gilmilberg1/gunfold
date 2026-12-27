@@ -1,14 +1,20 @@
 Standby Time mSec: 3000
-Output thread 0x7be43e9ef930, name AudioOut_D, tid 502, type 0 (MIXER):
+Output thread 0x7c10645f7930, name AudioOut_D, tid 497, type 0 (MIXER):
   Standby: no
-  Total writes: 13477
+  Total writes: 13949
   Standby delay ns=3000000000
   1 Tracks of which 1 are active
     Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
-Output thread 0x7be43e905930, name AudioOut_15, tid 504, type 0 (MIXER):
+Output thread 0x7c10645ab930, name AudioOut_15, tid 506, type 0 (MIXER):
   Standby: yes
   Total writes: 0
   Standby delay ns=3000000000
-standby n=6 ave=0.177457 std=0.241779 min=0.011405 max=0.652999
-standby n=7 ave=0.136077 std=0.105117 min=0.012439 max=0.318269
-retired [ { StreamOutHalHidl::getLatency scheduled 18:21:07.710 deadline  tid 1058 } { StreamOutHalHidl::getLatency scheduled 18:21:07.711 deadline  tid 1058 } { IAudioFlinger::createTrack scheduled 18:21:07.709 deadline :10.709 tid 1058 } { IAudioFlinger::acquireAudioSessionId scheduled 18:21:07.712 deadline :10.712 tid 1058 } { IAudioFlinger::newAudioUniqueId scheduled 18:21:07.712 deadline :10.712 tid 1058 } { StreamOutHalHidl::getLatency scheduled 18:21:07.713 deadline  tid 502 } { StreamOutHalHidl::getLatency scheduled 18:21:07.713 deadline  tid 504 } { IAudioFlinger::registerClient scheduled 18:21:07.713 deadline :10.713 tid 1058 } { StreamOutHalHidl::updateSourceMetadata scheduled 18:21:07.718 deadline  tid 502 } { StreamOutHalHidl::updateSourceMetadata scheduled 18:21:07.744 deadline  tid 502 } { IAudioPolicyService::isStreamActive scheduled 18:22:07.723 deadline :10.723 tid 1058 } { StreamOutHalHidl::dump scheduled 18:22:09.968 deadline  tid 1058 } { StreamOutHalHidl::dump scheduled 18:22:09.968 deadline  tid 1058 } { DeviceHalHidl::dump scheduled 18:22:09.968 deadline  tid 1058 } { DeviceHalHidl::dump scheduled 18:22:09.968 deadline  tid 1058 } { DeviceHalHidl::dump scheduled 18:22:09.968 deadline  tid 1058 } ]
+-   Standby: no
+-   No active record clients
+-   Standby: no
+-   No active record clients
+-   Standby: no
+-   No active record clients
+standby n=6 ave=0.0392753 std=0.0259605 min=0.015007 max=0.089626
+standby n=7 ave=0.129881 std=0.0741445 min=0.027489 max=0.208629
+retired [ { StreamOutHalHidl::getLatency scheduled 18:38:23.920 deadline  tid 392 } { StreamOutHalHidl::getLatency scheduled 18:38:23.921 deadline  tid 392 } { IAudioFlinger::createTrack scheduled 18:38:23.920 deadline :26.920 tid 392 } { IAudioFlinger::acquireAudioSessionId scheduled 18:38:23.921 deadline :26.921 tid 392 } { IAudioFlinger::newAudioUniqueId scheduled 18:38:23.922 deadline :26.922 tid 392 } { StreamOutHalHidl::getLatency scheduled 18:38:23.922 deadline  tid 497 } { StreamOutHalHidl::getLatency scheduled 18:38:23.922 deadline  tid 506 } { IAudioFlinger::registerClient scheduled 18:38:23.922 deadline :26.922 tid 392 } { StreamOutHalHidl::updateSourceMetadata scheduled 18:38:23.926 deadline  tid 497 } { StreamOutHalHidl::updateSourceMetadata scheduled 18:38:23.934 deadline  tid 497 } { IAudioPolicyService::isStreamActive scheduled 18:39:23.925 deadline :26.925 tid 392 } { StreamOutHalHidl::dump scheduled 18:39:27.583 deadline  tid 392 } { StreamOutHalHidl::dump scheduled 18:39:27.585 deadline  tid 392 } { DeviceHalHidl::dump scheduled 18:39:27.585 deadline  tid 392 } { DeviceHalHidl::dump scheduled 18:39:27.585 deadline  tid 392 } { DeviceHalHidl::dump scheduled 18:39:27.586 deadline  tid 392 } ]
