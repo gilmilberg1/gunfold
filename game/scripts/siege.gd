@@ -49,9 +49,11 @@ func _lab_begin() -> void:
 	if _lab.is_empty(): return
 	wave = int(_lab[0]); plan = {"what": _lab[1], "n": 1 if _lab[1] == "boss" else roundi(amount(_lab[1], wave) * float(_lab[2]))}
 	game.squad.add(int(_lab[3]) - game.squad.total()); game.squad.promote(int(_lab[4])); hold._refit(); game.squad.x = 2.0
-	if Extras.PAID.has(_lab[5]): hold.extras.buy(_lab[5], 1.0)
-	elif _lab[5].begins_with("roll-"): hold.allies.roll(_lab[5].trim_prefix("roll-"), 30.0)
-	elif _lab[5] != "none": hold.allies.call_in(_lab[5], 2.0)
+	for w in _lab[5].split("+"):
+		if Extras.PAID.has(w): hold.extras.buy(w, 1.0)
+		elif w.begins_with("roll-"): hold.allies.roll(w.trim_prefix("roll-"), 30.0)
+		elif hold.UPS.has(w): hold.up[w] = 2
+		elif w != "none": hold.allies.call_in(w, 2.0)
 	game.squad.x = 0.0; if plan.what == "boss": _boss_comes()
 	else: _fight()
 

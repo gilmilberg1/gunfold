@@ -16,6 +16,12 @@ var _slow := 0.0
 var _fires: Array = []           # {z, t, puff}
 var _guns: Array = []            # the two sentries: {node, sheet, gun, kick, x}
 var _beam: MeshInstance3D
+var _cannon: MeshInstance3D       # it drives ahead of the squad, and the beam leaves its mouth
+var _coils: ShaderMaterial
+var _cx := 0.0
+var _cv := 0.0
+var _kick := 0.0
+var _lit := 0.0
 var _hot: CrowdMesh               # where it burns
 var _shield: MeshInstance3D
 var _t := {}
@@ -24,9 +30,18 @@ var _shown := 0.0                # the shield's light
 var _on := 0.0                   # seconds the beam still burns
 var _best_men := 0
 
+## what the game has to know about his small things, once tools/polish.py has cut them; without them the older ones stay
+static var _polish = null
+static func polish() -> Dictionary:
+	if _polish == null: _polish = JSON.parse_string(FileAccess.get_file_as_string("res://worlds/storm/prize/polish.json")) if FileAccess.file_exists("res://worlds/storm/prize/polish.json") else {}
+	return _polish
+
 func setup(h) -> void:
 	hold = h; game = h.game
 	_beam = _flat(Vector2(1.5, LONG), "beam", 4); _beam.hide()
+	if not polish().is_empty():
+		_coils = game.props._sheet(0.3, -1); _coils.set_shader_parameter("before", Vector4(0, 0, 0.5, 1))
+		_cannon = game.props._picture(["res://worlds/storm/prize/cannon.png", TALL * float(polish().cannon.aspect), TALL, 0.46], _coils, Rect2(0.5, 0, 0.5, 1)); add_child(_cannon); _cannon.hide()
 	var hm := ShaderMaterial.new(); hm.shader = load("res://shaders/hot.gdshader"); hm.render_priority = 5; game.follow_time(hm); _hot = CrowdMesh.make(self, QuadMesh.new(), hm, 14)
 	_shield = MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(1, 1); _shield.mesh = q
 	var m := ShaderMaterial.new(); m.shader = Steel.shader("energy"); m.render_priority = 3; game.follow_time(m); m.set_shader_parameter("tint", Color("#2f9dff")); m.set_shader_parameter("lean", 0.34); m.set_shader_parameter("pick", 0.0)
@@ -45,7 +60,8 @@ func clear() -> void:
 	for g in _guns: g.node.queue_free()
 	_souls.clear(); _pools.clear(); _slow = 0.0
 	_mines.clear(); _saws.clear(); _fires.clear(); _guns.clear(); _t.clear(); own = {"laser": 0, "sentry": 0, "shield": 0}
-	charges = 0; _shown = 0.0; _on = 0.0; _best_men = 0; _beam.hide(); _shield.hide()
+	charges = 0; _shown = 0.0; _on = 0.0; _best_men = 0; _beam.hide(); _shield.hide(); _lit = 0.0; _kick = 0.0; _cv = 0.0
+	if _cannon: _cannon.hide()
 
 func warm(on: bool) -> void:
 	_beam.visible = on; _shield.visible = on
@@ -53,6 +69,7 @@ func warm(on: bool) -> void:
 	if on: _hot.put(0, 1, -9, 0.6, 1, 0, 0, 1, 0, 0)
 	_hot.finish()
 	if on:
+		if _cannon: _cannon.position = Vector3(-1, 0, -9); _cannon.show()
 		_beam.position = Vector3(0, 0.5, -16); _shield.position = Vector3(0, 1, -4)
 		_lay_mine(Vector3(1, 0, -9)); _throw_saw(); buy("sentry", 1.0)
 	else: clear()
@@ -68,6 +85,7 @@ func buy(u: String, side: float) -> void:
 			var p: MeshInstance3D = game.props._picture(["res://worlds/storm/prize/sentry_turn.png", 2.06, 2.32, 0.452], m, _look(16)); add_child(p); p.position = Vector3(s * 2.8, 0.0, -4.6)
 			_guns.push_back({"node": p, "sheet": m, "gun": 0.3 + 0.1 * s, "kick": 0.0, "x": s * 2.8, "t": 0.0, "aim": 0.0, "pace": 0.0, "look": 16, "mark": -1, "still": 0.0})
 	for g in _guns: if u == "sentry": g.t = 0.0
+	if u == "laser" and _cannon and not _cannon.visible: _cx = game.squad.x; _cannon.scale = Vector3.ONE * 0.01
 	_t[u] = 1.0
 
 func _most() -> int: return 2 + 2 * int(own.shield)
@@ -141,7 +159,9 @@ func _step_pools(dt: float) -> void:
 
 func _lay_mine(p: Vector3) -> void:
 	var m: ShaderMaterial = game.props._sheet(0.25, -2)
-	var n: MeshInstance3D = game.props._picture(["res://worlds/storm/prize/mine.png", 1.15, 0.82, 0.2], m); add_child(n); n.position = p
+	var two: Dictionary = polish().get("mine", {})          # with its dome dark and lit
+	var n: MeshInstance3D = game.props._picture(["res://worlds/storm/prize/mine.png", 1.15, 0.82, 0.2], m) if two.is_empty() else game.props._picture(["res://worlds/storm/prize/mine_pair.png", 0.80 * float(two.aspect), 0.80, 0.3], m, Rect2(0.5, 0, 0.5, 1))
+	m.set_shader_parameter("before", Vector4(0, 0, 0.5, 1)); add_child(n); n.position = p
 	_mines.push_back({"x": p.x, "z": p.z, "node": n, "sheet": m, "t": 0.0})
 	game.audio.play("tap", 0.8, -4.0)
 
@@ -151,7 +171,11 @@ func _step_mines(dt: float) -> void:
 		var m: Dictionary = _mines[i]
 		m.t += dt
 		var s: float = minf(1.0, m.t * 5.0); m.node.scale = Vector3.ONE * (s * (1.0 + 0.5 * (1.0 - s)))
-		m.sheet.set_shader_parameter("flash", 0.45 if fmod(m.t + m.x, 0.9) < 0.12 else 0.0)
+		var beat: float = fmod(m.t + m.x + 3.0, 0.9)
+		if polish().is_empty(): m.sheet.set_shader_parameter("flash", 0.45 if beat < 0.12 else 0.0)
+		else:          # its dome lights up at once and dies down
+			var glow: float = clampf(1.0 - (beat - 0.12) * 4.0, 0.0, 1.0); m.sheet.set_shader_parameter("still", 1.0 - glow)
+			if beat < dt: game.fx.quad(Vector3(m.x, 0.35, m.z + 0.2), 0.75, 0.34, 3, Color("#ff3a22"))
 		game.ground.put(m.x, 0.02, m.z + 0.05, 1.5, 1.0, 0.0, 1.0, 0.0, 0.0, 0.5)
 		if m.t < 0.35: continue
 		var hit := false
@@ -220,20 +244,49 @@ func pause() -> float: return 4.4 - 0.9 * own.laser
 
 func _step_laser(dt: float, busy: bool) -> void:
 	_hot.begin()
-	if own.laser > 0: _burn(dt, busy)
+	if own.laser > 0:
+		if _cannon: _drive(dt)
+		_burn(dt, busy)
 	_hot.finish()
+
+const TALL := 1.75
+const AHEAD := 1.35
+## the cannon keeps ahead of the squad like a vehicle that is following it: it gathers speed, leans a little, and is thrown back when it fires
+func _drive(dt: float) -> void:
+	_cannon.show(); _cannon.scale = Vector3.ONE * minf(1.0, _cannon.scale.x + dt * 4.0)
+	var to: float = clampf(game.squad.x, -2.7, 2.7)
+	_cv = lerpf(_cv, (to - _cx) * 16.0, 1.0 - exp(-dt * 26.0)); _cx += _cv * dt
+	_kick = maxf(0.0, _kick - dt * 3.2)
+	var burning: bool = _on > 0.0 and not hold.ceasefire
+	var next: float = clampf(1.0 - float(_t.get("laser", pause())) / pause(), 0.0, 1.0)          # the coils fill until the next one, and drain while it burns
+	_lit = move_toward(_lit, 1.0 if burning else 0.85 * pow(next, 1.6), dt * (14.0 if burning else 2.6))
+	_coils.set_shader_parameter("still", 1.0 - _lit * (1.0 if burning else 0.90 + 0.10 * sin(game.time * (8.0 + 18.0 * next))))
+	_coils.set_shader_parameter("flash", 0.25 * _kick if burning else 0.0)
+	_coils.set_shader_parameter("spin", clampf(-_cv * 0.012, -0.10, 0.10))
+	var z: float = game.squad.front - AHEAD
+	_cannon.position = Vector3(_cx + (0.014 * sin(game.time * 90.0) if burning else 0.0), 0.0, z + 0.42 * _kick * _kick)
+	game.ground.put(_cx, 0.02, z + 0.1, 2.3, 1.0, 0.0, 1.0, 0.0, 0.0, 0.7)
+
+## where its mouth is on the screen, laid down at the height of the beam
+func _mouth(y: float) -> Vector3:
+	var cam: Camera3D = game.get_viewport().get_camera_3d(); var at: Array = polish().cannon.mouth
+	var p: Vector3 = _cannon.position + (cam.global_basis.x * (float(at[0]) - 0.5) * TALL * float(polish().cannon.aspect) + cam.global_basis.y * (0.96 - float(at[1])) * TALL) * _cannon.scale.x
+	var from := cam.global_position; var way := p - from
+	return from + way * ((y - from.y) / way.y)
 
 ## it goes through everybody, and through whatever else stands on the road
 func _burn(dt: float, busy: bool) -> void:
 	if _on <= 0.0 or hold.ceasefire:
 		_beam.hide()
-		if busy and _every("laser", dt, pause()): _on = burns(); game.audio.play("beam_on"); game.fx.shake(0.12)
+		if busy and _every("laser", dt, pause()): _on = burns(); _kick = 1.0; game.audio.play("beam_on"); game.fx.shake(0.12)
 		return
 	_on -= dt
 	if _on > 0.0: game.audio.hum("beam")
-	var x: float = game.squad.x
+	var x: float = _cx if _cannon else float(game.squad.x)
 	var z0: float = game.squad.front - 0.4
-	_beam.show(); _beam.position = Vector3(x, 1.0, z0 - LONG * 0.5); _beam.scale = Vector3(1.0 + 0.25 * own.laser, 1, 1)
+	var root := Vector3(x, 1.0, z0)
+	if _cannon: root = _mouth(1.0)
+	_beam.show(); _beam.position = Vector3(root.x, 1.0, root.z - LONG * 0.5); _beam.scale = Vector3(1.0 + 0.25 * own.laser, 1, 1)
 	_beam.material_override.set_shader_parameter("power", minf(1.0, _on * 6.0))
 	var h: Horde = game.horde
 	h.by = "laser"
@@ -255,7 +308,8 @@ func _burn(dt: float, busy: bool) -> void:
 			if hold.rng.randf() < 0.45: game.fx.quad(Vector3(c.x + hold.rng.randf_range(-0.7, 0.7), hold.rng.randf_range(0.7, 1.7), c.z + 1.0), 0.8, 0.2, 0, Color("#ffb04a"))
 			if game.time > c.sound: c.sound = game.time + 0.12; game.audio.play("clank", 1.5, -7.0)
 	for d in hold._drums: if absf(d.x - x) < 0.8 and d.z < z0 and d.z > z0 - LONG: d.hp = 0.0
-	game.fx.quad(Vector3(x, 1.0, z0), 1.1, 0.06, 3, Color("#8fe8ff"))
+	game.fx.quad(root, 1.1, 0.06, 3, Color("#8fe8ff"))
+	if _cannon and _on < dt: for q in 2: game.fx.quad(root + Vector3((q - 0.5) * 0.3, 0.2, 0.1), 0.8, 0.9, 5, Color("#9fb2bd"))          # it cools down
 
 const LOOKS := 33                # directions drawn, 4 degrees apart; the middle one is straight ahead
 const DRAWN := [0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6]          # by which of his drawings (tools/gil_evening.py)

@@ -76,7 +76,7 @@ func setup(g, name: String) -> void:
 	volley.on_shot = _on_shot
 	volley.on_jump = _on_jump
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true; m.disable_fog = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_gem_mesh = CrowdMesh.make(self, _crystal(), m, 90); _coin_mesh = CrowdMesh.make(self, QuadMesh.new(), _coin_look(), 90)
+	_gem_mesh = CrowdMesh.make(self, _crystal(), m, 90) if Extras.polish().is_empty() else CrowdMesh.make(self, QuadMesh.new(), _gem_look(), 90); _coin_mesh = CrowdMesh.make(self, QuadMesh.new(), _coin_look(), 90)
 	_brute_card = Cards.make(game, self, game.world.boss.cards, 3, -2)
 	_boss_card = Cards.make(game, self, game.world.get("boss_cards", game.world.trial.brute), 1, -1)
 	view = HoldView.new(); view.setup(self)
@@ -99,6 +99,12 @@ func warm(on: bool) -> void:
 func _coin_look() -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/coin.gdshader"); m.set_shader_parameter("picture", load("res://worlds/storm/prize/coin.png"))
 	m.set_shader_parameter("fog_color", Color(game.world.fog_color))
+	for k in ["fog_max", "fog_from", "fog_reach"]: m.set_shader_parameter(k, float(game.world.get(k, 60.0)))
+	return m
+
+func _gem_look() -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/gem.gdshader"); m.set_shader_parameter("picture", load("res://worlds/storm/prize/gem.png"))
+	var w: Array = Extras.polish().gem; m.set_shader_parameter("wide", Vector3(w[0], w[1], w[2])); m.set_shader_parameter("fog_color", Color(game.world.fog_color))
 	for k in ["fog_max", "fog_from", "fog_reach"]: m.set_shader_parameter(k, float(game.world.get(k, 60.0)))
 	return m
 
@@ -663,7 +669,7 @@ func draw() -> void:
 		var a: float = game.time * 3.0 + g[3]
 		var size: float = 0.26 + 0.05 * minf(4.0, g[2] - 1)
 		if g[4]: _coin_mesh.put(g[0], 0.5 + 0.08 * sin(a * 1.7), g[1], size, 1.0, 0.0, a * 0.27, 0.0, 0.0, 0.0)
-		else: _gem_mesh.put(g[0], 0.5 + 0.08 * sin(a * 1.7), g[1], size, cos(a), sin(a), 0.0, 0.0, 0.0, 0.0)
+		else: _gem_mesh.put(g[0], 0.5 + 0.08 * sin(a * 1.7), g[1], size, cos(a), sin(a), a / TAU, 0.0, 0.0, 0.0)
 		game.ground.put(g[0], 0.03, g[1], size * 1.6, 1.0, 0.0, 1.0, 0.0, 0.0, 0.5)
 	_gem_mesh.finish(); _coin_mesh.finish()
 	_brute_card.begin()
