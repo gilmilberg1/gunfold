@@ -10,6 +10,7 @@ var part := PackedInt32Array()        # how many pieces a hit makes
 var burst := PackedFloat32Array()     # radius of its own explosion, or 0
 var life := PackedFloat32Array()
 var thick := PackedFloat32Array()     # how big it is drawn
+var flown := PackedFloat32Array()     # metres since it left the barrel or last changed its way: its trail is no longer than that
 var pace := 40.0
 var far := 21.0                       # how many metres a plain shot flies
 # what upgrades give every shot
@@ -29,20 +30,24 @@ var on_shot: Callable                 # asked first: did something else on the r
 
 func setup(g) -> void:
 	super(g)
-	for a in [dx, dz, burst, life, thick]: a.resize(CAP)
+	for a in [dx, dz, burst, life, thick, flown]: a.resize(CAP)
 	jump.resize(CAP); part.resize(CAP); who.resize(CAP)
 
 func clear() -> void:
 	super()
 	more_pierce = 0; more_jump = 0; more_part = 0; burn = 0.0; cold = 0.0; push = 0.0; rail = false; seek = false; frail = 1.0
 
-func fire(x: float, y: float, z: float, drift: float, damage: float) -> void:
-	shoot(x, y, z, drift, -1.0, damage, more_pierce, more_jump, more_part, 0.0, far)
+func quick() -> float: return pace
+
+func fire(x: float, y: float, z: float, drift: float, damage: float, back := 0.0) -> void:
+	if n >= CAP: return
+	shoot(x - drift * back, y, z + back, drift, -1.0, damage, more_pierce, more_jump, more_part, 0.0, far + back)
+	flown[n - 1] = -back
 
 func shoot(x: float, y: float, z: float, gx: float, gz: float, damage: float, through: int, jumps: int, parts: int, boom: float, far: float, size := 1.0) -> void:
 	if n >= CAP: return
 	var l := sqrt(gx * gx + gz * gz)
-	sx[n] = x; sy[n] = y; sz[n] = z; dx[n] = gx / l; dz[n] = gz / l; dmg[n] = damage; pierce[n] = through; jump[n] = jumps; part[n] = parts; burst[n] = boom; life[n] = far; thick[n] = size; last[n] = -1; who[n] = "gun"
+	sx[n] = x; sy[n] = y; sz[n] = z; dx[n] = gx / l; dz[n] = gz / l; dmg[n] = damage; pierce[n] = through; jump[n] = jumps; part[n] = parts; burst[n] = boom; life[n] = far; thick[n] = size; last[n] = -1; who[n] = "gun"; flown[n] = 0.0
 	n += 1
 
 func _next(h: Horde, x: float, z: float, not_: int, reach_: float) -> int:
@@ -68,7 +73,7 @@ func step(dt: float) -> void:
 		var x := sx[i] + dx[i] * go
 		var z0 := sz[i]
 		var z := z0 + dz[i] * go
-		life[i] -= go
+		life[i] -= go; flown[i] += go
 		var gone := life[i] <= 0.0 or absf(x) > 3.7 or z > 3.0
 		if not gone and on_shot.is_valid() and on_shot.call(x, z0, z, dmg[i]):
 			game.fx.spark(x, 1.0, z, game.shot_color); gone = true
@@ -89,7 +94,7 @@ func step(dt: float) -> void:
 				if gone: break
 		if gone:
 			n -= 1
-			sx[i] = sx[n]; sy[i] = sy[n]; sz[i] = sz[n]; dx[i] = dx[n]; dz[i] = dz[n]; dmg[i] = dmg[n]; pierce[i] = pierce[n]; jump[i] = jump[n]; part[i] = part[n]; burst[i] = burst[n]; life[i] = life[n]; thick[i] = thick[n]; last[i] = last[n]; who[i] = who[n]
+			sx[i] = sx[n]; sy[i] = sy[n]; sz[i] = sz[n]; dx[i] = dx[n]; dz[i] = dz[n]; dmg[i] = dmg[n]; pierce[i] = pierce[n]; jump[i] = jump[n]; part[i] = part[n]; burst[i] = burst[n]; life[i] = life[n]; thick[i] = thick[n]; flown[i] = flown[n]; last[i] = last[n]; who[i] = who[n]
 			continue
 		sx[i] = x; sz[i] = z
 		if sy[i] > 0.95: sy[i] = maxf(0.95, sy[i] - dt * 9.0)
@@ -128,16 +133,19 @@ func _hit(h: Horde, i: int, j: int, x: float, z: float) -> bool:
 			var ex := h.px[t] - x
 			var ez := h.pz[t] - z
 			var l := sqrt(ex * ex + ez * ez)
-			dx[i] = ex / l; dz[i] = ez / l; sx[i] = x; sz[i] = z; life[i] = maxf(life[i], l + 1.5); who[i] = "bounce"
+			dx[i] = ex / l; dz[i] = ez / l; sx[i] = x; sz[i] = z; life[i] = maxf(life[i], l + 1.5); flown[i] = 0.0; who[i] = "bounce"
 			if on_jump.is_valid(): on_jump.call(x, z, t)
 			return false
 	pierce[i] -= 1
-	if pierce[i] >= 0: who[i] = "pierce"
+	if pierce[i] >= 0:
+		who[i] = "pierce"
+		if not rail: dmg[i] *= 0.75          # what goes on behind the first one is no longer the whole bullet
 	if rail: dmg[i] *= 1.25; thick[i] = minf(2.2, thick[i] * 1.08)
 	return pierce[i] < 0
 
 func draw() -> void:
 	mesh.begin()
-	for i in n:
-		mesh.put(sx[i], sy[i], sz[i], thick[i], -dz[i], dx[i], 0.0, 0.0, 0.0, 0.0)
+	var line: float = game.squad.front
+	for i in n:          # faint while it passes the men in front, and burning out at the end of its reach
+		mesh.put(sx[i], sy[i], sz[i], thick[i], -dz[i], dx[i], maxf(0.0, flown[i]), clampf(life[i] * 0.45, 0.0, 1.0) * clampf(0.12 + (line + 0.5 - sz[i]) * 0.9, 0.12, 1.0), 0.0, 0.0)
 	mesh.finish()

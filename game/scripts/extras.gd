@@ -127,7 +127,7 @@ func _step_souls(dt: float) -> void:
 		if s.t < 1.0: continue
 		_souls.remove_at(i)
 		game.fx.quad(at, 1.5, 0.2, 3, Color("#6fc4ff"))
-		game.horde.by = "haunt"; hold.strike(s.tx, s.tz, 0.75, hold.siege.hp() * (0.9 + 0.7 * hold.up.haunt)); game.horde.by = "gun"
+		game.horde.by = "haunt"; hold.strike(s.tx, s.tz, 0.75, hold.siege.hp() * (0.7 + 0.5 * hold.up.haunt)); game.horde.by = "gun"
 
 func _step_pools(dt: float) -> void:
 	_slow += dt
@@ -239,14 +239,14 @@ func _burn(dt: float, busy: bool) -> void:
 	h.by = "laser"
 	for j in h.n:
 		if absf(h.px[j] - x) < 0.62 + 0.12 * own.laser and h.pz[j] < z0 and h.pz[j] > z0 - LONG and h.hp[j] > 0.0:
-			h.damage(j, hold.siege.hp() * 11.0 * own.laser * dt); h.sear[j] = 1.0
+			h.damage(j, hold.siege.hp() * 8.0 * own.laser * dt); h.sear[j] = 1.0
 			var big: bool = h.size[j] > 1.5 or h.armour[j] > 0.0
 			if big or _hot.used < 7: _hot.put(lerpf(x, h.px[j], 0.35), 1.0 if not big else 1.15, h.pz[j] + 0.5 * h.size[j], 1.0 if big else 0.62, 1, 0, j * 0.37, 1.0 if big else 0.7, 0, 0)
 	for b in hold._brutes:
-		if absf(b.x - x) < 1.1 and b.z < z0 and b.z > z0 - LONG and b.hp > 0.0: b.hp -= hold.siege.hp() * 11.0 * own.laser * dt; hold.react(b, 1.7, x); b["sear"] = 1.0; _hot.put(lerpf(x, b.x, 0.3), 1.2, b.z + 0.9, 1.15, 1, 0, 0.4, 1.0, 0, 0)
+		if absf(b.x - x) < 1.1 and b.z < z0 and b.z > z0 - LONG and b.hp > 0.0: b.hp -= hold.siege.hp() * 8.0 * own.laser * dt; hold.react(b, 1.7, x); b["sear"] = 1.0; _hot.put(lerpf(x, b.x, 0.3), 1.2, b.z + 0.9, 1.15, 1, 0, 0.4, 1.0, 0, 0)
 	var boss: Dictionary = hold.siege.boss
 	if not boss.is_empty() and absf(boss.x - x) < 1.5:
-		boss["sear"] = 0.7; _hot.put(lerpf(x, boss.x, 0.3), 1.5, boss.z + 1.3, 1.5, 1, 0, 0.7, 1.0, 0, 0); hold.siege.hurt_boss(hold.siege.hp() * 9.0 * own.laser * dt, false, x)
+		boss["sear"] = 0.7; _hot.put(lerpf(x, boss.x, 0.3), 1.5, boss.z + 1.3, 1.5, 1, 0, 0.7, 1.0, 0, 0); hold.siege.hurt_boss(hold.siege.hp() * 6.5 * own.laser * dt, false, x)
 	h.by = "gun"
 	for c in hold.allies.crates:          # a good part of a barrel in one burst
 		if absf(c.x - x) < 1.05 and c.z < z0 and c.z > z0 - LONG and c.hp > 0.0:
@@ -294,7 +294,7 @@ func _step_guns(dt: float) -> void:
 		if g.gun > 0.0 or to == Vector3.INF or absf(off) > 7.0 or g.t < 0.3: continue
 		g.gun = 0.19; g.kick = 1.0; g["left"] = not g.get("left", false)
 		var tip: Vector3 = heart + along * (0.62 + 0.0052 * absf(g.aim)) + cam.global_basis.x * (0.075 if g.left else -0.075) * cos(a)
-		if hold.volley.n < Shots.CAP: hold.volley.shoot(tip.x, 1.75, -5.4, to.x - tip.x, to.z + 5.4, hold.siege.hp() * (0.22 + 0.2 * own.sentry), 1, 0, 0, 0.0, 26.0, 1.0); hold.volley.who[hold.volley.n - 1] = "sentry"
+		if hold.volley.n < Shots.CAP: hold.volley.shoot(tip.x, 1.75, -5.4, to.x - tip.x, to.z + 5.4, hold.siege.hp() * (0.17 + 0.15 * own.sentry), 1, 0, 0, 0.0, 26.0, 1.0); hold.volley.who[hold.volley.n - 1] = "sentry"
 		game.fx.blaze(tip + cam.global_basis.z * 0.3, 0.46, -a); game.audio.play("shot_rapid", 1.15, -9.0)
 
 ## how far from upright the way from one point to another lies on the screen

@@ -96,6 +96,7 @@ func boss_hp(k: float) -> void: _fill.size.x = maxf(18.0, 478.0 * clampf(k, 0.0,
 ## something for sale: its picture in the light of the screen, and what it costs
 func tell_price(it: Dictionary, w: Dictionary) -> void: it.label.text = Words.say("arcade.price", int(w.price))
 
+static var _look := {}          # one surface for each thing on offer, kept, so that it is made ready only once
 const GREEN := Color("#8dff6a")
 ## over every offer the same two things: its name, large, and in green what it does. From far away they are written larger, so that there is time to choose.
 func _head(it: Dictionary, name: String, does: Array) -> void:
@@ -121,12 +122,18 @@ func _arrows(h: Node3D, at: Vector3) -> void:
 			for q in 3: v.push_back(o + Vector3(t[q * 2], t[q * 2 + 1], 0))
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	var s := StandardMaterial3D.new(); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.albedo_color = GREEN; s.cull_mode = BaseMaterial3D.CULL_DISABLED; s.disable_fog = true; s.no_depth_test = true; s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s.render_priority = 4
+	if not _look.has("arrows"):
+		var s_ := StandardMaterial3D.new(); s_.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s_.albedo_color = GREEN; s_.cull_mode = BaseMaterial3D.CULL_DISABLED; s_.disable_fog = true; s_.no_depth_test = true; s_.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s_.render_priority = 4
+		_look["arrows"] = s_
+	var s: StandardMaterial3D = _look.arrows
 	var p := MeshInstance3D.new(); p.mesh = m; p.material_override = s; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; h.add_child(p)
 
 func _object(it: Dictionary, what: String, x: float, y: float, big: float) -> void:
 	var q := QuadMesh.new(); q.size = Vector2.ONE * big
-	var c := StandardMaterial3D.new(); c.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; c.albedo_texture = Steel.offer(what); c.disable_fog = true; c.render_priority = 2; c.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if not _look.has(what):
+		var m_ := StandardMaterial3D.new(); m_.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m_.albedo_texture = Steel.offer(what); m_.disable_fog = true; m_.render_priority = 2; m_.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_look[what] = m_
+	var c: StandardMaterial3D = _look[what]
 	var p := MeshInstance3D.new(); p.mesh = q; p.material_override = c; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; p.position = Vector3(x, y, 0.12); p.rotation_degrees.x = -18.0; it.node.add_child(p)
 
 func dress(it: Dictionary, w: Dictionary) -> void:

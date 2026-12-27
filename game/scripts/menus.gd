@@ -45,10 +45,18 @@ func _show(p: Control, picture := "") -> void:
 	for q in [main, fin, stop, more, book, shop, tour, world]: q.get_meta("whole").visible = q == p
 	show(); _born = Time.get_ticks_msec()
 	_back.visible = picture != ""; _dim.visible = picture == ""
-	if picture != "": _back.texture = Steel.tex(picture)
+	if picture != "": _back.texture = painting(picture)
 	game.get_viewport().disable_3d = picture != "" and game._warm <= 0       # at first everything is drawn once behind the title
 	for b in p.find_children("*", "TextureButton", true, false): b.set_meta("born", _born)
 	var w: Control = p.get_meta("whole"); w.modulate.a = 0.0; create_tween().tween_property(w, "modulate:a", 1.0, 0.16)
+
+## the painting of the city that is fought for (tools/menus/cities.py); London's is the common one
+func painting(name: String, id := "") -> Texture2D:
+	if id == "": id = str(game.world.get("id", ""))
+	var own := "res://worlds/%s/%s.webp" % [id, name]
+	if not _painted.has(own): _painted[own] = load(own) if ResourceLoader.exists(own) else Steel.tex(name)
+	return _painted[own]
+var _painted := {}
 
 func settle() -> void: game.get_viewport().disable_3d = visible and _back.visible
 
@@ -86,7 +94,7 @@ func leave(l: Dictionary) -> void:
 	if not _w.has("way"):
 		var p := _page(); _w.way_page = p; _w.way = Steel.word(p, "", 92, Rect2(40, 700, 640, 130), Steel.CREAM); _w.way_at = Steel.word(p, "", 40, Rect2(40, 830, 640, 60), Steel.AMBER)
 	Steel.write(_w.way, l.name); Steel.write(_w.way_at, l.place)
-	_show(_w.way_page, "back"); _w.way_page.get_meta("whole").modulate.a = 1.0; _w.way_page.get_meta("whole").show()
+	_show(_w.way_page, "back"); _back.texture = painting("back", str(l.get("world", ""))); _w.way_page.get_meta("whole").modulate.a = 1.0; _w.way_page.get_meta("whole").show()
 
 func title() -> void:
 	if not Countries.travels: Stages.home()
@@ -152,10 +160,10 @@ func ending() -> void:
 	var why := a.lesson()
 	_w.why.add_theme_color_override("font_color", Steel.AMBER if held else Steel.RED)
 	Steel.write(_w.why, String(why[0]).to_upper()); Steel.write(_w.try, why[1])
-	var s := a.shares()
+	var s := a.shares(true)
 	var all: Array = a.kept.duplicate()
 	for v in ["tank", "heli", "rocket", "laser", "sentry", "gun"]: if float(s.get(v, 0.0)) > 0.005: all.push_back(v)
-	all = all.filter(func(u): return not u in ["frost", "men", "wind"])
+	all = all.filter(func(u): return not u in ["frost", "men", "wind", "fast", "heavy", "fan"])
 	all.sort_custom(func(p, q): return float(s.get(p, 0.0)) > float(s.get(q, 0.0)))
 	var top := maxf(0.01, float(s.get(all[0], 0.0))) if not all.is_empty() else 1.0
 	for i in 5:

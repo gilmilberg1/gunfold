@@ -340,7 +340,7 @@ func killed(x: float, z: float, size: float) -> void:
 	var h: Horde = game.horde
 	extras.fell(x, z)
 	if cinders and quirk == "fire": cinders.fell(x, z)
-	if up.boom > 0 and _booms.size() < 8: _booms.push_back([x, z, _blast(up.boom) * 0.5 * (1.3 if has("inferno") else 1.0), _damage() * (1.2 + 0.9 * up.boom) * (1.6 if has("inferno") else 1.0), 0.07, "boom"])
+	if up.boom > 0 and _booms.size() < 8: _booms.push_back([x, z, _blast(up.boom) * 0.5 * (1.3 if has("inferno") else 1.0), _damage() * (1.0 + 0.65 * up.boom) * (1.6 if has("inferno") else 1.0), 0.07, "boom"])
 	if has("shatter") and h.was_cold and _shards < 5:
 		_shards += 1
 		game.fx.quad(Vector3(x, 0.8, z + 0.3), 1.7, 0.22, 3, Color("#9adcff"))
@@ -675,7 +675,8 @@ func draw() -> void:
 # ---- what the run was made of, and what it was short of
 
 ## the share of all damage each upgrade brought; those that only strengthen the rifles share what they added to them
-func shares() -> Dictionary:
+## `whole`: faster, heavier and wider fire counted as what it is, the rifles; else each with what it adds to them
+func shares(whole_ := false) -> Dictionary:
 	var d: Dictionary = game.horde.dealt.duplicate()
 	var all := 0.0
 	for k in d: all += d[k]
@@ -684,7 +685,7 @@ func shares() -> Dictionary:
 	var whole := 1.0
 	for k in by: whole *= by[k]
 	var gun: float = d.get("gun", 0.0)
-	if whole > 1.0:
+	if whole > 1.0 and not whole_:
 		d.gun = gun / whole
 		for k in by: d[k] = float(d.get(k, 0.0)) + gun * (1.0 - 1.0 / whole) * log(by[k]) / log(whole)
 	for k in d: d[k] /= all

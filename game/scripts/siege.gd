@@ -21,6 +21,7 @@ var sides: Array = []             # the two waves on offer
 var wares: Array = []             # the things for sale, the nearer first: {what, price, side}
 var _soon := 0                    # men that are sure to join before the gates are reached
 var _gate := 0                    # which of them comes next
+var _early := false
 var _barrel := 99.0               # when a barrel rolls in
 var met: Array = []               # the kinds this run has already seen
 var doubled := false
@@ -38,7 +39,7 @@ func setup(h) -> void:
 	view = SiegeView.new(); view.setup(self)
 
 func begin() -> void:
-	doubled = false; met.clear(); _gate = 0; _barrel = 99.0
+	doubled = false; met.clear(); _gate = 0; _barrel = 99.0; _early = false; _later.clear()
 	wave = 0; plan = {}; sides = []; wares = []; log_.clear(); _queue.clear(); _screens.clear(); bought = 0; boss = {}
 	stage = Stages.now(); last = Stages.waves(stage)
 	view.clear(); _go("calm")
@@ -67,7 +68,7 @@ const SWARM := 1.7                # those of a real swarm are tougher than the o
 func giant_hp() -> float: return hp() * GIANT * (0.6 if wave <= 3 else (0.78 if wave == 4 else 0.9))          # the first ones come before there is an army to meet them
 
 ## numbers the simulation may try out: --tune=name:value,name:value
-static var _t := {"more": 2.8, "rew0": 6.0, "rew": 2.8, "easy0": 4.0, "easy": 1.8, "hp": 2.2, "car": 0.7, "tier2": 0.5, "tier3": 0.55, "boss": 0.9, "barrel": 5.0, "like": 7.0, "hard": 0.0, "bar": 1.0, "small2": 0.7, "small3": 0.5, "few": 1.0, "join2": 0.7, "join3": 0.5}
+static var _t := {"more": 2.8, "rew0": 6.0, "rew": 2.8, "easy0": 4.0, "easy": 1.8, "hp": 2.35, "car": 0.7, "tier2": 0.55, "tier3": 0.62, "boss": 0.9, "barrel": 3.0, "like": 7.0, "hard": 0.0, "bar": 1.0, "small2": 0.55, "small3": 0.33, "few": 1.0, "join2": 0.7, "join3": 0.5}
 static var _read := false
 static func k(name: String) -> float:
 	if not _read:
@@ -130,6 +131,7 @@ func _draw_wares() -> void:
 func step(dt: float) -> void:
 	t += dt
 	view.step()
+	if not _later.is_empty(): var o: Array = _later.pop_front(); _set_up(o[0], o[1])
 	for it in _screens.duplicate():
 		it.z += RUN * dt
 		if it.used and it.z > 5.0: _screens.erase(it)
@@ -144,6 +146,7 @@ func step(dt: float) -> void:
 				else: _draw_sides(); _soon = mini(sides[0].men, sides[1].men); _market(-70.0); _soon = 0; _fork(); _go("fork")
 		"market":
 			if wares.is_empty() and t > 1.2: _fight() if plan.what != "boss" else _boss_comes()       # nothing is for sale at this stage
+			elif plan.what != "boss" and not _early and not _screens.is_empty() and _screens[-1].z > -2.6 * RUN: _early = true; _roll_in()          # it sets out while the last offer comes by, so that it is in reach when the wave is
 		"fight":
 			while not _queue.is_empty() and _queue[0][0] <= t: _bring(_queue.pop_front()[1])
 			_trouble(dt)
@@ -166,9 +169,14 @@ func _fork() -> void:
 
 func _market(z: float) -> void:
 	_draw_wares(); _gate = 0
-	for k in wares.size():
-		var it: Dictionary = game.gates.gate(0, 0.0, 2.15 * wares[k].side, 1.05, z - 17.0 * k)
-		it["siege"] = "market"; it["k"] = k; it["ware"] = wares[k]; view.dress(it, wares[k]); _screens.push_back(it)
+	_later.clear()
+	for k in wares.size(): _later.push_back([k, z - 17.0 * k])          # each in a frame of its own
+
+func _set_up(k: int, z: float) -> void:
+	game.perf.mark("offer")
+	var it: Dictionary = game.gates.gate(0, 0.0, 2.15 * wares[k].side, 1.05, z)
+	it["siege"] = "market"; it["k"] = k; it["ware"] = wares[k]; view.dress(it, wares[k]); _screens.push_back(it)
+var _later: Array = []
 
 ## a screen has reached the squad; its middle says which side was meant
 func passed(it: Dictionary) -> bool:
@@ -202,7 +210,7 @@ func _buy(w: Dictionary) -> bool:
 	return true
 
 func _fight() -> void:
-	view.fight(); _go("fight"); _queue.clear(); _spit = 0.0; _charge = 0.0; _barrel = 0.1 + hold.rng.randf() * 0.4; hold.extras.new_wave()
+	view.fight(); _go("fight"); _queue.clear(); _spit = 0.0; _charge = 0.0; _barrel = 999.0 if _early else 0.1; _early = false; hold.extras.new_wave()
 	var n: int = plan.n
 	var span := 1.0
 	var new_: bool = plan.what != "swarm" and not met.has(plan.what)          # the first of a kind walks in alone, so that it is seen
@@ -241,7 +249,7 @@ func _roll_in() -> void:
 	var kinds := ["tank", "rocket", "heli"]
 	if wave == 1: kinds = ["rocket"]
 	elif not doubled and wave >= 3 and game.squad.total() <= 30 and hold.rng.randf() < 0.45: kinds = ["double"]; doubled = true
-	hold.allies.roll(kinds[hold.rng.randi_range(0, kinds.size() - 1)], k("barrel") * k("bar") * (1.7 if kinds[0] == "double" else (0.5 if wave == 1 else 1.0)))
+	hold.allies.roll(kinds[hold.rng.randi_range(0, kinds.size() - 1)], k("barrel") * k("bar") * (1.55 if kinds[0] == "double" else (0.5 if wave == 1 else 1.0)))
 
 ## may the game stop here for a choice? not while something is about to strike, nor among the gates
 func quiet() -> bool:

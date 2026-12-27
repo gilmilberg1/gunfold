@@ -31,10 +31,13 @@ func clear() -> void:
 	n = 0
 	reach = -float(game.level.get("range", 25.0))
 
-func fire(x: float, y: float, z: float, drift: float, damage: float) -> void:
+func quick() -> float: return float(game.squad.weapon.speed)
+
+## back: how far behind its muzzle it starts, because it still flies a whole frame in the frame it was fired in
+func fire(x: float, y: float, z: float, drift: float, damage: float, back := 0.0) -> void:
 	if n >= CAP:
 		return
-	sx[n] = x; sy[n] = y; sz[n] = z; vx[n] = drift; dmg[n] = damage; pierce[n] = int(game.squad.weapon.pierce); last[n] = -1
+	sx[n] = x - drift * back; sy[n] = y; sz[n] = z + back; vx[n] = drift; dmg[n] = damage; pierce[n] = int(game.squad.weapon.pierce); last[n] = -1
 	n += 1
 
 func step(dt: float) -> void:
@@ -118,5 +121,5 @@ func _boom(x: float, z: float, r: float, damage: float) -> void:
 func draw() -> void:
 	mesh.begin()
 	for i in n:
-		mesh.put(sx[i], sy[i], sz[i], 1.0, 1.0, vx[i], 0.0, 0.0, 0.0, 0.0)
+		mesh.put(sx[i], sy[i], sz[i], 1.0, 1.0, vx[i], 9.0, 1.0, 0.0, 0.0)
 	mesh.finish()

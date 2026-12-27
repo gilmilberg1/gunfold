@@ -35,7 +35,11 @@ def embers(a,n,seed,y0=0,y1=H,col=(1,.5,.12)):
 def grade(a,con=1.15,ex=1.,vig=.55,tint=(1.03,1.,.96)):
     a=np.clip(a,0,None)*ex; a=np.where(a<.8,a,.8+.2*(1-np.exp(-(a-.8)/.2))); a=np.clip((a-.5)*con+.5-.02,0,1); yy,xx=np.mgrid[0:H,0:W]; v=1-vig*np.clip((np.hypot((xx-W/2)/(W*.75),(yy-H/2)/(H*.62))-.55)/.7,0,1); return a*v[...,None]*np.array(tint)
 def D(i): return Image.open(f'/tmp/art/cut_b{i}.png')
-def A(i): return Image.open(f'/tmp/art/cut_a{i}.png')
+def A(i):
+    im=Image.open(f'/tmp/art/cut_a{i}.png')
+    if i==80:          # the sliver of the rifle at his left elbow is cut off by the edge of the picture and would only shine there
+        a=np.asarray(im.getchannel('A')).copy(); a[int(im.height*.24):int(im.height*.36),:int(im.width*.185)]=0; im=im.copy(); im.putalpha(Image.fromarray(a))
+    return im
 def horde(a,rows,seed=2,fog=(.55,.34,.22)):
     r=random.Random(seed)
     for foot,h,n,half,fk in rows:

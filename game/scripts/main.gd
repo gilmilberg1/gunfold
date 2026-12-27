@@ -231,7 +231,7 @@ func start() -> void:
 	get_tree().paused = false
 	hud.menus.close(); hud.close_cover()
 	audio.duck(-9.0)
-	perf.start_round()
+	perf.start_round(); perf.mark("start")
 
 ## Everything the level puts on the road, sorted by where it stands.
 func _lay_out() -> void:
@@ -349,7 +349,7 @@ func _run_road() -> void:
 # ---- what happens when things meet
 
 func _on_fired(x: float, y: float, z: float) -> void:
-	fx.muzzle(x, y, z - 0.1, shot_color)
+	if not squad._fire: fx.muzzle(x, y, z - 0.1, shot_color)
 	audio.play(squad.weapon.sound, 1.0, -4.0 * clampf(squad.n / 40.0, 0.0, 1.0))
 
 func _on_died(x: float, y: float, z: float, k: int, size: float) -> void:
@@ -526,7 +526,7 @@ func lose() -> void:
 	_finish(false)
 
 func _finish(won: bool) -> void:
-	perf.recording = false
+	perf.recording = false; if perf.auto_quality: Arcade._keep("set", "step", perf.step)
 	speed_now = 0.35
 	audio.duck(-18.0)
 	audio.play("win" if won else "lose")
@@ -573,8 +573,12 @@ func _show_perf() -> void:
 	hud.fps.text = "%d FPS · %.0f ms · %d · %d%%" % [roundi(perf.fps_now), perf.worst_now, horde.n, roundi(Perf.STEPS[perf.step] * 100)]
 
 ## Draws every effect once behind the title, so nothing has to be prepared mid-fight.
+var _warmer: Warm
 func _warm_up() -> void:
 	_warm -= 1
+	if world.has("baked") and arcade:
+		if not _warmer: _warmer = Warm.new(); _warmer.setup(self)
+		_warmer.step(_warm)
 	for k in 5: fx.quad(Vector3(0, 0.1, -30), 0.3, 0.1, k, Color.BLACK)
 	fx.burst(Vector3(0, 0.3, -30), 0.1, 0.0, 0.1)
 	if _warm == 9:
@@ -589,6 +593,7 @@ func _warm_up() -> void:
 ## the warm-up is over: what it put behind the title is taken away, and the painting on the title needs no scene behind it
 func _cooled() -> void:
 	if arcade: arcade.warm(false)
+	if _warmer: _warmer.done(); _warmer = null; gates.clear()
 	hud.menus.settle()
 
 ## The two sides facing each other behind the game's name.

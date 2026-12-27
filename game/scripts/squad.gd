@@ -56,6 +56,7 @@ var pop := 0.0             # the whole squad jumps when it grows
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	ux.resize(SHOWN); uz.resize(SHOWN); phase.resize(SHOWN); recoil.resize(SHOWN); glow.resize(SHOWN); cool.resize(SHOWN); late.resize(SHOWN)
+	_flash_setup()
 	_mat = mat
 	_mats = [mat]
 	world_crew = world.crew
@@ -173,7 +174,7 @@ func add(count: int, side := 0.0) -> void:
 		uz[n] = uz[src] if n > 0 else 0.5
 		late[n] = 0.0
 		if side != 0.0: ux[n] = side * (3.3 + 0.25 * i / maxf(1.0, count)); uz[n] = game.rng.randf_range(-2.5, 2.0); late[n] = 1.0
-		phase[n] = game.rng.randf(); recoil[n] = 0.0; glow[n] = 1.0; cool[n] = game.rng.randf() * 0.4
+		phase[n] = game.rng.randf(); recoil[n] = 0.0; glow[n] = 1.0; cool[n] = 0.0
 		n += 1
 	_measure()
 
@@ -240,7 +241,8 @@ func step(dt: float) -> void:
 	boost *= float(total()) / maxf(1.0, n)
 	var follow := 0.88                              # each man goes with the squad at once; only the last bit is his own
 	var settle := 1.0 - exp(-maxf(dt, hand) * 14.0)
-	var every := 1.0 / rate
+	var tick := dt * rate              # how much of a turn passes in this frame
+	var pace: float = game.shots.quick()
 	var damage: float = float(weapon.damage) * float(me.damage) * boost
 	var moved := x - before
 	var at: Dictionary = game.trial.aim() if firing else {}
@@ -253,22 +255,47 @@ func step(dt: float) -> void:
 		recoil[i] = maxf(0.0, recoil[i] - dt * 9.0)
 		glow[i] = maxf(0.0, glow[i] - dt * 2.6)
 		cool[i] -= dt
-		if firing and cool[i] <= 0.0:
-			cool[i] += every
-			if cool[i] < 0.0: cool[i] = every * game.rng.randf()
-			recoil[i] = 1.0
-			var mx := ux[i] + muzzle_x * size
+		# everyone fires in his own place in the beat, spread evenly over it, at the very moment and not at the next picture:
+		# a bullet that left some time ago is already that much further on its way
+		var turn_ := _beat + fposmod(i * 0.61803, 1.0)
+		if not firing: continue
+		for shot_ in range(int(turn_) + 1, int(turn_ + tick) + 1):
+			var ago: float = clampf((turn_ + tick - shot_) / maxf(tick, 1e-6), 0.0, 1.0)      # part of this frame since the shot
+			recoil[i] = maxf(0.0, 1.0 - ago * dt * 9.0); cool[i] = FLASH - ago * dt; _flare[i] = game.rng.randf()
+			var mx := ux[i] + muzzle_x * size - moved * follow * ago
 			var my := muzzle_y * size
 			var mz := uz[i] - (0.12 if card else 1.05 * size)
 			for f in fan:
-				var turn: float = (f - (fan - 1) * 0.5) * float(weapon.get("turn", 0.0)) + game.rng.randf_range(-weapon.spread, weapon.spread) - (muzzle_x - 0.1) * size / 12.0      # the gun sits on the right shoulder but aims ahead of its owner
+				var turn: float = (f - (fan - 1) * 0.5) * float(weapon.get("turn", 0.0)) + weapon.spread * sin(i * 2.4 + shot_) * 0.6 - (muzzle_x - 0.1) * size / 12.0      # the gun sits on the right shoulder but aims ahead of its owner
 				if not at.is_empty():       # the volley closes in on the special target the squad is facing
 					var seat := clampf((ux[i] - x) / maxf(0.3, half), -1.0, 1.0) * float(at.w)
 					turn = (float(at.x) + seat - mx) / maxf(1.5, mz - float(at.z)) + turn * 0.25
-				game.shots.fire(mx, my, mz, turn, damage)
+				game.shots.fire(mx, my, mz, turn, damage, (1.0 - ago) * dt * pace)
 			fired.emit(mx, my, mz)
+	_beat = fposmod(_beat + tick, 1.0)
+
+## a flash at every barrel that has just fired; it stays with the man who holds it
+func _flash() -> void:
+	if not _fire: return
+	_fire.begin()
+	var big: float = [0.44, 0.52, 0.62][mini(rank, 3) - 1] * lerpf(1.0, size, 0.5)
+	for i in n:
+		if cool[i] > 0.0: _fire.put(ux[i] + muzzle_x * size, muzzle_y * size, uz[i] - 0.16, big, 1.0, 0.0, 1.0 - cool[i] / FLASH, _flare[i], 0.0, 0.0)
+	_fire.finish()
+
+const FLASH := 0.05
+var _beat := 0.0
+var _flare := PackedFloat32Array()
+var _fire: CrowdMesh
+func _flash_setup() -> void:
+	_flare.resize(SHOWN)
+	if not game.world.has("baked"): return
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/muzzle.gdshader"); m.render_priority = 2
+	m.set_shader_parameter("sheet", load("res://worlds/storm/fx.png"))
+	_fire = CrowdMesh.make(self, QuadMesh.new(), m, 64)
 
 func draw() -> void:
+	_flash()
 	var lean := clampf(vel * 0.13, -1.0, 1.0)
 	var sh: CrowdMesh = game.ground
 	if card:

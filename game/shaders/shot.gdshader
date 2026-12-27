@@ -7,24 +7,25 @@ uniform vec2 extent = vec2(0.055, 1.0); // half width, length
 uniform float solid = 0.0;
 uniform float ball = 0.0;
 varying vec2 q;
+varying float much;
+// custom: x how far it has flown (its trail is no longer than that), y how bright
 void vertex() {
-	q = UV * 2.0 - 1.0;
-	float s = VERTEX.z * extent.y;
-	VERTEX = vec3(VERTEX.x * extent.x * 5.0, VERTEX.z * -0.25 * extent.x * 5.0, s);
+	q = UV * 2.0 - 1.0; much = INSTANCE_CUSTOM.y;
+	float far = length(CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz), wide = extent.x * 5.0 * (1.0 + 0.035 * max(0.0, far - 8.0));      // never thinner than the screen can show
+	float s = ball > 0.5 ? VERTEX.z * extent.y : (VERTEX.z + 0.5) * min(extent.y * 1.5, INSTANCE_CUSTOM.x / max(0.2, length(MODEL_MATRIX[0].xyz)) + 0.12) - 0.06;      // from its hot tip backwards
+	VERTEX = vec3(VERTEX.x * wide, VERTEX.z * -0.25 * wide, s);
 }
 void fragment() {
 	vec3 c; float a;
 	if (ball < 0.5) {
-		float taper = mix(1.0, 0.3, smoothstep(-0.7, 1.0, q.y));
-		float d = abs(q.x) / taper;
-		float ends = smoothstep(1.0, 0.8, abs(q.y));
-		float mid = smoothstep(0.34, 0.2, d) * ends;
-		float trail = mix(1.0, smoothstep(1.0, -0.6, q.y), solid);      // a tracer burns out behind its tip
-		mid *= trail;
-		float body = smoothstep(0.62, 0.4, d) * ends * trail;
-		float halo = max(0.0, 1.0 - d); halo *= halo * ends;
-		c = mix(color * halo * 1.3 + mix(color * 1.1, core, 0.3) * mid, mix(color, core, mid) * body, solid);
-		a = body * solid;
+		float t = q.y * 0.5 + 0.5, tip = smoothstep(0.0, 0.05, t), left = 1.0 - t;       // t: 0 at the tip, 1 where the trail ends
+		float w = abs(q.x) / mix(0.32, 1.0, left), burn = left * left;
+		float mid = smoothstep(0.40, 0.10, w) * tip * smoothstep(0.0, 0.45, left - 0.40);
+		float trail = smoothstep(0.62, 0.0, w) * tip * burn;
+		float halo = max(0.0, 1.0 - w); halo *= halo * tip * burn;
+		float body = max(mid, trail);
+		c = mix(color * (halo * 1.1 + trail * 1.0) + mix(color, core, 0.65) * mid, mix(color, core, mid) * body, solid) * much;
+		a = body * solid * much;
 	} else {
 		vec2 r = vec2(q.x, (q.y + 0.55) * extent.y / (extent.x * 5.0));
 		float d = length(r);

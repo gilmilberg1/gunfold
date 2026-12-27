@@ -127,7 +127,7 @@ func _roll_in() -> void:
 		if kind == "rocket": v[1].set_shader_parameter("spin", 0.13 * side)      # it leans, so that it never stands like a post
 		var l := _badge(""); node.add_child(l)
 		var hp: float = _strength() * (2.0 + 0.012 * game.clock)
-		crates.push_back({"x": side * 1.75 * (1.0 if i == 0 else -1.0), "z": -46.0, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": [m, v[1]], "rotor": v[2] if v.size() > 2 else null, "label": l, "flash": 0.0, "heat": 0.0, "sound": 0.0})
+		crates.push_back({"x": side * 1.75 * (1.0 if i == 0 else -1.0), "z": FROM, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": [m, v[1]], "rotor": v[2] if v.size() > 2 else null, "label": l, "flash": 0.0, "heat": 0.0, "sound": 0.0})
 	game.audio.play("crate_open", 0.8, -4.0)
 
 ## one barrel, on the side where the squad does not stand
@@ -148,7 +148,7 @@ func roll(kind: String, effort: float) -> void:
 		if v.size() > 2: rotor = v[2]
 	var l := _badge(""); node.add_child(l)
 	var hp: float = _strength() * effort
-	crates.push_back({"x": side * 1.75, "z": -46.0, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": sheets, "rotor": rotor, "label": l, "flash": 0.0, "heat": 0.0, "sound": 0.0})
+	crates.push_back({"x": side * 1.75, "z": FROM, "hp": hp, "max": hp, "kind": kind, "node": node, "sheets": sheets, "rotor": rotor, "label": l, "flash": 0.0, "heat": 0.0, "sound": 0.0})
 	game.audio.play("crate_open", 0.8, -4.0)
 
 ## what the rifles deal in a second when every shot lands
@@ -164,14 +164,16 @@ func shot(x: float, a: float, b: float, damage: float) -> bool:
 			return true
 	return false
 
-func _reach() -> float: return clampf(game.squad.front - hold.volley.far + 1.2, -27.0, -13.0)
+const ROLL := 3.0           # metres a second
+const FROM := -34.0
 
 func step(dt: float) -> void:
 	_salvo(dt); _step_wrecks(dt); _step_rockets(dt); _step_rounds(dt)
 	var nobody: bool = game.horde.n == 0 and hold.siege.boss.is_empty()
 	for i in range(crates.size() - 1, -1, -1):
 		var c: Dictionary = crates[i]
-		c.z += dt * (19.0 if c.z < _reach() else (9.0 if hold.siege.state != "fight" else 2.1))          # quickly to where the rifles just reach it, then slowly on
+		c.z += dt * ROLL          # one steady pace from first to last, whatever hits it
+		c.node.scale = Vector3.ONE * minf(1.0, 0.25 + (c.z - FROM) * 0.7)
 		c.flash = maxf(0.0, c.flash - dt * 8.0)
 		c.node.position = Vector3(c.x + 0.05 * c.flash * sin(game.time * 90.0), 0.0, c.z)
 		c.heat = maxf(0.0, c.heat - dt * 0.55)
