@@ -21,7 +21,7 @@ else
   drop; net disable; net enable 8; start; for i in $(seq 60); do adb shell "ls $F/countries" | grep -q part && break; sleep .3; done; net disable 1; say "line lost midway: $(heard 'PACK rome failed' 150)"; adb shell ls -l $F/countries >> $O; adb shell input tap 360 1250; sleep 5; shot lost
   net enable 10; adb shell input tap 360 1360; say "and once more: $(heard 'PACK rome here' 120)"; stop
   net disable; start; sleep 25; play; shot offline; say "without a connection: $(adb logcat -d | grep -ac 'PACK') lines about fetching"; stop; net enable 8
-  drop; adb shell "fallocate -l \$(( (\$(stat -f -c %a /data) * \$(stat -f -c %S /data)) - 30000000 )) /data/local/tmp/fill; df -h /data | tail -1" >> $O; start; say "full phone: $(heard 'PACK rome' 60)"; shot full; stop; adb shell rm /data/local/tmp/fill
+  drop; K=$(adb shell df -k /data | tail -1 | awk '{print $4}'); adb shell fallocate -l $(( (K - 22000) * 1024 )) /data/local/tmp/fill >> $O 2>&1; adb shell df -h /data | tail -1 >> $O; start; say "full phone: $(heard 'PACK rome' 60)"; shot full; stop; adb shell rm /data/local/tmp/fill
   save 10 2 czechia; start; say "Prague: $(heard 'PACK prague' 150)"; play; sleep 15; shot prague
 fi
 adb shell dumpsys media.audio_flinger | grep -iE 'Output thread|Total writes|Total frames|Standby|active|Tracks of' | head -30 > $D/audio.txt; adb logcat -d | grep HEARD | tail -5 >> $D/audio.txt
