@@ -78,6 +78,7 @@ func _plane(size: Vector2, y: float, m: Material) -> void:
 
 ## the painted-light bridge: a repeating road picture, a repeating bay of steel and concrete, and open water
 func _real(world: Dictionary) -> void:
+	if world.has("square"): _square(world); return
 	var b: Dictionary = world.baked
 	road = ShaderMaterial.new()
 	road.shader = load("res://shaders/deck.gdshader")
@@ -94,19 +95,7 @@ func _real(world: Dictionary) -> void:
 	side_every = 10.0
 	if b.has("still") and game.level.get("game", "") == "hold": _stands(b, m)
 	else: _rolls(b, m)
-	if b.has("fires"):
-		burning = b.fires
-		var fm := ShaderMaterial.new(); fm.shader = load("res://shaders/flame.gdshader"); fm.render_priority = -1
-		fm.set_shader_parameter("clouds", load(b.clouds)); fm.set_shader_parameter("fog_color", Color(world.fog_color))
-		game.follow_time(fm)
-		fires = CrowdMesh.make(self, QuadMesh.new(), fm, 24)
-		fires.custom_aabb = AABB(Vector3(-8, -1, -100), Vector3(16, 16, 120))
-		if b.has("pyre"):
-			var hm := ShaderMaterial.new(); hm.shader = load("res://shaders/sprite.gdshader"); hm.render_priority = -3; hm.set_shader_parameter("picture", load(b.pyre)); hm.set_shader_parameter("nudge", 0.6)
-			for k in ["fog_max", "fog_from", "fog_reach"]: hm.set_shader_parameter(k, float(world.get(k, 60.0)))
-			hm.set_shader_parameter("fog_color", Color(world.fog_color))
-			var hq := QuadMesh.new(); hq.size = Vector2(1.5, 0.75); hq.center_offset = Vector3(0, 0.26, 0)
-			heaps = CrowdMesh.make(self, hq, hm, 12)
+	if b.has("fires"): _burns(b, world)
 	if b.has("afloat"): _afloat(b.afloat, world)
 	sea = ShaderMaterial.new()
 	if world.has("lava"):
@@ -122,6 +111,35 @@ func _real(world: Dictionary) -> void:
 		_dissolve(sea, world)      # the sea fades into whatever the far picture shows just above the waterline
 	game.follow_time(sea)
 	_plane(Vector2(2400, 1300), float(b.get("sea_level", -30.0)), sea)
+
+## fires along the road, and what they burn on
+func _burns(b: Dictionary, world: Dictionary) -> void:
+	burning = b.fires
+	var fm := ShaderMaterial.new(); fm.shader = load("res://shaders/flame.gdshader"); fm.render_priority = -1
+	fm.set_shader_parameter("clouds", load(b.clouds)); fm.set_shader_parameter("fog_color", Color(world.fog_color))
+	game.follow_time(fm)
+	fires = CrowdMesh.make(self, QuadMesh.new(), fm, 24)
+	fires.custom_aabb = AABB(Vector3(-8, -1, -100), Vector3(16, 16, 120))
+	if b.has("pyre"):
+		var hm := ShaderMaterial.new(); hm.shader = load("res://shaders/sprite.gdshader"); hm.render_priority = -3; hm.set_shader_parameter("picture", load(b.pyre)); hm.set_shader_parameter("nudge", 0.6)
+		for k in ["fog_max", "fog_from", "fog_reach"]: hm.set_shader_parameter(k, float(world.get(k, 60.0)))
+		hm.set_shader_parameter("fog_color", Color(world.fog_color))
+		var hq := QuadMesh.new(); hq.size = Vector2(1.5, 0.75); hq.center_offset = Vector3(0, 0.26, 0)
+		heaps = CrowdMesh.make(self, hq, hm, 12)
+
+## a street that is one picture: ground, a row of houses on both sides and the far end, all of them looking it up from where the squad's eye is
+var skywar: SkyWar
+func _square(world: Dictionary) -> void:
+	var q: Dictionary = world.square; var eye := Vector3(0, 9.0, 9.2); var v := PackedVector3Array(); var idx := PackedInt32Array(); var wide := float(q.wide); var far := float(q.far)
+	for c in [[Vector3(-wide, 0, 14), Vector3(wide, 0, 14), Vector3(wide, 0, -far), Vector3(-wide, 0, -far)], [Vector3(-wide, 0, 14), Vector3(-wide, 0, -far), Vector3(-wide, 60, -far), Vector3(-wide, 60, 14)],
+			[Vector3(wide, 0, -far), Vector3(wide, 0, 14), Vector3(wide, 60, 14), Vector3(wide, 60, -far)], [Vector3(-wide, 0, -far), Vector3(wide, 0, -far), Vector3(wide, 60, -far), Vector3(-wide, 60, -far)]]:
+		var i := v.size(); v.append_array(PackedVector3Array(c)); idx.append_array([i, i + 1, i + 2, i, i + 2, i + 3])
+	var r := []; r.resize(Mesh.ARRAY_MAX); r[Mesh.ARRAY_VERTEX] = v; r[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new(); mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, r)
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/square.gdshader"); m.set_shader_parameter("picture", load(q.picture)); m.render_priority = -10
+	var o := MeshInstance3D.new(); o.mesh = mesh; o.material_override = m; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(o)
+	_burns(world.baked, world)
+	skywar = SkyWar.new(); add_child(skywar); skywar.setup(world, eye, float(world.camera.down))
 
 ## the whole bridge in one piece for every picture, without what can't be seen from where the squad stands (tools/still.py)
 func _stands(b: Dictionary, m: ShaderMaterial) -> void:
@@ -158,9 +176,10 @@ func _rolls(b: Dictionary, m: ShaderMaterial) -> void:
 			c.finish()
 			riding.push_back([c, 60.0])
 
-func step(moved: float) -> void:
+func step(moved: float, dt := 0.0) -> void:
 	scroll += moved
-	road.set_shader_parameter("scroll", fmod(scroll, 1080.0))
+	if skywar: skywar.step(dt); skywar.draw()
+	if road: road.set_shader_parameter("scroll", fmod(scroll, 1080.0))
 	if sea: sea.set_shader_parameter("scroll", fmod(scroll, 1000.0))
 	if rails: rails.position.z = fmod(scroll, rail_len)
 	for m in sides: m.position.z = fmod(scroll, side_every * sides.size())

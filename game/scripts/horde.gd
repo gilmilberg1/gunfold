@@ -92,6 +92,7 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 		card = Cards.make(game, self, world.monster_cards, CAP, -2)
 		if world.has("trial"): iron = Cards.make(game, self, world.trial.brute, 40, -2)
 		if world.has("giant_cards"): great = Cards.make(game, self, world.giant_cards, 40, -2)
+		if world.has("threads"): _string(world)
 		if world.has("monster_fall"): fall = Cards.make(game, self, world.monster_fall, FALLS, -3)
 		return
 	if world.has("monster_people"):       # with hide, muscle and a charge of their own (tools/crowdify.py)
@@ -105,6 +106,28 @@ func setup(g, world: Dictionary, mat: Material) -> void:
 		near.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 0]), mat, 90))
 		far.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 1]), mat, CAP))
 		if FileAccess.file_exists(world.monster_mesh % [s, 2]): tiny.push_back(CrowdMesh.make(self, GMesh.load_mesh(world.monster_mesh % [s, 2]), mat, CAP))
+
+## puppets hang on threads of light: three to each, thin, drawn all at once
+var threads: CrowdMesh
+const HOLDS := 9          # as many as one puppeteer holds
+var _masters := []
+func _string(world: Dictionary) -> void:
+	var v := PackedVector3Array(); var uv := PackedVector2Array(); var ed := PackedVector2Array(); var idx := PackedInt32Array()
+	for k in 3:
+		for s in 5:
+			for e: float in [-1.0, 1.0]: v.push_back(Vector3(k, s, e)); uv.push_back(Vector2(k, s / 4.0)); ed.push_back(Vector2(e, 0))
+			if s < 4: var i := v.size() - 2; idx.append_array([i, i + 1, i + 2, i + 1, i + 3, i + 2])
+	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_TEX_UV2] = ed; a[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var s := ShaderMaterial.new(); s.shader = load("res://shaders/thread.gdshader"); s.set_shader_parameter("color", Color(world.threads)); game.follow_time(s)
+	threads = CrowdMesh.make(self, m, s, 90)
+
+## the one who holds puppet j, or null; asked in turn, every puppeteer has only so many hands
+func _hang(j: int) -> void:
+	for m in _masters:
+		if m[3] < HOLDS and absf(m[1] - pz[j]) < 9.0:
+			m[3] += 1; threads.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, m[0] - px[j], m[2], m[1] - pz[j], phase[j]); return
+	threads.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, -px[j] * 0.25, 7.5, -1.5, phase[j])
 
 func clear() -> void:
 	if wrecks: wrecks.clear()
@@ -254,6 +277,9 @@ func draw() -> void:
 	for m in tiny: m.begin()
 	for m in far: m.begin()
 	var sh: CrowdMesh = game.ground
+	if threads:
+		threads.begin(); _masters.clear()
+		for j in n: if size[j] > 1.5: _masters.push_back([px[j], pz[j], size[j] * 1.22 * 1.30, 0])
 	if card:
 		card.begin(); if iron: iron.begin()
 		if great: great.begin()
@@ -294,10 +320,12 @@ func draw() -> void:
 				continue
 			var who: CrowdMesh = great if great and size[j] > 1.5 else card
 			who.put(px[j], 0.0, pz[j], size[j] * (1.22 if size[j] > 1.5 else 1.0), 1.0, 0.0, 0.0, kick[j], phase[j], 0.0 if stone[j] > 0.0 else _step[kind[j]] * (0.45 if cold[j] > 0.0 or daze[j] > 0.0 else 1.0))
+			if threads and who == card and size[j] < 1.5 and pz[j] < 1.0 and threads.used < threads.cap: _hang(j)
 			if torn[j] > 0: who.maim(0.5 * torn[j])
 			who.dye(glowing(sear[j]) if sear[j] > 0.0 else Color(1.0, 0.62, 0.30) if burn[j] > 0.0 else (Color(0.50, 0.80, 1.0) if cold[j] > 0.0 else Color.WHITE))
 			if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.35, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6)
 		card.finish(); if iron: iron.finish()
+		if threads: threads.finish()
 		if great: great.finish()
 		return
 	var light: bool = game.perf.step > 0

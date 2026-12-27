@@ -81,4 +81,23 @@ if who=='rome':            # night, a mountain that burns, lava for a river; the
     broke('lava_armour_break','armour','2,4','5,6,7,8,9,10,11,12','tall=224','warm','bug'); broke('lava_giant_break','giant','2,4','5,6,7,8,9,10,11,12','warm','stomp'); broke('lava_boss_break','boss','2,4','5,6,7,8,9,10,11,12','tall=320','warm','solid','emperor')
     face('swarm','run',(2,3,1),*col,box=.95); face('iron','armour',(0,),*col,box=.95); face('giant','giant',(2,),*col,box=.95); face('boss','boss',(3,),*col,zoom=.92)
 
+if who=='prague':          # not a bridge: a street that is one picture; whole and lit, with a battle over the roofs. The puppets of the ships above live here
+    have=lambda n: os.path.exists(f'{F}/{n}.jpg'); LIT=dict(warm=[1.14,1.0,.84],cool=[.80,.84,.98],rim='#ffb066'); run(f'{T}/prague.py',F); P='/tmp/puppets'; os.makedirs(P,exist_ok=True); run(f'{T}/puppets.py',F,P)
+    w['backdrop']='res://worlds/storm/sky.webp'; w['fog_color']='#8c7066'; w['fog_max']=.45; w['camera']=dict(w['camera'],down=17.0,fov=64.0); w['square']=dict(picture=at+'square.webp',sky=at+'skywar.png',wide=8.6,far=95.0)
+    for c in w['crew']['cards']: c.update(LIT,grade=[.97,.93,.92])
+    for m in w['monsters'].values(): m.update(color='#c8b9a0',stain='#8a6f62')
+    for x in('still','spans','tail'): k.pop(x,None)
+    k.update(fires=[],palette=['#d8ccb4','#bfb196','#8a7c68','#e6dcc8','#6b2a2a','#a3947c']); w['prize_grade']=[.94,.86,.80]; w['chips']=dict(hide='#d8ccb4',glow='#ff3b30')
+    w['creatures']=dict(light=dict(rim='#ff9a58',grade=[.98,.93,.88],lift=1.2,edge_glow='#ff4a3a',brittle=1,warm=[1.10,1.0,.88],cool=[.82,.84,.96]),run={},fall={},armour={},giant=dict(sway=.02),boss=dict(sway=.05,under=[-.7,5.6])); w['threads']='#ff3a30'
+    for n in('run','fall','giant','armour','boss','giant_break','armour_break','boss_break'):
+        for x in('.png','.png.import'):
+            if os.path.exists(f'{O}/{n}{x}'): os.remove(f'{O}/{n}{x}')
+    json.dump(w,open(f'{O}/world.json','w'),indent=1); col=([20,18,30],[130,70,60]); SRC,F=F,P
+    sheet0=sheet
+    def sheet(src,name,poses,*o): run(f'{T}/creature_sheet.py',f'{P}/{src}.png',f'{O}/{name}.png',poses,f'json={O}/world.json:{name}',*o)
+    sheet('puppet_run','run','0,2,11,8,m0,m2,m11,m8','tall=288','head','stride','warm','ivory'); sheet('puppet_fall','fall','1,3,4,5,6,8,9,10','fall','warm','ivory')
+    if have('puppet_armour') or os.path.exists(f'{SRC}/puppet_armour.jpg'): Image.open(f'{SRC}/puppet_armour.jpg').save(f'{P}/puppet_armour.png'); sheet('puppet_armour','armour','0,2,11,5,6,8','tall=320','head','stride','warm','ivory')
+    sheet('puppet_giant','giant','0,1,2,3,4,5,6,7','tall=384','head','stride','warm','ivory'); sheet('puppet_boss','boss','0,1,2,3,4,5','tall=384','stomp','warm','ivory')
+    face('swarm','run',(2,3,1),*col); face('iron','armour',(0,),*col); face('giant','giant',(0,),*col); face('boss','boss',(1,),*col,zoom=.92); sys.exit()
+
 import subprocess; subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'still.py'),sys.argv[1]],check=True)          # the bridge in one piece, as the squad sees it

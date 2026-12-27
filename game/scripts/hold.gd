@@ -85,6 +85,7 @@ func setup(g, name: String) -> void:
 	extras = Extras.new(); add_child(extras); extras.setup(self)
 	if game.world.has("lava"): cinders = Cinders.new(); add_child(cinders); cinders.setup(self)
 	siege = Siege.new(); add_child(siege); siege.setup(self)
+	if game.street.skywar: game.street.skywar.struck.connect(_ship_down)
 
 func warm(on: bool) -> void:
 	for u in UPS: if not up.has(u): up[u] = 0
@@ -127,7 +128,7 @@ func begin() -> void:
 	_filled = 0; picks = 0; rage = 1.0; fury = 1.0; rich = 1; seen = 0; caught = 0; _have = 0.0; _debt = 0.0; _big = 0.0; _bolt = 0.0; _roll = 0.0; _rain = 0.0; _charge = 0.0; _spit = 0.0; _shards = 0
 	for u in UPS: up[u] = 0
 	super()
-	quirk = Stages.quirk(Stages.now()); open_ = Stages.cards(); gift = Stages.gift(); coins = 0; view.clear(); allies.clear(); extras.clear()
+	quirk = Stages.quirk(Stages.now()); open_ = Stages.cards(); gift = Stages.gift(); coins = 0; view.clear(); allies.clear(); extras.clear(); _cuts.clear()
 	if cinders: cinders.clear()
 	volley.clear()
 	_base = game.squad.weapon.duplicate(); _base.rate = 3.4; _base.damage = 0.56; _base.turn = 0.10
@@ -197,7 +198,7 @@ func step(dt: float) -> void:
 	look = move_toward(look, 1.0 if ceasefire else 0.0, dt * 2.4); eye = EYE + Vector3(0, -0.7, -1.3) * smoothstep(0.0, 1.0, look)
 	_thin = 1.0
 	siege.step(dt)
-	_step_gems(dt); _step_brutes(dt); _step_balls(dt); allies.step(dt); extras.step(dt)
+	_step_gems(dt); _step_brutes(dt); _step_balls(dt); allies.step(dt); extras.step(dt); _step_cuts(dt)
 	if cinders and not ceasefire: cinders.step(dt)
 	if over != "": return
 	if gift != "" and siege.wave == 0 and siege.t > 0.25: _ask(); return
@@ -366,6 +367,7 @@ func killed(x: float, z: float, size: float) -> void:
 		_drop(x, z, 1, 8)
 	elif size > 0.68: _drop(x, z, int(_thin + rng.randf()), 1)
 	elif rng.randf() < 0.3: _drop(x, z, int(_thin + rng.randf()), 1)
+	if quirk == "puppet" and size > 1.5 and h.by != "thread": cut(Horde.HOLDS, x, z, 9.0)
 	if quirk == "shatter" and not ceasefire and size > 0.92 and siege.wave > (3 if siege.stage == 3 else 2): _break_up(x, z, size, h.last_hard)
 
 ## a creature of ice breaks into smaller ones, which are quick and frail; a giant into several of common size, and those once more
@@ -380,6 +382,29 @@ func _break_up(x: float, z: float, size: float, hard: bool) -> void:
 		h.home[i] = clampf(x + (k - 0.5) * 1.8, -3.0, 3.0); h.phase[i] = rng.randf()
 		h.hp[i] = siege.hp() * (0.6 if big else 0.22)
 		if not big: h.size[i] = 0.62 * rng.randf_range(0.92, 1.1); h.speed[i] *= 1.25 if not hard else 1.0
+
+## threads tear, and the puppets on them fall one after another: `many` of those nearest to a place
+var _cuts := []          # [how many still, x, z, reach, seconds to the next]
+func cut(many: int, x: float, z: float, reach: float) -> void: _cuts.push_back([many, x, z, reach, 0.12])
+func _step_cuts(dt: float) -> void:
+	var h: Horde = game.horde
+	for k in range(_cuts.size() - 1, -1, -1):
+		var c: Array = _cuts[k]; c[4] -= dt
+		if c[4] > 0.0: continue
+		var who := -1; var best: float = c[3] * c[3]
+		for i in h.n:
+			if h.size[i] > 1.5 or h.armour[i] > 0.0 or h.hp[i] <= 0.0 or h.pz[i] < -33.0: continue
+			var d: float = (h.px[i] - c[1]) * (h.px[i] - c[1]) + (h.pz[i] - c[2]) * (h.pz[i] - c[2])
+			if d < best: best = d; who = i
+		c[0] -= 1; c[4] = 0.07
+		if who < 0 or c[0] <= 0: _cuts.remove_at(k)
+		if who >= 0:
+			var was: String = h.by; h.by = "thread"; game.fx.quad(Vector3(h.px[who], 1.5 * h.size[who], h.pz[who] + 0.2), 0.9, 0.16, 3, Color("#ff5a48")); h.damage(who, 99999.0); h.by = was
+
+## an interceptor has burst a ship over the city: some puppets on the street lose their threads
+func _ship_down() -> void:
+	game.audio.play("boom", 0.62, -9.0)
+	if quirk == "puppet" and not ceasefire and siege.state in ["fight", "boss"]: cut(3, rng.randf_range(-2.0, 2.0), rng.randf_range(-24.0, -12.0), 12.0)
 
 var quirk := ""                 # what the creatures of this country do
 

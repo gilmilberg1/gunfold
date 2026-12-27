@@ -374,5 +374,16 @@
    "giant": "VOLCANOES",
    "boss": "CALDERA"
   }
+ },
+ "prague": {
+  "name": "Prague",
+  "boss": "EFFIGY",
+  "brute": "BULWARK",
+  "foe": {
+   "swarm": "PUPPETS",
+   "iron": "BULWARKS",
+   "giant": "PUPPETEERS",
+   "boss": "EFFIGY"
+  }
  }
 }

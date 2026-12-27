@@ -1,6 +1,7 @@
 """One of gil's creature sheets (4 x 3 poses on magenta) made into a sheet for the game.
-creature_sheet.py SRC OUT.png POSES [tall=256] [core=blue|green|orange] [json=FILE:key] [fall] [crab] [stomp] [bug] [emperor] [head] [solid] [warm] [bronze] [stride] [size=1]
+creature_sheet.py SRC OUT.png POSES [tall=256] [core=blue|green|orange] [json=FILE:key] [fall] [crab] [stomp] [bug] [emperor] [head] [solid] [warm] [ivory] [bronze] [stride] [size=1]
 stride: the poses are a whole stride, nothing is turned over for the other half.
+ivory: bone white with red, nothing blue on it.
 warm: it has reds and oranges of its own.
 legs: one on two slender legs. bug, emperor: other bodies whose legs step by turns. solid: what was painted half see-through is made whole. size: how large it stands on the road.
 head: the figure is held by the middle of its head, for one whose arms or shields would mislead.
@@ -15,7 +16,7 @@ from scipy.spatial import ConvexHull
 src,out,poses=sys.argv[1:4]; opt=dict(a.split('=',1) if '=' in a else (a,'1') for a in sys.argv[4:]); TALL=int(opt.get('tall',256)); FALL='fall' in opt; K=3; PX=296/1.79/float(opt.get('size',1))      # source pixels to a metre
 im=Image.open(src).convert('RGB'); a=np.asarray(im.resize((im.width*K,im.height*K),Image.LANCZOS),np.float32)/255; r,g,b=a[...,0],a[...,1],a[...,2]
 m=np.minimum(r,b)-g; al=np.clip(1-(m-.14)/.5,0,1); key=np.array([.99,.02,.98]); c=(a-(1-al[...,None])*key)/np.maximum(al[...,None],.1)
-c[...,0]=c[...,0] if 'warm' in opt else np.minimum(c[...,0],np.maximum(c[...,1]*(1.36 if 'bronze' in opt else 1.22)+.02,0)); blue=c[...,2]>c[...,0]+.06; c[...,2]=np.where(blue,c[...,2],np.minimum(c[...,2],np.maximum(c[...,0],c[...,1])*1.06+.02)); ex=np.clip(np.minimum(c[...,0],c[...,2])-c[...,1]-.015,0,1); c[...,0]-=ex; c[...,2]-=ex; c=np.clip(c,0,1); al=np.clip((al-.16)/.22,0,1) if 'solid' in opt else np.clip((al-.4)/.5,0,1)          # no pink left at the edges
+c[...,0]=c[...,0] if 'warm' in opt else np.minimum(c[...,0],np.maximum(c[...,1]*(1.36 if 'bronze' in opt else 1.22)+.02,0)); blue=c[...,2]>c[...,0]+.06; c[...,2]=np.where(blue,c[...,2],np.minimum(c[...,2],np.maximum(c[...,0],c[...,1])*1.06+.02)); c[...,2]=np.minimum(c[...,2],c[...,1]*1.04+.03) if 'ivory' in opt else c[...,2]; ex=np.clip(np.minimum(c[...,0],c[...,2])-c[...,1]-.015,0,1); c[...,0]-=ex; c[...,2]-=ex; c=np.clip(c,0,1); al=np.clip((al-.16)/.22,0,1) if 'solid' in opt else np.clip((al-.4)/.5,0,1)          # no pink left at the edges
 ins=(N.minimum_filter(al,5)>.96).astype(np.float32); w=N.gaussian_filter(ins,3)+1e-5; f=np.stack([N.gaussian_filter(c[...,i]*ins,3)/w for i in range(3)],-1); c=np.where(ins[...,None]>.5,c,f)
 COLS,ROWS=map(int,opt.get('cells','4x3').split('x')); W,H=im.width*K/COLS,im.height*K/ROWS; l,n=N.label(N.binary_dilation(al>.5,iterations=3)); com=N.center_of_mass(al,l,range(1,n+1)); own=np.zeros(n+1,int)-1
 for i,(y,x) in enumerate(com): own[i+1]=int(y//H)*COLS+int(x//W)

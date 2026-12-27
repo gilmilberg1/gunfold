@@ -28,6 +28,7 @@ var shot_color := Color.WHITE
 
 var cam: Camera3D
 var _cam_base: Transform3D
+var cam_fov := CAM_FOV
 var backdrop: ShaderMaterial
 var ground: CrowdMesh
 var horde: Horde
@@ -76,16 +77,16 @@ func _ready() -> void:
 	Creatures.fill(world)
 	if world.has("camera"):
 		var c: Dictionary = world.camera
-		cam_down = c.down; cam_one = Vector3(0, c.one[0], c.one[1]); cam_many = Vector3(0, c.many[0], c.many[1])
+		cam_down = c.down; cam_fov = float(c.get("fov", CAM_FOV)); cam_one = Vector3(0, c.one[0], c.one[1]); cam_many = Vector3(0, c.many[0], c.many[1])
 	rng.seed = int(level.seed)
 	RenderingServer.set_default_clear_color(Color(world.fog_color).darkened(0.6))
 	cam = Camera3D.new()
-	cam.fov = CAM_FOV; cam.near = 0.5; cam.far = 1500.0; cam.keep_aspect = Camera3D.KEEP_HEIGHT
+	cam.fov = cam_fov; cam.near = 0.5; cam.far = 1500.0; cam.keep_aspect = Camera3D.KEEP_HEIGHT
 	add_child(cam)
 	cam.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-cam_down)), cam_one)
 	_cam_base = cam.transform
 	cam.make_current()
-	_build_backdrop()
+	if not world.has("square"): _build_backdrop()          # there the street is in the picture too
 	var gm := ShaderMaterial.new()
 	gm.shader = load("res://shaders/ground.gdshader")
 	gm.render_priority = -3
@@ -265,7 +266,7 @@ func _process(real: float) -> void:
 		hud.power.charge = charge
 		if clock > 5.0 and hud.hint.visible: hud.hint.hide()
 	ground.begin()
-	street.step(moved)
+	street.step(moved, dt)
 	squad.firing = state == "play" and not (arcade and arcade.ceasefire)
 	squad.march(pace / float(level.pace) if not arcade else arcade_gait)
 	if state == "title": squad.want_x = sin(time * 0.8) * 0.5
@@ -547,7 +548,7 @@ func _camera(dt: float) -> void:
 	_wide = lerpf(_wide, pow(clampf((squad.n - 1) / 55.0, 0.0, 1.0), 0.4), 1.0 - exp(-dt * 2.2))
 	_cam_base = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-cam_down)), arcade.eye if arcade else cam_one.lerp(cam_many, _wide) + Vector3(squad.x * lerpf(0.55, 0.15, _wide), 0, 0))
 	cam.transform = _cam_base * Transform3D(Basis.from_euler(Vector3(sin(t * 71.0) * a, sin(t * 57.0 + 2.0) * a, sin(t * 43.0) * a * 1.3)), Vector3.ZERO)
-	cam.fov = CAM_FOV - 1.6 * _punch * _punch
+	cam.fov = cam_fov - 1.6 * _punch * _punch
 	hud.follow(cam.unproject_position(Vector3(squad.x, 0.0, squad.back + 0.35)))
 
 func _weapon_look() -> void:
