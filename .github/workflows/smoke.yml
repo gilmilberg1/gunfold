@@ -45,7 +45,7 @@ jobs:
             ~/godot/godot --headless --path game --export-release Android $PWD/out/raw.apk
             zipalign -f -p 4 out/raw.apk out/al.apk && apksigner sign --ks out/t.jks --ks-pass pass:testtest --out out/test.apk out/al.apk
           else          # put together in the same way as the file that is published, only signed with a key of the moment
-            GAME_ARGS="-- --auto --rounds=9 --level=hold --stage=7" python3 tools/pack_apk.py ~/godot/godot $PWD/out/test.apk 0.0.1 1 out/t.jks out/pass.txt
+            GAME_ARGS="-- --auto --rounds=9 --level=hold --stage=33" python3 tools/pack_apk.py ~/godot/godot $PWD/out/test.apk 0.0.1 1 out/t.jks out/pass.txt
           fi
           ls -la out
       - name: Run it
