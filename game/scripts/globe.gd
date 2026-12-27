@@ -49,6 +49,10 @@ func setup(m: Menus, p: Control) -> void:
 		var b := Steel.press(self, "num_shut", x, y, game, func(): _choose(i + 1), 250)
 		_w.nums.push_back([b, Steel.word(self, str(i + 1), 28, Rect2(x + 10, y + 8, 96, 62))])
 	_w.fight = Steel.press(self, "btn_fight", 80, 1272, game, func(): fight(), 350)
+	_w.fetch = Steel.press(self, "btn_get", 80, 1272, game, func(): _fetch(), 350)
+	_w.retry = Steel.press(self, "btn_try", 80, 1272, game, func(): _fetch(), 350)
+	_w.bar = menus.bar(self, Rect2(110, 1372, 500, 22))
+	Packs.node.changed.connect(_moved)
 	_w.no = Steel.word(self, "", 30, Rect2(90, 1296, 540, 120), Steel.GREY)
 	Steel.press(self, "btn_menu_s", 78, 1466, game, func(): menus.title(), 300)
 	_w.out = Steel.press(self, "btn_globe", 374, 1466, game, func(): away(), 300)
@@ -82,7 +86,7 @@ func show_land(l: Dictionary) -> void:
 	stage = mini(h + 1, Countries.STAGES)
 	Steel.write(_w.name, l.name); Steel.write(_w.place, l.place); Steel.write(_w.held, "%d / %d" % [h, Countries.STAGES]); _w.held.show(); _w.held_t.show()
 	for i in Countries.STAGES: _w.nums[i][0].show(); _w.nums[i][1].show()
-	_w.fight.visible = open_; Steel.write(_w.no, "")
+	_w.fight.visible = open_ and Packs.here(str(l.get("world", ""))); Steel.write(_w.no, ""); _coming()
 	if not open_:
 		var before := ""
 		for q in Countries.open():
@@ -94,7 +98,20 @@ func show_land(l: Dictionary) -> void:
 	for q in _pins[0].land.countries: sum += Countries.held(q.id) if q.has("world") else 0
 	Steel.write(_w.sub, "%d OF %d STAGES HELD" % [sum, 50])
 
+## a country that isn't on the phone yet: the button that brings it, or how far it is
+func _coming() -> void:
+	var w: String = str(land.get("world", "")); var lacks: bool = w != "" and not Packs.here(w) and Countries.unlocked(land.id)
+	var on: bool = lacks and Packs.node.coming(w); var bad: bool = lacks and Packs.node.failed(w)
+	_w.fetch.visible = lacks and not on and not bad; _w.retry.visible = bad
+	for q in _w.bar: q.visible = on
+	if not lacks: return
+	Steel.write(_w.place, "%s, %d MB TO DOWNLOAD ONCE" % [land.place, Packs.mb(w)] if not bad else Packs.node.say(w))
+	if on: Steel.write(_w.no, Packs.node.say(w)); menus.fill(_w.bar, Packs.node.part(w))
+func _fetch() -> void: Packs.node.retry(str(land.world)); show_land(land)
+func _moved(w: String) -> void: if is_visible_in_tree() and str(land.get("world", "")) == w: show_land(land)
+
 func _show_continent(c: Dictionary) -> void:
+	for q in [_w.fetch, _w.retry] + _w.bar: q.hide()
 	land = c
 	Steel.write(_w.name, c.name)
 	var has: bool = not c.countries.is_empty()
@@ -167,6 +184,7 @@ func _tap(p: Vector2) -> void:
 func _process(dt: float) -> void:
 	if not is_visible_in_tree(): set_process(false); return
 	dt = minf(dt, 0.05)
+	if _w.bar[0].visible and Engine.get_process_frames() % 12 == 0: _coming()
 	_near = move_toward(_near, _to, dt * (0.9 if _to > _near else 1.4))
 	if _aim != Vector2.INF:
 		var off := wrapf(_aim.x - _lon, -PI, PI); var k := 1.0 - exp(-dt * 4.2)

@@ -17,5 +17,9 @@ jobs:
       - run: |
           V=$(cat VERSION)
           sha256sum -c Gunfold.apk.sha256
+          # first the countries, so that nobody has a game that asks for a file which isn't there yet; those of older versions stay for whoever still plays them
+          gh release view packs > /dev/null 2>&1 || gh release create packs --prerelease --latest=false --title "Countries" --notes "The countries that Gunfold fetches. The game knows each file by its fingerprint."
+          gh release view packs --json assets -q '.assets[].name' > have.txt
+          for f in packs/*.pck.gz; do grep -qx "$(basename $f)" have.txt || gh release upload packs "$f"; done
           gh release view "v$V" > /dev/null 2>&1 && gh release delete "v$V" --yes --cleanup-tag
           gh release create "v$V" Gunfold.apk --latest --target "$GITHUB_SHA" --title "Gunfold $V" --notes-file NOTES.md

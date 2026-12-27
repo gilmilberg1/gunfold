@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/crystals.png-5a33cdc158ac383fbba65621d71b10cc
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

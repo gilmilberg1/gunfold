@@ -171,6 +171,10 @@ def plate_coins(): panel(372,1370,300,112); k.frame(384,1382,276,88,5,24,8,dark,
 @piece
 def btn_stages(): button(100,620,520,118,'TRY ANY STAGE',38,False); save('btn_stages',84,604,552,160)
 @piece
+def btn_lands(): button(100,620,520,118,'COUNTRIES',38,False); save('btn_lands',84,604,552,160)
+@piece
+def sheet_lands(): sheet('COUNTRIES',60,300,600,980); save('sheet_lands',40,240,640,1070)
+@piece
 def btn_num(): button(100,620,236,112,'',38,False); save('btn_num',84,604,268,154)
 @piece
 def sheet_stages(): sheet('STAGES',60,300,600,980); save('sheet_stages',40,240,640,1070)
@@ -218,6 +222,10 @@ def num_done(): num('num_done',steel,gun)
 def num_shut(): num('num_shut',gun,dark)
 @piece
 def tag(): k.box(100,300,240,50,22,10,gun,12,3); k.box(106,306,228,38,31,2,dark,8,1); save('tag',88,290,264,74)
+@piece
+def btn_get(): button(100,620,520,140,'DOWNLOAD',54); save('btn_get',80,600,560,190)
+@piece
+def btn_try(): button(100,620,520,140,'TRY AGAIN',54); save('btn_try',80,600,560,190)
 @piece
 def btn_globe(): button(100,620,236,96,'GLOBE',34,False); save('btn_globe',84,604,268,138)
 @piece

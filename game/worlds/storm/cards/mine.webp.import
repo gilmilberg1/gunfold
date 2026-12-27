@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/mine.webp-86fbf1f92c3a53fa4429e9744223184b.bp
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

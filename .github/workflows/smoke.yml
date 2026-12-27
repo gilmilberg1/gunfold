@@ -45,11 +45,13 @@ jobs:
             ~/godot/godot --headless --path game --export-release Android $PWD/out/raw.apk
             zipalign -f -p 4 out/raw.apk out/al.apk && apksigner sign --ks out/t.jks --ks-pass pass:testtest --out out/test.apk out/al.apk
           else          # put together in the same way as the file that is published, only signed with a key of the moment
-            GAME_ARGS="-- --auto --rounds=9 --level=hold --stage=33" python3 tools/pack_apk.py ~/godot/godot $PWD/out/test.apk 0.0.1 1 out/t.jks out/pass.txt
+            PACKS_FROM="https://github.com/$GITHUB_REPOSITORY/releases/download/test-packs/" python3 tools/pack_apk.py ~/godot/godot $PWD/out/test.apk 0.0.1 1 out/t.jks out/pass.txt
+            gh release delete test-packs --yes --cleanup-tag || true; gh release create test-packs --prerelease --latest=false --target $GITHUB_SHA --title "Test" --notes "Only for a test that is running" out/test.packs/*.gz
           fi
           ls -la out
       - name: Run it
         run: |
+          export KIND=${{ matrix.kind }}
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); export PATH=$SM:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH
@@ -59,21 +61,10 @@ jobs:
           printf 'hw.lcd.width=720\nhw.lcd.height=1600\nhw.lcd.density=280\nhw.ramSize=4096\n' >> ~/.android/avd/p.avd/config.ini
           (emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -accel on > out/emu.log 2>&1 &)
           timeout 400 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
-          D=android/smoke/${{ matrix.kind }}; mkdir -p $D
-          adb install -r out/test.apk && adb logcat -c; sleep 25
-          adb shell am start -W -n com.gunfold.game/com.godot.game.GodotAppLauncher
-          for i in 1 2; do sleep 25; adb exec-out screencap -p > $D/$i.png; done
-          adb shell dumpsys media.audio_flinger | grep -iE 'Output thread|Total writes|Total frames|Standby|active|Tracks of' | head -30 > $D/audio.txt; adb logcat -d | grep HEARD | tail -5 >> $D/audio.txt
-          adb logcat -d | grep -iE "godot|gunfold|AndroidRuntime|DEBUG  |gles|egl|opengl" | tail -400 > $D/log.txt; tail -60 out/emu.log > $D/emu.txt
-          if [ ${{ matrix.kind }} = small-arm64 ]; then          # and the published file itself: does it install over the version before it, and open?
-            for v in $(gh release list --limit 2 --json tagName -q 'reverse|.[].tagName'); do gh release download $v -p Gunfold.apk -O out/$v.apk; done
-            adb uninstall com.gunfold.game
-            for v in $(gh release list --limit 2 --json tagName -q 'reverse|.[].tagName'); do echo "$v: $(adb install -r out/$v.apk 2>&1 | tail -1)"; done | tee $D/published.txt
-            adb shell dumpsys package com.gunfold.game | grep -m1 versionName | tee -a $D/published.txt
-            adb shell am start -W -n com.gunfold.game/com.godot.game.GodotAppLauncher; sleep 40; adb exec-out screencap -p > $D/published.png
-          fi
+          bash tools/smoke.sh
       - name: Keep the result
         if: always()
         run: |
+          [ ${{ matrix.kind }} = small-arm64 ] && gh release delete test-packs --yes --cleanup-tag
           git checkout game; git config user.name github-actions && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f android/smoke; git commit -m "Emulator pictures"; for k in 1 2 3 4; do git pull --rebase origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }} && break; sleep 5; done

@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/recruit.png-b5a3d311dea5deeb3860aac84eae4b34.
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=1
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/swarm.webp-f083f5a6c917dd6b6f2a0a9189135e60.b
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

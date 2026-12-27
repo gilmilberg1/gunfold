@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/shatter.webp-398ec2a752d3f1ba480ba6286fd4d042
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

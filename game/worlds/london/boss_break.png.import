@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/boss_break.png-dc9442a7ef2d5f9e77585a5d15de77
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -11,6 +11,7 @@ var more: Control
 var book: Control
 var shop: Control
 var tour: Control
+var lands: Control              # which countries are on the phone
 var world: Control              # the planet, on which the next fight is chosen
 var globe: Globe
 var _back: TextureRect
@@ -24,8 +25,9 @@ func setup(g, h: Hud) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_back = TextureRect.new(); _back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; _back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _back.mouse_filter = Control.MOUSE_FILTER_STOP; add_child(_back)
 	_dim = ColorRect.new(); _dim.color = Color(0.015, 0.018, 0.022, 0.74); _dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _dim.mouse_filter = Control.MOUSE_FILTER_STOP; add_child(_dim)
-	for k in ["main", "fin", "stop", "more", "book", "shop", "tour", "world"]: set(k, _page())
-	_build_main(); _build_end(); _build_stop(); _build_more(); _build_book(); _build_shop(); _build_tour()
+	for k in ["main", "fin", "stop", "more", "book", "shop", "tour", "lands", "world"]: set(k, _page())
+	_build_main(); _build_end(); _build_stop(); _build_more(); _build_book(); _build_shop(); _build_tour(); _build_lands()
+	var t := Timer.new(); t.wait_time = 0.25; t.autostart = true; add_child(t); t.timeout.connect(_tick)
 	globe = Globe.new(); globe.setup(self, world)
 	close()
 
@@ -35,14 +37,14 @@ func _page() -> Control:
 	return p
 
 func close() -> void:
-	for p in [main, fin, stop, more, book, shop, tour, world]: p.get_meta("whole").hide()
+	for p in [main, fin, stop, more, book, shop, tour, lands, world]: p.get_meta("whole").hide()
 	if _w.has("way_page"): _w.way_page.get_meta("whole").hide()
 	_back.hide(); _dim.hide(); hide()
 	game.get_viewport().disable_3d = false
 
 ## picture: an opaque painting behind the page, so the bridge itself need not be drawn; else the scene shows through, darker
 func _show(p: Control, picture := "") -> void:
-	for q in [main, fin, stop, more, book, shop, tour, world]: q.get_meta("whole").visible = q == p
+	for q in [main, fin, stop, more, book, shop, tour, lands, world]: q.get_meta("whole").visible = q == p
 	show(); _born = Time.get_ticks_msec()
 	_back.visible = picture != ""; _dim.visible = picture == ""
 	if picture != "": _back.texture = painting(picture)
@@ -96,8 +98,12 @@ func leave(l: Dictionary) -> void:
 	Steel.write(_w.way, l.name); Steel.write(_w.way_at, l.place)
 	_show(_w.way_page, "back"); _back.texture = painting("back", str(l.get("world", ""))); _w.way_page.get_meta("whole").modulate.a = 1.0; _w.way_page.get_meta("whole").show()
 
+## the fight goes on in a country that isn't on the phone
+func wanting() -> void: _show(world, "back"); globe.open()
+
 func title() -> void:
 	if not Countries.travels: Stages.home()
+	Packs.node.ahead()
 	var n := Stages.now()
 	Steel.write(_w.stage, Words.say("arcade.stage", n)); Steel.write(_w.coins, str(Stages.coins()))
 	_w.road.visible = not Stages.shop(); _w.store.visible = Stages.shop()
@@ -195,7 +201,7 @@ func ending() -> void:
 	var p: Dictionary = game.perf.summary()
 	Steel.write(_w.p1, Words.say("perf_fps", [roundi(p.avg), roundi(p.low)]) + "   " + Words.say("perf_more", [p.monsters, roundi(p.sharp * 100), ProjectSettings.get_setting("application/config/version")]))
 	Steel.write(_w.p2, p.slow); Steel.write(_w.p3, p.more)
-	_show(fin, "back_end")
+	Packs.node.ahead(); _show(fin, "back_end")
 	var end_ := a.score / 10.0
 	Steel.write(_w.time, "%.1f" % end_)
 	_w.time.pivot_offset = _w.time.size * 0.5; _w.time.scale = Vector2(0.6, 0.6); create_tween().tween_property(_w.time, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -235,10 +241,11 @@ func resume() -> void:
 
 func _build_more() -> void:
 	Steel.lay(more, Steel.tex("sheet_more"), 40, 240)
-	Steel.press(more, "btn_stages", 84, 640, game, func(): tours())
+	Steel.press(more, "btn_lands", 84, 590, game, func(): _sure = ""; _lands(); _show(lands, "back"))
+	Steel.word(more, "FOR TESTING", 20, Rect2(200, 786, 320, 40), Steel.GREY)
+	Steel.press(more, "btn_stages", 84, 830, game, func(): tours())
 	Steel.press(more, "btn_back", 84, 1070, game, func(): title())
 	_switch(more, "music", 108, 420); _switch(more, "sound", 384, 420); _switch(more, "shake", 246, 498)
-	Steel.word(more, "FOR TESTING", 20, Rect2(200, 580, 320, 40), Steel.GREY)
 
 func _build_book() -> void:
 	Steel.lay(book, Steel.tex("sheet_fusions"), 40, 240)
@@ -267,14 +274,16 @@ func fusions() -> void:
 
 # ---- any stage, only to look at it
 
+var _tours: Array = []            # {world, all: what is there when it is on the phone, get, words, bar}
 func _build_tour() -> void:
 	Steel.lay(tour, Steel.tex("sheet_stages"), 40, 240)
 	Steel.word(tour, "ONLY A LOOK: NOTHING HERE IS SAVED", 20, Rect2(130, 396, 460, 34), Steel.GREY)
-	var lands := Countries.open()
-	for l in lands.size():
-		var tall := 650.0 / maxi(2, lands.size()); var row := minf(112.0, (tall - 44.0) * 0.5)
-		var top := 434.0 + tall * l
-		Steel.word(tour, lands[l].name, 30, Rect2(110, top, 500, 44), Steel.AMBER)
+	var all := Countries.open()
+	for l in all.size():
+		var tall := 650.0 / maxi(2, all.size()); var row := minf(112.0, (tall - 44.0) * 0.5)
+		var top := 434.0 + tall * l; var w: String = all[l].world
+		Steel.word(tour, all[l].name, 30, Rect2(110, top, 500, 44), Steel.AMBER)
+		var t := {"world": w, "all": []}
 		for i in Countries.STAGES:
 			var n: int = l * Countries.STAGES + i + 1
 			var x := 78.0 + 114.0 * (i % 5); var y := top + 42.0 + row * (i / 5)
@@ -284,10 +293,61 @@ func _build_tour() -> void:
 				else: game.pick(1))
 			var k := minf(0.68, row / 136.0)
 			b.scale = Vector2(0.42, k)
-			Steel.word(tour, str(n), 34, Rect2(x + 4, y + 8 * k / 0.68, 104, 129.0 * k))
+			t.all.append_array([b, Steel.word(tour, str(n), 34, Rect2(x + 4, y + 8 * k / 0.68, 104, 129.0 * k))])
+		t.get = Steel.press(tour, "btn_get", 220, top + 38, game, func(): Packs.node.retry(w); _tours_()); t.get.scale = Vector2(0.5, 0.45)
+		t.words = Steel.word(tour, "", 22, Rect2(110, top + 122, 500, 32), Steel.CREAM); t.bar = bar(tour, Rect2(160, top + 84, 400, 20)); _tours.push_back(t)
 	Steel.press(tour, "btn_back", 84, 1112, game, func(): title())
 
-func tours() -> void: _show(tour, "back")
+func tours() -> void: _tours_(); _show(tour, "back")
+func _tours_() -> void:
+	for t in _tours:
+		var have := Packs.here(t.world); var on: bool = Packs.node.coming(t.world)
+		for q in t.all: q.visible = have
+		t.get.visible = not have and not on; t.words.visible = not have
+		for q in t.bar: q.visible = on
+		if have: continue
+		Steel.write(t.words, Packs.node.say(t.world)); fill(t.bar, Packs.node.part(t.world))
+
+## a bar that fills: its bed and what is in it
+func bar(p: Control, r: Rect2) -> Array:
+	var bed := ColorRect.new(); bed.color = Color(0.03, 0.035, 0.04, 0.9); bed.position = r.position; bed.size = r.size; bed.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(bed)
+	var f := NinePatchRect.new(); f.texture = Steel.tex("fill_hot"); f.patch_margin_left = 9; f.patch_margin_right = 9; f.position = r.position; f.size = r.size; f.mouse_filter = Control.MOUSE_FILTER_IGNORE; f.set_meta("wide", r.size.x); p.add_child(f)
+	return [bed, f]
+func fill(b: Array, k: float) -> void: b[1].size.x = maxf(20.0, float(b[1].get_meta("wide")) * k)
+
+# ---- the countries on the phone
+
+var _rows: Array = []
+var _sure := ""                  # the one whose DELETE was pressed once
+func _build_lands() -> void:
+	Steel.lay(lands, Steel.tex("sheet_lands"), 40, 240)
+	Steel.word(lands, "DELETE ONE TO FREE SPACE. YOUR STAGES AND COINS STAY.", 20, Rect2(104, 396, 512, 34), Steel.GREY)
+	var all := Countries.open()
+	for i in all.size():
+		var y := 446.0 + 124.0 * i; var w: String = all[i].world
+		Steel.word(lands, all[i].name, 34, Rect2(104, y + 8, 300, 50), Steel.AMBER, HORIZONTAL_ALIGNMENT_LEFT)
+		var say := Steel.word(lands, "", 21, Rect2(104, y + 56, 320, 36), Steel.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+		var b := Steel.press(lands, "btn_num", 424, y, game, func(): _land(w)); b.scale = Vector2(0.72, 0.72)
+		_rows.push_back([w, say, b, Steel.word(lands, "", 24, Rect2(434, y + 10, 174, 82))])
+	Steel.press(lands, "btn_back", 84, 1112, game, func(): _show(more, "back"))
+
+func _lands() -> void:
+	for r in _rows:
+		var own := Packs.apart(r[0]); r[2].visible = own; r[3].visible = own; Steel.write(r[1], Packs.node.say(r[0]))
+		if own: Steel.write(r[3], "STOP" if Packs.node.coming(r[0]) else (("SURE?" if _sure == r[0] else "DELETE") if Packs.here(r[0]) else "DOWNLOAD")); r[3].add_theme_color_override("font_color", Steel.RED if _sure == r[0] else Steel.CREAM)
+
+func _land(w: String) -> void:
+	if Packs.node.coming(w): Packs.node.delete(w)
+	elif not Packs.here(w): Packs.node.retry(w)
+	elif _sure != w: _sure = w; _lands(); return
+	else:
+		Packs.node.delete(w)
+		if str(game.world.id) == w: _back.texture = Steel.tex("back"); Countries.travels = false; _sure = ""; game.get_tree().reload_current_scene(); return          # its own pictures were on the screen
+	_sure = ""; _lands()
+
+func _tick() -> void:
+	if tour.is_visible_in_tree(): _tours_()
+	if lands.is_visible_in_tree(): _lands()
 
 # ---- the shop
 

@@ -63,10 +63,11 @@ func follow_time(m: ShaderMaterial) -> ShaderMaterial:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	level = _json(LEVELS[1]); level.world = Countries.of(Stages.now()).world
+	Packs.setup(get_tree()); Packs.node.ahead()
+	level = _json(LEVELS[1]); level.world = _here()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--level="): level = _json("res://levels/%s.json" % a.trim_prefix("--level="))
-	if level.get("game", "") == "hold": level.world = Countries.of(Stages.now()).world
+	if level.get("game", "") == "hold": level.world = _here()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--mark="): mark = float(a.trim_prefix("--mark="))
 		if a.begins_with("--stop="): stop_at = float(a.trim_prefix("--stop="))
@@ -206,6 +207,11 @@ func reset() -> void:
 	_show_counts()
 	if arcade: hud.hint.hide(); arcade.begin()
 
+## the world of the stage that comes next; the first country's as long as that one isn't on the phone
+func _here() -> String:
+	var w: String = Countries.of(Stages.now()).world
+	return w if Packs.open(w) else str(Countries.open()[0].world)
+
 ## back to the title screen
 func menu() -> void:
 	state = "title"
@@ -223,6 +229,7 @@ func pick(i: int) -> void:
 
 func start() -> void:
 	if level.get("game", "") == "hold" and not Pilot.wanted() and world.id != Countries.of(Stages.now()).world:
+		if not Packs.open(Countries.of(Stages.now()).world): get_tree().paused = false; hud.menus.wanting(); return          # it has to be fetched first
 		Countries.travels = true; get_tree().paused = false; hud.menus.leave(Countries.of(Stages.now()))
 		for k in 3: await get_tree().process_frame
 		get_tree().reload_current_scene(); return
@@ -242,6 +249,7 @@ func _lay_out() -> void:
 	_spots.sort_custom(func(a, b): return float(a.at) < float(b.at))
 
 func _process(real: float) -> void:
+	Packs.node.busy = state == "play"
 	if get_tree().paused:
 		_show_perf()
 		return

@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/square.webp-270567debf16f3b87d84201bc576ccea.
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

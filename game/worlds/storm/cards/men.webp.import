@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/men.webp-af808dec78cde285152f5b60ffdfac13.bpt
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

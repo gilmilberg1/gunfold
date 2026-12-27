@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/fall.png-f85e27cdce06903dade96ab445bba826.bpt
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
