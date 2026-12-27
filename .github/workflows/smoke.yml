@@ -28,7 +28,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/small
-          key: small-template-1
+          key: small-template-2
       - name: Export a self-playing copy
         run: |
           mkdir -p ~/.local/share/godot/export_templates ~/.config/godot out
