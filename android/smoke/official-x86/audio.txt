@@ -1,14 +1,20 @@
 Standby Time mSec: 3000
-Output thread 0x76885b7df930, name AudioOut_D, tid 502, type 0 (MIXER):
+Output thread 0x7493124e1930, name AudioOut_D, tid 507, type 0 (MIXER):
   Standby: no
-  Total writes: 2393
+  Total writes: 2438
   Standby delay ns=3000000000
   1 Tracks of which 1 are active
     Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
-Output thread 0x76885b611930, name AudioOut_15, tid 508, type 0 (MIXER):
+Output thread 0x74931228b930, name AudioOut_15, tid 511, type 0 (MIXER):
   Standby: yes
   Total writes: 0
   Standby delay ns=3000000000
 -   Standby: no
 -   No active record clients
-standby n=2 ave=0.0371455 std=0.00894419 min=0.030821 max=0.04347
+-   Standby: no
+-   No active record clients
+-   Standby: no
+-   No active record clients
+standby n=6 ave=0.298768 std=0.6488 min=0.013915 max=1.62189
+standby n=2 ave=0.020246 std=4.24274e-05 min=0.020216 max=0.020276
+retired [ { IAudioPolicyService::setAudioPortCallbacksEnabled scheduled 16:46:19.276 deadline :22.276 tid 1917 } { IAudioPolicyService::setAudioVolumeGroupCallbacksEnabled scheduled 16:46:19.276 deadline :22.276 tid 1917 } { IAudioPolicyService::getProductStrategyFromAudioAttributes scheduled 16:46:19.276 deadline :22.276 tid 1917 } { IAudioPolicyService::listAudioProductStrategies scheduled 16:46:19.276 deadline :22.276 tid 1917 } { IAudioPolicyService::isStreamActiveRemotely scheduled 16:46:19.289 deadline :22.289 tid 1917 } { IAudioPolicyService::getOffloadSupport scheduled 16:46:19.793 deadline :22.793 tid 1917 } { IAudioPolicyService::getOffloadSupport scheduled 16:46:19.797 deadline :22.797 tid 1917 } { IAudioFlinger::releaseAudioSessionId scheduled 16:46:19.830 deadline :22.830 tid 1917 } { IAudioPolicyService::getDevicesForAttributes scheduled 16:46:23.583 deadline :26.583 tid 1917 } { IAudioPolicyService::getDevicesForAttributes scheduled 16:46:23.602 deadline :26.602 tid 1917 } { IAudioPolicyService::getDevicesForAttributes scheduled 16:46:23.621 deadline :26.621 tid 1917 } { StreamOutHalHidl::dump scheduled 16:47:12.401 deadline  tid 788 } { StreamOutHalHidl::dump scheduled 16:47:12.402 deadline  tid 788 } { DeviceHalHidl::dump scheduled 16:47:12.405 deadline  tid 788 } { DeviceHalHidl::dump scheduled 16:47:12.406 deadline  tid 788 } { DeviceHalHidl::dump scheduled 16:47:12.406 deadline  tid 788 } ]
