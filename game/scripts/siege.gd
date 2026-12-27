@@ -68,7 +68,7 @@ const SWARM := 1.7                # those of a real swarm are tougher than the o
 func giant_hp() -> float: return hp() * GIANT * (0.6 if wave <= 3 else (0.78 if wave == 4 else 0.9))          # the first ones come before there is an army to meet them
 
 ## numbers the simulation may try out: --tune=name:value,name:value
-static var _t := {"more": 2.8, "rew0": 6.0, "rew": 2.8, "easy0": 4.0, "easy": 1.8, "hp": 2.35, "car": 0.7, "tier2": 0.55, "tier3": 0.62, "boss": 0.9, "barrel": 3.0, "like": 7.0, "hard": 0.0, "bar": 1.0, "small2": 0.55, "small3": 0.33, "few": 1.0, "join2": 0.7, "join3": 0.5}
+static var _t := {"more": 2.8, "rew0": 6.0, "rew": 2.8, "easy0": 4.0, "easy": 1.8, "hp": 2.35, "car": 0.7, "tier2": 0.55, "tier3": 0.62, "boss": 0.9, "barrel": 3.5, "like": 7.0, "hard": 0.0, "bar": 1.0, "small2": 0.55, "small3": 0.33, "few": 1.0, "join2": 0.7, "join3": 0.5}
 static var _read := false
 static func k(name: String) -> float:
 	if not _read:
