@@ -30,7 +30,7 @@ adb shell dumpsys media.audio_flinger | grep -iE 'Output thread|Total writes|Tot
 adb logcat -d | grep -iE "godot|gunfold|AndroidRuntime|DEBUG  |gles|egl|opengl" | tail -400 > $D/log.txt; tail -60 out/emu.log > $D/emu.txt
 if [ $KIND = small-arm64 ]; then          # and the published file itself: does it install over the version before it, with his progress, and open?
   L=$(gh release list --limit 20 --json tagName -q 'reverse|.[].tagName' | grep '^v' | tail -2); adb uninstall $P; : > $D/published.txt; N=0
-  for v in $L; do gh release download $v -p Gunfold.apk -O out/$v.apk; echo "$v: $(adb install -r out/$v.apk 2>&1 | tail -1)" | tee -a $D/published.txt; start; sleep 30; adb logcat -d | grep -a "PACK" | sed "s/.*godot *: //" >> $D/published.txt; stop; N=$((N+1)); [ $N = 1 ] && save 4 0 italy; done
+  for v in $L; do gh release download $v -p Gunfold.apk -O out/$v.apk; echo "$v: $(adb install -r out/$v.apk 2>&1 | tail -1)" | tee -a $D/published.txt; start; sleep 30; adb logcat -d | grep -a "godot .*PACK" | sed "s/.*godot *: //" >> $D/published.txt; stop; N=$((N+1)); [ $N = 1 ] && save 4 0 italy; done
   adb shell dumpsys package $P | grep -m1 versionName | tee -a $D/published.txt; start; echo "countries: $(heard 'PACK rome' 100)" | tee -a $D/published.txt; sleep 10; shot published
 fi
 exit 0
