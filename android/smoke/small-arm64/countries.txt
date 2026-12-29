@@ -1,9 +1,0 @@
-update with progress in Italy: PACK rome here after 14.5 s
-line lost midway: PACK rome failed: NO CONNECTION
-total 1028
--rw------- 1 u0_a192 u0_a192 1048576 2026-12-29 14:50 rome-3cdfa3a00c.pck.gz.part
-and once more: PACK rome here after 7.8 s
-without a connection: 0 lines about fetching
-/dev/block/dm-40 5.8G 5.7G   21M 100% /mnt/pass_through/0/emulated
-full phone: PACK rome failed: NOT ENOUGH SPACE ON THE PHONE
-Prague: PACK prague here after 12.6 s

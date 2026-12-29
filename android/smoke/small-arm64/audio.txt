@@ -1,13 +1,20 @@
 Standby Time mSec: 3000
-Output thread 0x784e6a986930, name AudioOut_D, tid 502, type 0 (MIXER):
-  Standby: no
-  Total writes: 12583
+Output thread 0x7880eebd8930, name AudioOut_D, tid 505, type 0 (MIXER):
+  Standby: yes
+  Total writes: 1909
   Standby delay ns=3000000000
-  1 Tracks of which 1 are active
-    Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
-Output thread 0x784e6a526930, name AudioOut_15, tid 503, type 0 (MIXER):
+Output thread 0x7880eead3930, name AudioOut_15, tid 509, type 0 (MIXER):
   Standby: yes
   Total writes: 0
   Standby delay ns=3000000000
-standby n=8 ave=1.00076 std=1.87081 min=0.023324 max=5.37154
-standby n=7 ave=0.169829 std=0.154221 min=0.017154 max=0.472579
+-   Standby: no
+-   No active record clients
+-   Standby: no
+-   No active record clients
+-   Standby: no
+-   No active record clients
+-   Standby: no
+-   No active record clients
+standby n=6 ave=0.0272522 std=0.0281502 min=0.009422 max=0.083692
+standby n=3 ave=0.87012 std=1.24159 min=0.029703 max=2.29622
+retired [ { StreamOutHalHidl::getLatency scheduled 15:06:38.454 deadline  tid 505 } { StreamOutHalHidl::getLatency scheduled 15:06:38.507 deadline  tid 505 } { StreamOutHalHidl::getLatency scheduled 15:06:38.508 deadline  tid 505 } { StreamOutHalHidl::getLatency scheduled 15:06:38.525 deadline  tid 505 } { StreamOutHalHidl::getLatency scheduled 15:06:38.525 deadline  tid 505 } { StreamOutHalHidl::getLatency scheduled 15:06:38.536 deadline  tid 505 } { StreamOutHalHidl::getLatency scheduled 15:06:38.536 deadline  tid 505 } { StreamOutHalHidl::getLatency scheduled 15:06:38.565 deadline  tid 505 } { StreamOutHalHidl::getLatency scheduled 15:06:38.565 deadline  tid 505 } { StreamOutHalHidl::updateSourceMetadata scheduled 15:06:38.568 deadline  tid 505 } { StreamOutHalHidl::standby scheduled 15:06:41.386 deadline  tid 505 } { StreamOutHalHidl::dump scheduled 15:06:45.820 deadline  tid 1769 } { StreamOutHalHidl::dump scheduled 15:06:45.821 deadline  tid 1769 } { DeviceHalHidl::dump scheduled 15:06:45.821 deadline  tid 1769 } { DeviceHalHidl::dump scheduled 15:06:45.821 deadline  tid 1769 } { DeviceHalHidl::dump scheduled 15:06:45.821 deadline  tid 1769 } ]
