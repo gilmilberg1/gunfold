@@ -48,6 +48,9 @@ varying float rock;       // a beast that stands still as stone
 varying vec2 wound;      // how badly it is hurt, and a number of its own
 varying float veil;       // the heap fades away
 varying float gone;       // a beast that was hit for the last time: 0..1
+// Where picture n stands in a sheet so many wide: column and row. Always half a picture past the edge before dividing: on some phones 3.0 / 3.0 comes out a hair
+// under 1, and then mod() and floor() point beside the sheet, where there is nothing (0.19.0 on a real phone: one picture in six was missing)
+vec2 place(float n, float wide) { float row = floor((n + 0.5) / wide); return vec2(n - row * wide, row); }
 vec2 toss(vec2 c) { vec3 p = fract(vec3(c.xyx) * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yzx + 33.33); return fract((p.xx + p.yz) * p.zy); }      // two random numbers for a cell, without a sine
 float lump(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.9, 78.2)), dot(i + vec2(1.0, 0.0), vec2(12.9, 78.2)), dot(i + vec2(0.0, 1.0), vec2(12.9, 78.2)), dot(i + vec2(1.0), vec2(12.9, 78.2)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 void vertex() {
@@ -56,14 +59,14 @@ void vertex() {
 	float seed = mix(INSTANCE_CUSTOM.x, INSTANCE_CUSTOM.z, beast);
 	tint = COLOR.rgb;
 	float speed = mix(cadence * (0.94 + 0.12 * fract(seed * 3.7)), INSTANCE_CUSTOM.w / 6.2832, beast);
-	float f = floor(fract(game_time * speed * max(gait, 0.001) + seed) * count * (1.0 + both));
-	bool turned = f >= count; if (turned) f -= count;
+	float f = min(floor(fract(game_time * speed * max(gait, 0.001) + seed) * count * (1.0 + both)), count * (1.0 + both) - 1.0);
+	bool turned = f > count - 0.5; if (turned) f -= count;
 	if (once > 0.5) { f = min(last, first + floor(INSTANCE_CUSTOM.x * rate)); turned = false; }      // pictures that lie flat with the arms spread are never shown: it is gone before
 	float down = 0.0; veil = 1.0;
 	if (broken > 0.5) {
 		float state = floor((1.0 - COLOR.a) * 4.0 + 0.5), t = INSTANCE_CUSTOM.x;
 		turned = false;
-		if (state < 2.5) f = floor(fract(game_time * speed + seed) * 6.0) + 6.0 * max(0.0, state - 1.0);
+		if (state < 2.5) f = min(floor(fract(game_time * speed + seed) * 6.0), 5.0) + 6.0 * max(0.0, state - 1.0);
 		else { f = t < 0.17 ? 12.0 : min(19.0, 13.0 + floor((t - 0.17) / 0.062)); down = smoothstep(0.17, 0.42, t); veil = 1.0 - smoothstep(1.3, 1.75, t); }
 	}
 	s *= 0.95 + 0.1 * fract(seed * 5.77);
@@ -97,7 +100,7 @@ void vertex() {
 	if (born > 0.0) VERTEX = mix(VERTEX, o, smoothstep(born, born + 9.0, d));
 	NORMAL = vec3(0.0, 1.0, 0.0);
 	high = 1.0 - UV.y; across = UV.x;
-	q = (vec2(mod(f, grid.x), floor(f / grid.x)) + clamp(c, 0.004, 0.996)) / grid;
+	q = (place(f, grid.x) + clamp(c, 0.004, 0.996)) / grid;
 	k = vec3(mix(max(INSTANCE_CUSTOM.w * INSTANCE_CUSTOM.w, flash), min(1.4, hit * hit * 1.7), beast), mix(0.0, clamp((d - fog_from) / fog_reach, 0.0, 1.0) * fog_max, beast), 0.93 + 0.14 * fract(seed * 17.31));
 }
 void fragment() {

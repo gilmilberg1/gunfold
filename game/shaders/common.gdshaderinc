@@ -7,7 +7,7 @@ varying vec3 tint;
 varying vec3 look; // x: lit by the sheet, y: white flash, z: haze
 
 vec2 tile_origin(float t) {
-	return (vec2(mod(t, 4.0), floor(t * 0.25)) + 0.5) * 0.25;
+	return (vec2(t - 4.0 * floor(t * 0.25), floor(t * 0.25)) + 0.5) * 0.25;
 }
 vec3 lin(vec3 c) { return c * c * (c * 0.305306011 + 0.682171111) + c * 0.012522878; }
 float haze(float view_z) {

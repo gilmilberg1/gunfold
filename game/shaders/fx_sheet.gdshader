@@ -8,6 +8,7 @@ uniform float road_speed = 0.0;
 varying vec2 uv;
 varying vec4 col;      // the effect's colour and how much of it is left
 varying float own;     // 1: the picture has its own colours
+vec2 place(float n, float wide) { float row = floor((n + 0.5) / wide); return vec2(n - row * wide, row); }          // see card.gdshader
 void vertex() {
 	float age = mod(game_time - INSTANCE_CUSTOM.x * 8.0, 8.0) / INSTANCE_CUSTOM.y;
 	float seed = INSTANCE_CUSTOM.z, kind = INSTANCE_CUSTOM.w;
@@ -38,7 +39,7 @@ void vertex() {
 	if ((kind > 5.5 && kind < 6.5) || (kind > 2.5 && kind < 3.5)) { vec3 to = CAMERA_POSITION_WORLD - VERTEX; VERTEX += normalize(to) * min(size * 1.3, length(to) * 0.3); }
 
 	vec2 c = q * flip;
-	uv = (vec2(mod(tile, 8.0), floor(tile / 8.0)) + 0.5 + c * 0.5) / 8.0;
+	uv = (place(tile, 8.0) + 0.5 + c * 0.5) / 8.0;
 	col = vec4((own > 0.5 ? vec3(1.0) : COLOR.rgb) * (flat_ ? vec3(1.0, 0.80, 0.60) : vec3(1.0)), much);
 }
 void fragment() {

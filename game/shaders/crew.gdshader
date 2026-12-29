@@ -30,7 +30,7 @@ void vertex() {
 	float s = length(MODEL_MATRIX[1].xyz), seed = INSTANCE_CUSTOM.x, part = UV2.x;
 	s *= 0.925 + 0.15 * fract(seed * 5.77);
 	float beat = game_time * cadence * (0.87 + 0.26 * fract(seed * 3.7)) * max(gait, 0.001) + seed, w = 6.2832 * beat, run = mix(0.35, 1.0, gait);
-	int f = int(fract(beat) * 20.0);
+	int f = min(int(fract(beat) * 20.0), 19);
 	float aim = (COLOR.a - 0.5) * 2.0, hit = abs(INSTANCE_CUSTOM.y), kick = hit * hit;
 	float sw = sin(w), rise = 0.05 * run * (abs(sw) - 0.5);
 	vec2 b = belt[f], p; b.x += -0.020 * run * sw; b.y += rise;
@@ -39,7 +39,7 @@ void vertex() {
 		vec2 g = hug[32 + int(UV.y * 4.0 + 0.5)], c = vec2(mix(g.x, g.y, UV.x), UV.y);
 		p = mix(legs_box.xw, legs_box.zy, c);
 		float y = clamp(p.y / belt[f].y, 0.0, 1.2); p += vec2(-0.020 * run * sw, rise) * smoothstep(0.35, 0.95, y);
-		vec2 u = vec2(float(f % 10), float(f / 10)) + clamp(c, 0.004, 0.996); at = legs_uv.xy + legs_uv.zw * u; at2 = at;
+		vec2 u = (f > 9 ? vec2(float(f - 10), 1.0) : vec2(float(f), 0.0)) + clamp(c, 0.004, 0.996); at = legs_uv.xy + legs_uv.zw * u; at2 = at;
 		cell = vec4(0.0, 0.0, 1.0, 1.0);
 	} else {
 		float side = abs(aim); int to = aim < 0.0 ? 1 : (hit > 0.35 ? 3 : 2);          // while the shot throws him he leans into it, if there is a drawing for it

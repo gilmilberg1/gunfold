@@ -74,6 +74,9 @@ var _shape := PackedInt32Array()
 var _tile := PackedFloat32Array()
 var _step := PackedFloat32Array()
 
+## the step of an armoured one: each has its own, out of those the shader never turns over, so that the shield stays on the side it is painted on
+func _lead(i: int) -> float: var p := phase[i] * 9.0; return (floorf(p) + 0.52 + 0.46 * (p - floorf(p))) / 9.13
+
 func setup(g, world: Dictionary, mat: Material) -> void:
 	game = g
 	px.resize(CAP); pz.resize(CAP); home.resize(CAP); hp.resize(CAP); hit.resize(CAP)
@@ -157,7 +160,7 @@ func damage(i: int, amount: float) -> bool:
 	if hp[i] > 0.0 and not by in STEADY: game.audio.play("hit_giant" if size[i] > 1.5 else ("hit_plate" if armour[i] > 0.0 else "hit"))
 	if hp[i] <= 0.0:
 		var what := "armour" if armour[i] > 0.0 else ("giant" if size[i] > 1.5 else "")
-		if what != "" and pz[i] > -40.0 and wrecks.fall(what, px[i], pz[i], size[i] * (1.22 if what == "giant" else 1.0), 0.1 if what == "armour" else phase[i]): pass
+		if what != "" and pz[i] > -40.0 and wrecks.fall(what, px[i], pz[i], size[i] * (1.22 if what == "giant" else 1.0), _lead(i) if what == "armour" else phase[i]): pass
 		elif card and dead.size() < 48 and armour[i] <= 0.0: _fell(i)
 		last_hard = armour[i] > 0.0; was_cold = cold[i] > 0.0; was_lit = burn[i] > 0.0; last_phase = phase[i]
 		died.emit(px[i], 0.5 * size[i], pz[i], kind[i], size[i])
@@ -299,7 +302,7 @@ func draw() -> void:
 			if drop[j] > 0.0:
 				if armour[j] <= 0.0 and size[j] < 1.5: continue
 				var at := strings.place(j)
-				if armour[j] > 0.0: iron.put(at.x, at.y, at.z, size[j], 1.0, 0.0, 0.0, 0.4 * sin(game.time * 3.0), 0.1, 0.02); iron.dye(Color.WHITE)
+				if armour[j] > 0.0: iron.put(at.x, at.y, at.z, size[j], 1.0, 0.0, 0.0, 0.4 * sin(game.time * 3.0), _lead(j), 0.02); iron.dye(Color.WHITE)
 				else: great.put(at.x, at.y, at.z, size[j] * 1.22, 1.0, 0.0, 0.0, 0.2 * sin(game.time * 2.0), phase[j], 0.02); great.dye(Color.WHITE)
 				continue
 			if torn[j] > 0:
@@ -307,11 +310,11 @@ func draw() -> void:
 				if wrecks.has(what):
 					var tone := glowing(sear[j]) if sear[j] > 0.0 else Color(1.0, 0.7, 0.45) if burn[j] > 0.0 else (Color(0.6, 0.85, 1.0) if cold[j] > 0.0 else Color.WHITE)
 					var pace: float = (5.0 if what == "armour" else _step[kind[j]]) * (0.45 if cold[j] > 0.0 or daze[j] > 0.0 else 1.0)
-					wrecks.hurt(what, px[j], pz[j], size[j] * (1.22 if what == "giant" else 1.0), kick[j], 0.1 if what == "armour" else phase[j], 0.0 if stone[j] > 0.0 else pace, torn[j], tone)
+					wrecks.hurt(what, px[j], pz[j], size[j] * (1.22 if what == "giant" else 1.0), kick[j], _lead(j) if what == "armour" else phase[j], 0.0 if stone[j] > 0.0 else pace, torn[j], tone)
 					if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.6, 1.0, 0.0, 0.0, 0.0, 0.0, 0.62)
 					continue
 			if armour[j] > 0.0 and iron:
-				iron.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, 0.0, kick[j], 0.1, 0.0 if stone[j] > 0.0 else 5.0 * (0.45 if cold[j] > 0.0 else 1.0))
+				iron.put(px[j], 0.0, pz[j], size[j], 1.0, 0.0, 0.0, kick[j], _lead(j), 0.0 if stone[j] > 0.0 else 5.0 * (0.45 if cold[j] > 0.0 else 1.0))
 				iron.maim(0.45 * torn[j])
 				iron.dye(glowing(sear[j]) if sear[j] > 0.0 else Color(1.0, 0.7, 0.45) if burn[j] > 0.0 else (Color(0.6, 0.85, 1.0) if cold[j] > 0.0 else Color.WHITE))
 				if pz[j] > -34.0: sh.put(px[j], 0.025, pz[j], size[j] * 1.7, 1.0, 0.0, 0.0, 0.0, 0.0, 0.65)

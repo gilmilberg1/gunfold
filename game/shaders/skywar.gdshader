@@ -15,7 +15,7 @@ void vertex() {
 	how = INSTANCE_CUSTOM.xyz;
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - eye, p = vec3(w.x, w.y * tilt.y - w.z * tilt.x, -w.y * tilt.x - w.z * tilt.y);
 	at = vec2(0.5 + zoom.x * p.x / p.z, 0.5 - zoom.y * p.y / p.z);
-	vec4 c = PART[int(how.x)] / vec4(1024.0, 640.0, 1024.0, 640.0);
+	vec4 c = PART[int(how.x + 0.5)] / vec4(1024.0, 640.0, 1024.0, 640.0);
 	UV = c.xy + UV * c.zw;
 }
 void fragment() {

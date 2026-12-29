@@ -11,11 +11,11 @@ varying float hz;
 varying flat vec2 cell;
 void vertex() {
 	vec3 o = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-	float s = length(MODEL_MATRIX[1].xyz), turn = fract(INSTANCE_CUSTOM.x), k = mod(floor(turn * 8.0 + 0.5), 8.0);
+	float s = length(MODEL_MATRIX[1].xyz), turn = fract(INSTANCE_CUSTOM.x), k = floor(turn * 8.0 + 0.5); if (k > 7.5) k = 0.0;          // compared, not divided: see card.gdshader
 	float at = turn * TAU, face = abs(cos(at)) * 0.95 + abs(sin(at)) * 0.165;
-	float kind = mod(k, 4.0);
+	float kind = k > 3.5 ? k - 4.0 : k;
 	float drawn = kind < 0.5 ? 0.958 : (abs(kind - 2.0) < 0.5 ? 0.169 : 0.79);
-	cell = vec2(mod(k, 4.0), floor(k / 4.0));
+	cell = vec2(kind, k > 3.5 ? 1.0 : 0.0);
 	vec3 v = VERTEX * s * 2.1;
 	v.x *= clamp(face / drawn, 0.75, 1.35);
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(o + INV_VIEW_MATRIX[0].xyz * v.x + INV_VIEW_MATRIX[1].xyz * v.y, 1.0)).xyz;
