@@ -1,20 +1,13 @@
 Standby Time mSec: 3000
-Output thread 0x7c10645f7930, name AudioOut_D, tid 497, type 0 (MIXER):
+Output thread 0x784e6a986930, name AudioOut_D, tid 502, type 0 (MIXER):
   Standby: no
-  Total writes: 13949
+  Total writes: 12583
   Standby delay ns=3000000000
   1 Tracks of which 1 are active
     Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
-Output thread 0x7c10645ab930, name AudioOut_15, tid 506, type 0 (MIXER):
+Output thread 0x784e6a526930, name AudioOut_15, tid 503, type 0 (MIXER):
   Standby: yes
   Total writes: 0
   Standby delay ns=3000000000
--   Standby: no
--   No active record clients
--   Standby: no
--   No active record clients
--   Standby: no
--   No active record clients
-standby n=6 ave=0.0392753 std=0.0259605 min=0.015007 max=0.089626
-standby n=7 ave=0.129881 std=0.0741445 min=0.027489 max=0.208629
-retired [ { StreamOutHalHidl::getLatency scheduled 18:38:23.920 deadline  tid 392 } { StreamOutHalHidl::getLatency scheduled 18:38:23.921 deadline  tid 392 } { IAudioFlinger::createTrack scheduled 18:38:23.920 deadline :26.920 tid 392 } { IAudioFlinger::acquireAudioSessionId scheduled 18:38:23.921 deadline :26.921 tid 392 } { IAudioFlinger::newAudioUniqueId scheduled 18:38:23.922 deadline :26.922 tid 392 } { StreamOutHalHidl::getLatency scheduled 18:38:23.922 deadline  tid 497 } { StreamOutHalHidl::getLatency scheduled 18:38:23.922 deadline  tid 506 } { IAudioFlinger::registerClient scheduled 18:38:23.922 deadline :26.922 tid 392 } { StreamOutHalHidl::updateSourceMetadata scheduled 18:38:23.926 deadline  tid 497 } { StreamOutHalHidl::updateSourceMetadata scheduled 18:38:23.934 deadline  tid 497 } { IAudioPolicyService::isStreamActive scheduled 18:39:23.925 deadline :26.925 tid 392 } { StreamOutHalHidl::dump scheduled 18:39:27.583 deadline  tid 392 } { StreamOutHalHidl::dump scheduled 18:39:27.585 deadline  tid 392 } { DeviceHalHidl::dump scheduled 18:39:27.585 deadline  tid 392 } { DeviceHalHidl::dump scheduled 18:39:27.585 deadline  tid 392 } { DeviceHalHidl::dump scheduled 18:39:27.586 deadline  tid 392 } ]
+standby n=8 ave=1.00076 std=1.87081 min=0.023324 max=5.37154
+standby n=7 ave=0.169829 std=0.154221 min=0.017154 max=0.472579

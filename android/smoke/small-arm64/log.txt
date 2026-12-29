@@ -1,177 +1,178 @@
-12-27 18:38:21.385   844   881 V WindowManagerShell: Transition requested: android.os.BinderProxy@ffc648d TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=351495 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@727f642} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{2182653 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-27 18:38:21.387   521  2193 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
-12-27 18:38:21.402   521  2195 D CoreBackPreview: Window{35081bb u0 Splash Screen com.gunfold.game}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c41ca31, mPriority=0, mIsAnimationCallback=false}
-12-27 18:38:21.432   844   917 E OpenGLRenderer: Unable to match the desired swap behavior.
-12-27 18:38:21.444  6907  6907 I om.gunfold.game: Using CollectorTypeCC GC.
-12-27 18:38:21.445  6907  6907 W om.gunfold.game: Unexpected CPU variant for x86: x86_64.
-12-27 18:38:21.445  6907  6907 W om.gunfold.game: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
-12-27 18:38:21.584   521   552 I ActivityManager: Start proc 6907:com.gunfold.game/u0a192 for next-top-activity {com.gunfold.game/com.godot.game.GodotAppLauncher}
-12-27 18:38:21.587   521   540 V WindowManager: Sent Transition #16 createdAt=12-27 18:38:21.374 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=351495 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{537d86d Task{fceda9f #13 type=standard A=10192:com.gunfold.game}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{e068ca2 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-27 18:38:21.587   521   540 V WindowManager:     info={id=16 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{537d86d Task{fceda9f #13 type=standard A=10192:com.gunfold.game}}} m=OPEN f=NONE leash=Surface(name=Task=13)/@0x37b7e97 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{24ad6bc Task{9da3f17 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xdcd5e25 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
-12-27 18:38:21.658  1099  1677 D EGL_emulation: app_time_stats: avg=162.98ms min=47.00ms max=607.72ms count=7
-12-27 18:38:21.674   844   917 D EGL_emulation: app_time_stats: avg=3325.40ms min=3325.40ms max=3325.40ms count=1
-12-27 18:38:22.033  6907  6907 D nativeloader: Configuring clns-6 for other apk /data/app/~~Y5dm87xkoyms8TGirSHJAQ==/com.gunfold.game-cl385P0ZrEdbgth54iDe5g==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~Y5dm87xkoyms8TGirSHJAQ==/com.gunfold.game-cl385P0ZrEdbgth54iDe5g==/lib/arm64:/data/app/~~Y5dm87xkoyms8TGirSHJAQ==/com.gunfold.game-cl385P0ZrEdbgth54iDe5g==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.gunfold.game
-12-27 18:38:22.079  6907  6907 V GraphicsEnvironment: ANGLE GameManagerService for com.gunfold.game: false
-12-27 18:38:22.079  6907  6907 V GraphicsEnvironment: com.gunfold.game is not listed in per-application setting
-12-27 18:38:22.150  6907  6907 D GodotActivity: Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #0b0721]
-12-27 18:38:22.152  6907  6907 D GodotActivity: Launch intent Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } with parameters []
-12-27 18:38:22.157  6907  6907 V GodotActivity: Creating new Godot fragment instance.
-12-27 18:38:22.164  6907  6926 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
-12-27 18:38:22.167  6907  6926 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
-12-27 18:38:22.169  6907  6926 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
-12-27 18:38:22.192  6907  6907 V Godot   : Initializing Godot plugin registry
-12-27 18:38:22.192  6907  6907 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
-12-27 18:38:22.192  6907  6907 V Godot   : InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #0b0721]
-12-27 18:38:22.256  6907  6907 V Godot   : Godot native layer initialization completed: true
-12-27 18:38:22.256  6907  6907 V Godot   : Setting up native layer with params: [--xr-mode, off, --fullscreen]
-12-27 18:38:22.467  6907  6907 V Godot   : Godot native layer setup completed
-12-27 18:38:22.468  6907  6907 V Godot   : OnInitRenderView: GodotFragment{5d60b68} (9c985000-7334-40ba-8408-a90a9ab32d0c id=0x7f07002c)
-12-27 18:38:22.472  6907  6907 D Godot   : Render view should be transparent: false
-12-27 18:38:22.473  6907  6907 D Godot   : renderingDevice: opengl3 (ProjectSettings)
-12-27 18:38:22.473  6907  6907 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
-12-27 18:38:22.477  6907  6907 V Godot   : OnStart: GodotFragment{5d60b68} (9c985000-7334-40ba-8408-a90a9ab32d0c id=0x7f07002c)
-12-27 18:38:22.478  6907  6907 V Godot   : OnResume: GodotFragment{5d60b68} (9c985000-7334-40ba-8408-a90a9ab32d0c id=0x7f07002c)
-12-27 18:38:22.480  6907  6907 W OpenGLRenderer: Unknown dataspace 0
-12-27 18:38:22.498   521  2542 D CoreBackPreview: Window{ba54c29 u0 com.gunfold.game/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6d61cdc, mPriority=0, mIsAnimationCallback=false}
-12-27 18:38:22.542  6907  6924 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
-12-27 18:38:22.543  6907  6924 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-27 18:38:22.547  6907  6932 W RegularContextFactory: creating OpenGL ES 3.0 context :
-12-27 18:38:22.598  6907  6932 I godot   : Godot Engine v4.8.stable.custom_build.6b1d9928d (2026-12-10 10:22:37 UTC) - https://godotengine.org
-12-27 18:38:22.598  6907  6907 W com.gunfold.game: type=1400 audit(0.0:60): avc:  denied  { getattr } for  comm=474C546872656164203436 path="/dev/pmsg0" dev="tmpfs" ino=396 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:pmsg_device:s0 tclass=chr_file permissive=0 app=com.gunfold.game
-12-27 18:38:22.626  6907  6924 E OpenGLRenderer: Unable to match the desired swap behavior.
-12-27 18:38:22.722   521   540 W system_server: Failed to determine oat file name for dex location /data/app/~~Y5dm87xkoyms8TGirSHJAQ==/com.gunfold.game-cl385P0ZrEdbgth54iDe5g==/base.apk: Dalvik cache directory does not exist
-12-27 18:38:22.722   521   540 W ziparchive: Unable to open '/data/app/~~Y5dm87xkoyms8TGirSHJAQ==/com.gunfold.game-cl385P0ZrEdbgth54iDe5g==/base.dm': No such file or directory
-12-27 18:38:22.723   521   540 I ActivityTaskManager: Displayed com.gunfold.game/com.godot.game.GodotAppLauncher for user 0: +1s347ms
-12-27 18:38:22.738   521  2195 I ImeTracker: com.gunfold.game:ba55a356: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-12-27 18:38:22.739   521  2195 I ImeTracker: com.gunfold.game:ba55a356: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-27 18:38:22.747  1480  1480 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.gunfold.game fieldId=0 fieldName=null extras=null}, false)
-12-27 18:38:23.135   844   917 D EGL_emulation: app_time_stats: avg=239.42ms min=70.82ms max=974.16ms count=6
-12-27 18:38:23.279   521  2195 D CoreBackPreview: Window{35081bb u0 Splash Screen com.gunfold.game EXITING}: Setting back callback null
-12-27 18:38:23.280   521  2195 W InputManager-JNI: Input channel object '35081bb Splash Screen com.gunfold.game (client)' was disposed without first being removed with the input manager!
-12-27 18:38:23.585  6907  6936 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
-12-27 18:38:23.586  6907  6936 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
-12-27 18:38:23.586  6907  6936 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.gunfold.game/com.godot.game.GodotAppLauncher]#0) as ready
-12-27 18:38:23.615  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:23.615  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:23.691  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:23.691  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:23.698  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:23.698  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:23.736  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:23.736  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:23.915  6907  6932 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
-12-27 18:38:23.919  6907  6932 D om.gunfold.game: PlayerBase::PlayerBase()
-12-27 18:38:23.919  6907  6932 D om.gunfold.game: TrackPlayerBase::TrackPlayerBase()
-12-27 18:38:23.923  6907  6932 I godot   : 
-12-27 18:38:24.387  6907  6924 D EGL_emulation: app_time_stats: avg=192.54ms min=2.59ms max=1183.54ms count=8
-12-27 18:38:26.240  6907  6932 V Godot   : OnGodotSetupCompleted
-12-27 18:38:29.640  6907  6932 V Godot   : OnGodotMainLoopStarted
-12-27 18:38:29.641   521   540 I ActivityTaskManager: Fully drawn com.gunfold.game/com.godot.game.GodotAppLauncher: +8s267ms
-12-27 18:38:29.641   521   540 W system_server: Failed to determine oat file name for dex location /data/app/~~Y5dm87xkoyms8TGirSHJAQ==/com.gunfold.game-cl385P0ZrEdbgth54iDe5g==/base.apk: Dalvik cache directory does not exist
-12-27 18:38:29.641   521   540 W ziparchive: Unable to open '/data/app/~~Y5dm87xkoyms8TGirSHJAQ==/com.gunfold.game-cl385P0ZrEdbgth54iDe5g==/base.dm': No such file or directory
-12-27 18:38:30.085  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:30.085  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:30.303  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:30.303  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:30.519  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:30.519  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:30.845  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:30.845  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:31.058  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:31.058  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:31.259  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:31.259  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:31.475  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:31.475  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:31.984  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:31.984  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:32.203  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:32.203  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:32.454  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:32.454  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:32.645  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:32.646  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:32.830  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:32.830  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:33.129  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:33.129  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:33.324  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:33.324  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:33.512  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:33.512  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:33.713  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:33.713  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:33.912  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:33.912  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:34.109  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:34.109  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:34.329  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:34.329  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:34.522  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:34.522  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:34.688  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:34.688  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:34.851  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:34.851  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:35.017  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:35.017  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:35.217  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:35.217  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:35.406  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:35.406  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:35.607  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:35.607  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:35.785  6907  6932 E godot   : WARNING: Failed to load cached shader, recompiling.
-12-27 18:38:35.785  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:628)
-12-27 18:38:36.236  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:36.236  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:36.418  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:36.418  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:36.629  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:36.630  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:36.841  6907  6932 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
-12-27 18:38:36.841  6907  6932 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
-12-27 18:38:36.905  6907  6932 D EGL_emulation: app_time_stats: avg=6281.88ms min=2.65ms max=12561.11ms count=2
-12-27 18:38:38.512  6907  6932 D EGL_emulation: app_time_stats: avg=803.11ms min=794.15ms max=812.07ms count=2
-12-27 18:38:40.185  6907  6932 D EGL_emulation: app_time_stats: avg=836.54ms min=760.86ms max=912.22ms count=2
-12-27 18:38:41.944  6907  6932 D EGL_emulation: app_time_stats: avg=879.47ms min=854.40ms max=904.53ms count=2
-12-27 18:38:43.865  6907  6932 D EGL_emulation: app_time_stats: avg=960.12ms min=930.16ms max=990.09ms count=2
-12-27 18:38:45.154  6907  6932 I godot   : PACK prague here after 15.3 s
-12-27 18:38:45.181  6907  6932 D EGL_emulation: app_time_stats: avg=1315.65ms min=1315.65ms max=1315.65ms count=1
-12-27 18:38:46.183  6907  6932 D EGL_emulation: app_time_stats: avg=50.89ms min=27.48ms max=118.46ms count=11
-12-27 18:38:47.374  6907  6932 D EGL_emulation: app_time_stats: avg=148.11ms min=25.69ms max=237.94ms count=5
-12-27 18:38:48.532   844   917 D EGL_emulation: app_time_stats: avg=8465.58ms min=141.36ms max=25113.59ms count=3
-12-27 18:38:48.541  6907  6932 D EGL_emulation: app_time_stats: avg=159.06ms min=34.63ms max=281.22ms count=4
-12-27 18:38:49.871  6907  6932 D EGL_emulation: app_time_stats: avg=186.41ms min=29.83ms max=339.55ms count=4
-12-27 18:38:50.926  6907  6932 D EGL_emulation: app_time_stats: avg=40.01ms min=31.47ms max=54.30ms count=3
-12-27 18:38:52.366  6907  6932 D EGL_emulation: app_time_stats: avg=720.09ms min=387.72ms max=1052.46ms count=2
-12-27 18:38:54.161  6907  6932 D EGL_emulation: app_time_stats: avg=897.35ms min=73.56ms max=1721.15ms count=2
-12-27 18:38:57.658  6907  6932 D EGL_emulation: app_time_stats: avg=3496.88ms min=3496.88ms max=3496.88ms count=1
-12-27 18:38:58.667  6907  6932 D EGL_emulation: app_time_stats: avg=504.63ms min=436.01ms max=573.26ms count=2
-12-27 18:39:00.022  6907  6932 D EGL_emulation: app_time_stats: avg=451.35ms min=447.17ms max=458.83ms count=3
-12-27 18:39:00.476   844   917 D EGL_emulation: app_time_stats: avg=11944.15ms min=11944.15ms max=11944.15ms count=1
-12-27 18:39:01.035  6907  6932 D EGL_emulation: app_time_stats: avg=506.73ms min=486.67ms max=526.79ms count=2
-12-27 18:39:02.037  6907  6932 D EGL_emulation: app_time_stats: avg=333.99ms min=74.15ms max=469.73ms count=3
-12-27 18:39:03.244  6907  6932 D EGL_emulation: app_time_stats: avg=201.11ms min=72.82ms max=259.25ms count=6
-12-27 18:39:04.361  6907  6932 D EGL_emulation: app_time_stats: avg=222.59ms min=75.59ms max=303.59ms count=4
-12-27 18:39:05.519  6907  6932 D EGL_emulation: app_time_stats: avg=193.05ms min=175.51ms max=231.69ms count=6
-12-27 18:39:06.849  6907  6932 D EGL_emulation: app_time_stats: avg=332.32ms min=181.67ms max=761.37ms count=4
-12-27 18:39:07.966  6907  6932 D EGL_emulation: app_time_stats: avg=186.27ms min=54.93ms max=289.09ms count=6
-12-27 18:39:09.139  6907  6932 D EGL_emulation: app_time_stats: avg=195.43ms min=58.84ms max=305.82ms count=6
-12-27 18:39:10.193  6907  6932 D EGL_emulation: app_time_stats: avg=150.53ms min=59.21ms max=169.65ms count=7
-12-27 18:39:11.199  6907  6932 D EGL_emulation: app_time_stats: avg=167.65ms min=58.68ms max=264.03ms count=6
-12-27 18:39:12.277  6907  6932 D EGL_emulation: app_time_stats: avg=179.62ms min=167.26ms max=228.67ms count=6
-12-27 18:39:13.414  6907  6932 D EGL_emulation: app_time_stats: avg=162.33ms min=154.17ms max=169.09ms count=7
-12-27 18:39:14.456  6907  6932 D EGL_emulation: app_time_stats: avg=173.74ms min=60.80ms max=260.54ms count=6
-12-27 18:39:15.512  6907  6932 D EGL_emulation: app_time_stats: avg=175.90ms min=62.42ms max=298.47ms count=6
-12-27 18:39:16.553  6907  6932 D EGL_emulation: app_time_stats: avg=173.51ms min=167.07ms max=181.11ms count=6
-12-27 18:39:17.588  6907  6932 D EGL_emulation: app_time_stats: avg=147.94ms min=42.65ms max=288.64ms count=6
-12-27 18:39:18.629  6907  6932 D EGL_emulation: app_time_stats: avg=173.58ms min=168.36ms max=177.30ms count=6
-12-27 18:39:19.656  6907  6932 D EGL_emulation: app_time_stats: avg=171.17ms min=165.39ms max=185.62ms count=6
-12-27 18:39:20.730  6907  6932 D EGL_emulation: app_time_stats: avg=178.90ms min=170.96ms max=187.65ms count=6
-12-27 18:39:21.879  6907  6932 D EGL_emulation: app_time_stats: avg=168.86ms min=76.41ms max=217.14ms count=6
-12-27 18:39:22.908  6907  6932 D EGL_emulation: app_time_stats: avg=171.69ms min=51.31ms max=284.46ms count=5
-12-27 18:39:24.152  6907  6932 D EGL_emulation: app_time_stats: avg=124.30ms min=31.16ms max=324.83ms count=7
-12-27 18:39:25.191  6907  6932 D EGL_emulation: app_time_stats: avg=148.37ms min=37.35ms max=263.07ms count=7
-12-27 18:39:26.377  6907  6932 D EGL_emulation: app_time_stats: avg=152.75ms min=58.95ms max=196.39ms count=6
-12-27 18:39:27.469  6907  6932 D EGL_emulation: app_time_stats: avg=182.11ms min=67.82ms max=311.90ms count=6
+12-29 14:52:35.689   852   891 V WindowManagerShell: Transition requested: android.os.BinderProxy@de2e105 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=318803 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@907855a} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{71638b com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-29 14:52:35.690   522  1755 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-29 14:52:35.708   522   563 I ActivityManager: Start proc 6558:com.gunfold.game/u0a192 for next-top-activity {com.gunfold.game/com.godot.game.GodotAppLauncher}
+12-29 14:52:35.714   522  2164 D CoreBackPreview: Window{1c8f451 u0 Splash Screen com.gunfold.game}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9116124, mPriority=0, mIsAnimationCallback=false}
+12-29 14:52:35.735  6558  6558 I om.gunfold.game: Using CollectorTypeCC GC.
+12-29 14:52:35.735  6558  6558 W om.gunfold.game: Unexpected CPU variant for x86: x86_64.
+12-29 14:52:35.735  6558  6558 W om.gunfold.game: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-29 14:52:35.758   852   930 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 14:52:35.863  1112  1885 D EGL_emulation: app_time_stats: avg=138.83ms min=9.85ms max=772.37ms count=8
+12-29 14:52:35.872   522   552 V WindowManager: Sent Transition #16 createdAt=12-29 14:52:35.680 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} topActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} origActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.gunfold.game/com.godot.game.GodotApp} numActivities=1 lastActiveTime=318803 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{2384653 Task{4282fd5 #13 type=standard A=10192:com.gunfold.game}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{e956b90 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-29 14:52:35.872   522   552 V WindowManager:     info={id=16 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{2384653 Task{4282fd5 #13 type=standard A=10192:com.gunfold.game}}} m=OPEN f=NONE leash=Surface(name=Task=13)/@0xdd7848d sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{a3b9372 Task{54cdbf8 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc6118a7 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-29 14:52:35.935  6558  6558 D nativeloader: Configuring clns-6 for other apk /data/app/~~8cIbxj837EGO1C991_CPVg==/com.gunfold.game-XznNk1nPsehgOpX4jDHF8g==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~8cIbxj837EGO1C991_CPVg==/com.gunfold.game-XznNk1nPsehgOpX4jDHF8g==/lib/arm64:/data/app/~~8cIbxj837EGO1C991_CPVg==/com.gunfold.game-XznNk1nPsehgOpX4jDHF8g==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.gunfold.game
+12-29 14:52:35.935   852   930 D EGL_emulation: app_time_stats: avg=4925.90ms min=2.56ms max=14690.44ms count=3
+12-29 14:52:35.946  6558  6558 V GraphicsEnvironment: ANGLE GameManagerService for com.gunfold.game: false
+12-29 14:52:35.946  6558  6558 V GraphicsEnvironment: com.gunfold.game is not listed in per-application setting
+12-29 14:52:35.980  6558  6558 D GodotActivity: Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #0b0721]
+12-29 14:52:35.980  6558  6558 D GodotActivity: Launch intent Intent { flg=0x10000000 cmp=com.gunfold.game/com.godot.game.GodotAppLauncher } with parameters []
+12-29 14:52:35.981  6558  6558 V GodotActivity: Creating new Godot fragment instance.
+12-29 14:52:35.994  6558  6577 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-29 14:52:35.998  6558  6577 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-29 14:52:35.999  6558  6577 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-29 14:52:36.020  6558  6558 V Godot   : Initializing Godot plugin registry
+12-29 14:52:36.023  6558  6558 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
+12-29 14:52:36.023  6558  6558 V Godot   : InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #0b0721]
+12-29 14:52:36.148  6558  6558 V Godot   : Godot native layer initialization completed: true
+12-29 14:52:36.148  6558  6558 V Godot   : Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-29 14:52:36.390  6558  6558 V Godot   : Godot native layer setup completed
+12-29 14:52:36.390  6558  6558 V Godot   : OnInitRenderView: GodotFragment{8b705bb} (f8c65791-1435-4a4d-85b0-d19b9eba5f06 id=0x7f07002c)
+12-29 14:52:36.396  6558  6558 D Godot   : Render view should be transparent: false
+12-29 14:52:36.396  6558  6558 D Godot   : renderingDevice: opengl3 (ProjectSettings)
+12-29 14:52:36.396  6558  6558 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
+12-29 14:52:36.399  6558  6558 V Godot   : OnStart: GodotFragment{8b705bb} (f8c65791-1435-4a4d-85b0-d19b9eba5f06 id=0x7f07002c)
+12-29 14:52:36.402  6558  6558 V Godot   : OnResume: GodotFragment{8b705bb} (f8c65791-1435-4a4d-85b0-d19b9eba5f06 id=0x7f07002c)
+12-29 14:52:36.403  6558  6558 W OpenGLRenderer: Unknown dataspace 0
+12-29 14:52:36.418   522  2164 D CoreBackPreview: Window{254679f u0 com.gunfold.game/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@16d2f4a, mPriority=0, mIsAnimationCallback=false}
+12-29 14:52:36.453  6558  6575 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-29 14:52:36.453  6558  6575 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-29 14:52:36.465  6558  6581 W RegularContextFactory: creating OpenGL ES 3.0 context :
+12-29 14:52:36.494  6558  6575 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 14:52:36.522  6558  6581 I godot   : Godot Engine v4.8.stable.custom_build.6b1d9928d (2026-12-10 10:22:37 UTC) - https://godotengine.org
+12-29 14:52:36.519  6558  6558 W com.gunfold.game: type=1400 audit(0.0:50): avc:  denied  { getattr } for  comm=474C546872656164203436 path="/dev/pmsg0" dev="tmpfs" ino=398 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:pmsg_device:s0 tclass=chr_file permissive=0 app=com.gunfold.game
+12-29 14:52:36.587   522   552 W system_server: Failed to determine oat file name for dex location /data/app/~~8cIbxj837EGO1C991_CPVg==/com.gunfold.game-XznNk1nPsehgOpX4jDHF8g==/base.apk: Dalvik cache directory does not exist
+12-29 14:52:36.588   522   552 W ziparchive: Unable to open '/data/app/~~8cIbxj837EGO1C991_CPVg==/com.gunfold.game-XznNk1nPsehgOpX4jDHF8g==/base.dm': No such file or directory
+12-29 14:52:36.605   522   552 I ActivityTaskManager: Displayed com.gunfold.game/com.godot.game.GodotAppLauncher for user 0: +909ms
+12-29 14:52:36.690   522   840 I ImeTracker: com.gunfold.game:be633305: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-29 14:52:36.690   522   840 I ImeTracker: com.gunfold.game:be633305: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 14:52:36.709  1546  1546 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.gunfold.game fieldId=0 fieldName=null extras=null}, false)
+12-29 14:52:37.035   852   930 D EGL_emulation: app_time_stats: avg=144.61ms min=1.31ms max=710.45ms count=7
+12-29 14:52:37.169   522  2445 D CoreBackPreview: Window{1c8f451 u0 Splash Screen com.gunfold.game EXITING}: Setting back callback null
+12-29 14:52:37.170   522  2445 W InputManager-JNI: Input channel object '1c8f451 Splash Screen com.gunfold.game (client)' was disposed without first being removed with the input manager!
+12-29 14:52:37.271  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:37.271  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:37.439  6558  6584 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
+12-29 14:52:37.441  6558  6584 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
+12-29 14:52:37.441  6558  6584 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.gunfold.game/com.godot.game.GodotAppLauncher]#0) as ready
+12-29 14:52:37.487  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:37.487  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:37.495  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:37.495  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:37.528  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:37.528  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:37.684  6558  6581 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-29 14:52:37.688  6558  6581 D om.gunfold.game: PlayerBase::PlayerBase()
+12-29 14:52:37.688  6558  6581 D om.gunfold.game: TrackPlayerBase::TrackPlayerBase()
+12-29 14:52:37.692  6558  6581 I godot   : 
+12-29 14:52:38.103  6558  6575 D EGL_emulation: app_time_stats: avg=128.34ms min=27.26ms max=926.01ms count=11
+12-29 14:52:39.549  6558  6581 V Godot   : OnGodotSetupCompleted
+12-29 14:52:42.227  6558  6581 V Godot   : OnGodotMainLoopStarted
+12-29 14:52:42.228   522   552 I ActivityTaskManager: Fully drawn com.gunfold.game/com.godot.game.GodotAppLauncher: +6s550ms
+12-29 14:52:42.228   522   552 W system_server: Failed to determine oat file name for dex location /data/app/~~8cIbxj837EGO1C991_CPVg==/com.gunfold.game-XznNk1nPsehgOpX4jDHF8g==/base.apk: Dalvik cache directory does not exist
+12-29 14:52:42.228   522   552 W ziparchive: Unable to open '/data/app/~~8cIbxj837EGO1C991_CPVg==/com.gunfold.game-XznNk1nPsehgOpX4jDHF8g==/base.dm': No such file or directory
+12-29 14:52:42.677  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:42.677  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:42.911  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:42.911  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:43.114  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:43.115  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:43.302  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:43.302  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:43.496  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:43.496  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:43.809  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:43.809  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:44.186  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:44.186  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:44.639  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:44.639  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:44.822  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:44.822  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:45.065  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:45.065  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:45.259  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:45.259  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:45.438  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:45.438  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:45.711  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:45.711  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:45.889  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:45.889  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:46.085  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:46.085  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:46.290  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:46.291  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:46.473  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:46.473  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:46.658  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:46.658  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:46.834  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:46.834  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:47.022  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:47.022  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:47.199  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:47.199  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:47.372  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:47.372  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:47.548  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:47.548  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:47.731  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:47.731  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:47.912  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:47.912  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:48.116  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:48.116  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:48.287  6558  6581 E godot   : WARNING: Failed to load cached shader, recompiling.
+12-29 14:52:48.287  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:628)
+12-29 14:52:48.667  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:48.667  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:48.839  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:48.839  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:49.029  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:49.029  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:49.224  6558  6581 E godot   : ERROR: Condition "header != String(shader_file_header)" is true. Returning: false
+12-29 14:52:49.225  6558  6581 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:579)
+12-29 14:52:49.280  6558  6581 D EGL_emulation: app_time_stats: avg=5608.11ms min=3.07ms max=11213.15ms count=2
+12-29 14:52:50.893  6558  6581 D EGL_emulation: app_time_stats: avg=537.41ms min=383.48ms max=693.05ms count=3
+12-29 14:52:51.930  6558  6581 D EGL_emulation: app_time_stats: avg=518.80ms min=512.64ms max=524.96ms count=2
+12-29 14:52:53.007  6558  6581 D EGL_emulation: app_time_stats: avg=538.42ms min=489.27ms max=587.58ms count=2
+12-29 14:52:54.061  6558  6581 D EGL_emulation: app_time_stats: avg=263.05ms min=55.94ms max=486.45ms count=4
+12-29 14:52:54.953  6558  6581 I godot   : PACK prague here after 12.6 s
+12-29 14:52:55.068  6558  6581 D EGL_emulation: app_time_stats: avg=83.09ms min=23.18ms max=374.95ms count=10
+12-29 14:52:55.182   852   930 D EGL_emulation: app_time_stats: avg=9066.94ms min=117.34ms max=18016.54ms count=2
+12-29 14:52:56.131  6558  6581 D EGL_emulation: app_time_stats: avg=69.92ms min=20.25ms max=167.39ms count=11
+12-29 14:52:57.254  6558  6581 D EGL_emulation: app_time_stats: avg=130.47ms min=24.34ms max=194.35ms count=6
+12-29 14:52:58.330  6558  6581 D EGL_emulation: app_time_stats: avg=101.39ms min=35.68ms max=197.36ms count=5
+12-29 14:52:59.497  6558  6581 D EGL_emulation: app_time_stats: avg=233.35ms min=213.33ms max=241.51ms count=5
+12-29 14:53:00.174   852   930 D EGL_emulation: app_time_stats: avg=4991.80ms min=4991.80ms max=4991.80ms count=1
+12-29 14:53:00.681  6558  6581 D EGL_emulation: app_time_stats: avg=154.74ms min=25.62ms max=247.45ms count=5
+12-29 14:53:02.965  6558  6581 D EGL_emulation: app_time_stats: avg=761.00ms min=52.94ms max=1454.07ms count=3
+12-29 14:53:06.180  6558  6581 D EGL_emulation: app_time_stats: avg=3214.88ms min=3214.88ms max=3214.88ms count=1
+12-29 14:53:07.409  6558  6581 D EGL_emulation: app_time_stats: avg=307.33ms min=253.65ms max=387.54ms count=4
+12-29 14:53:08.574  6558  6581 D EGL_emulation: app_time_stats: avg=291.21ms min=284.30ms max=298.10ms count=4
+12-29 14:53:09.719  6558  6581 D EGL_emulation: app_time_stats: avg=143.14ms min=47.98ms max=299.16ms count=8
+12-29 14:53:10.879  6558  6581 D EGL_emulation: app_time_stats: avg=147.23ms min=53.02ms max=176.19ms count=7
+12-29 14:53:11.991  6558  6581 D EGL_emulation: app_time_stats: avg=139.07ms min=110.87ms max=188.39ms count=8
+12-29 14:53:13.088  6558  6581 D EGL_emulation: app_time_stats: avg=121.80ms min=52.08ms max=193.95ms count=9
+12-29 14:53:14.107  6558  6581 D EGL_emulation: app_time_stats: avg=254.83ms min=121.39ms max=562.00ms count=4
+12-29 14:53:15.117  6558  6581 D EGL_emulation: app_time_stats: avg=126.17ms min=44.98ms max=197.87ms count=8
+12-29 14:53:16.253  6558  6581 D EGL_emulation: app_time_stats: avg=126.21ms min=44.39ms max=201.21ms count=9
+12-29 14:53:17.275  6558  6581 D EGL_emulation: app_time_stats: avg=113.48ms min=48.76ms max=175.08ms count=9
+12-29 14:53:18.356  6558  6581 D EGL_emulation: app_time_stats: avg=120.15ms min=49.46ms max=190.95ms count=9
+12-29 14:53:19.394  6558  6581 D EGL_emulation: app_time_stats: avg=115.32ms min=108.02ms max=126.77ms count=9
+12-29 14:53:20.455  6558  6581 D EGL_emulation: app_time_stats: avg=117.84ms min=112.65ms max=124.54ms count=9
+12-29 14:53:21.516  6558  6581 D EGL_emulation: app_time_stats: avg=117.82ms min=108.64ms max=126.91ms count=9
+12-29 14:53:22.550  6558  6581 D EGL_emulation: app_time_stats: avg=105.63ms min=40.08ms max=127.88ms count=9
+12-29 14:53:23.639  6558  6581 D EGL_emulation: app_time_stats: avg=91.46ms min=24.45ms max=178.07ms count=10
+12-29 14:53:24.649  6558  6581 D EGL_emulation: app_time_stats: avg=76.00ms min=43.22ms max=130.05ms count=9
+12-29 14:53:25.188   852   930 D EGL_emulation: app_time_stats: avg=25013.90ms min=25013.90ms max=25013.90ms count=1
+12-29 14:53:25.671  6558  6581 D EGL_emulation: app_time_stats: avg=103.99ms min=46.75ms max=121.96ms count=9
+12-29 14:53:26.809  6558  6581 D EGL_emulation: app_time_stats: avg=98.42ms min=29.05ms max=176.64ms count=10
+12-29 14:53:27.846  6558  6581 D EGL_emulation: app_time_stats: avg=94.83ms min=40.85ms max=181.38ms count=10
+12-29 14:53:28.934  6558  6581 D EGL_emulation: app_time_stats: avg=76.88ms min=29.93ms max=111.56ms count=10
+12-29 14:53:29.991  6558  6581 D EGL_emulation: app_time_stats: avg=97.84ms min=39.64ms max=171.49ms count=10
+12-29 14:53:31.084  6558  6581 D EGL_emulation: app_time_stats: avg=93.35ms min=39.65ms max=171.97ms count=10
+12-29 14:53:32.187  6558  6581 D EGL_emulation: app_time_stats: avg=101.95ms min=31.31ms max=176.62ms count=10
+12-29 14:53:33.278  6558  6581 D EGL_emulation: app_time_stats: avg=82.84ms min=23.49ms max=180.76ms count=10
+12-29 14:53:34.380  6558  6581 D EGL_emulation: app_time_stats: avg=76.96ms min=40.69ms max=114.38ms count=10
+12-29 14:53:35.383  6558  6581 D EGL_emulation: app_time_stats: avg=111.42ms min=104.82ms max=116.66ms count=9
+12-29 14:53:36.401  6558  6581 D EGL_emulation: app_time_stats: avg=145.35ms min=51.96ms max=247.37ms count=7
